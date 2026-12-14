@@ -289,7 +289,7 @@ mod tests {
             checked.program.functions[0].body,
             [CheckedStatement::Print { text: "hello".into(), span: Span::new(20, 34) }]
         );
-        assert!(checked.warnings.is_empty());
+        assert_eq!(checked.warnings, []);
     }
 
     #[test]

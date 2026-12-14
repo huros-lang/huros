@@ -75,6 +75,15 @@ const INITIAL_STATE: [u32; 8] =
 
 const BLOCK_BYTES: usize = 64;
 
+/// The message length that padding appends, in bytes (FIPS 180-4, Section 5.1.1).
+const LENGTH_FIELD_BYTES: usize = 8;
+
+/// The byte that starts the padding: a one bit followed by seven zero bits.
+const PADDING_START: u8 = 0x80;
+
+/// The length of a digest in bytes.
+pub const DIGEST_BYTES: usize = 32;
+
 /// An incremental SHA-256 computation.
 #[derive(Clone, Debug)]
 pub struct Sha256 {
@@ -109,28 +118,35 @@ impl Sha256 {
             self.compress(&block);
             self.pending_length = 0;
         }
-        let mut blocks = bytes.chunks_exact(BLOCK_BYTES);
-        for block in &mut blocks {
-            self.compress(block.try_into().expect("chunks_exact yields whole blocks"));
+        let (blocks, rest) = bytes.as_chunks::<BLOCK_BYTES>();
+        for block in blocks {
+            self.compress(block);
         }
-        let rest = blocks.remainder();
         self.pending[..rest.len()].copy_from_slice(rest);
         self.pending_length = rest.len();
     }
 
-    pub fn finish(mut self) -> [u8; 32] {
+    /**
+        Pads the message as FIPS 180-4, Section 5.1.1, specifies: a one bit, zero bits up to
+        the last eight bytes of a block, and the length of the message in bits.
+    */
+    pub fn finish(mut self) -> [u8; DIGEST_BYTES] {
         let bit_length = self.total_bytes.wrapping_mul(8);
-        let mut padding = [0u8; BLOCK_BYTES * 2];
-        padding[0] = 0x80;
-        let padding_length =
-            if self.pending_length < 56 { 56 - self.pending_length } else { 120 - self.pending_length };
-        let mut tail = padding[..padding_length].to_vec();
+        let space = BLOCK_BYTES - LENGTH_FIELD_BYTES;
+        let padding_length = if self.pending_length < space {
+            space - self.pending_length
+        } else {
+            space + BLOCK_BYTES - self.pending_length
+        };
+        let mut tail = vec![0u8; padding_length];
+        tail[0] = PADDING_START;
         tail.extend_from_slice(&bit_length.to_be_bytes());
         self.update(&tail);
         debug_assert_eq!(self.pending_length, 0, "padding fills the last block");
-        let mut digest = [0u8; 32];
-        for (chunk, word) in digest.chunks_exact_mut(4).zip(self.state) {
-            chunk.copy_from_slice(&word.to_be_bytes());
+        let mut digest = [0u8; DIGEST_BYTES];
+        let (words, _) = digest.as_chunks_mut::<4>();
+        for (chunk, word) in words.iter_mut().zip(self.state) {
+            *chunk = word.to_be_bytes();
         }
         digest
     }
@@ -142,8 +158,9 @@ impl Sha256 {
     #[allow(clippy::many_single_char_names)]
     fn compress(&mut self, block: &[u8; BLOCK_BYTES]) {
         let mut schedule = [0u32; 64];
-        for (word, bytes) in schedule.iter_mut().zip(block.chunks_exact(4)) {
-            *word = u32::from_be_bytes(bytes.try_into().expect("four bytes"));
+        let (words, _) = block.as_chunks::<4>();
+        for (word, bytes) in schedule.iter_mut().zip(words) {
+            *word = u32::from_be_bytes(*bytes);
         }
         for index in 16..64 {
             let early = schedule[index - 15];
@@ -177,7 +194,7 @@ impl Sha256 {
 }
 
 /// The SHA-256 digest of a byte string.
-pub fn digest(bytes: &[u8]) -> [u8; 32] {
+pub fn digest(bytes: &[u8]) -> [u8; DIGEST_BYTES] {
     let mut hasher = Sha256::new();
     hasher.update(bytes);
     hasher.finish()

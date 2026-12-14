@@ -8,7 +8,7 @@ Section 7.13 leaves the implementation language of stage 0 open. Section 7.5 sta
 
 ## Decision
 
-1. Stage 0 is written in Rust, stable channel. The build machine used for milestone 1 runs Rust 1.97.0.
+1. Stage 0 is written in Rust, stable channel, and is built with one pinned stable release, named in `compiler/stage0/rust-toolchain.toml`: 1.100.1, the stable release when milestone 1 was reviewed. A pinned release keeps warnings and lints the same on every machine and in CI; moving it is a change to that file and this record.
 2. Stage 0 emits textual LLVM IR and drives the LLVM tools as separate processes: `llc` turns the IR into object files, and `ld.lld` (ELF and Mach-O targets) or `lld-link` (Windows targets) links them. Stage 0 therefore needs no LLVM bindings and no LLVM library at build time.
 3. Stage 1 uses LLVM's C interface, as Section 7.5 states.
 4. The pinned release is LLVM 23.1.7, the latest patch release of LLVM 23 when milestone 1 started. The tools come from the release archive `LLVM-23.1.7-Linux-X64.tar.xz` of the `llvmorg-23.1.7` tag of the LLVM project on GitHub, SHA-256 `18d3b71c62d87d2593e10fb8043b2c7484f3467fd2628c0055ff4629bfe48d78`. That hash equals the subject digest recorded in the release's SLSA provenance attestation (`LLVM-23.1.7-Linux-X64.tar.xz.jsonl`); the signature of the attestation itself was not verified.

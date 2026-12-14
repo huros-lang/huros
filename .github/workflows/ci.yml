@@ -42,11 +42,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install Rust stable
+      - name: Install the pinned Rust release (compiler/stage0/rust-toolchain.toml)
+        working-directory: compiler/stage0
         run: |
-          rustup toolchain install stable --profile minimal --component rustfmt,clippy
-          rustup default stable
+          rustup install
           rustc --version
+          cargo clippy --version
       - name: Restore LLVM
         id: llvm-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6

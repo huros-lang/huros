@@ -440,7 +440,10 @@ impl<'a> LineScanner<'a> {
                     ));
                 }
                 '}' if depth == 0 => {
-                    let format = format_at.map(|index| tokens.split_off(index)).unwrap_or_default();
+                    let format = match format_at {
+                        Some(index) => tokens.split_off(index),
+                        None => Vec::new(),
+                    };
                     if format_at.is_some() && format.is_empty() {
                         return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
                     }

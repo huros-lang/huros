@@ -1,0 +1,6 @@
+# The Rust release that builds stage 0 (decision 0002). A pinned release keeps the
+# compiler's warnings and lints the same on every machine and in CI.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
