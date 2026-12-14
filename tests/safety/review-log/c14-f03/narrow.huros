@@ -1,0 +1,2 @@
+function integer narrow(integer64 value)
+    return integer(value)

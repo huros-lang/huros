@@ -1,0 +1,6 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function scale(view of float32 input, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = input[gpu.globalindex()] * 2.0

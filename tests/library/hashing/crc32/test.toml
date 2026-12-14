@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "hashing.crc32"
+origin = "documentation/specification/source/data, module hashing, entry crc32 #1"
+section = "the hashing module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,7 @@
+import threads
+
+function main()
+    function compute()
+        return 6 * 7
+    constant worker = threads.spawn(move compute)
+    print("{threads.wait(move worker)}")

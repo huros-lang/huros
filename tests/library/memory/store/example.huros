@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant flag = memory.cell of boolean (false)
+    flag.store(true)
+    print("{flag.load()}")

@@ -1,0 +1,5 @@
+function main()
+    variable unsignedinteger64 value = 0
+    unchecked "the instruction writes only the output register"
+        assembly("mov {0}, 1", output(value, "register"))
+    print("{value}")

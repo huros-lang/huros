@@ -1,0 +1,6 @@
+import network
+import io
+
+function main()
+    constant socket = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+    ignore(move socket)

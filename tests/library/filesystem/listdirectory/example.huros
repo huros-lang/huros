@@ -1,0 +1,8 @@
+import filesystem
+import io
+
+function main()
+    for result in must filesystem.listdirectory(".")
+        if constant entry = result
+            if entry.kind is directory
+                print(entry.name)

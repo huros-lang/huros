@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of a local could be stored in a module-level mutex through its guard."
+origin = "documentation/specification/review-log.md, cycle 3, finding 1"
+source = "label.huros"
+command = "check"
+code = "H0417"
+requires = []
+rule = "Section 3.2.6: the type of a module-level variable must be unanchored, and string is anchored (H0417)."

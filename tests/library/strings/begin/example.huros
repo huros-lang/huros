@@ -1,0 +1,7 @@
+import strings
+
+function main()
+    constant parts = strings.split("x=1", "=")
+    variable position = parts.begin()
+    while constant part = parts.next(edit position)
+        print("[{part}]")

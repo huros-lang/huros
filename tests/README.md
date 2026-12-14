@@ -1,0 +1,29 @@
+# Conformance suite
+
+The conformance suite of Section 10.1: accepted programs with their exact expected output, rejected programs with their exact expected diagnostics, trap tests with their trap codes, library tests, toolchain tests and per-target run configurations. Decision 0008 (`documentation/decisions/0008-conformance-suite.md`) defines its format, how it is generated and which milestone each case belongs to.
+
+| Path | Contents | Written by |
+|---|---|---|
+| `lexical/`, `syntax/`, `types/`, `safety/`, `semantics/`, `library/`, `toolchain/` | one directory per case | `generate.py` |
+| `targets/` | how cases run on each target | hand |
+| `curated.toml` | programs the specification describes in prose only | hand |
+| `generate.py` | the generator | hand |
+| `run.py` | the runner | hand |
+
+Generate the suite, or check that the committed suite is current:
+
+```bash
+python3 tests/generate.py
+```
+
+```bash
+python3 tests/generate.py --check
+```
+
+The generator imports the specification's build tools, which need PyYAML and Beautiful Soup.
+
+Run every case up to a milestone against a compiler:
+
+```bash
+python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone 1
+```

@@ -1,0 +1,11 @@
+import memory
+
+structure Token
+    memory.box of integer content
+
+function keep(take Token token)
+    ignore(move token)
+
+function main()
+    constant token = Token(content = memory.box of integer (memory.heap, 1))
+    token.keep()

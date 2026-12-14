@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "Closures"
+origin = "documentation/specification/source/chapters/06-semantics.md:105"
+section = "6.5"
+source = "sample.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

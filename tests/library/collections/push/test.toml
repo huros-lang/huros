@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "collections.push"
+origin = "documentation/specification/source/data, module collections, entry push #1"
+section = "the collections module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

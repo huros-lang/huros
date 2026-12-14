@@ -1,0 +1,43 @@
+comment
+    Helpers for reading the fields of a record. Every function here is
+    checked code without residual checks, except the addition in span,
+    which the report of Section 8.5 lists as the third residual check
+    of the package.
+
+documentation
+    Returns the larger of two numbers.
+    parameter first the first number
+    parameter second the second number
+export function integer larger(integer first, integer second)
+    if first > second
+        return first
+    return second
+
+documentation
+    Returns the smaller of two numbers.
+    parameter first the first number
+    parameter second the second number
+export function integer smaller(integer first, integer second)
+    if first < second
+        return first
+    return second
+
+documentation
+    Returns whether a number lies between two bounds, both included.
+    parameter value the number to test
+    parameter low the lower bound
+    parameter high the upper bound
+export function boolean between(integer value, integer low, integer high)
+    return value >= low and value <= high
+
+documentation
+    Returns the largest sum of a count below ten and one of the widths.
+    parameter widths the widths to add
+export function integer span(view of integer widths)
+    variable total = 0
+    for count in 0 until 10
+        for width in widths
+            variable next = 0
+            next = count + width
+            total = larger(next, total)
+    return total

@@ -1,0 +1,16 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(1)
+    numbers.append(2)
+    variable position = numbers.begin()
+    while constant item = numbers.next(edit position)
+        print("{item}")
+    variable place = numbers.beginedit()
+    while constant item = numbers.nextedit(edit place)
+        item *= 10
+    variable rest = collections.consume(move numbers)
+    while constant item = rest.nextowned()
+        print("{item}")

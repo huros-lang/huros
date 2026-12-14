@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "process.wait"
+origin = "documentation/specification/source/data, module process, entry wait #1"
+section = "the process module"
+source = "example.huros"
+requires = []
+stdout = "any"
+stderr = "any"

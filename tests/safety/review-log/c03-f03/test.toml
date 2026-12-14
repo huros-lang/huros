@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A closure that moved out of an owned capture could be called repeatedly."
+origin = "documentation/specification/review-log.md, cycle 3, finding 3"
+source = "consume.huros"
+command = "check"
+code = "H0401"
+requires = []
+rule = "Section 6.5: a consuming closure runs at most once, and a second call is H0401."

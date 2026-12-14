@@ -1,0 +1,2 @@
+trap T0002 in level.huros at line 4, column 9, in function main
+  integer overflow: 255 + 1 does not fit in unsignedinteger8

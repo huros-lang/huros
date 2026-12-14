@@ -1,0 +1,5 @@
+import math
+
+function main()
+    constant zero = 0.0
+    print("{math.isnan(zero / zero)} {math.isinfinite(1.0 / zero)} {math.isfinite(zero)}")

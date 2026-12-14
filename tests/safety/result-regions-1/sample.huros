@@ -1,0 +1,6 @@
+pragma region 256
+pragma callingconvention system
+function integer32 reportstatus(integer32 code)
+    constant message = "status {code}"
+    printerror(message)
+    return integer32.convert(message.length) else -1

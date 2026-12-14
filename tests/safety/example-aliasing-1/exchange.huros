@@ -1,0 +1,7 @@
+function exchange(edit integer first, edit integer second)
+    constant saved = first
+    first = second
+    second = saved
+
+function swapat(edit array of (integer, 3) values, unsignedinteger i, unsignedinteger j)
+    exchange(edit values[i], edit values[j])

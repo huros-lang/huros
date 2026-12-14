@@ -1,0 +1,14 @@
+structure Point
+    integer x
+    integer y
+
+function format(Point value, edit formatter output)
+    output.writecharacter("(")
+    output.writevalue(value.x)
+    output.write(", ")
+    output.writevalue(value.y)
+    output.writecharacter(")")
+
+function main()
+    constant corner = Point(x = 3, y = -4)
+    print("{corner} and [{corner as width 10 right}]")

@@ -1,0 +1,11 @@
+import atomics
+import threads
+
+function main()
+    constant counter = atomics.atomic of integer (0)
+    function first()
+        ignore(counter.add(1, atomics.ordering.relaxed))
+    function second()
+        ignore(counter.add(1, atomics.ordering.relaxed))
+    threads.join(move first, move second)
+    print("{counter.load(atomics.ordering.relaxed)}")

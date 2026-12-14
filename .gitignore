@@ -1,0 +1,8 @@
+# Build outputs of the stage 0 compiler.
+/compiler/stage0/target/
+
+# Output folders of huros compile (Section 8.2).
+compiled/
+
+# Python bytecode of the specification's tools and the suite's scripts.
+__pycache__/

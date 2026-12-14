@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Iterator invalidation"
+origin = "documentation/specification/source/chapters/05-safety.md:429"
+section = "5.12.1"
+source = "scores.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

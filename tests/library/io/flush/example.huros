@@ -1,0 +1,6 @@
+import io
+
+function main()
+    variable output = io.standardoutput()
+    ignore(must output.write("flushed\n".bytes))
+    must output.flush()

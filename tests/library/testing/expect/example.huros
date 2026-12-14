@@ -1,0 +1,5 @@
+import testing
+
+function main()
+    testing.expect(1 + 1 == 2, "arithmetic")
+    print("passed")

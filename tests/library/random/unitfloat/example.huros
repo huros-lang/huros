@@ -1,0 +1,6 @@
+import random
+
+function main()
+    variable source = random.generator(3)
+    constant sample = source.unitfloat()
+    print("{sample >= 0.0 and sample < 1.0}")

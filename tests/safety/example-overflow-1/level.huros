@@ -1,0 +1,5 @@
+function main()
+    variable unsignedinteger8 level = 250
+    for step in 0 until 10
+        level += 1
+        print("{step}: {level}")

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of a thread-local variable could outlive its thread."
+origin = "documentation/specification/review-log.md, cycle 11, finding 1"
+source = "threadlocal.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Section 6.8: a loan of a thread-local variable counts as a loan of a local and is never returned (rule R7, H0407)."

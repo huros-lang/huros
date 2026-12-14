@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "random.unitfloat"
+origin = "documentation/specification/source/data, module random, entry unitfloat #1"
+section = "the random module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

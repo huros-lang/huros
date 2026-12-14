@@ -1,0 +1,4 @@
+import process
+
+function main()
+    print("{process.identifier() > 0}")

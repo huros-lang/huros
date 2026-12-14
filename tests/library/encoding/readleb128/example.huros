@@ -1,0 +1,5 @@
+import encoding
+
+function main()
+    constant decoded = must encoding.readleb128([229, 142, 38], 0)
+    print("{decoded.0} {decoded.1}")

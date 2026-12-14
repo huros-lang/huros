@@ -1,0 +1,8 @@
+import sync
+
+function main()
+    constant names = sync.mutex of integer (5)
+    variable held = names.lock()
+    constant value = held.access()
+    value *= 2
+    print("{value}")

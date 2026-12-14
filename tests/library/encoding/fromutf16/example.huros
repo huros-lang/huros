@@ -1,0 +1,4 @@
+import encoding
+
+function main()
+    print(must encoding.fromutf16([72, 105]))

@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant boxed = memory.box of integer (memory.heap, 1)
+    memory.forget(move boxed)
+    print("forgotten")

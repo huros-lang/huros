@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Iterator invalidation"
+origin = "documentation/specification/source/chapters/05-safety.md:403"
+section = "5.12.1"
+source = "scores.huros"
+code = "H0402"
+requires = []

@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function main()
+    variable tasks = collections.priorityqueue of integer (memory.heap)
+    tasks.push(2)
+    tasks.push(9)
+    print("{must tasks.pop()}")

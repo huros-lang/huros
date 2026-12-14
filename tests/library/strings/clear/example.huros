@@ -1,0 +1,8 @@
+import strings
+import memory
+
+function main()
+    variable word = strings.text(memory.heap)
+    word.append("abc")
+    word.clear()
+    print("{word.contents().length}")

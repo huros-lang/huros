@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Interrupt handlers could allocate in the region of the code they interrupt."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2"
+source = "tick.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 6.12: handler code may not allocate in the result region (H0408)."

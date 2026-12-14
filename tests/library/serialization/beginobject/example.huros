@@ -1,0 +1,14 @@
+import serialization
+import memory
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginobject()
+    writer.writekey("list")
+    writer.beginarray()
+    writer.writeboolean(true)
+    writer.endarray()
+    writer.endobject()
+    print(output)

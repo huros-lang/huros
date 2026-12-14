@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Two editors at once"
+origin = "documentation/specification/source/chapters/05-safety.md:560"
+section = "5.12.4"
+source = "counter.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,5 @@
+function string x(string name) comment expected to return a string
+    return "Hello {name}"
+
+function main() comment infered
+    print(x("huros"))

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Fresh values could be stored in captured variables."
+origin = "documentation/specification/review-log.md, cycle 1, finding 3"
+source = "capture.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.7: a region value may not reach a place that has a captured variable among its roots (H0408); rule R10."

@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "Passing an exclusive value to generic code"
+origin = "documentation/specification/source/chapters/05-safety.md:964"
+section = "5.12.11"
+source = "twice.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

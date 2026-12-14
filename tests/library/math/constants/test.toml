@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "math.constants"
+origin = "documentation/specification/source/data, module math, entry constants #1"
+section = "the math module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

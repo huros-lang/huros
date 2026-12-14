@@ -1,0 +1,5 @@
+import network
+
+function main()
+    constant socket = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+    print("{socket.socketaddressof().port > 0}")

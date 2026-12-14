@@ -1,0 +1,371 @@
+name: strings
+layer: freestanding
+availability: every target
+depends: [memory, unicode, hashing]
+summary: Owned text, searching, splitting, trimming, number parsing and conversion between bytes and text.
+description: |
+  `string` is a prelude type: an immutable view of UTF-8 text ([Section 4.4](#text-types){.xref}). This module adds `text`, an owned and growable string with an allocator, and operations on `string` values. Functions that build new text return a fresh `string` in the caller's result region; they never allocate on the heap. Functions that return part of their argument declare `from` and allocate nothing. Byte offsets are used throughout; an offset that is not on a character boundary traps with `T0011`.
+types:
+  text:
+    declaration: export structure text of (A = memory.heapallocator) where A is memory.allocator
+    semantics: Owned, growable UTF-8 text. A `text` place is coerced to `string` where a string is expected, and `text` is `equatable`, `ordered`, `hashing.hashable` and `printable` through functions of this module that take `text` and give the same results as those of `string` for the text it holds.
+  parseerror:
+    declaration: |
+      export enumeration parseerror
+          empty
+          invalidcharacter(unsignedinteger position)
+          outofrange
+    semantics: Why a number could not be parsed.
+  utf8error:
+    declaration: |
+      export structure utf8error
+          export unsignedinteger position
+    semantics: The byte offset of the first byte that is not part of valid UTF-8.
+  splitter:
+    declaration: export structure splitter
+    semantics: An iterable over the parts of a string between separators, through `begin` and `next`; its items are `string` views of the original text.
+functions:
+  - name: create
+    signature: export function text of A create(take A allocator) from allocator where A is memory.allocator
+    semantics: Creates empty text. Called through a type call such as `text(memory.heap)`.
+    errors: none
+    complexity: constant
+    allocation: none until text is added
+    safety: The text holds the allocator; when the allocator is a loan, the text cannot outlive it.
+    imports: [memory]
+    example: |
+      constant message = strings.text(memory.heap)
+      print("[{message}]")
+    output: |
+      []
+  - name: append
+    signature: export function append(edit text of A value, string addition) fails A.failure where A is memory.allocator
+    semantics: Appends a string.
+    errors: "`A.failure` when growth fails."
+    complexity: amortized linear in the length of `addition`
+    allocation: doubles the buffer through `A` when needed
+    safety: Requires an edit loan of the text, so no view of it may be live.
+    imports: [memory]
+    example: |
+      variable message = strings.text(memory.heap)
+      message.append("Hello, ")
+      message.append("Huros")
+      print(message)
+    output: |
+      Hello, Huros
+  - name: appendcharacter
+    signature: export function appendcharacter(edit text of A value, character addition) fails A.failure where A is memory.allocator
+    semantics: Appends one character, encoded in UTF-8.
+    errors: "`A.failure` when growth fails."
+    complexity: amortized constant
+    allocation: as `append`
+    safety: as `append`
+    imports: [memory]
+    example: |
+      variable word = strings.text(memory.heap)
+      word.appendcharacter("o")
+      word.appendcharacter("k")
+      print(word)
+    output: |
+      ok
+  - name: contents
+    signature: export function string contents(read text of A value) from value where A is memory.allocator
+    semantics: The text as a `string` view; the same as the implicit coercion.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: Holds a read loan of the text.
+    imports: [memory]
+    example: |
+      variable word = strings.text(memory.heap)
+      word.append("abc")
+      constant snapshot = word.contents()
+      print("{snapshot.length}")
+    output: |
+      3
+  - name: clear
+    signature: export function clear(edit text of A value) where A is memory.allocator
+    semantics: Sets the length to zero and keeps the capacity.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: as `append`
+    imports: [memory]
+    example: |
+      variable word = strings.text(memory.heap)
+      word.append("abc")
+      word.clear()
+      print("{word.contents().length}")
+    output: |
+      0
+  - name: length
+    signature: export function unsignedinteger length(read text of A value) where A is memory.allocator
+    semantics: The length of the text in bytes, called as a property, `message.length`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      variable message = strings.text(memory.heap)
+      message.append("four")
+      print("{message.length}")
+    output: |
+      4
+  - name: equals
+    signature: export function boolean equals(read text of A first, read text of A second) where A is memory.allocator
+    semantics: "The conformances of `text`, which give the same results as those of `string` for the text a value holds, so `text` is `equatable`, `ordered`, `printable` and `hashing.hashable`."
+    related:
+      - name: compare
+        signature: export function order compare(read text of A first, read text of A second) where A is memory.allocator
+      - name: format
+        signature: export function format(read text of A value, edit formatter output) where A is memory.allocator
+      - name: feed
+        signature: export function feed(read text of A value, edit hashing.hasher state) where A is memory.allocator
+    errors: none
+    complexity: linear in the length of the shorter text for `equals` and `compare`, and of the text for `format` and `feed`
+    allocation: none
+    safety: none
+    imports: [memory, hashing]
+    example: |
+      variable first = strings.text(memory.heap)
+      first.append("apple")
+      variable second = strings.text(memory.heap)
+      second.append("banana")
+      print("{first.equals(second)} {first.compare(second) is less} {first}")
+      variable state = hashing.hasher(hashing.fixedkey)
+      first.feed(edit state)
+      print("{state.finish() == hashing.hashvalue("apple", hashing.fixedkey)}")
+    output: |
+      false true apple
+      true
+  - name: clone
+    signature: export function text of A clone(string source, take A allocator) from allocator fails A.failure where A is memory.allocator
+    semantics: New text with the same contents as `source`, stored through `allocator`. A `text` place is coerced to `string`, so `message.clone(memory.heap)` copies a text.
+    errors: "`A.failure` when the allocation fails."
+    complexity: linear in the length of `source`
+    allocation: one buffer of the length of `source` through `allocator`
+    safety: The copy holds the allocator, but no loan of `source`.
+    imports: [memory]
+    example: |
+      variable original = strings.text(memory.heap)
+      original.append("copy me")
+      constant copy = original.clone(memory.heap)
+      original.clear()
+      print(copy)
+    output: |
+      copy me
+  - name: startswith
+    signature: export function boolean startswith(string value, string prefix)
+    semantics: Whether `value` begins with the bytes of `prefix`.
+    errors: none
+    complexity: linear in the prefix length
+    allocation: none
+    safety: none
+    example: |
+      print("{strings.startswith("huros.toml", "huros")}")
+    output: |
+      true
+  - name: endswith
+    signature: export function boolean endswith(string value, string suffix)
+    semantics: Whether `value` ends with the bytes of `suffix`.
+    errors: none
+    complexity: linear in the suffix length
+    allocation: none
+    safety: none
+    example: |
+      print("{strings.endswith("main.huros", ".huros")}")
+    output: |
+      true
+  - name: contains
+    signature: export function boolean contains(string value, string part)
+    semantics: Whether `part` occurs in `value`.
+    errors: none
+    complexity: linear in the combined lengths, using a two-way string search
+    allocation: none
+    safety: none
+    example: |
+      print("{strings.contains("compiled output", "put")}")
+    output: |
+      true
+  - name: find
+    signature: export function optional of unsignedinteger find(string value, string part)
+    semantics: The byte offset of the first occurrence of `part`, or `none`.
+    errors: none
+    complexity: linear in the combined lengths
+    allocation: none
+    safety: none
+    example: |
+      print("{strings.find("key=value", "=") else 0}")
+    output: |
+      3
+  - name: trim
+    signature: export function string trim(string value) from value
+    semantics: The text without leading and trailing white space, as defined by the Unicode White_Space property.
+    errors: none
+    complexity: linear in the trimmed length
+    allocation: none
+    safety: The result is a view of `value`.
+    example: |
+      print("[{strings.trim("  spaced  ")}]")
+    output: |
+      [spaced]
+  - name: splitonce
+    signature: export function optional of tuple of (string, string) splitonce(string value, string separator) from value
+    semantics: The parts before and after the first occurrence of `separator`, or `none` when it does not occur.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: Both parts are views of `value`.
+    example: |
+      constant parts = must strings.splitonce("port=8080", "=")
+      print("{parts.0} {parts.1}")
+    output: |
+      port 8080
+  - name: split
+    signature: export function splitter split(string value, string separator) from value, separator
+    semantics: An iterable over the parts between occurrences of `separator`, including empty parts. An empty separator traps with `T0007`.
+    errors: An empty separator traps with `T0007`.
+    complexity: linear over the whole iteration
+    allocation: none
+    safety: The parts are views of `value`.
+    example: |
+      for part in strings.split("a,b,,c", ",")
+          print("[{part}]")
+    output: |
+      [a]
+      [b]
+      []
+      [c]
+  - name: parseinteger
+    signature: export function integer parseinteger(string value) fails parseerror
+    semantics: Parses an optional sign followed by decimal digits, or `0x`, `0o` or `0b` and digits in that base. Underscores between digits are accepted.
+    errors: "`empty`, `invalidcharacter` with the offset, or `outofrange`."
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print("{must strings.parseinteger("-42")}")
+    output: |
+      -42
+  - name: parsefloat
+    signature: export function float64 parsefloat(string value) fails parseerror
+    semantics: Parses decimal or hexadecimal floating-point text, correctly rounded to the nearest `float64`. `inf`, `infinity` and `nan` are accepted in any letter case.
+    errors: "`empty` or `invalidcharacter`."
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print("{must strings.parsefloat("2.5e3")}")
+    output: |
+      2500.0
+  - name: asciiuppercase
+    signature: export function string asciiuppercase(string value)
+    semantics: A copy with the ASCII letters a to z replaced by A to Z; other characters unchanged. Full case mapping is `unicode.uppercase`.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print(strings.asciiuppercase("huros 0.1"))
+    output: |
+      HUROS 0.1
+  - name: asciilowercase
+    signature: export function string asciilowercase(string value)
+    semantics: A copy with the ASCII letters A to Z replaced by a to z.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print(strings.asciilowercase("HUROS"))
+    output: |
+      huros
+  - name: replaceall
+    signature: export function string replaceall(string value, string pattern, string replacement)
+    semantics: A copy with every non-overlapping occurrence of `pattern`, from left to right, replaced. An empty pattern traps with `T0007`.
+    errors: An empty pattern traps with `T0007`.
+    complexity: linear in the input and output lengths
+    allocation: the result region
+    safety: none
+    example: |
+      print(strings.replaceall("a-b-c", "-", "+"))
+    output: |
+      a+b+c
+  - name: join
+    signature: export function string join(view of string parts, string separator)
+    semantics: The parts concatenated with `separator` between them.
+    errors: none
+    complexity: linear in the output length
+    allocation: the result region
+    safety: none
+    example: |
+      print(strings.join(["x", "y", "z"], ", "))
+    output: |
+      x, y, z
+  - name: repeated
+    signature: export function string repeated(string value, unsignedinteger count)
+    semantics: "`value` repeated `count` times."
+    errors: A result size that overflows traps with `T0002`.
+    complexity: linear in the output length
+    allocation: the result region
+    safety: none
+    example: |
+      print(strings.repeated("ab", 3))
+    output: |
+      ababab
+  - name: fromutf8
+    signature: export function string fromutf8(view of unsignedinteger8 bytes) from bytes fails utf8error
+    semantics: The bytes as a `string` after checking that they are valid UTF-8.
+    errors: "`utf8error` with the offset of the first invalid byte."
+    complexity: linear
+    allocation: none
+    safety: The result is a view of `bytes`.
+    example: |
+      constant array of (unsignedinteger8, 2) bytes = [104, 105]
+      print(must strings.fromutf8(bytes))
+    output: |
+      hi
+  - name: zeroterminated
+    signature: export function view of unsignedinteger8 zeroterminated(string value)
+    semantics: A copy of the bytes followed by a zero byte, for foreign functions that expect zero-terminated text. A zero byte inside `value` traps with `T0007`, because foreign code would see a shorter text.
+    errors: An interior zero byte traps with `T0007`.
+    complexity: linear
+    allocation: the result region
+    safety: none; use `bytes.start` in an unchecked block to pass the address
+    example: |
+      constant bytes = strings.zeroterminated("ok")
+      print("{bytes.length}")
+    output: |
+      3
+  - name: fromzeroterminated
+    signature: export unchecked function string fromzeroterminated(pointer of unsignedinteger8 address) fails utf8error
+    semantics: Copies zero-terminated text from foreign memory into the result region and checks its encoding.
+    errors: "`utf8error` when the bytes are not valid UTF-8."
+    complexity: linear
+    allocation: the result region
+    safety: "`address` must point to readable bytes that end with a zero byte."
+    example: |
+      constant bytes = strings.zeroterminated("abc")
+      unchecked "bytes is zero-terminated and stays alive for this call"
+          print(must strings.fromzeroterminated(bytes.start))
+    output: |
+      abc
+  - name: begin
+    signature: export function unsignedinteger begin(read splitter parts)
+    semantics: "The iteration functions of `splitter`, which make it `iterable` with items `string`: `begin` gives the position of the first part, and `next` returns the part at the position and advances it, or `none` after the last part."
+    related:
+      - name: next
+        signature: export function optional of string next(read splitter parts, edit unsignedinteger position) from parts
+    errors: none
+    complexity: linear in the length of the part returned
+    allocation: none
+    safety: The parts are views of the text that was split.
+    example: |
+      constant parts = strings.split("x=1", "=")
+      variable position = parts.begin()
+      while constant part = parts.next(edit position)
+          print("[{part}]")
+    output: |
+      [x]
+      [1]

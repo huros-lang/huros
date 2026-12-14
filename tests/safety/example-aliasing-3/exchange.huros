@@ -1,0 +1,7 @@
+function swapat(edit array of (integer, 3) values, unsignedinteger i, unsignedinteger j)
+    values.swapelements(i, j)
+
+function main()
+    variable numbers = [1, 2, 3]
+    swapat(edit numbers, 0, 2)
+    print("{numbers[0]} {numbers[2]}")

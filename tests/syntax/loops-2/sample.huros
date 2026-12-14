@@ -1,0 +1,8 @@
+function boolean containszero(view of array of (integer, 3) rows)
+    variable found = false
+    for row in rows as scan
+        for cell in row
+            if cell == 0
+                found = true
+                break scan
+    return found

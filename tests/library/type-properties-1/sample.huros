@@ -1,0 +1,13 @@
+structure Pair
+    unsignedinteger8 tag
+    unsignedinteger32 value
+
+function main()
+    print("{Pair.size} {Pair.alignment} {Pair.offset(value)}")
+    print("{integer16.bits} {integer8.minimum} {unsignedinteger16.maximum}")
+    print("{Pair.name} {integer32.name}")
+    constant clamped = unsignedinteger8.saturate(300)
+    constant rounded = integer.nearest(2.5)
+    constant low = unsignedinteger8.truncate(260)
+    print("{clamped} {rounded} {low}")
+    print("{unsignedinteger8.convert(300) is none}")

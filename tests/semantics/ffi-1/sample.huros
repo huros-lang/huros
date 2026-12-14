@@ -1,0 +1,33 @@
+pragma layout system
+structure tableheader
+    unsignedinteger64 signature
+    unsignedinteger32 revision
+    unsignedinteger32 headersize
+    unsignedinteger32 checksum
+    unsignedinteger32 reserved
+
+pragma layout system
+structure textoutput
+    foreignfunction of (function unsignedinteger (pointer of textoutput, boolean)) reset
+    foreignfunction of (function unsignedinteger (pointer of textoutput,
+            pointer of unsignedinteger16)) outputstring
+
+pragma layout system
+structure systemtable
+    tableheader header
+    unsignedinteger firmwarevendor
+    unsignedinteger32 firmwarerevision
+    unsignedinteger consoleinhandle
+    unsignedinteger consolein
+    unsignedinteger consoleouthandle
+    optional of pointer of textoutput consoleout
+
+documentation
+    Writes text to the firmware console and returns its status; none without a console.
+    safety table is the system table the firmware passed in, and text ends with a zero
+unchecked function optional of unsignedinteger writeconsole(pointer of systemtable table,
+        view of unsignedinteger16 text)
+    unchecked "the safety field guarantees the table, its console and the final zero"
+        constant output = table.load().consoleout else return none
+        constant write = output.load().outputstring
+        return write(output, text.start)

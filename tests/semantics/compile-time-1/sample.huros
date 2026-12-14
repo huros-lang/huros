@@ -1,0 +1,10 @@
+pragma linkname "getpid"
+pragma when target.os != windows
+foreign function integer32 systemprocessid()
+
+function integer32 currentprocess()
+    if target.os == windows
+        return 0
+    else
+        unchecked "getpid has no preconditions"
+            return systemprocessid()

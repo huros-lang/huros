@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 7
+title = "Loops"
+origin = "documentation/specification/source/chapters/03-syntax.md:233"
+section = "3.3.3"
+source = "sample.huros"
+requires = []

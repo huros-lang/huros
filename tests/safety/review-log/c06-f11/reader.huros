@@ -1,0 +1,11 @@
+import memory
+
+function function integer () makereader()
+    constant box = memory.box of integer (memory.heap, 5)
+    function integer readvalue() take box
+        return box.contents()
+    return readvalue
+
+function main()
+    constant reader = makereader()
+    print("{reader()}")

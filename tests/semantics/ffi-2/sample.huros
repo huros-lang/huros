@@ -1,0 +1,10 @@
+pragma linkname "write"
+pragma callingconvention system
+foreign function integer systemwrite(integer32 descriptor, pointer of unsignedinteger8 data,
+        unsignedinteger count)
+
+function integer writestandardoutput(view of unsignedinteger8 bytes)
+    if bytes.length == 0
+        return 0
+    unchecked "bytes is a valid view, so start and length describe readable memory"
+        return systemwrite(1, bytes.start, bytes.length)

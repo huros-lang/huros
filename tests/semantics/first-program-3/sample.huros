@@ -1,0 +1,9 @@
+function integer sum(view of integer values)
+    variable total = 0
+    for value in values
+        total += value
+    return total
+
+function main()
+    constant numbers = [3, 5, 8]
+    print("total {sum(numbers)}")

@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable seen = collections.set of string (memory.heap)
+    ignore(seen.insert("x"))
+    print("{seen.contains("x")}")

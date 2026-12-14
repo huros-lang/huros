@@ -1,0 +1,5 @@
+import encoding
+
+function main()
+    constant bytes = must encoding.hexdecode("00ff")
+    print("{bytes[1]}")

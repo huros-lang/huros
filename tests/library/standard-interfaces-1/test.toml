@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Standard interfaces"
+origin = "documentation/specification/source/chapters/09-library.md:191"
+section = "9.4"
+source = "sample.huros"
+requires = []

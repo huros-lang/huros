@@ -1,0 +1,8 @@
+import collections
+
+function main()
+    variable samples = collections.fixedlist of (integer16, 2) ()
+    must samples.append(1)
+    must samples.append(2)
+    constant third = samples.append(3)
+    print("{third is failure}")

@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer increases(view of integer values)
+    variable count = 0
+    for index in 0 until values.length
+        if values[index + 1] > values[index]
+            count += 1
+    return count

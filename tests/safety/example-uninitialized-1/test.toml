@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Reading before assignment"
+origin = "documentation/specification/source/chapters/05-safety.md:1427"
+section = "5.12.21"
+source = "total.huros"
+code = "H0501"
+requires = []

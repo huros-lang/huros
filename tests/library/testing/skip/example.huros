@@ -1,0 +1,6 @@
+import testing
+
+function main()
+    if target.os == windows
+        testing.skip("this test needs a POSIX system")
+    print("ran")

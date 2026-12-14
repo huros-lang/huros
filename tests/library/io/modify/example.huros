@@ -1,0 +1,10 @@
+import io
+import network
+
+function main()
+    variable events = must io.poller()
+    variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    must events.watch(listener.handle(), 1, io.interest.readable)
+    must events.modify(listener.handle(), 2, io.interest.both)
+    must events.unwatch(listener.handle())
+    print("watched")

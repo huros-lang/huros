@@ -1,0 +1,6 @@
+import strings
+import testing
+
+pragma test
+function parsesnumbers()
+    testing.expectequal(must strings.parseinteger("42"), 42)

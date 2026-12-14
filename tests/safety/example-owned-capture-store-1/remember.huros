@@ -1,0 +1,15 @@
+import memory
+from strings import text
+
+function calltwice(take F action) where F is edit function (string)
+    action("one")
+    action("two")
+
+function main()
+    variable previous = ""
+    function remember(string word) take previous
+        variable owned = text(memory.heap)
+        owned.append(word)
+        print(previous)
+        previous = owned
+    calltwice(move remember)

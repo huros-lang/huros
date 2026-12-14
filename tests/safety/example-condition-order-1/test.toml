@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "A fact that a later operand removes"
+origin = "documentation/specification/source/chapters/05-safety.md:1550"
+section = "5.12.24"
+source = "peek.huros"
+code = "H0701"
+requires = []

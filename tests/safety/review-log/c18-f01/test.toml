@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "A guarded case counted toward exhaustiveness."
+origin = "documentation/specification/review-log.md, cycle 18, finding 1"
+source = "pick.huros"
+command = "check"
+code = "H0305"
+requires = []
+rule = "Section 6.4: a guarded case covers no value, so case true if amount > 0 and case false do not cover a boolean (H0305)."

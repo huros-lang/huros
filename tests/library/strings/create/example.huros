@@ -1,0 +1,6 @@
+import strings
+import memory
+
+function main()
+    constant message = strings.text(memory.heap)
+    print("[{message}]")

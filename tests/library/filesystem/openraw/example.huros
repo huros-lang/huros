@@ -1,0 +1,8 @@
+import filesystem
+
+function main()
+    must filesystem.writeentire("raw.txt", "r".bytes)
+    variable handle = must filesystem.openraw("raw.txt".bytes, filesystem.openmode.readonly)
+    ignore(move handle)
+    must filesystem.remove("raw.txt")
+    print("opened")

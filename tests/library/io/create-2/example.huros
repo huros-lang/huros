@@ -1,0 +1,5 @@
+import io
+
+function main()
+    constant events = must io.poller()
+    ignore(move events)

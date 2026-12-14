@@ -1,0 +1,313 @@
+name: sync
+layer: hosted
+availability: hosted targets with threads
+depends: [memory, time]
+summary: Mutexes, read-write locks, condition variables, one-time initialization, barriers, semaphores and channels.
+description: |
+  Every type here requires unanchored contents, so a value stored through a read loan never refers to storage that ends, and is shareable when its contents are sendable, so it can be used through read loans from several threads. Locks return guards: a guard holds a read loan of its lock, gives edit access to the protected value, and releases the lock when it is destroyed, so a lock is never left held by a forgotten release call and the protected value cannot be reached without the lock.
+types:
+  mutex:
+    declaration: export structure mutex of T where T is unanchored
+    semantics: Mutual exclusion around a value of T. Blocking uses the system's wait primitive, such as `futex` on Linux.
+  guard:
+    declaration: export structure guard of T where T is unanchored
+    semantics: Proof that a mutex is held; destroying it releases the mutex.
+  readwritelock:
+    declaration: export structure readwritelock of T where T is unanchored
+    semantics: Many readers or one writer around a value of T. It is shareable when T is sendable and shareable, because readers on several threads read the value at the same time.
+  readguard:
+    declaration: export structure readguard of T where T is unanchored
+    semantics: Proof that a read-write lock is held for reading; destroying it releases that hold.
+  writeguard:
+    declaration: export structure writeguard of T where T is unanchored
+    semantics: Proof that a read-write lock is held for writing; destroying it releases the lock.
+  semaphore:
+    declaration: export structure semaphore
+    semantics: A counter of available permits; acquiring waits while the count is zero.
+  condition:
+    declaration: export structure condition
+    semantics: A condition variable used with the guards of one mutex. The first `wait` records the mutex of its guard, and a later `wait` with a guard of another mutex traps with `T0007` and the message `condition used with two mutexes`, so the behaviour is defined on every system.
+  once:
+    declaration: export structure once of T where T is shareable and unanchored
+    semantics: A value computed by the first caller and then shared.
+  barrier:
+    declaration: export structure barrier
+    semantics: A meeting point for a fixed number of threads.
+  sender:
+    declaration: export structure sender of (T, A = memory.heapallocator) where T is sendable and unanchored, A is memory.allocator
+    semantics: The sending end of a bounded channel; it can be shared by several threads when T and A are sendable, since the endpoint destroyed last releases the buffer through A. Values sent must be `unanchored`, because the receiving end may outlive the sender's locals.
+  receiver:
+    declaration: export structure receiver of (T, A = memory.heapallocator) where T is sendable and unanchored, A is memory.allocator
+    semantics: The receiving end of a bounded channel, sendable and shareable when T and A are sendable.
+  closed:
+    declaration: export structure closed
+    semantics: The other end of a channel has been destroyed or closed.
+functions:
+  - name: create
+    signature: export function mutex of T create(take T value) from value where T is sendable and unanchored
+    semantics: A mutex protecting `value`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant counter = sync.mutex of integer (0)
+      print("{counter.lock().access()}")
+    output: |
+      0
+  - name: create
+    signature: export function condition create()
+    semantics: A condition variable with no waiting threads.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant signal = sync.condition()
+      signal.notifyall()
+      print("notified")
+    output: |
+      notified
+  - name: create
+    signature: export function once of T create() where T is shareable and unanchored
+    semantics: A value that has not been computed yet.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant setting = sync.once of integer ()
+      function compute()
+          return 9
+      print("{setting.getorinitialize(compute)}")
+    output: |
+      9
+  - name: create
+    signature: export function barrier create(unsignedinteger count)
+    semantics: A barrier for `count` threads; a count of zero traps with `T0007`.
+    errors: "`T0007` for a count of zero."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant gate = sync.barrier(1)
+      gate.arrive()
+      print("passed")
+    output: |
+      passed
+  - name: lock
+    signature: export function guard of T lock(read mutex of T protected) from protected where T is sendable and unanchored
+    semantics: Waits for the mutex and returns a guard. Locking a mutex already held by the same thread waits forever, which is a deadlock and not a memory error.
+    errors: none
+    complexity: constant when uncontended
+    allocation: none
+    safety: The guard holds a read loan of the mutex.
+    example: |
+      constant counter = sync.mutex of integer (0)
+      variable held = counter.lock()
+      held.access() += 1
+      print("{held.access()}")
+    output: |
+      1
+  - name: access
+    signature: export function edit T access(edit guard of T held) from held where T is sendable and unanchored
+    semantics: An edit loan of the protected value.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The loan cannot outlive the guard, so the value is never reached without the lock.
+    example: |
+      constant names = sync.mutex of integer (5)
+      variable held = names.lock()
+      constant value = held.access()
+      value *= 2
+      print("{value}")
+    output: |
+      10
+  - name: trylock
+    signature: export function optional of guard of T trylock(read mutex of T protected) from protected where T is sendable and unanchored
+    semantics: A guard if the mutex is free, otherwise `none` without waiting.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: as `lock`
+    example: |
+      constant counter = sync.mutex of integer (0)
+      print("{counter.trylock() is none}")
+    output: |
+      false
+  - name: wait
+    signature: export function guard of T wait(read condition signal, take guard of T held) from held where T is sendable and unanchored
+    semantics: Atomically releases the guard's mutex and waits until notified, then locks again and returns a new guard. Wake-ups without notification are possible, so callers wait in a loop. `notifyone` and `notifyall` wake waiting threads.
+    related:
+      - name: notifyone
+        signature: export function notifyone(read condition signal)
+      - name: notifyall
+        signature: export function notifyall(read condition signal)
+    errors: none
+    complexity: the waiting time
+    allocation: none
+    safety: The new guard has the anchors of `held`, so it cannot outlive the mutex.
+    example: |
+      constant ready = sync.mutex of boolean (true)
+      constant signal = sync.condition()
+      variable held = ready.lock()
+      while not held.access()
+          held = signal.wait(move held)
+      signal.notifyone()
+      signal.notifyall()
+      print("ready")
+    output: |
+      ready
+  - name: getorinitialize
+    signature: export function read T getorinitialize(read once of T cell, take F initializer) from cell where T is shareable and unanchored, F is take function T ()
+    semantics: The value, computing it with `initializer` on the first call; concurrent first callers wait for the one that computes it.
+    errors: none
+    complexity: constant after the first call
+    allocation: none
+    safety: none
+    example: |
+      constant setting = sync.once of integer ()
+      function compute()
+          return 3
+      print("{setting.getorinitialize(compute) + setting.getorinitialize(compute)}")
+    output: |
+      6
+  - name: arrive
+    signature: export function arrive(read barrier gate)
+    semantics: Waits until the configured number of threads have arrived.
+    errors: none
+    complexity: the waiting time
+    allocation: none
+    safety: none
+    example: |
+      constant gate = sync.barrier(1)
+      gate.arrive()
+      print("through")
+    output: |
+      through
+  - name: create
+    signature: export function readwritelock of T create(take T value) from value where T is sendable and unanchored
+    semantics: A read-write lock protecting `value`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant table = sync.readwritelock of integer (3)
+      print("{table.readlock().reading()}")
+    output: |
+      3
+  - name: readlock
+    signature: export function readguard of T readlock(read readwritelock of T protected) from protected where T is sendable and unanchored
+    semantics: Waits until no writer holds the lock and returns a guard for reading. Several read guards can exist at once, on any threads. `writelock` waits until no reader or writer holds the lock and returns a guard for writing; taking any guard of a lock for which the same thread holds a write guard waits forever.
+    related:
+      - name: writelock
+        signature: export function writeguard of T writelock(read readwritelock of T protected) from protected where T is sendable and unanchored
+    errors: none
+    complexity: constant when uncontended
+    allocation: none
+    safety: Each guard holds a read loan of the lock.
+    example: |
+      constant table = sync.readwritelock of integer (7)
+      table.writelock().writing() += 1
+      constant first = table.readlock()
+      constant second = table.readlock()
+      print("{first.reading() + second.reading()}")
+    output: |
+      16
+  - name: reading
+    signature: export function read T reading(read readguard of T held) from held where T is sendable and unanchored
+    semantics: A read loan of the protected value. `writing` gives an edit loan through an edit loan of a write guard.
+    related:
+      - name: writing
+        signature: export function edit T writing(edit writeguard of T held) from held where T is sendable and unanchored
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The loan cannot outlive the guard, so the value is never reached without the lock.
+    example: |
+      constant table = sync.readwritelock of integer (1)
+      table.writelock().writing() += 1
+      print("{table.readlock().reading()}")
+    output: |
+      2
+  - name: create
+    signature: export function semaphore create(unsignedinteger permits)
+    semantics: A semaphore with `permits` available permits.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant slots = sync.semaphore(2)
+      slots.acquire()
+      print("{slots.tryacquire()}")
+    output: |
+      true
+  - name: acquire
+    signature: export function acquire(read semaphore gate)
+    semantics: Waits until a permit is available and takes it. `tryacquire` takes a permit only if one is available and reports whether it did; `release` returns a permit and wakes one waiting thread.
+    related:
+      - name: tryacquire
+        signature: export function boolean tryacquire(read semaphore gate)
+      - name: release
+        signature: export function release(read semaphore gate)
+    errors: A `release` that would make the count exceed the maximum of `unsignedinteger` traps with `T0002`.
+    complexity: constant plus waiting
+    allocation: none
+    safety: none
+    example: |
+      constant slots = sync.semaphore(1)
+      slots.acquire()
+      slots.release()
+      print("{slots.tryacquire()}")
+    output: |
+      true
+  - name: openchannel
+    signature: export function tuple of (sender of (T, A), receiver of (T, A)) openchannel(unsignedinteger capacity, take A allocator) from allocator fails A.failure where T is sendable and unanchored, A is memory.allocator
+    semantics: A channel that holds up to `capacity` values, with its two ends.
+    errors: "`A.failure` when the buffer cannot be allocated; a capacity of zero traps with `T0007`."
+    complexity: constant
+    allocation: one buffer of `capacity` values
+    safety: none
+    imports: [memory]
+    example: |
+      constant ends = sync.openchannel of integer (4, memory.heap)
+      must ends.0.send(7)
+      print("{must ends.1.receive()}")
+    output: |
+      7
+  - name: send
+    signature: export function send(read sender of (T, A) endpoint, take T value) fails closed where T is sendable and unanchored, A is memory.allocator
+    semantics: Waits for room and sends `value`.
+    errors: "`closed` when the receiver is gone."
+    complexity: constant plus waiting
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant ends = sync.openchannel of integer (1, memory.heap)
+      must ends.0.send(42)
+      print("{must ends.1.receive()}")
+    output: |
+      42
+  - name: receive
+    signature: export function T receive(read receiver of (T, A) endpoint) fails closed where T is sendable and unanchored, A is memory.allocator
+    semantics: Waits for a value; `tryreceive` returns `none` instead of waiting.
+    related:
+      - name: tryreceive
+        signature: export function optional of T tryreceive(read receiver of (T, A) endpoint) fails closed where T is sendable and unanchored, A is memory.allocator
+    errors: "`closed` when every sender is gone and no value is left."
+    complexity: constant plus waiting
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant ends = sync.openchannel of integer (2, memory.heap)
+      must ends.0.send(5)
+      print("{must ends.1.receive()}")
+      print("{(must ends.1.tryreceive()) is none}")
+    output: |
+      5
+      true

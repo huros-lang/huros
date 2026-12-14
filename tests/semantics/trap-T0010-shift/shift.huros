@@ -1,0 +1,5 @@
+function unsignedinteger64 shift(unsignedinteger64 value, unsignedinteger amount)
+    return value << amount
+
+function main()
+    print("{shift(1, 64)}")

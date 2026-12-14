@@ -1,0 +1,10 @@
+error H0416 in tasks.huros at line 8, column 21
+  reader reads local, which ends when work returns, but tasks keeps reader longer
+
+   5 |         variable local = 5
+     |                  ^^^^^ declared in work
+   8 |         tasks.start(move reader)
+     |                     ^^^^^^^^^^^ stored into tasks, which outlives work's locals
+
+  why: threads.group is anchored, so a group gains the anchors of every task started in it
+  help: declare local before threads.scope, outside work

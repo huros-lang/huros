@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Moving out of a module-level constant duplicated ownership."
+origin = "documentation/specification/review-log.md, cycle 3, finding 4"
+source = "token.huros"
+command = "check"
+code = "H0419"
+requires = []
+rule = "Section 3.2.6: a module-level constant is never moved out of (H0419)."

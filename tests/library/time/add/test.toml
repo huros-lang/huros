@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "time.add"
+origin = "documentation/specification/source/data, module time, entry add #1"
+section = "the time module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

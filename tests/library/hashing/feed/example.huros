@@ -1,0 +1,12 @@
+import hashing
+
+function main()
+    variable first = hashing.hasher(hashing.fixedkey)
+    hashing.feed(42, edit first)
+    hashing.feed(true, edit first)
+    hashing.feed("tag", edit first)
+    variable second = hashing.hasher(hashing.fixedkey)
+    hashing.feed(42, edit second)
+    hashing.feed(true, edit second)
+    hashing.feed("tag", edit second)
+    print("{first.finish() == second.finish()}")

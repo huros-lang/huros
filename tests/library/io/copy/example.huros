@@ -1,0 +1,6 @@
+import io
+
+function main()
+    variable input = io.standardinput()
+    variable output = io.standardoutput()
+    ignore(must io.copy(edit input, edit output))

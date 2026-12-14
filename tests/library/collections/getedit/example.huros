@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable counters = collections.pool of integer (memory.heap)
+    constant first = counters.add(0)
+    if constant value = counters.getedit(first)
+        value += 5
+    print("{must counters.get(first)}")

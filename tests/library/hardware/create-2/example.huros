@@ -1,0 +1,17 @@
+import hardware
+import atomics
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function systemtick()
+    ignore(ticks.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]

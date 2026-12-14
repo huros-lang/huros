@@ -1,0 +1,6 @@
+function setfirst(editview of integer items)
+    items[0] = 1
+
+function main()
+    variable numbers = [1, 2, 3]
+    setfirst(numbers)

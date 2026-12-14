@@ -1,0 +1,5 @@
+function integer first(optional of integer value)
+    return must value
+
+function main()
+    print("{first(none)}")

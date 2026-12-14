@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "encoding.base64decode"
+origin = "documentation/specification/source/data, module encoding, entry base64decode #1"
+section = "the encoding module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

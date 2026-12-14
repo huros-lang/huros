@@ -1,0 +1,8 @@
+import threads
+
+function main()
+    constant count = 3
+    function describe() take count
+        return "count {count}"
+    constant handle = threads.spawn(move describe)
+    print(threads.wait(move handle))

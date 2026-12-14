@@ -1,0 +1,9 @@
+function string sizename(integer bytes)
+    constant string name
+    if bytes < 1024
+        name = "small"
+    elseif bytes < 1048576
+        name = "medium"
+    else
+        name = "large"
+    return name

@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Integer literals"
+origin = "documentation/specification/source/chapters/02-lexical.md:166"
+section = "2.9.1"
+source = "sample.huros"
+requires = []

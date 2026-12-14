@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function main()
+    variable letters = collections.list of string (memory.heap)
+    letters.append("b")
+    letters.insert(0, "a")
+    print(letters[0])

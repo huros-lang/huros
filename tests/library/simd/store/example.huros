@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    variable out = array of (float32, 4) (0.0)
+    simd.store(simd.splat of (float32, 4) (2.0), edit out, 0)
+    print("{out[3]}")

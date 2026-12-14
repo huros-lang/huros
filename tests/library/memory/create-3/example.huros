@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant first = memory.shared of integer (memory.heap, 7)
+    constant second = first.share()
+    print("{second.ownercount()}")

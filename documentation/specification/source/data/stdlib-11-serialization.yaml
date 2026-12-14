@@ -1,0 +1,172 @@
+name: serialization
+layer: freestanding
+availability: every target
+depends: [strings, memory]
+summary: A streaming reader and a writer for JSON text as defined by RFC 8259.
+description: |
+  The reader produces one event at a time and allocates nothing: keys and strings are views of the input between the quotation marks, with escape sequences still in place, so events remain valid for as long as the input. `unescape` decodes such text into the caller's result region when the program needs it. The writer appends to a `strings.text`. Nesting deeper than 512 levels is reported as an error, so hostile input cannot exhaust the stack.
+types:
+  jsonreader:
+    declaration: |
+      export structure jsonreader
+          export string input
+          unsignedinteger position
+    semantics: A reader positioned in a JSON input text. The exported field `input` is the text being read; the events it returns are views of that text, which is why `next` names it in its `from` clause.
+  jsonevent:
+    declaration: |
+      export enumeration jsonevent
+          beginobject
+          endobject
+          beginarray
+          endarray
+          key(string name)
+          text(string value)
+          number(float64 value)
+          wholenumber(integer64 value)
+          truthvalue(boolean value)
+          empty
+    semantics: One element of the input; `key` and `text` hold the raw text between the quotation marks, `truthvalue` is `true` or `false`, and `empty` is the JSON `null` literal. Numbers without a fraction or exponent that fit in `integer64` are reported as `wholenumber`.
+  jsonerror:
+    declaration: |
+      export enumeration jsonerror
+          unexpectedcharacter(unsignedinteger position)
+          unexpectedend
+          invalidescape(unsignedinteger position)
+          nestingtoodeep(unsignedinteger position)
+    semantics: Why the input is not valid JSON.
+  jsonwriter:
+    declaration: export structure jsonwriter of (A = memory.heapallocator) where A is memory.allocator
+    semantics: A writer that appends JSON text to a `strings.text`; it holds an edit loan of the text. Misuse, such as ending an object that was not begun, traps with `T0007` because it is a defect in the program, not in its input.
+functions:
+  - name: create
+    signature: export function jsonreader create(string input) from input
+    semantics: A reader at the start of `input`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The reader holds a view of the input.
+    example: |
+      variable reader = serialization.jsonreader("[1, 2]")
+      variable count = 0
+      while constant event = must reader.next()
+          count += 1
+      print("{count}")
+    output: |
+      4
+  - name: next
+    signature: export function optional of jsonevent next(edit jsonreader reader) from reader.input fails jsonerror
+    semantics: The next event, or `none` at the end of a complete value.
+    errors: "`jsonerror` describing the first invalid character, including an invalid escape sequence, which is validated even though it is not decoded."
+    complexity: linear in the length of the event's text
+    allocation: none
+    safety: Events depend on the input text, not on the reader, so earlier events remain usable while reading continues.
+    example: |
+      variable reader = serialization.jsonreader("\{\"port\": 8080\}")
+      while constant event = must reader.next()
+          match event
+              case key(name)
+                  print(name)
+              case wholenumber(value)
+                  print("{value}")
+              else
+                  pass
+    output: |
+      port
+      8080
+  - name: unescape
+    signature: export function string unescape(string raw)
+    semantics: Decodes the escape sequences of a `key` or `text` payload, which the reader has already validated. An escape that is not valid, and a `\u` escape that is a lone surrogate, which the JSON grammar admits, become U+FFFD, so the result is always valid UTF-8; the reader itself reports invalid escapes but accepts lone surrogates.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print(serialization.unescape("tab\\tstop"))
+    output: |
+      tab	stop
+  - name: create
+    signature: export function jsonwriter of A create(edit strings.text of A output) from output where A is memory.allocator
+    semantics: A writer that appends to `output`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The writer holds an edit loan of the text until its last use.
+    imports: [memory, strings]
+    example: |
+      variable output = strings.text(memory.heap)
+      variable writer = serialization.jsonwriter(edit output)
+      writer.beginarray()
+      writer.writeinteger(1)
+      writer.endarray()
+      print(output)
+    output: |
+      [1]
+  - name: beginobject
+    signature: export function beginobject(edit jsonwriter of A writer) fails A.failure where A is memory.allocator
+    semantics: Writes the start of an object.
+    related: [endobject, beginarray, endarray]
+    errors: "`A.failure` when the text cannot grow."
+    complexity: constant
+    allocation: through the text's allocator
+    safety: none
+    imports: [memory, strings]
+    example: |
+      variable output = strings.text(memory.heap)
+      variable writer = serialization.jsonwriter(edit output)
+      writer.beginobject()
+      writer.writekey("list")
+      writer.beginarray()
+      writer.writeboolean(true)
+      writer.endarray()
+      writer.endobject()
+      print(output)
+    output: |
+      {"list":[true]}
+  - name: writekey
+    signature: export function writekey(edit jsonwriter of A writer, string name) fails A.failure where A is memory.allocator
+    semantics: Writes a quoted, escaped key and a colon inside an object.
+    errors: "`A.failure` when the text cannot grow."
+    complexity: linear in the key length
+    allocation: through the text's allocator
+    safety: none
+    imports: [memory, strings]
+    example: |
+      variable output = strings.text(memory.heap)
+      variable writer = serialization.jsonwriter(edit output)
+      writer.beginobject()
+      writer.writekey("name")
+      writer.writestring("Ana")
+      writer.endobject()
+      print(output)
+    output: |
+      {"name":"Ana"}
+  - name: writestring
+    signature: export function writestring(edit jsonwriter of A writer, string value) fails A.failure where A is memory.allocator
+    semantics: Writes a quoted, escaped string value.
+    related:
+      - name: writeinteger
+        signature: export function writeinteger(edit jsonwriter of A writer, integer64 value) fails A.failure where A is memory.allocator
+      - name: writenumber
+        signature: export function writenumber(edit jsonwriter of A writer, float64 value) fails A.failure where A is memory.allocator
+      - name: writeboolean
+        signature: export function writeboolean(edit jsonwriter of A writer, boolean value) fails A.failure where A is memory.allocator
+      - name: writeempty
+        signature: export function writeempty(edit jsonwriter of A writer) fails A.failure where A is memory.allocator
+    errors: "`A.failure` when the text cannot grow."
+    complexity: linear in the value length
+    allocation: through the text's allocator
+    safety: none
+    imports: [memory, strings]
+    example: |
+      variable output = strings.text(memory.heap)
+      variable writer = serialization.jsonwriter(edit output)
+      writer.beginarray()
+      writer.writestring("line\nbreak")
+      writer.writeinteger(42)
+      writer.writenumber(2.5)
+      writer.writeboolean(false)
+      writer.writeempty()
+      writer.endarray()
+      print(output)
+    output: |
+      ["line\nbreak",42,2.5,false,null]

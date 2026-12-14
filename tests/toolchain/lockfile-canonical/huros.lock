@@ -1,0 +1,49 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "logging"
+source = "git+https://example.org/huros/logging"
+line = "0.4"
+tag = "v0.4.2"
+commit = "7c3e9a1f5b2d8c4e6a0f3b5d7e9c1a2b4d6f8e0a"
+content = "sha256:a1c3e5f7092b4d6f8a0c2e4f6b8d0a2c4e6f8b0d2a4c6e8f0b2d4a6c8e0f2b4d"
+
+[[package]]
+name = "textformat"
+source = "git+https://example.org/huros/textformat"
+line = "2"
+requested = "2.1"
+selected = "2.1.0"
+commit = "9b8e1f0c2d4a6b8c0e2f4a6c8e0b2d4f6a8c0e2f"
+content = "sha256:5d1e0c2b6f0a9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d"
+
+[[package]]
+name = "codecs"
+source = "git+https://example.org/huros/tools"
+directory = "codecs"
+line = "1"
+requested = "1.0"
+selected = "1.0.3"
+commit = "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d"
+content = "sha256:0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0"
+
+[[package]]
+name = "vectors"
+source = "git+https://example.org/huros/vectors"
+line = "1"
+commit = "4f1c2a9e0d3b7c6a5f8e1d2c3b4a59687f6e5d4c"
+content = "sha256:e2d4f6a8c0b1d3f5a7c9e0b2d4f6a8c1e3b5d7f9a0c2e4b6d8f1a3c5e7b9d0f2"
+
+[[package]]
+name = "devicetree"
+source = "git+ssh://git@example.org/firmware/devicetree"
+line = "3"
+branch = "main"
+commit = "2e4a6c8e0f1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f"
+content = "sha256:6b8d0f2a4c6e8b1d3f5a7c9e2b4d6f8a0c3e5b7d9f1a2c4e6b8d0f3a5c7e9b1d"
+
+[[package]]
+name = "shared"
+source = "path+../shared"
+line = "0.3"

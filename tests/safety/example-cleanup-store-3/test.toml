@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "A store made by a cleanup function"
+origin = "documentation/specification/source/chapters/05-safety.md:1067"
+section = "5.12.13"
+source = "writer.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

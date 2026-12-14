@@ -1,0 +1,4 @@
+function main()
+    variable count = 1
+    constant reader = read count
+    reader = 2

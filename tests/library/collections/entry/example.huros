@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function main()
+    variable counts = collections.map of (string, integer) (memory.heap)
+    for word in ["a", "b", "a"]
+        counts.entry(word, 0) += 1
+    print("{must counts.find("a")}")

@@ -1,0 +1,121 @@
+name: random
+layer: freestanding
+availability: every target; `securebytes`, `hashkey` and `seeded` need a hosted target or WASI
+depends: [hashing]
+summary: A seedable pseudo-random generator, uniform ranges, shuffling, and operating-system entropy.
+description: |
+  `generator` is xoshiro256** seeded through SplitMix64. It is fast and reproducible from its seed, and it is not suitable for cryptography; `securebytes` provides randomness for keys and tokens from the operating system, and `hashkey` and `seeded` take theirs from the same source: `getrandom` on Linux, Android, illumos, Solaris and Cygwin; `getentropy` on the BSDs and Apple systems, and on Emscripten, whose runtime fills it from the host's cryptographic random source; `BCryptGenRandom` on Windows; `random_get` of `wasi_snapshot_preview1` on WASI 0.1; and `get-random-bytes` of the `wasi:random/random` interface on WASI 0.2 and 0.3. The library repeats a call until the request is filled, asking `getentropy` for at most 256 bytes and `getrandom` on Solaris for at most 1024 bytes at a time, the largest requests that every release of those systems accepts, and calling `get-random-bytes` again when the WASI 0.3 version returns fewer bytes than it asked for, which that version allows.
+types:
+  generator:
+    declaration: export structure generator
+    semantics: The state of the pseudo-random generator, 256 bits.
+  entropyerror:
+    declaration: export structure entropyerror
+    semantics: The operating system could not provide randomness.
+functions:
+  - name: create
+    signature: export function generator create(unsignedinteger64 seed)
+    semantics: A generator whose sequence is determined by `seed`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable first = random.generator(7)
+      variable second = random.generator(7)
+      print("{first.nextvalue() == second.nextvalue()}")
+    output: |
+      true
+  - name: nextvalue
+    signature: export function unsignedinteger64 nextvalue(edit generator source)
+    semantics: The next 64 pseudo-random bits.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable source = random.generator(1)
+      constant value = source.nextvalue()
+      print("{value == value}")
+    output: |
+      true
+  - name: between
+    signature: export function T between(edit generator source, T low, T high) where T is integral
+    semantics: A uniformly distributed integer from `low` to `high` inclusive, without modulo bias.
+    errors: "`T0007` when `low` is greater than `high`."
+    complexity: expected constant
+    allocation: none
+    safety: none
+    example: |
+      variable source = random.generator(3)
+      constant roll = source.between(1, 6)
+      print("{roll >= 1 and roll <= 6}")
+    output: |
+      true
+  - name: unitfloat
+    signature: export function float64 unitfloat(edit generator source)
+    semantics: A uniformly distributed value in the half-open interval from 0 to 1, with 53 random bits.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable source = random.generator(3)
+      constant sample = source.unitfloat()
+      print("{sample >= 0.0 and sample < 1.0}")
+    output: |
+      true
+  - name: shuffle
+    signature: export function shuffle(edit generator source, editview of T values) where T is type
+    semantics: Permutes the elements uniformly with the Fisher-Yates algorithm.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      variable source = random.generator(5)
+      variable deck = [1, 2, 3, 4]
+      source.shuffle(edit deck)
+      print("{deck.length}")
+    output: |
+      4
+  - name: securebytes
+    signature: export function securebytes(editview of unsignedinteger8 destination) fails entropyerror
+    semantics: Fills `destination` with random bytes from the operating system.
+    errors: "`entropyerror` when the system source is unavailable."
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      variable token = array of (unsignedinteger8, 16) (0)
+      must random.securebytes(edit token)
+      print("{token.length}")
+    output: |
+      16
+  - name: hashkey
+    signature: export function hashing.key hashkey() fails entropyerror
+    semantics: A secret key for `hashing.hasher` and the hash collections, from the operating system.
+    errors: "`entropyerror` when the system source is unavailable."
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [hashing]
+    example: |
+      constant secret = must random.hashkey()
+      variable state = hashing.hasher(secret)
+      state.write("x".bytes)
+      print("{state.finish() == state.finish()}")
+    output: |
+      true
+  - name: seeded
+    signature: export function generator seeded() fails entropyerror
+    semantics: A generator seeded from the operating system.
+    errors: "`entropyerror` when the system source is unavailable."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable source = must random.seeded()
+      print("{source.between(0, 0)}")
+    output: |
+      0

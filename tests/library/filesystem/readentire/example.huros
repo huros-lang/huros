@@ -1,0 +1,9 @@
+import filesystem
+import io
+import memory
+import collections
+
+function main()
+    must filesystem.writeentire("hello.txt", "hi".bytes)
+    constant bytes = must filesystem.readentire("hello.txt", memory.heap)
+    print("{bytes.length}")

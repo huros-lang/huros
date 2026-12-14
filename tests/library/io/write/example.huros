@@ -1,0 +1,6 @@
+import io
+
+function main()
+    variable output = io.standardoutput()
+    constant written = must output.write("partial\n".bytes)
+    ignore(written)

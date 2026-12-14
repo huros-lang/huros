@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "memory.allocate"
+origin = "documentation/specification/source/data, module memory, entry allocate #1"
+section = "the memory module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

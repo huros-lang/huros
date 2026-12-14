@@ -1,0 +1,8 @@
+import process
+import io
+
+function main()
+    if target.os != windows
+        variable lister = must process.spawn("ls", ["-a"])
+        constant status = must lister.wait()
+        ignore(status)

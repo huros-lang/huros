@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A structure field holding an edit loan could be written through a read argument."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1b"
+source = "writer.huros"
+command = "check"
+code = "H0409"
+requires = []
+rule = "Section 5.5, mutability: a path through a read-mode parameter passed by a loan never gives a mutable place (H0409)."

@@ -1,0 +1,7 @@
+import filesystem
+import io
+
+function main()
+    must filesystem.writeentire("temporary.txt", "x".bytes)
+    must filesystem.remove("temporary.txt")
+    print("{filesystem.exists("temporary.txt")}")

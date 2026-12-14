@@ -1,0 +1,5 @@
+import network
+
+function main()
+    constant local = must network.parseaddress("127.0.0.1:8080")
+    print("{local.port}")

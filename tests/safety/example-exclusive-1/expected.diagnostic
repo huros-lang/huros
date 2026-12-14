@@ -1,0 +1,8 @@
+error H0404 in alias.huros at line 14, column 25
+  slots is re-lent for editing twice in one call
+
+  14 |     confuse(edit slots, edit slots)
+     |             ^^^^^^^^^^  ^^^^^^^^^^ both give exclusive access to the same elements
+
+  why: confuse could replace an element through second while reading it through first
+  help: split the elements with editsplitat and pass the two halves

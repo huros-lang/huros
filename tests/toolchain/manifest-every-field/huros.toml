@@ -1,0 +1,49 @@
+# Identity of the package.
+[package]
+name = "greeter"                    # required: an identifier
+version = "1.2.0"                   # required: MAJOR.MINOR.PATCH
+kind = "executable"                 # "executable" (default) or "library"
+huros = "0.1"                       # language version the sources are written for
+private = ["greeter.internal"]      # modules other packages may not import
+
+# Each dependency is a git repository plus one way to choose a revision,
+# or a local path.
+[dependencies]
+textformat = { git = "https://example.org/huros/textformat.git", version = "2.1" }
+logging = { git = "https://example.org/huros/logging.git", tag = "v0.4.2" }
+devicetree = { git = "ssh://git@example.org/firmware/devicetree.git", branch = "main" }
+shared = { path = "../shared" }
+
+# A dependency can also be written as its own table.
+[dependencies.vectors]
+git = "https://example.org/huros/vectors.git"
+commit = "4f1c2a9e0d3b7c6a5f8e1d2c3b4a59687f6e5d4c"
+# hash of the reviewed unchecked report of this dependency
+audit = "sha256:3c9a0f5e1b7d2c8a4e6f0b9d1c3a5e7f9b2d4c6e8a0f1b3d5c7e9a2b4d6f8e0c"
+
+[dependencies.codecs]
+git = "https://example.org/huros/tools.git"
+version = "1.0"
+directory = "codecs"                # the package is in this subdirectory
+unchecked = "deny"                  # fail if the package contains unchecked code
+
+# Build settings. Every field has a default.
+[build]
+unchecked = "allow"                 # "allow" or "deny" unchecked code in this package
+resultregion = 8388608              # bytes for the main thread's result region; 0 disables it
+threadregion = 1048576              # bytes for the result region of each other thread
+linkerscript = "boards/board.ld"    # freestanding targets: memory map of the board
+startup = "default"                 # freestanding targets: "default" or "none"
+trapstack = 1024                    # freestanding targets: bytes of the trap stack
+compiletimelimit = 100000000        # operations allowed in one compile-time evaluation
+targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-musl"]
+
+# Commands that run test executables of other targets; {executable} is the file.
+[runners]
+"riscv64gc-unknown-linux-gnu" = "qemu-riscv64 {executable}"
+
+# A profile table changes a built-in profile or defines a new one, which starts from release.
+[profile.release]
+optimize = "speed"                  # "none", "speed" or "size"
+debuginfo = "lines"                 # "none", "lines" or "full"
+lto = "thin"                        # "off", "thin" or "full"

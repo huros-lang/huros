@@ -1,0 +1,5 @@
+import unicode
+
+function main()
+    constant composed = unicode.normalize("e\u{301}", unicode.normalform.composed)
+    print("{composed.length}")

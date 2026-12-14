@@ -1,0 +1,12 @@
+import memory
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    constant request = memory.layout(size = 16, alignment = 8)
+    constant larger = memory.layout(size = 24, alignment = 8)
+    unchecked "the block is the arena's most recent one and is resized and released once"
+        constant block = must space.allocate(request)
+        constant grown = must space.resize(block, request, larger)
+        space.release(grown, larger)
+    print("{space.remaining() <= 40}")

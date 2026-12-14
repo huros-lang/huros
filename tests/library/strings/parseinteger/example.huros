@@ -1,0 +1,4 @@
+import strings
+
+function main()
+    print("{must strings.parseinteger("-42")}")

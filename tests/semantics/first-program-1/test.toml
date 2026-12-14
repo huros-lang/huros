@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "A first program"
+origin = "documentation/specification/source/chapters/01-introduction.md:128"
+section = "1.7"
+source = "sample.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,44 @@
+export interface equatable of T
+    function boolean equals(T first, T second)
+
+export interface ordered of T where T is equatable
+    function order compare(T first, T second)
+
+export interface printable of T
+    function format(T value, edit formatter output)
+    function debugformat(T value, edit formatter output)
+        format(value, edit output)
+
+export interface iterable of C
+    type item
+    type position
+    function position begin(C collection)
+    function optional of item next(C collection, edit position state) from collection
+
+export interface editable of C
+    type item
+    type position
+    function position beginedit(edit C collection)
+    function optional of item nextedit(edit C collection, edit position state) from collection
+
+export interface consumable of C
+    type item
+    type remainder
+    function remainder consume(take C collection) from collection
+    function optional of item nextowned(edit remainder rest)
+
+export interface addable of T
+    function T add(T first, T second)
+
+export interface subtractable of T
+    function T subtract(T first, T second)
+
+export interface multipliable of T
+    function T multiply(T first, T second)
+
+export interface divisible of T
+    function T divide(T first, T second)
+    function T remainder(T first, T second)
+
+export interface negatable of T
+    function T negate(T value)

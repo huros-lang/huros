@@ -1,0 +1,5 @@
+import process
+
+function main()
+    print("{process.rawarguments().length >= 1}")
+    print("{process.rawenvironment("HUROS_UNSET_VARIABLE".bytes) is none}")

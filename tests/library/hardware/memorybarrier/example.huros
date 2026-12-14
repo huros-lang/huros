@@ -1,0 +1,5 @@
+import hardware
+
+function main()
+    hardware.memorybarrier()
+    hardware.instructionbarrier()

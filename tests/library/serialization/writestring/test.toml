@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "serialization.writestring"
+origin = "documentation/specification/source/data, module serialization, entry writestring #1"
+section = "the serialization module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

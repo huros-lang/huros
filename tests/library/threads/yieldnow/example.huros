@@ -1,0 +1,5 @@
+import threads
+
+function main()
+    threads.yieldnow()
+    print("resumed")

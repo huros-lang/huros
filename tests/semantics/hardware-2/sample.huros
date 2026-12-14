@@ -1,0 +1,18 @@
+import simd
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer32 sumwide(view of integer32 values)
+    variable integer32 total = 0
+    for value in values
+        total += value
+    return total
+
+function integer32 sumall(view of integer32 values)
+    if target.architecture == x64
+        if simd.supports("avx2")
+            return sumwide(values)
+    variable integer32 total = 0
+    for value in values
+        total += value
+    return total

@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.squareroot(2.0) * math.squareroot(2.0) > 1.99}")

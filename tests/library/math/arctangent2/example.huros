@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.arctangent2(1.0, 0.0) == math.pi / 2.0}")

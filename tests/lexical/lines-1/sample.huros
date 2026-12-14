@@ -1,0 +1,8 @@
+function integer classify(integer value)
+    if value < 0
+        return -1
+    elseif value == 0
+        pass
+    else
+        return 1
+    return 0

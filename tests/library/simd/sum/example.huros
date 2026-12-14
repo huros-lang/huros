@@ -1,0 +1,4 @@
+import simd
+
+function main()
+    print("{simd.sum(simd.splat of (float64, 2) (0.5))}")

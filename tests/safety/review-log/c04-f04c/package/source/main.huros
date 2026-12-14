@@ -1,0 +1,6 @@
+pragma linkname "getpid"
+function integer32 replacement()
+    return 1
+
+function main()
+    print("{replacement()}")

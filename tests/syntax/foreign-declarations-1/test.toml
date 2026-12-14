@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Foreign declarations"
+origin = "documentation/specification/source/chapters/03-syntax.md:196"
+section = "3.2.7"
+source = "sample.huros"
+requires = []

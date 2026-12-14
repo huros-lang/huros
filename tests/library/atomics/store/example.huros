@@ -1,0 +1,6 @@
+import atomics
+
+function main()
+    constant ready = atomics.atomic of boolean (false)
+    ready.store(true, atomics.ordering.release)
+    print("{ready.load(atomics.ordering.acquire)}")

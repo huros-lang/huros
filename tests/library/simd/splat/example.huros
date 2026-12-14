@@ -1,0 +1,5 @@
+import simd
+
+function main()
+    constant ones = simd.splat of (float32, 4) (1.0)
+    print("{simd.sum(ones)}")

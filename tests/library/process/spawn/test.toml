@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "process.spawn"
+origin = "documentation/specification/source/data, module process, entry spawn #1"
+section = "the process module"
+source = "example.huros"
+requires = []
+stdout = "any"
+stderr = "any"

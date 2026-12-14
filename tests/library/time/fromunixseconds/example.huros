@@ -1,0 +1,5 @@
+import time
+
+function main()
+    constant fields = time.calendar(time.fromunixseconds(86400))
+    print("{fields.day}")

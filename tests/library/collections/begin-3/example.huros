@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable seen = collections.set of integer (memory.heap)
+    ignore(seen.insert(4))
+    variable position = seen.begin()
+    while constant member = seen.next(edit position)
+        print("{member} of {seen.length}")

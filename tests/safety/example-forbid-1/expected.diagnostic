@@ -1,0 +1,9 @@
+error H0701 in increases.huros at line 5, column 12
+  this index needs a run-time bounds check, which pragma checks forbid does not allow
+
+   1 | pragma checks forbid bounds
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ run-time bounds checks are forbidden in increases
+   5 |         if values[index + 1] > values[index]
+     |            ^^^^^^^^^^^^^^^^^ known: index < values.length; index + 1 is not bounded
+
+  help: iterate over 1 until values.length and compare values[index] with values[index - 1]

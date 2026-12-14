@@ -1,0 +1,2 @@
+function read string pin(string s) from s
+    return read s

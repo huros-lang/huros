@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 7
+title = "Unchecked code"
+origin = "documentation/specification/source/chapters/05-safety.md:332"
+section = "5.11"
+source = "sample.huros"
+requires = []

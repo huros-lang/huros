@@ -1,0 +1,7 @@
+import io
+
+function main()
+    variable input = io.standardinput()
+    variable buffer = array of (unsignedinteger8, 64) (0)
+    constant count = input.readinto(edit buffer) else 0
+    print("{count <= 64}")

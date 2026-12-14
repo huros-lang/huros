@@ -1,0 +1,5 @@
+function string head(string text, unsignedinteger count) from text
+    return text[0 until count]
+
+function main()
+    print(head("ñandu", 1))

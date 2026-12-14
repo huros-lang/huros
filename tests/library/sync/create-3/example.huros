@@ -1,0 +1,7 @@
+import sync
+
+function main()
+    constant setting = sync.once of integer ()
+    function compute()
+        return 9
+    print("{setting.getorinitialize(compute)}")

@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Error handling"
+origin = "documentation/specification/source/chapters/06-semantics.md:58"
+section = "6.3"
+source = "sample.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

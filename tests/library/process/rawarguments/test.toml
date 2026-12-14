@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "process.rawarguments"
+origin = "documentation/specification/source/data, module process, entry rawarguments #1"
+section = "the process module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

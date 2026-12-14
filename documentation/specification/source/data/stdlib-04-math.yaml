@@ -1,0 +1,222 @@
+name: math
+layer: freestanding
+availability: every target
+depends: []
+summary: Elementary functions, rounding, integer bit operations and numeric helpers.
+description: |
+  The library implements every function itself instead of calling the platform's mathematical library, so results are the same on every target. `squareroot`, `fusedmultiplyadd` and the rounding functions are correctly rounded as IEEE 754 requires; the other floating-point functions are accurate to within one unit in the last place, and return exactly every result that is exactly representable, such as `cosine(0.0)`, `exponential(0.0)` and `power(2.0, 10.0)`, every special value of IEEE 754, and the correctly rounded multiples of pi divided by 2 that `arctangent2` gives on the axes. Floating-point functions are generic over `float32` and `float64`, over `float16` and `bfloat16` through conversion to `float32`, and over `float128`, whose functions run in software on every target with the same accuracy guarantees.
+constants:
+  - name: pi
+    declaration: export constant float64 pi = 3.141592653589793
+    semantics: The ratio of a circle's circumference to its diameter, rounded to `float64`.
+  - name: tau
+    declaration: export constant float64 tau = 6.283185307179586
+    semantics: Twice `pi`.
+  - name: e
+    declaration: export constant float64 e = 2.718281828459045
+    semantics: The base of the natural logarithm, rounded to `float64`.
+  - name: infinity
+    declaration: export constant float64 infinity = 1.0 / 0.0
+    semantics: Positive infinity, computed at compile time by IEEE 754 division.
+constants_example: |
+  constant doubled = 2.0 * math.pi
+  print("{math.pi > 3.14} {math.tau == doubled} {math.e < 3.0} {math.infinity > 1000000.0}")
+constants_output: |
+  true true true true
+functions:
+  - name: squareroot
+    signature: export function T squareroot(T value) where T is floatingpoint
+    semantics: The square root, correctly rounded; NaN for negative arguments other than negative zero.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.squareroot(2.0) * math.squareroot(2.0) > 1.99}")
+    output: |
+      true
+  - name: sine
+    signature: export function T sine(T angle) where T is floatingpoint
+    semantics: The sine of an angle in radians; `tangent` gives the tangent, and `arcsine`, `arccosine` and `arctangent` the inverse functions in radians.
+    related: [tangent, arcsine, arccosine, arctangent]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant angle = 0.0
+      print("{math.sine(angle) as fixed 3} {math.tangent(angle) as fixed 3}")
+      print("{math.arcsine(angle) as fixed 3} {math.arctangent(angle) as fixed 3}")
+      print("{math.arccosine(1.0) as fixed 3}")
+    output: |
+      0.000 0.000
+      0.000 0.000
+      0.000
+  - name: cosine
+    signature: export function T cosine(T angle) where T is floatingpoint
+    semantics: The cosine of an angle in radians.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.cosine(0.0)}")
+    output: |
+      1.0
+  - name: arctangent2
+    signature: export function T arctangent2(T y, T x) where T is floatingpoint
+    semantics: The angle of the point (x, y) from the positive x axis, in the range from minus pi to pi.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.arctangent2(1.0, 0.0) == math.pi / 2.0}")
+    output: |
+      true
+  - name: exponential
+    signature: export function T exponential(T value) where T is floatingpoint
+    semantics: e raised to `value`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.exponential(0.0)}")
+    output: |
+      1.0
+  - name: logarithm
+    signature: export function T logarithm(T value) where T is floatingpoint
+    semantics: The natural logarithm; `logarithm2` and `logarithm10` use bases 2 and 10. Zero gives negative infinity and negative arguments give NaN.
+    related: [logarithm2, logarithm10]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant natural = math.logarithm(1.0)
+      constant binary = math.logarithm2(8.0)
+      constant common = math.logarithm10(1000.0)
+      print("{natural as fixed 3} {binary as fixed 3} {common as fixed 3}")
+    output: |
+      0.000 3.000 3.000
+  - name: power
+    signature: export function T power(T base, T exponent) where T is floatingpoint
+    semantics: "`base` raised to `exponent`, with the special cases of IEEE 754 `pow`."
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.power(2.0, 10.0)}")
+    output: |
+      1024.0
+  - name: floor
+    signature: export function T floor(T value) where T is floatingpoint
+    semantics: The largest integral value not greater than `value`; `ceiling` gives the smallest not less, `round` the nearest with ties away from zero, and `roundeven` the nearest with ties to even.
+    related: [ceiling, round, roundeven]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.floor(2.7)} {math.floor(-2.2)} {math.ceiling(2.2)}")
+      print("{math.round(2.5)} {math.roundeven(2.5)}")
+    output: |
+      2.0 -3.0 3.0
+      3.0 2.0
+  - name: fusedmultiplyadd
+    signature: export function T fusedmultiplyadd(T first, T second, T addend) where T is floatingpoint
+    semantics: "`first * second + addend` with a single rounding."
+    errors: none
+    complexity: constant; one instruction where the processor has it
+    allocation: none
+    safety: none
+    example: |
+      print("{math.fusedmultiplyadd(2.0, 3.0, 1.0)}")
+    output: |
+      7.0
+  - name: absolute
+    signature: export function T absolute(T value) where T is numeric
+    semantics: The magnitude of `value`. For signed integers, the absolute value of the minimum traps with `T0002`.
+    errors: "`T0002` for the signed integer minimum."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.absolute(-5)}")
+    output: |
+      5
+  - name: clamp
+    signature: export function T clamp(T value, T low, T high) where T is ordered and copyable
+    semantics: "`low` if `value` is below it, `high` if above it, otherwise `value`. `low` greater than `high` traps with `T0007`."
+    errors: "`T0007` when `low` is greater than `high`."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{math.clamp(1500, 0, 1000)}")
+    output: |
+      1000
+  - name: isnan
+    signature: export function boolean isnan(T value) where T is floatingpoint
+    semantics: Whether `value` is NaN; `isinfinite` and `isfinite` test for the infinities and for finite values.
+    related: [isinfinite, isfinite]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant zero = 0.0
+      print("{math.isnan(zero / zero)} {math.isinfinite(1.0 / zero)} {math.isfinite(zero)}")
+    output: |
+      true true true
+  - name: countones
+    signature: export function unsignedinteger32 countones(T value) where T is integral
+    semantics: The number of set bits; `leadingzeros` and `trailingzeros` count zero bits from the most and least significant end.
+    related: [leadingzeros, trailingzeros]
+    errors: none
+    complexity: constant; one instruction where the processor has it
+    allocation: none
+    safety: none
+    example: |
+      constant unsignedinteger8 flags = 0b1011
+      print("{math.countones(flags)} {math.leadingzeros(flags)} {math.trailingzeros(flags)}")
+    output: |
+      3 4 0
+  - name: rotateleft
+    signature: export function T rotateleft(T value, unsignedinteger32 amount) where T is integral
+    semantics: Rotates the bits left by `amount` modulo the width; `rotateright` rotates right.
+    related: [rotateright]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant unsignedinteger8 value = 0b1000_0001
+      print("{math.rotateleft(value, 1)} {math.rotateright(value, 1)}")
+    output: |
+      3 192
+  - name: byteswap
+    signature: export function T byteswap(T value) where T is byteintegral
+    semantics: Reverses the byte order of an integer whose width is a whole number of bytes.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant unsignedinteger16 value = 0x1234
+      print("{math.byteswap(value) as hex}")
+    output: |
+      3412
+  - name: greatestcommondivisor
+    signature: export function T greatestcommondivisor(T first, T second) where T is integral
+    semantics: The greatest common divisor of the magnitudes; zero when both are zero.
+    errors: "`T0002` when a magnitude does not fit in T."
+    complexity: O(log of the smaller magnitude)
+    allocation: none
+    safety: none
+    example: |
+      print("{math.greatestcommondivisor(84, 36)}")
+    output: |
+      12

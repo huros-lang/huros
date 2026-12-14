@@ -1,0 +1,4 @@
+import threads
+
+function main()
+    print("{threads.available() >= 1}")

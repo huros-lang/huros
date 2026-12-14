@@ -1,0 +1,8 @@
+kind = "run"
+milestone = 1
+title = "The walking skeleton: main prints hello"
+origin = "Section 8.11, the file source/main.huros of the content-hash test vector"
+source = "main.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

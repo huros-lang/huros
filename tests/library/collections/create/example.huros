@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant numbers = collections.list of integer (memory.heap)
+    print("{numbers.length}")

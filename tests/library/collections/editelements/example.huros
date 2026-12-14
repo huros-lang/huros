@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(5)
+    constant values = numbers.editelements()
+    values[0] = 6
+    print("{numbers[0]}")

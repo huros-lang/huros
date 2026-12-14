@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Moving out of a borrowed value"
+origin = "documentation/specification/source/chapters/05-safety.md:605"
+section = "5.12.5"
+source = "steal.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

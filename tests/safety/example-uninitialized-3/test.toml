@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "Reading before assignment"
+origin = "documentation/specification/source/chapters/05-safety.md:1452"
+section = "5.12.21"
+source = "total.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

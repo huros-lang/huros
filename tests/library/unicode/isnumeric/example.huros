@@ -1,0 +1,4 @@
+import unicode
+
+function main()
+    print("{unicode.isnumeric("7")}")

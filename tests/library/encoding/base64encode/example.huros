@@ -1,0 +1,4 @@
+import encoding
+
+function main()
+    print(encoding.base64encode("Huros".bytes))

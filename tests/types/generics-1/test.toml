@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Generics and interfaces"
+origin = "documentation/specification/source/chapters/04-types.md:141"
+section = "4.17"
+source = "sample.huros"
+requires = []

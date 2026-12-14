@@ -1,0 +1,242 @@
+name: network
+layer: hosted
+availability: hosted targets with sockets; on WASI version 0.2 and later through its socket interfaces
+depends: [io, memory, collections, time]
+summary: Internet addresses, TCP listeners and streams, UDP sockets and name resolution.
+description: |
+  Sockets close themselves when destroyed. They block by default; `setnonblocking` together with `io.poller` gives event-driven servers. Failures are reported as `io.error`.
+types:
+  ipaddress:
+    declaration: |
+      export enumeration ipaddress
+          version4(array of (unsignedinteger8, 4) octets)
+          version6(array of (unsignedinteger8, 16) octets)
+    semantics: An Internet Protocol address.
+  socketaddress:
+    declaration: |
+      export structure socketaddress
+          export ipaddress address
+          export unsignedinteger16 port
+    semantics: An address and a port.
+  tcplistener:
+    declaration: export structure tcplistener
+    semantics: A listening TCP socket.
+  shutdownmode:
+    declaration: |
+      export enumeration shutdownmode
+          reading
+          writing
+          both
+    semantics: Which directions of a connection `shutdown` ends.
+  tcpstream:
+    declaration: export structure tcpstream
+    semantics: A connected TCP socket; it implements `io.reader` and `io.writer`.
+  udpsocket:
+    declaration: export structure udpsocket
+    semantics: A bound UDP socket.
+functions:
+  - name: parseaddress
+    signature: export function optional of socketaddress parseaddress(string text)
+    semantics: Parses `192.0.2.1:80` or `[2001:db8::1]:80`.
+    errors: none; invalid text gives `none`
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      constant local = must network.parseaddress("127.0.0.1:8080")
+      print("{local.port}")
+    output: |
+      8080
+  - name: listen
+    signature: export function tcplistener listen(socketaddress local) fails io.error
+    semantics: Binds and listens; port 0 selects a free port.
+    errors: "`permissiondenied`, `alreadyexists` for an address in use, and other `io.error` values."
+    complexity: a few system calls
+    allocation: an operating system socket
+    safety: none
+    imports: [io]
+    example: |
+      constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      print("{listener.localaddress().port > 0}")
+    output: |
+      true
+  - name: localaddress
+    signature: export function socketaddress localaddress(read tcplistener listener)
+    semantics: The address the listener is bound to.
+    errors: none
+    complexity: one system call on every call; nothing is cached
+    allocation: none
+    safety: none
+    example: |
+      constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      print("{listener.localaddress().address is version4}")
+    output: |
+      true
+  - name: accept
+    signature: export function tcpstream accept(edit tcplistener listener) fails io.error
+    semantics: Waits for and returns the next incoming connection; with non-blocking mode, `wouldblock` when none is waiting.
+    errors: "`wouldblock` and other `io.error` values."
+    complexity: one system call
+    allocation: an operating system socket
+    safety: none
+    imports: [io]
+    example: |
+      variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      must listener.setnonblocking(true)
+      print("{listener.accept() is failure}")
+    output: |
+      true
+  - name: connect
+    signature: export function tcpstream connect(socketaddress remote) fails io.error
+    semantics: Opens a connection.
+    errors: "`connectionrefused`, `timedout` and other `io.error` values."
+    complexity: one round trip
+    allocation: an operating system socket
+    safety: none
+    imports: [io]
+    example: |
+      constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      constant client = must network.connect(listener.localaddress())
+      ignore(move client)
+  - name: readinto
+    signature: export function unsignedinteger readinto(edit tcpstream connection, editview of unsignedinteger8 buffer) fails io.error
+    semantics: Reads available bytes; zero when the peer has closed its side.
+    errors: "`connectionreset`, `wouldblock` and other `io.error` values."
+    complexity: linear in the bytes read
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      variable client = must network.connect(listener.localaddress())
+      variable server = must listener.accept()
+      must io.writeall(edit client, "ping".bytes)
+      variable buffer = array of (unsignedinteger8, 4) (0)
+      print("{must server.readinto(edit buffer)}")
+    output: |
+      4
+  - name: write
+    signature: export function unsignedinteger write(edit tcpstream connection, view of unsignedinteger8 bytes) fails io.error
+    semantics: Writes some of the bytes and returns how many; `io.writeall` writes all of them.
+    errors: "`brokenpipe`, `connectionreset`, `wouldblock` and other `io.error` values."
+    complexity: linear in the bytes written
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      variable client = must network.connect(listener.localaddress())
+      print("{must client.write("x".bytes)}")
+    output: |
+      1
+  - name: setnonblocking
+    signature: export function setnonblocking(edit tcplistener listener, boolean enabled) fails io.error
+    semantics: Switches a listener between blocking and non-blocking mode; the related functions do the same for streams and set the no-delay option.
+    related:
+      - name: setnonblocking
+        signature: export function setnonblocking(edit tcpstream connection, boolean enabled) fails io.error
+      - name: setnodelay
+        signature: export function setnodelay(edit tcpstream connection, boolean enabled) fails io.error
+    errors: "`io.error` values."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      must listener.setnonblocking(true)
+      variable client = must network.connect(listener.localaddress())
+      must client.setnonblocking(false)
+      must client.setnodelay(true)
+  - name: handle
+    signature: export function integer handle(read tcplistener listener)
+    semantics: The operating system handle, for `io.poller`; the related function gives a stream's handle.
+    related:
+      - name: handle
+        signature: export function integer handle(read tcpstream connection)
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      print("{listener.handle() >= 0}")
+    output: |
+      true
+  - name: bindudp
+    signature: export function udpsocket bindudp(socketaddress local) fails io.error
+    semantics: A UDP socket bound to `local`.
+    errors: "`io.error` values."
+    complexity: a few system calls
+    allocation: an operating system socket
+    safety: none
+    imports: [io]
+    example: |
+      constant socket = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+      ignore(move socket)
+  - name: sendto
+    signature: export function unsignedinteger sendto(edit udpsocket socket, view of unsignedinteger8 bytes, socketaddress remote) fails io.error
+    semantics: Sends one datagram. `receivefrom` receives one datagram into a buffer and returns its length and sender.
+    related:
+      - name: receivefrom
+        signature: export function tuple of (unsignedinteger, socketaddress) receivefrom(edit udpsocket socket, editview of unsignedinteger8 buffer) fails io.error
+    errors: "`io.error` values."
+    complexity: linear in the datagram size
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      variable receiver = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+      variable sender = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+      ignore(must sender.sendto("hi".bytes, receiver.socketaddressof()))
+      variable buffer = array of (unsignedinteger8, 16) (0)
+      constant received = must receiver.receivefrom(edit buffer)
+      print("{received.0}")
+    output: |
+      2
+  - name: socketaddressof
+    signature: export function socketaddress socketaddressof(read udpsocket socket)
+    semantics: The address the socket is bound to.
+    errors: none
+    complexity: one system call on every call; nothing is cached
+    allocation: none
+    safety: none
+    example: |
+      constant socket = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+      print("{socket.socketaddressof().port > 0}")
+    output: |
+      true
+  - name: resolve
+    signature: export function collections.list of (socketaddress, A) resolve(string host, unsignedinteger16 port, take A allocator) from allocator fails io.error where A is memory.allocator
+    semantics: The addresses of a host name, through the system's resolver.
+    errors: "`notfound` for unknown names and other `io.error` values."
+    complexity: one resolver query
+    allocation: the list through `allocator`
+    safety: none
+    imports: [io, memory, collections]
+    example: |
+      constant addresses = must network.resolve("localhost", 80, memory.heap)
+      print("{addresses.length > 0}")
+    output: |
+      true
+  - name: shutdown
+    signature: export function shutdown(edit tcpstream connection, shutdownmode how) fails io.error
+    semantics: "Ends reading, writing or both directions of a connection; after writing ends, the peer reads the end of the stream. `settimeouts` limits how long a read or a write may wait, after which it fails with `timedout`; `none` waits without a limit."
+    related:
+      - name: settimeouts
+        signature: export function settimeouts(edit tcpstream connection, optional of time.duration reading, optional of time.duration writing) fails io.error
+    errors: "`error` from the system."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [time]
+    example: |
+      variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+      variable client = must network.connect(listener.localaddress())
+      variable server = must listener.accept()
+      must client.settimeouts(time.milliseconds(500), none)
+      must client.shutdown(network.shutdownmode.writing)
+      variable buffer = array of (unsignedinteger8, 4) (0)
+      print("{must server.readinto(edit buffer)}")
+    output: |
+      0

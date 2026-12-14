@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer total(view of integer values)
+    variable limit = values.length
+    variable sum = 0
+    for index in 0 until limit
+        limit += 1
+        sum += values[index]
+    return sum

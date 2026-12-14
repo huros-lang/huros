@@ -1,0 +1,7 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function label(view of integer input, take gpu.outputview of integer output)
+    constant slot = output.mine()
+    constant text = "item {input[0]}"
+    slot = integer.convert(text.length) else 0

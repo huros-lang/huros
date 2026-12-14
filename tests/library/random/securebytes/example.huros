@@ -1,0 +1,6 @@
+import random
+
+function main()
+    variable token = array of (unsignedinteger8, 16) (0)
+    must random.securebytes(edit token)
+    print("{token.length}")

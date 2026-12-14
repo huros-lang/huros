@@ -1,0 +1,8 @@
+function boolean ready()
+    return false
+
+function main()
+    variable integer total
+    if ready()
+        total = 1
+    print("{total}")

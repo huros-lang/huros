@@ -1,0 +1,811 @@
+name: collections
+layer: freestanding
+availability: every target; the default allocator `memory.heap` needs a hosted target
+depends: [memory, hashing]
+summary: Growable lists, hash maps and sets, double-ended queues, priority queues, fixed-capacity lists and handle pools.
+description: |
+  Every collection that grows takes its allocator type as a parameter whose default is `memory.heapallocator`, and is constructed with an allocator value. Growth operations declare `fails A.failure`, which is `fails never` for the heap, so they need no error handling there ([Section 6.11](#allocators){.xref}). `list` and `fixedlist` provide `elements` and `editelements`, so they can be indexed, sliced and passed where views are expected. Iterating over a collection holds a read loan of it for the duration of the loop, through the iteration functions listed with each type.
+types:
+  list:
+    declaration: export structure list of (T, A = memory.heapallocator) where A is memory.allocator
+    semantics: A contiguous, growable sequence. Capacity grows by doubling, so appending is amortized constant time. Elements are stored inline in one allocation.
+  map:
+    declaration: export structure map of (K, V, A = memory.heapallocator) where K is hashing.hashable, A is memory.allocator
+    semantics: A hash map with open addressing and linear probing, keyed with a `hashing.key`. Iteration order is unspecified but deterministic for a given key, insertion history and target.
+  set:
+    declaration: export structure set of (T, A = memory.heapallocator) where T is hashing.hashable, A is memory.allocator
+    semantics: A hash set with the same representation as `map` without values.
+  deque:
+    declaration: export structure deque of (T, A = memory.heapallocator) where A is memory.allocator
+    semantics: A ring buffer that grows by doubling; pushing and popping at either end is amortized constant time.
+  priorityqueue:
+    declaration: export structure priorityqueue of (T, A = memory.heapallocator) where T is ordered, A is memory.allocator
+    semantics: A binary heap; `pop` returns the greatest element.
+  fixedlist:
+    declaration: export structure fixedlist of (T, unsignedinteger capacity)
+    semantics: A list with inline storage for at most `capacity` elements and no allocator, for freestanding code. Its elements are contiguous, so `elements` and `editelements` give them as a view and an editview, and it can be indexed like a list.
+  drain:
+    declaration: export structure drain of (T, A = memory.heapallocator) where A is memory.allocator
+    semantics: The elements of a consumed list that have not been taken yet, with the list's buffer. Destroying it destroys the remaining elements and releases the buffer.
+  pool:
+    declaration: export structure pool of (T, A = memory.heapallocator) where A is memory.allocator
+    semantics: Storage for values addressed by handles. A removed slot is reused, and its generation number, a 64-bit counter, is increased so that old handles no longer find it; a slot whose generation reaches the largest value is retired and never reused, so a generation never repeats.
+  handle:
+    declaration: export structure handle of T
+    semantics: A copyable index and generation into a `pool`. It does not keep the value alive and carries no anchor, so it can be stored anywhere, including inside the pooled values, which is how graphs are built.
+  full:
+    declaration: export structure full
+    semantics: The error reported when a `fixedlist` has no room.
+functions:
+  - name: create
+    signature: export function list of (T, A) create(take A allocator) from allocator where T is type, A is memory.allocator
+    semantics: Creates an empty list. Called through a type call such as `list of integer (memory.heap)`.
+    errors: none
+    complexity: constant
+    allocation: none until the first element is added
+    safety: The list holds the allocator value; when the allocator is a loan, the list cannot outlive it.
+    imports: [memory]
+    example: |
+      constant numbers = collections.list of integer (memory.heap)
+      print("{numbers.length}")
+    output: |
+      0
+  - name: append
+    signature: export function append(edit list of (T, A) items, take T value) fails A.failure where T is type, A is memory.allocator
+    semantics: Adds a value at the end.
+    errors: "`A.failure` when growth fails; none for `memory.heap`."
+    complexity: amortized constant
+    allocation: when the capacity is exhausted, a new buffer of twice the capacity through `A`, and the old one is released
+    safety: Requires an edit loan, so no view of the elements may be live.
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(4)
+      numbers.append(9)
+      print("{numbers.length}")
+    output: |
+      2
+  - name: insert
+    signature: export function insert(edit list of (T, A) items, unsignedinteger position, take T value) fails A.failure where T is type, A is memory.allocator
+    semantics: Inserts a value before the element at `position`; a position equal to the length appends.
+    errors: "`A.failure` when growth fails. A position greater than the length traps with `T0001`."
+    complexity: linear in the number of elements after the position
+    allocation: as `append`
+    safety: as `append`
+    imports: [memory]
+    example: |
+      variable letters = collections.list of string (memory.heap)
+      letters.append("b")
+      letters.insert(0, "a")
+      print(letters[0])
+    output: |
+      a
+  - name: remove
+    signature: export function T remove(edit list of (T, A) items, unsignedinteger position) where T is type, A is memory.allocator
+    semantics: Removes and returns the element at `position`, shifting later elements down.
+    errors: A position not less than the length traps with `T0001`.
+    complexity: linear in the number of elements after the position
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(1)
+      numbers.append(2)
+      constant first = numbers.remove(0)
+      print("{first} {numbers.length}")
+    output: |
+      1 1
+  - name: pop
+    signature: export function optional of T pop(edit list of (T, A) items) where T is type, A is memory.allocator
+    semantics: Removes and returns the last element, or `none` when the list is empty.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(7)
+      print("{numbers.pop() else 0} {numbers.pop() else 0}")
+    output: |
+      7 0
+  - name: clear
+    signature: export function clear(edit list of (T, A) items) where T is type, A is memory.allocator
+    semantics: Destroys every element and sets the length to zero, keeping the capacity.
+    errors: none
+    complexity: linear in the length, constant for types without cleanup
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(3)
+      numbers.clear()
+      print("{numbers.length}")
+    output: |
+      0
+  - name: reserve
+    signature: export function reserve(edit list of (T, A) items, unsignedinteger additional) fails A.failure where T is type, A is memory.allocator
+    semantics: Ensures that `additional` more elements fit without another allocation.
+    errors: "`A.failure` when the allocation fails; a capacity whose size in bytes overflows `unsignedinteger` traps with `T0002`."
+    complexity: linear in the length when it reallocates, otherwise constant
+    allocation: at most one buffer
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.reserve(100)
+      print("{numbers.capacity() >= 100}")
+    output: |
+      true
+  - name: capacity
+    signature: export function unsignedinteger capacity(read list of (T, A) items) where T is type, A is memory.allocator
+    semantics: The number of elements that fit in the current allocation.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant numbers = collections.list of integer (memory.heap)
+      print("{numbers.capacity()}")
+    output: |
+      0
+  - name: length
+    signature: export function unsignedinteger length(read list of (T, A) items) where T is type, A is memory.allocator
+    semantics: The number of elements.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(1)
+      print("{numbers.length}")
+    output: |
+      1
+  - name: elements
+    signature: export function view of T elements(read list of (T, A) items) from items where T is type, A is memory.allocator
+    semantics: A view of the elements. Indexing a list indexes this view, and a list place passed where a view is expected is coerced through it.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The view holds a read loan of the list, so the list cannot grow while the view is live.
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(5)
+      constant values = numbers.elements()
+      print("{values[0]}")
+    output: |
+      5
+  - name: editelements
+    signature: export function editview of T editelements(edit list of (T, A) items) from items where T is type, A is memory.allocator
+    semantics: An editview of the elements, through which elements can be modified but not added or removed.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: Holds an edit loan of the list.
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(5)
+      constant values = numbers.editelements()
+      values[0] = 6
+      print("{numbers[0]}")
+    output: |
+      6
+  - name: sort
+    signature: export function sort(edit list of (T, A) items, F before) where T is type, A is memory.allocator, F is function boolean (read T, read T)
+    semantics: Sorts the elements so that no element is `before` its predecessor. The sort is stable.
+    errors: none
+    complexity: O(n log n) comparisons
+    allocation: none; the merge uses the list's spare capacity and rotations when capacity is short
+    safety: "`before` receives read loans and cannot modify the list."
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(3)
+      numbers.append(1)
+      numbers.append(2)
+      numbers.sort(function(first, second) first < second)
+      print("{numbers[0]}{numbers[1]}{numbers[2]}")
+    output: |
+      123
+  - name: contains
+    signature: export function boolean contains(read list of (T, A) items, read T value) where T is equatable, A is memory.allocator
+    semantics: Whether some element equals `value`.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(8)
+      print("{numbers.contains(8)}")
+    output: |
+      true
+  - name: extend
+    signature: export function extend(edit list of (T, A) items, view of T values) fails A.failure where T is copyable, A is memory.allocator
+    semantics: Appends copies of every element of `values`.
+    errors: "`A.failure` when growth fails."
+    complexity: linear in the number of added elements
+    allocation: at most one buffer
+    safety: "`values` may not be a view of `items` itself, because that would need a read and an edit loan of the same list (`H0404`)."
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.extend([1, 2, 3])
+      print("{numbers.length}")
+    output: |
+      3
+  - name: create
+    signature: export function map of (K, V, A) create(take A allocator, hashing.key seed = hashing.fixedkey) from allocator where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: Creates an empty map. With the default seed, hashing is deterministic; programs that store keys chosen by others pass `random.hashkey()` so that an attacker cannot force collisions.
+    errors: none
+    complexity: constant
+    allocation: none until the first insertion
+    safety: as for `list`
+    imports: [memory]
+    example: |
+      constant ages = collections.map of (string, integer) (memory.heap)
+      print("{ages.length}")
+    output: |
+      0
+  - name: insert
+    signature: export function optional of V insert(edit map of (K, V, A) table, take K key, take V value) fails A.failure where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: Stores `value` under `key` and returns the previous value, if any.
+    errors: "`A.failure` when growth fails."
+    complexity: expected constant, amortized
+    allocation: the table doubles when its load exceeds seven eighths
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable ages = collections.map of (string, integer) (memory.heap)
+      ignore(ages.insert("ana", 31))
+      print("{ages.length}")
+    output: |
+      1
+  - name: find
+    signature: export function optional of read V find(read map of (K, V, A) table, read K key) from table where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: A read loan of the value stored under `key`, or `none`.
+    errors: none
+    complexity: expected constant
+    allocation: none
+    safety: The result holds a read loan of the map.
+    imports: [memory]
+    example: |
+      variable ages = collections.map of (string, integer) (memory.heap)
+      ignore(ages.insert("ana", 31))
+      if constant age = ages.find("ana")
+          print("{age}")
+    output: |
+      31
+  - name: findedit
+    signature: export function optional of edit V findedit(edit map of (K, V, A) table, read K key) from table where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: An edit loan of the value stored under `key`, or `none`.
+    errors: none
+    complexity: expected constant
+    allocation: none
+    safety: The result holds an edit loan of the map.
+    imports: [memory]
+    example: |
+      variable ages = collections.map of (string, integer) (memory.heap)
+      ignore(ages.insert("ana", 31))
+      if constant age = ages.findedit("ana")
+          age += 1
+      print("{must ages.find("ana")}")
+    output: |
+      32
+  - name: entry
+    signature: export function edit V entry(edit map of (K, V, A) table, take K key, take V initial) from table fails A.failure where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: An edit loan of the value under `key`, inserting `initial` first if the key is absent.
+    errors: "`A.failure` when growth fails."
+    complexity: expected constant, amortized
+    allocation: as `insert`
+    safety: The result holds an edit loan of the map.
+    imports: [memory]
+    example: |
+      variable counts = collections.map of (string, integer) (memory.heap)
+      for word in ["a", "b", "a"]
+          counts.entry(word, 0) += 1
+      print("{must counts.find("a")}")
+    output: |
+      2
+  - name: remove
+    signature: export function optional of V remove(edit map of (K, V, A) table, read K key) where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: Removes the entry for `key` and returns its value, or `none`.
+    errors: none
+    complexity: expected constant
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable ages = collections.map of (string, integer) (memory.heap)
+      ignore(ages.insert("ana", 31))
+      print("{ages.remove("ana") else 0} {ages.length}")
+    output: |
+      31 0
+  - name: length
+    signature: export function unsignedinteger length(read map of (K, V, A) table) where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: The number of entries.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant ages = collections.map of (string, integer) (memory.heap)
+      print("{ages.length}")
+    output: |
+      0
+  - name: create
+    signature: export function set of (T, A) create(take A allocator, hashing.key seed = hashing.fixedkey) from allocator where T is hashing.hashable, A is memory.allocator
+    semantics: Creates an empty set.
+    errors: none
+    complexity: constant
+    allocation: none until the first insertion
+    safety: as for `map`
+    imports: [memory]
+    example: |
+      constant seen = collections.set of string (memory.heap)
+      print("{seen.length}")
+    output: |
+      0
+  - name: insert
+    signature: export function boolean insert(edit set of (T, A) members, take T value) fails A.failure where T is hashing.hashable, A is memory.allocator
+    semantics: Adds `value`; returns whether it was absent before.
+    errors: "`A.failure` when growth fails."
+    complexity: expected constant, amortized
+    allocation: as `map.insert`
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable seen = collections.set of string (memory.heap)
+      print("{seen.insert("x")} {seen.insert("x")}")
+    output: |
+      true false
+  - name: contains
+    signature: export function boolean contains(read set of (T, A) members, read T value) where T is hashing.hashable, A is memory.allocator
+    semantics: Whether `value` is a member.
+    errors: none
+    complexity: expected constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      variable seen = collections.set of string (memory.heap)
+      ignore(seen.insert("x"))
+      print("{seen.contains("x")}")
+    output: |
+      true
+  - name: create
+    signature: export function deque of (T, A) create(take A allocator) from allocator where T is type, A is memory.allocator
+    semantics: Creates an empty double-ended queue.
+    errors: none
+    complexity: constant
+    allocation: none until the first element is added
+    safety: as for `list`
+    imports: [memory]
+    example: |
+      constant waiting = collections.deque of integer (memory.heap)
+      print("{waiting.length}")
+    output: |
+      0
+  - name: pushback
+    signature: export function pushback(edit deque of (T, A) queue, take T value) fails A.failure where T is type, A is memory.allocator
+    semantics: Adds a value at the back.
+    errors: "`A.failure` when growth fails."
+    complexity: amortized constant
+    allocation: doubles the buffer when full
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable waiting = collections.deque of integer (memory.heap)
+      waiting.pushback(1)
+      waiting.pushfront(0)
+      print("{must waiting.popfront()}")
+    output: |
+      0
+  - name: pushfront
+    signature: export function pushfront(edit deque of (T, A) queue, take T value) fails A.failure where T is type, A is memory.allocator
+    semantics: Adds a value at the front.
+    errors: "`A.failure` when growth fails."
+    complexity: amortized constant
+    allocation: doubles the buffer when full
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable waiting = collections.deque of integer (memory.heap)
+      waiting.pushfront(5)
+      print("{must waiting.popback()}")
+    output: |
+      5
+  - name: popfront
+    signature: export function optional of T popfront(edit deque of (T, A) queue) where T is type, A is memory.allocator
+    semantics: Removes and returns the front value, or `none`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable waiting = collections.deque of integer (memory.heap)
+      print("{waiting.popfront() else -1}")
+    output: |
+      -1
+  - name: popback
+    signature: export function optional of T popback(edit deque of (T, A) queue) where T is type, A is memory.allocator
+    semantics: Removes and returns the back value, or `none`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable waiting = collections.deque of integer (memory.heap)
+      waiting.pushback(2)
+      print("{waiting.popback() else -1}")
+    output: |
+      2
+  - name: length
+    signature: export function unsignedinteger length(read deque of (T, A) queue) where T is type, A is memory.allocator
+    semantics: The number of values.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant waiting = collections.deque of integer (memory.heap)
+      print("{waiting.length}")
+    output: |
+      0
+  - name: create
+    signature: export function priorityqueue of (T, A) create(take A allocator) from allocator where T is ordered, A is memory.allocator
+    semantics: Creates an empty priority queue.
+    errors: none
+    complexity: constant
+    allocation: none until the first element is added
+    safety: as for `list`
+    imports: [memory]
+    example: |
+      constant tasks = collections.priorityqueue of integer (memory.heap)
+      print("{tasks.length}")
+    output: |
+      0
+  - name: push
+    signature: export function push(edit priorityqueue of (T, A) queue, take T value) fails A.failure where T is ordered, A is memory.allocator
+    semantics: Adds a value.
+    errors: "`A.failure` when growth fails."
+    complexity: O(log n)
+    allocation: as `list.append`
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable tasks = collections.priorityqueue of integer (memory.heap)
+      tasks.push(2)
+      tasks.push(9)
+      print("{must tasks.pop()}")
+    output: |
+      9
+  - name: pop
+    signature: export function optional of T pop(edit priorityqueue of (T, A) queue) where T is ordered, A is memory.allocator
+    semantics: Removes and returns the greatest value, or `none`.
+    errors: none
+    complexity: O(log n)
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable tasks = collections.priorityqueue of integer (memory.heap)
+      print("{tasks.pop() else 0}")
+    output: |
+      0
+  - name: length
+    signature: export function unsignedinteger length(read priorityqueue of (T, A) queue) where T is ordered, A is memory.allocator
+    semantics: The number of values.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant tasks = collections.priorityqueue of integer (memory.heap)
+      print("{tasks.length}")
+    output: |
+      0
+  - name: create
+    signature: export function fixedlist of (T, capacity) create() where T is type, capacity is unsignedinteger
+    semantics: Creates an empty fixed-capacity list.
+    errors: none
+    complexity: constant
+    allocation: none; the storage is part of the value
+    safety: none
+    example: |
+      constant samples = collections.fixedlist of (integer16, 8) ()
+      print("{samples.length}")
+    output: |
+      0
+  - name: append
+    signature: export function append(edit fixedlist of (T, capacity) items, take T value) fails full where T is type, capacity is unsignedinteger
+    semantics: Adds a value at the end if there is room.
+    errors: "`full` when the list holds `capacity` elements."
+    complexity: constant
+    allocation: none
+    safety: none beyond the edit loan
+    example: |
+      variable samples = collections.fixedlist of (integer16, 2) ()
+      must samples.append(1)
+      must samples.append(2)
+      constant third = samples.append(3)
+      print("{third is failure}")
+    output: |
+      true
+  - name: length
+    signature: export function unsignedinteger length(read fixedlist of (T, capacity) items) where T is type, capacity is unsignedinteger
+    semantics: The number of elements.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant samples = collections.fixedlist of (integer16, 8) ()
+      print("{samples.length}")
+    output: |
+      0
+  - name: create
+    signature: export function pool of (T, A) create(take A allocator) from allocator where T is type, A is memory.allocator
+    semantics: Creates an empty pool.
+    errors: none
+    complexity: constant
+    allocation: none until the first value is added
+    safety: as for `list`
+    imports: [memory]
+    example: |
+      constant nodes = collections.pool of string (memory.heap)
+      print("{nodes.length}")
+    output: |
+      0
+  - name: add
+    signature: export function handle of T add(edit pool of (T, A) storage, take T value) fails A.failure where T is type, A is memory.allocator
+    semantics: Stores a value and returns its handle.
+    errors: "`A.failure` when growth fails."
+    complexity: amortized constant
+    allocation: as `list.append`
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable nodes = collections.pool of string (memory.heap)
+      constant root = nodes.add("root")
+      print(must nodes.get(root))
+    output: |
+      root
+  - name: get
+    signature: export function optional of read T get(read pool of (T, A) storage, handle of T key) from storage where T is type, A is memory.allocator
+    semantics: A read loan of the value for `key`, or `none` when the value was removed. The generation comparison makes a stale handle find nothing instead of a different value.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The result holds a read loan of the pool.
+    imports: [memory]
+    example: |
+      variable nodes = collections.pool of string (memory.heap)
+      constant leaf = nodes.add("leaf")
+      ignore(nodes.remove(leaf))
+      print("{nodes.get(leaf) is none}")
+    output: |
+      true
+  - name: getedit
+    signature: export function optional of edit T getedit(edit pool of (T, A) storage, handle of T key) from storage where T is type, A is memory.allocator
+    semantics: An edit loan of the value for `key`, or `none` when the value was removed.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The result holds an edit loan of the pool.
+    imports: [memory]
+    example: |
+      variable counters = collections.pool of integer (memory.heap)
+      constant first = counters.add(0)
+      if constant value = counters.getedit(first)
+          value += 5
+      print("{must counters.get(first)}")
+    output: |
+      5
+  - name: remove
+    signature: export function optional of T remove(edit pool of (T, A) storage, handle of T key) where T is type, A is memory.allocator
+    semantics: Removes the value for `key` and returns it, or `none` when it was already removed.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none beyond the edit loan
+    imports: [memory]
+    example: |
+      variable nodes = collections.pool of string (memory.heap)
+      constant leaf = nodes.add("leaf")
+      print(nodes.remove(leaf) else "gone")
+    output: |
+      leaf
+  - name: length
+    signature: export function unsignedinteger length(read pool of (T, A) storage) where T is type, A is memory.allocator
+    semantics: The number of stored values.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      constant nodes = collections.pool of string (memory.heap)
+      print("{nodes.length}")
+    output: |
+      0
+  - name: begin
+    signature: export function unsignedinteger begin(read list of (T, A) items) where T is type, A is memory.allocator
+    semantics: "The iteration functions of `list`, which a `for` loop calls ([Section 9.4](#standard-interfaces){.xref}). They make a list `iterable` with items `read T`, `editable` with items `edit T`, and `consumable` with items `T`. `begin` and `beginedit` give the position of the first element; `next` and `nextedit` return the element at the position and advance it, or `none` at the end; `consume` turns the list into a `drain`, from which `nextowned` moves the elements out in order."
+    related:
+      - name: next
+        signature: export function optional of read T next(read list of (T, A) items, edit unsignedinteger position) from items where T is type, A is memory.allocator
+      - name: beginedit
+        signature: export function unsignedinteger beginedit(edit list of (T, A) items) where T is type, A is memory.allocator
+      - name: nextedit
+        signature: export function optional of edit T nextedit(edit list of (T, A) items, edit unsignedinteger position) from items where T is type, A is memory.allocator
+      - name: consume
+        signature: export function drain of (T, A) consume(take list of (T, A) items) from items where T is type, A is memory.allocator
+      - name: nextowned
+        signature: export function optional of T nextowned(edit drain of (T, A) rest) where T is type, A is memory.allocator
+    errors: none
+    complexity: constant per call
+    allocation: none; a drain keeps the list's buffer and releases it when it is destroyed
+    safety: The items of `next` and `nextedit` hold loans of the list, so the list cannot be changed in other ways while an item is in use.
+    imports: [memory]
+    example: |
+      variable numbers = collections.list of integer (memory.heap)
+      numbers.append(1)
+      numbers.append(2)
+      variable position = numbers.begin()
+      while constant item = numbers.next(edit position)
+          print("{item}")
+      variable place = numbers.beginedit()
+      while constant item = numbers.nextedit(edit place)
+          item *= 10
+      variable rest = collections.consume(move numbers)
+      while constant item = rest.nextowned()
+          print("{item}")
+    output: |
+      1
+      2
+      10
+      20
+  - name: begin
+    signature: export function unsignedinteger begin(read map of (K, V, A) table) where K is hashing.hashable, V is type, A is memory.allocator
+    semantics: "The iteration functions of `map`, which make it `iterable` with items `tuple of (read K, read V)` and `editable` with items `tuple of (read K, edit V)`, in the map's iteration order. They work as those of `list`."
+    related:
+      - name: next
+        signature: export function optional of tuple of (read K, read V) next(read map of (K, V, A) table, edit unsignedinteger position) from table where K is hashing.hashable, V is type, A is memory.allocator
+      - name: beginedit
+        signature: export function unsignedinteger beginedit(edit map of (K, V, A) table) where K is hashing.hashable, V is type, A is memory.allocator
+      - name: nextedit
+        signature: export function optional of tuple of (read K, edit V) nextedit(edit map of (K, V, A) table, edit unsignedinteger position) from table where K is hashing.hashable, V is type, A is memory.allocator
+    errors: none
+    complexity: amortized constant per call; a whole iteration is linear in the capacity
+    allocation: none
+    safety: The items hold loans of the map.
+    imports: [memory]
+    example: |
+      variable stock = collections.map of (string, integer) (memory.heap)
+      ignore(stock.insert("pens", 3))
+      variable position = stock.begin()
+      while constant (name, count) = stock.next(edit position)
+          print("{name} {count}")
+      variable place = stock.beginedit()
+      while constant (name, count) = stock.nextedit(edit place)
+          count += 1
+      print("{must stock.find("pens")}")
+    output: |
+      pens 3
+      4
+  - name: begin
+    signature: export function unsignedinteger begin(read set of (T, A) members) where T is hashing.hashable, A is memory.allocator
+    semantics: "The iteration functions of `set`, which make it `iterable` with items `read T`, in the set's iteration order. `length` gives the number of members."
+    related:
+      - name: next
+        signature: export function optional of read T next(read set of (T, A) members, edit unsignedinteger position) from members where T is hashing.hashable, A is memory.allocator
+      - name: length
+        signature: export function unsignedinteger length(read set of (T, A) members) where T is hashing.hashable, A is memory.allocator
+    errors: none
+    complexity: amortized constant per call; `length` is constant
+    allocation: none
+    safety: The items hold loans of the set.
+    imports: [memory]
+    example: |
+      variable seen = collections.set of integer (memory.heap)
+      ignore(seen.insert(4))
+      variable position = seen.begin()
+      while constant member = seen.next(edit position)
+          print("{member} of {seen.length}")
+    output: |
+      4 of 1
+  - name: begin
+    signature: export function unsignedinteger begin(read deque of (T, A) queue) where T is type, A is memory.allocator
+    semantics: "The iteration functions of `deque`, which make it `iterable` with items `read T` and `editable` with items `edit T`, from the front to the back. They work as those of `list`."
+    related:
+      - name: next
+        signature: export function optional of read T next(read deque of (T, A) queue, edit unsignedinteger position) from queue where T is type, A is memory.allocator
+      - name: beginedit
+        signature: export function unsignedinteger beginedit(edit deque of (T, A) queue) where T is type, A is memory.allocator
+      - name: nextedit
+        signature: export function optional of edit T nextedit(edit deque of (T, A) queue, edit unsignedinteger position) from queue where T is type, A is memory.allocator
+    errors: none
+    complexity: constant per call
+    allocation: none
+    safety: The items hold loans of the deque.
+    imports: [memory]
+    example: |
+      variable waiting = collections.deque of integer (memory.heap)
+      waiting.pushback(5)
+      waiting.pushfront(4)
+      variable place = waiting.beginedit()
+      while constant item = waiting.nextedit(edit place)
+          item += 1
+      variable position = waiting.begin()
+      while constant item = waiting.next(edit position)
+          print("{item}")
+    output: |
+      5
+      6
+  - name: elements
+    signature: export function view of T elements(read fixedlist of (T, capacity) items) from items where T is type, capacity is unsignedinteger
+    semantics: "The elements as a view; `editelements` gives them as an editview. With these functions a fixed list is indexed like a list. `begin`, `next`, `beginedit` and `nextedit` make it `iterable` and `editable`, as for `list`."
+    related:
+      - name: editelements
+        signature: export function editview of T editelements(edit fixedlist of (T, capacity) items) from items where T is type, capacity is unsignedinteger
+      - name: begin
+        signature: export function unsignedinteger begin(read fixedlist of (T, capacity) items) where T is type, capacity is unsignedinteger
+      - name: next
+        signature: export function optional of read T next(read fixedlist of (T, capacity) items, edit unsignedinteger position) from items where T is type, capacity is unsignedinteger
+      - name: beginedit
+        signature: export function unsignedinteger beginedit(edit fixedlist of (T, capacity) items) where T is type, capacity is unsignedinteger
+      - name: nextedit
+        signature: export function optional of edit T nextedit(edit fixedlist of (T, capacity) items, edit unsignedinteger position) from items where T is type, capacity is unsignedinteger
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: The views and items hold loans of the fixed list.
+    example: |
+      variable readings = collections.fixedlist of (integer, 4) ()
+      must readings.append(7)
+      must readings.append(9)
+      readings.editelements()[0] = 8
+      print("{readings.elements()[0]} {readings[1]}")
+      variable place = readings.beginedit()
+      while constant item = readings.nextedit(edit place)
+          item *= 2
+      variable position = readings.begin()
+      while constant item = readings.next(edit position)
+          print("{item}")
+    output: |
+      8 9
+      16
+      18
+  - name: begin
+    signature: export function unsignedinteger begin(read pool of (T, A) storage) where T is type, A is memory.allocator
+    semantics: "The iteration functions of `pool`, which make it `iterable` with items `tuple of (handle of T, read T)`, one for each value in the pool, in slot order."
+    related:
+      - name: next
+        signature: export function optional of tuple of (handle of T, read T) next(read pool of (T, A) storage, edit unsignedinteger position) from storage where T is type, A is memory.allocator
+    errors: none
+    complexity: amortized constant per call; a whole iteration is linear in the number of slots
+    allocation: none
+    safety: The items hold loans of the pool.
+    imports: [memory]
+    example: |
+      variable nodes = collections.pool of string (memory.heap)
+      ignore(nodes.add("root"))
+      variable position = nodes.begin()
+      while constant (key, name) = nodes.next(edit position)
+          print("{name} {must nodes.get(key) == name}")
+    output: |
+      root true

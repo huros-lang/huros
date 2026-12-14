@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Enumerations"
+origin = "documentation/specification/source/chapters/03-syntax.md:128"
+section = "3.2.3"
+source = "sample.huros"
+requires = []

@@ -1,0 +1,5 @@
+import strings
+
+function main()
+    for part in strings.split("a,b,,c", ",")
+        print("[{part}]")

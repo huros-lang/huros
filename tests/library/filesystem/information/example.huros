@@ -1,0 +1,6 @@
+import filesystem
+import io
+
+function main()
+    must filesystem.writeentire("size.txt", "12345".bytes)
+    print("{(must filesystem.information("size.txt")).size}")

@@ -1,0 +1,10 @@
+error H0801 in total.huros at line 4, column 5
+  assigning the module-level variable total requires an unchecked context
+
+   1 | variable integer total = 0
+     |                  ^^^^^ declared at module level, where every thread can reach it
+   4 |     total += amount
+     |     ^^^^^ assigned here
+
+  why: the compiler cannot see which other functions use total at the same time
+  help: make total an atomics.atomic of integer, or pass it to add as an edit parameter

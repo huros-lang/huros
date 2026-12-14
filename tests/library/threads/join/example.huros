@@ -1,0 +1,11 @@
+import threads
+
+function main()
+    variable left = 0
+    variable right = 0
+    function first()
+        left = 1
+    function second()
+        right = 2
+    threads.join(move first, move second)
+    print("{left + right}")

@@ -1,0 +1,10 @@
+error H0416 in holder.huros at line 13, column 24
+  a view of owned, which store owns, is stored into holder, which outlives store
+
+  12 |     function store() take owned
+     |                           ^^^^^ captured by ownership: owned is destroyed with store
+  13 |         holder.label = owned
+     |                        ^^^^^ stored here into holder, a variable captured by loan
+
+  why: a closure's owned captures are destroyed with the closure, so they count as its locals
+  help: capture owned by loan and declare it before holder, so that it outlives holder's use

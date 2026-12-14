@@ -1,0 +1,8 @@
+import strings
+import memory
+
+function main()
+    variable word = strings.text(memory.heap)
+    word.appendcharacter("o")
+    word.appendcharacter("k")
+    print(word)

@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 10
+title = "Freestanding programs and hardware access"
+origin = "documentation/specification/source/chapters/06-semantics.md:353"
+section = "6.12"
+source = "sample.huros"
+target = "thumbv7em-none-eabihf"
+requires = []

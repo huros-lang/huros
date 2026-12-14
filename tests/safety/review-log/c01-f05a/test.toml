@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Flow facts survived an edit loan of the compared local."
+origin = "documentation/specification/review-log.md, cycle 1, finding 5a"
+source = "peek.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, other changes: creating an edit loan of x removes the facts about x; Section 3.7, pragma checks forbid (H0701)."

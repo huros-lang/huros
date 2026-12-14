@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Keeping a loan of a parameter"
+origin = "documentation/specification/source/chapters/05-safety.md:1180"
+section = "5.12.15"
+source = "stash.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

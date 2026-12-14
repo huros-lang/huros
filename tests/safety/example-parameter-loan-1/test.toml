@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Keeping a loan of a parameter"
+origin = "documentation/specification/source/chapters/05-safety.md:1156"
+section = "5.12.15"
+source = "stash.huros"
+code = "H0416"
+requires = []

@@ -1,0 +1,9 @@
+kind = "trap"
+milestone = 6
+title = "Unbounded recursion exhausts the stack"
+origin = "Section 6.13, trap T0006"
+source = "stack.huros"
+requires = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0006 in stack\\.huros"

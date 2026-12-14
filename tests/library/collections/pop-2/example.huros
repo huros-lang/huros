@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    variable tasks = collections.priorityqueue of integer (memory.heap)
+    print("{tasks.pop() else 0}")

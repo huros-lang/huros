@@ -1,0 +1,20 @@
+export structure Tokenizer
+    export string source
+    unsignedinteger position
+
+export function optional of string nexttoken(edit Tokenizer state) from state.source
+    while state.position < state.source.length and state.source.bytes[state.position] == " "
+        state.position += 1
+    if state.position == state.source.length
+        return none
+    constant start = state.position
+    while state.position < state.source.length and state.source.bytes[state.position] != " "
+        state.position += 1
+    return state.source[start until state.position]
+
+export function integer countwords(string text)
+    variable state = Tokenizer(source = text, position = 0)
+    variable count = 0
+    while constant word = nexttoken(edit state)
+        count += 1
+    return count

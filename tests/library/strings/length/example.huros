@@ -1,0 +1,7 @@
+import strings
+import memory
+
+function main()
+    variable message = strings.text(memory.heap)
+    message.append("four")
+    print("{message.length}")

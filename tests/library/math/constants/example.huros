@@ -1,0 +1,5 @@
+import math
+
+function main()
+    constant doubled = 2.0 * math.pi
+    print("{math.pi > 3.14} {math.tau == doubled} {math.e < 3.0} {math.infinity > 1000000.0}")

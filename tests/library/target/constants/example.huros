@@ -1,0 +1,7 @@
+import target
+
+function main()
+    constant width = target.pointerbits
+    print("{width == 32 or width == 64} {target.identifier.length > 0}")
+    if target.hosted and target.os == linux and target.architecture == x64
+        print("{target.environment} {target.endian is little}")

@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Storing through a loan"
+origin = "documentation/specification/source/chapters/05-safety.md:628"
+section = "5.12.6"
+source = "holder.huros"
+code = "H0405"
+requires = []

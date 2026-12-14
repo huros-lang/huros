@@ -1,0 +1,4 @@
+import unicode
+
+function main()
+    print("{unicode.displaywidth("\u{65E5}\u{672C}")}")

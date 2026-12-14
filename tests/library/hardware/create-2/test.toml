@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 10
+title = "hardware.create"
+origin = "documentation/specification/source/data, module hardware, entry create #2"
+section = "the hardware module"
+source = "example.huros"
+target = "thumbv7em-none-eabihf"
+requires = []

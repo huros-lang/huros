@@ -1,0 +1,4 @@
+pragma linkname "write"
+pragma callingconvention system
+foreign function integer systemwrite(integer32 descriptor, pointer of unsignedinteger8 data,
+        unsignedinteger count)

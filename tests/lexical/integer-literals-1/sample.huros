@@ -1,0 +1,5 @@
+function main()
+    constant decimal = 1_000_000
+    constant mask = 0xFF_FF
+    constant mode = 0o755
+    constant flags = 0b1010_0001

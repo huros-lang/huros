@@ -1,0 +1,15 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function stash(edit Holder holder, string source)
+    holder.label = source
+
+function main()
+    variable owned = text(memory.heap)
+    owned.append("kept")
+    variable holder = Holder(label = "")
+    stash(edit holder, owned)
+    print(holder.label)

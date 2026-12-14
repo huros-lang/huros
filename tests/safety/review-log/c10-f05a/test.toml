@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "An unchecked function could be a cleanup function, which the language calls on its own."
+origin = "documentation/specification/review-log.md, cycle 10, finding 5a"
+source = "cleanup.huros"
+command = "check"
+code = "H0330"
+requires = []
+rule = "Section 6.2: a cleanup function may not be an unchecked function (H0330)."

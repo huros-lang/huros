@@ -1,0 +1,7 @@
+import memory
+
+structure Holder
+    memory.box of integer content
+
+function steal(Holder holder)
+    ignore(move holder.content)

@@ -1,0 +1,6 @@
+function unsignedinteger size(view of unsignedinteger8 bytes)
+    return bytes.length
+
+function main()
+    constant numbers = [1, 2, 3]
+    print("{size(numbers)}")

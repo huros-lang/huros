@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "A conforming function without the requirement's clause"
+origin = "documentation/specification/source/chapters/05-safety.md:1131"
+section = "5.12.14"
+source = "namer.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

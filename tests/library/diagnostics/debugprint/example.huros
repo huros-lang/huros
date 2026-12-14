@@ -1,0 +1,4 @@
+import diagnostics
+
+function main()
+    diagnostics.debugprint([1, 2, 3])

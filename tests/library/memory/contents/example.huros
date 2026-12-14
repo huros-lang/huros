@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    variable boxed = memory.box of string (memory.heap, "inside")
+    print(boxed.contents())
+    boxed.editcontents() = "replaced"
+    print(boxed.contents())

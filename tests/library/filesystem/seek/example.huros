@@ -1,0 +1,12 @@
+import filesystem
+import memory
+
+function main()
+    variable handle = must filesystem.open("seek.txt", filesystem.openmode.writenew)
+    ignore(must handle.write("abcdef".bytes))
+    print("{must handle.position()} {must handle.seek(2, filesystem.seekorigin.start)}")
+    must handle.truncate(3)
+    ignore(move handle)
+    constant contents = must filesystem.readentire("seek.txt", memory.heap)
+    print("{contents.length}")
+    must filesystem.remove("seek.txt")

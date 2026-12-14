@@ -1,0 +1,18 @@
+function main()
+    constant unsignedinteger8 top = 255
+    print("{wrapping(top + 1)} {saturating(top + 1)} {checked(top + 1) is none}")
+    staticassert(unsignedinteger8.bits == 8, "a byte has eight bits")
+    assert(top > 0, "top is positive")
+    debugassert(top == 255)
+    printerror("a note on standard error")
+    constant limit = compiletime(unsignedinteger32.maximum / 2)
+    print("{limit}")
+    if top < 10
+        trap("top is too small")
+    match top % 2
+        case 0
+            print("even")
+        case 1
+            print("odd")
+        else
+            unreachable()

@@ -1,0 +1,23 @@
+function main()
+    variable numbers = [5, 3, 9, 1]
+    print("{minimum(numbers[0], numbers[1])} {maximum(numbers[2], numbers[3])}")
+    variable left = 1
+    variable right = 2
+    swap(edit left, edit right)
+    constant old = replace(edit numbers[1], 4)
+    print("{left} {right} {old}")
+    numbers.sortelements()
+    print("{numbers[0]} {numbers[3]}")
+    print("{numbers.contains(9)} {numbers.find(5) else 99}")
+    if constant head = numbers.first()
+        print("first {head}")
+    if constant tail = numbers.last()
+        print("last {tail}")
+    constant copy = regionview(4, 0)
+    copy.copyfrom(numbers)
+    print("{copy[2]}")
+    copy.fill(7)
+    print("{copy[2]} {numbers[2]}")
+    variable optional of integer slot = 8
+    if constant taken = slot.takevalue()
+        print("{taken} {slot is none}")

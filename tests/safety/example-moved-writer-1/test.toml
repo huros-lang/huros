@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "A loan received by ownership"
+origin = "documentation/specification/source/chapters/05-safety.md:810"
+section = "5.12.9"
+source = "poison.huros"
+code = "H0416"
+requires = []

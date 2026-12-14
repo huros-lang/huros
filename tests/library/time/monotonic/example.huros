@@ -1,0 +1,5 @@
+import time
+
+function main()
+    constant start = time.monotonic()
+    print("{time.elapsed(start) >= time.nanoseconds(0)}")

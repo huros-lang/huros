@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A method call could move a named receiver into a take parameter without a marker."
+origin = "documentation/specification/review-log.md, cycle 6, finding 7"
+source = "keep.huros"
+command = "check"
+code = "H0413"
+requires = []
+rule = "Section 3.4.2: a named receiver of a type that is not copyable, given to a first parameter in take mode, is H0413."

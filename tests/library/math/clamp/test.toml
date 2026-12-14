@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "math.clamp"
+origin = "documentation/specification/source/data, module math, entry clamp #1"
+section = "the math module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

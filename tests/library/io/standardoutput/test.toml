@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "io.standardoutput"
+origin = "documentation/specification/source/data, module io, entry standardoutput #1"
+section = "the io module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "exact"

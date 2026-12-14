@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Concurrency and parallelism"
+origin = "documentation/specification/source/chapters/06-semantics.md:199"
+section = "6.8"
+source = "sample.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

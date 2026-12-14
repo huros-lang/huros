@@ -1,0 +1,4 @@
+import strings
+
+function main()
+    print("{strings.find("key=value", "=") else 0}")

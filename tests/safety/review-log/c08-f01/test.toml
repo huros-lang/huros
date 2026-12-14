@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Unchecked functions could be taken as values and called from checked code."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1"
+source = "risky.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 4.12: naming an unchecked function other than as the callee of a direct call is H0801."

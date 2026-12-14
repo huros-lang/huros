@@ -1,0 +1,6 @@
+import time
+
+function main()
+    constant total = time.seconds(2) + time.milliseconds(3) +
+        time.microseconds(4000) + time.nanoseconds(5000000)
+    print("{time.totalmilliseconds(total)}")

@@ -1,0 +1,7 @@
+import random
+
+function main()
+    variable source = random.generator(5)
+    variable deck = [1, 2, 3, 4]
+    source.shuffle(edit deck)
+    print("{deck.length}")

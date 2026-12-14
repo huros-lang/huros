@@ -1,0 +1,4 @@
+import encoding
+
+function main()
+    print(encoding.hexencode([222, 173, 190, 239]))

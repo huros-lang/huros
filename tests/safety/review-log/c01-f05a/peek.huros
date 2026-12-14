@@ -1,0 +1,11 @@
+function boolean bump(edit unsignedinteger position)
+    position += 1000
+    return true
+
+pragma checks forbid bounds
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    if index < values.length
+        ignore(bump(edit index))
+        return values[index]
+    return 0

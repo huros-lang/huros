@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable nodes = collections.pool of string (memory.heap)
+    ignore(nodes.add("root"))
+    variable position = nodes.begin()
+    while constant (key, name) = nodes.next(edit position)
+        print("{name} {must nodes.get(key) == name}")

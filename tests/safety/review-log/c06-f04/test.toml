@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "pragma checks forbid must could not be written."
+origin = "documentation/specification/review-log.md, cycle 6, finding 4"
+source = "first.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 3.7: pragma checks forbid must covers every must in scope (H0701)."

@@ -1,0 +1,8 @@
+import filesystem
+import io
+
+function main()
+    must filesystem.writeentire("note.txt", "abc".bytes)
+    variable handle = must filesystem.open("note.txt", filesystem.openmode.readonly)
+    variable buffer = array of (unsignedinteger8, 8) (0)
+    print("{must handle.readinto(edit buffer)}")

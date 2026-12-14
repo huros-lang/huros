@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A place coerced to an editview needed no edit marker."
+origin = "documentation/specification/review-log.md, cycle 7, finding 15"
+source = "setfirst.huros"
+command = "check"
+code = "H0414"
+requires = []
+rule = "Section 3.4.3: a named array place passed where an editview is expected needs edit (H0414)."

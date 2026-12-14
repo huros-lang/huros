@@ -1,0 +1,6 @@
+import filesystem
+import io
+
+function main()
+    must filesystem.writeentire("out.txt", "done".bytes)
+    print("{filesystem.exists("out.txt")}")

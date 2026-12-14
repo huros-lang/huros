@@ -1,0 +1,9 @@
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer fast()
+    return 1
+
+function main()
+    if target.architecture == x64
+        constant chosen = fast
+        print("{chosen()}")

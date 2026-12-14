@@ -1,0 +1,10 @@
+error H0402 in scores.huros at line 10, column 13
+  cannot edit scores while it is held for reading
+
+   8 |     for score in scores
+     |                  ^^^^^^ held for reading by this loop, which ends after line 10
+  10 |             scores.append(score)
+     |             ^^^^^^ edit needed here: append takes its first parameter in edit mode
+
+  why: appending may move the elements of scores, and score refers to one of them
+  help: collect the new values in another list and append them after the loop

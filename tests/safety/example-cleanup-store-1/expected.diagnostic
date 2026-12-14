@@ -1,0 +1,12 @@
+error H0405 in writer.huros at line 20, column 25
+  owned is destroyed at the end of its block while holder still refers to it
+
+  17 |         variable owned = text(memory.heap)
+     |                  ^^^^^ declared in the if block, which ends after line 20
+  20 |         writer.source = owned
+     |                         ^^^^^ a view of owned is stored into writer
+  21 |     print(holder.label)
+     |           ^^^^^^ used here, after owned is destroyed
+
+  why: destroying writer calls cleanup, which can store writer.source into holder
+  help: declare owned before holder, in the same block, so that it lives longer

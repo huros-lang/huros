@@ -1,0 +1,18 @@
+import memory
+import threads
+from strings import text
+
+structure Holder
+    string label
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        function store()
+            holder.label = owned
+        function idle()
+            pass
+        threads.join(move store, move idle)
+    print(holder.label)

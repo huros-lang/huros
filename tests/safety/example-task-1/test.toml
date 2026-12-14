@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Editing what a running task uses"
+origin = "documentation/specification/source/chapters/05-safety.md:1206"
+section = "5.12.16"
+source = "counter.huros"
+code = "H0403"
+requires = []

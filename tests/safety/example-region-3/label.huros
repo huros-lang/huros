@@ -1,0 +1,10 @@
+import memory
+from strings import text
+
+function main()
+    constant items = [1, 2, 3]
+    variable label = text(memory.heap)
+    for item in items
+        label.clear()
+        label.append("item {item}")
+    print(label)

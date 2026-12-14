@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    ignore(box)

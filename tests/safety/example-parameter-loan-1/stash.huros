@@ -1,0 +1,8 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function stash(edit Holder holder, text source)
+    holder.label = source

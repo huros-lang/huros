@@ -1,0 +1,5 @@
+import time
+
+function main()
+    constant fields = time.calendar(time.fromunixseconds(0))
+    print("{fields.year}-{fields.month}-{fields.day}")

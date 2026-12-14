@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "A sample discarded the result of a call."
+origin = "documentation/specification/review-log.md, cycle 1, finding 12a"
+source = "discard.huros"
+command = "check"
+code = "H0307"
+requires = []
+rule = "Section 3.3.1: a call whose result type is neither nothing nor never and whose result is not used is H0307."

@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "process.environment"
+origin = "documentation/specification/source/data, module process, entry environment #1"
+section = "the process module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

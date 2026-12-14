@@ -1,0 +1,12 @@
+error H0405 in holder.huros at line 17, column 9
+  owned is destroyed at the end of its block while holder still refers to it
+
+  11 |         variable owned = text(memory.heap)
+     |                  ^^^^^ declared in the if block, which ends after line 17
+  17 |         threads.join(move store, move idle)
+     |         ^^^^^^^^^^^^ store can edit holder and reads owned, and is moved into this call
+  18 |     print(holder.label)
+     |           ^^^^^^ used here, after owned is destroyed
+
+  why: holder is an edited place of the call, so it gains the anchors of every argument
+  help: declare owned before holder, in the same block, so that it lives longer

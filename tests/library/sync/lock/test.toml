@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "sync.lock"
+origin = "documentation/specification/source/data, module sync, entry lock #1"
+section = "the sync module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

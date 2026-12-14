@@ -1,0 +1,7 @@
+import unicode
+
+function main()
+    variable count = 0
+    for cluster in unicode.graphemes("e\u{301}a")
+        count += 1
+    print("{count}")

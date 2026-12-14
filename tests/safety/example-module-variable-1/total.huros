@@ -1,0 +1,4 @@
+variable integer total = 0
+
+function add(integer amount)
+    total += amount

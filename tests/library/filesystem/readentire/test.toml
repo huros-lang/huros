@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "filesystem.readentire"
+origin = "documentation/specification/source/data, module filesystem, entry readentire #1"
+section = "the filesystem module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

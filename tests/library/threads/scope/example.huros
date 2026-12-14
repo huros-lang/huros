@@ -1,0 +1,16 @@
+import threads
+
+function main()
+    constant numbers = [1, 2, 3, 4]
+    constant halves = numbers.splitat(2)
+    variable first = 0
+    variable second = 0
+    function work(edit threads.group tasks)
+        function sumfirst()
+            first = halves.0[0] + halves.0[1]
+        function sumsecond()
+            second = halves.1[0] + halves.1[1]
+        tasks.start(move sumfirst)
+        tasks.start(move sumsecond)
+    threads.scope(move work)
+    print("{first + second}")

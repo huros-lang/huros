@@ -1,0 +1,147 @@
+name: threads
+layer: hosted
+availability: hosted targets with threads; on WebAssembly only `wasm32-wasip1-threads`
+depends: [time]
+summary: Operating-system threads, structured parallelism and thread information.
+description: |
+  The structured functions `join`, `scope` and `parallelfor` return only after every task they started has finished, so tasks may hold loans of the caller's locals; `spawn` creates a thread that may outlive its caller, so its task must be `unanchored` ([Section 6.8](#concurrency){.xref}). Every thread has its own result region, 1 MiB by default.
+types:
+  handle:
+    declaration: export structure handle of R where R is sendable and unanchored
+    semantics: A thread started by `spawn`. `wait` returns the thread's result and `detach` lets it run on; a handle destroyed without either waits for the thread to finish and destroys its result.
+  group:
+    declaration: export structure group
+    semantics: The set of tasks of one `scope` call. It is always anchored, because it keeps tasks of any type, so it gains the anchors of every task started in it ([Section 5.6](#anchors){.xref}).
+functions:
+  - name: join
+    signature: export function join(take F first, take G second) where F is take function () and sendable, G is take function () and sendable
+    semantics: Runs `first` on another thread and `second` on the calling thread, and returns when both have finished.
+    errors: none; a trap in either task ends the process
+    complexity: the longer of the two tasks plus thread start-up
+    allocation: a thread stack and result region from the system, released at return
+    safety: Both closures are checked as arguments of one call, so they cannot edit the same data.
+    example: |
+      variable left = 0
+      variable right = 0
+      function first()
+          left = 1
+      function second()
+          right = 2
+      threads.join(move first, move second)
+      print("{left + right}")
+    output: |
+      3
+  - name: scope
+    signature: export function scope(take F body) where F is take function (edit group)
+    semantics: Calls `body` with a group; tasks started on the group may hold loans of anything that outlives the `scope` call, and all of them have finished when `scope` returns.
+    errors: none
+    complexity: the longest task plus thread start-up
+    allocation: one thread per task, released at return
+    safety: A task may not depend on locals of `body`, because they end before the tasks are joined (`H0416`).
+    example: |
+      constant numbers = [1, 2, 3, 4]
+      constant halves = numbers.splitat(2)
+      variable first = 0
+      variable second = 0
+      function work(edit threads.group tasks)
+          function sumfirst()
+              first = halves.0[0] + halves.0[1]
+          function sumsecond()
+              second = halves.1[0] + halves.1[1]
+          tasks.start(move sumfirst)
+          tasks.start(move sumsecond)
+      threads.scope(move work)
+      print("{first + second}")
+    output: |
+      10
+  - name: start
+    signature: export function start(edit group tasks, take F task) where F is take function () and sendable
+    semantics: Starts a task in the group on a new thread.
+    errors: none
+    complexity: thread start-up
+    allocation: a thread stack and result region
+    safety: as `scope`
+    example: |
+      variable total = 0
+      function work(edit threads.group tasks)
+          function addone()
+              total += 1
+          tasks.start(move addone)
+      threads.scope(move work)
+      print("{total}")
+    output: |
+      1
+  - name: parallelfor
+    signature: export function parallelfor(range of unsignedinteger indices, F body) where F is function (unsignedinteger) and shareable
+    semantics: Calls `body` once for each index, on up to `available()` threads in contiguous chunks.
+    errors: none
+    complexity: the total work divided among the threads, plus start-up
+    allocation: worker threads, released at return
+    safety: "`body` is shared by all threads, so it may only read captured data or use atomics."
+    imports: [atomics]
+    example: |
+      constant total = atomics.atomic of unsignedinteger (0)
+      function addindex(unsignedinteger index)
+          ignore(total.add(index, atomics.ordering.relaxed))
+      threads.parallelfor(0 until 100, addindex)
+      print("{total.load(atomics.ordering.relaxed)}")
+    output: |
+      4950
+  - name: spawn
+    signature: export function handle of R spawn(take F task) where F is take function R () and sendable and unanchored, R is sendable and unanchored
+    semantics: Starts a thread that runs `task`. The result must be `unanchored` as well, because the new thread's result region ends with the thread.
+    errors: Thread creation failure traps with `T0012`.
+    complexity: thread start-up
+    allocation: a thread stack and result region
+    safety: The task owns everything it uses.
+    example: |
+      function compute()
+          return 6 * 7
+      constant worker = threads.spawn(move compute)
+      print("{threads.wait(move worker)}")
+    output: |
+      42
+  - name: wait
+    signature: export function R wait(take handle of R thread) where R is sendable and unanchored
+    semantics: Waits for the thread and returns its result. `detach` lets it run on unobserved; its result is destroyed when it finishes.
+    related:
+      - name: detach
+        signature: export function detach(take handle of R thread) where R is sendable and unanchored
+    errors: none; a trap in the thread has already ended the process
+    complexity: the thread's remaining run time
+    allocation: none
+    safety: none
+    example: |
+      function answer()
+          return 1
+      function background()
+          return 2
+      constant worker = threads.spawn(move answer)
+      constant other = threads.spawn(move background)
+      threads.detach(move other)
+      print("{threads.wait(move worker)}")
+    output: |
+      1
+  - name: available
+    signature: export function unsignedinteger available()
+    semantics: The number of threads that can run in parallel, as reported by the system, at least 1.
+    errors: none
+    complexity: one system call
+    allocation: none
+    safety: none
+    example: |
+      print("{threads.available() >= 1}")
+    output: |
+      true
+  - name: yieldnow
+    signature: export function yieldnow()
+    semantics: Offers the processor to other threads.
+    errors: none
+    complexity: one system call
+    allocation: none
+    safety: none
+    example: |
+      threads.yieldnow()
+      print("resumed")
+    output: |
+      resumed

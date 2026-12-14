@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Freestanding programs and hardware access"
+origin = "documentation/specification/source/chapters/06-semantics.md:411"
+section = "6.12"
+source = "sample.huros"
+requires = ["x64"]

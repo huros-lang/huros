@@ -1,0 +1,8 @@
+import network
+import io
+import memory
+import collections
+
+function main()
+    constant addresses = must network.resolve("localhost", 80, memory.heap)
+    print("{addresses.length > 0}")

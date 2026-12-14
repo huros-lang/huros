@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "atomics.store"
+origin = "documentation/specification/source/data, module atomics, entry store #1"
+section = "the atomics module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

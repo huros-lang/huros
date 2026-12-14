@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "io.modify"
+origin = "documentation/specification/source/data, module io, entry modify #1"
+section = "the io module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

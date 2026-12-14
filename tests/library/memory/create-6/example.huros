@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant first = memory.atomicshared of integer (memory.heap, 21)
+    constant second = first.share()
+    print("{first.contents() + second.contents()}")

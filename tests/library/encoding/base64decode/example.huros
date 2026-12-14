@@ -1,0 +1,6 @@
+import encoding
+import strings
+
+function main()
+    constant bytes = must encoding.base64decode("SHVyb3M=")
+    print(must strings.fromutf8(bytes))

@@ -1,0 +1,6 @@
+function integer at(view of integer values, unsignedinteger index)
+    return values[index]
+
+function main()
+    constant numbers = [1, 2, 3]
+    print("{at(numbers, 3)}")

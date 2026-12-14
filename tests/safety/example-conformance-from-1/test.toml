@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 4
+title = "A conforming function without the requirement's clause"
+origin = "documentation/specification/source/chapters/05-safety.md:1099"
+section = "5.12.14"
+source = "namer.huros"
+code = "H0308"
+requires = []

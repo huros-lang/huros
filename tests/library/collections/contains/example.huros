@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(8)
+    print("{numbers.contains(8)}")

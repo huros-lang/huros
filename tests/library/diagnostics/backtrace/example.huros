@@ -1,0 +1,5 @@
+import diagnostics
+
+function main()
+    constant frames = diagnostics.backtrace()
+    print("{frames.length > 0}")

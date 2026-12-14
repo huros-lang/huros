@@ -1,0 +1,8 @@
+error H0404 in exchange.huros at line 7, column 30
+  values[i] and values[j] may be the same element
+
+   7 |     exchange(edit values[i], edit values[j])
+     |              ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^ both passed for editing to one call
+
+  why: when i equals j, exchange would receive two edit loans of one place
+  help: use values.swapelements(i, j), which is correct when the indices are equal

@@ -1,0 +1,6 @@
+import time
+
+pragma layout overlay
+structure Forge
+    time.duration span
+    integer64 raw

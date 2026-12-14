@@ -1,0 +1,8 @@
+import simd
+
+function main()
+    constant low = simd.splat of (integer32, 4) (1)
+    constant high = simd.splat of (integer32, 4) (2)
+    constant below = simd.lessthan(low, high)
+    constant above = simd.greaterthan(low, high)
+    print("{simd.alllanes(below)} {simd.alllanes(above)} {simd.alllanes(simd.equal(low, low))}")

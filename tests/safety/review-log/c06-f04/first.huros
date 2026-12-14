@@ -1,0 +1,3 @@
+pragma checks forbid must
+function integer first(optional of integer value)
+    return must value

@@ -1,0 +1,10 @@
+error H0301 in twice.huros at line 21, column 11
+  an editview cannot be given for T, the type of read-mode parameters of twice
+
+  15 | function twice(T value, F action) where T is type, F is function (T, T)
+     |                ^ T is passed without a mode, by a copy or a read loan
+  21 |     twice(move front, confuse)
+     |           ^^^^^^^^^^ front is an editview of Slot, an exclusive value
+
+  why: twice may pass value twice, which would give confuse two editviews of one element
+  help: bound T by copyable, or call confuse directly with two disjoint editviews

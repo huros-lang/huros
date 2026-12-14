@@ -1,0 +1,4 @@
+import unicode
+
+function main()
+    print("{unicode.isalphabetic("ß")} {unicode.isalphabetic("7")}")

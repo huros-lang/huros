@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "math.cosine"
+origin = "documentation/specification/source/data, module math, entry cosine #1"
+section = "the math module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

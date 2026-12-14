@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 10
+title = "gpu.globalindex"
+origin = "documentation/specification/source/data, module gpu, entry globalindex #1"
+section = "the gpu module"
+source = "example.huros"
+target = "nvptx64-nvidia-cuda"
+requires = []

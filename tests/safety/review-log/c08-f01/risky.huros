@@ -1,0 +1,9 @@
+documentation
+    Returns one.
+    safety none
+unchecked function integer risky()
+    return 1
+
+function main()
+    constant chosen = risky
+    ignore(chosen)

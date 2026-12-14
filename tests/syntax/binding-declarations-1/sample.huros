@@ -1,0 +1,7 @@
+function main()
+    constant integer32 limit = 64
+    variable integer32 count = 0
+    variable string label
+    constant (quotient, remainder) = (17 / 5, 17 % 5)
+    label = "items"
+    count += limit

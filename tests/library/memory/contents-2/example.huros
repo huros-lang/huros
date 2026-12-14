@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    constant owner = memory.shared of integer (memory.heap, 5)
+    print("{owner.contents()}")

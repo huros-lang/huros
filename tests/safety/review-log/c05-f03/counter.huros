@@ -1,0 +1,6 @@
+import atomics
+
+function main()
+    constant first = atomics.atomic of integer (0)
+    constant second = first
+    print("{second.load(atomics.ordering.relaxed)}")

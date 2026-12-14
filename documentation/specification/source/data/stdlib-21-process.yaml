@@ -1,0 +1,158 @@
+name: process
+layer: hosted
+availability: hosted targets; `spawn`, `spawnwith` and `currentdirectory` compile on WASI and Emscripten but report `unsupported` there, so their examples run only on other systems, and `identifier`, which cannot fail, is not available there (`H0207`), since neither system has process identifiers of its own
+depends: [io]
+summary: Arguments, environment, exit, the current directory and child processes.
+description: |
+  `arguments` and `environment` convert what the system holds to UTF-8 at each call and return fresh values in the result region of the calling statement ([Section 5.7](#result-regions){.xref}), so nothing is allocated outside the region, nothing is kept between calls, and a program that never asks pays nothing. Values that are not valid UTF-8 are replaced with U+FFFD so that every `string` stays valid. The arguments are those the system passed at start-up; the environment is read at each call of `environment`.
+types:
+  stdio:
+    declaration: |
+      export enumeration stdio
+          inherit
+          discard
+          pipe
+    semantics: What a child process's standard stream is connected to.
+  spawnoptions:
+    declaration: |
+      export structure spawnoptions
+          export optional of string directory = none
+          export boolean inheritenvironment = true
+          export view of string environment = []
+          export stdio input = stdio.inherit
+          export stdio output = stdio.inherit
+          export stdio error = stdio.inherit
+    semantics: "How `spawnwith` starts a child: its working directory, or this process's when absent; whether it starts from this process's environment; the variables to set, each written `NAME=value`; and what its three standard streams are connected to."
+  child:
+    declaration: export structure child
+    semantics: A running or finished child process. Destroying a child that is still running does not stop it.
+functions:
+  - name: arguments
+    signature: export function view of string arguments()
+    semantics: The command-line arguments, starting with the program name.
+    errors: none
+    complexity: linear in the total length of the arguments
+    allocation: the converted arguments, in the result region of the calling statement
+    safety: none
+    example: |
+      print("{process.arguments().length >= 1}")
+    output: |
+      true
+  - name: environment
+    signature: export function optional of string environment(string name)
+    semantics: The value of an environment variable at the time of the call.
+    errors: none
+    complexity: linear in the number of variables and in the length of the value
+    allocation: the converted value, in the result region of the calling statement
+    safety: none
+    example: |
+      print(process.environment("HUROS_UNSET_VARIABLE") else "unset")
+    output: |
+      unset
+  - name: exit
+    signature: export function never exit(integer32 status)
+    semantics: Flushes standard output and ends the process with `status`. Live values are not destroyed and deferred statements do not run.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: Checked; the operating system releases the process's resources.
+    example: |
+      print("bye")
+      process.exit(0)
+    output: |
+      bye
+  - name: currentdirectory
+    signature: export function string currentdirectory() fails io.error
+    semantics: The current working directory.
+    errors: "`io.error` values."
+    complexity: one system call
+    allocation: the result region
+    safety: none
+    imports: [io]
+    example: |
+      constant directory = must process.currentdirectory()
+      print("{directory.length > 0}")
+    output: |
+      true
+  - name: spawn
+    signature: export function child spawn(string program, view of string arguments) fails io.error
+    semantics: Starts a program with arguments; the child inherits the standard streams. The program is looked up in the directories of `PATH` when it contains no separator. On Windows, where a child receives one command line and splits it itself, each argument is quoted by the rules of the system's standard command-line parser, and a program that resolves to a file whose name ends in `.bat` or `.cmd`, in any letter case, is refused with `invalidinput`, because Windows runs such a file through its command interpreter, which splits the line by other rules. A program that must run a batch file starts the command interpreter itself and builds that command line in its own code.
+    errors: "`notfound`, `permissiondenied`, `invalidinput` for a batch file on Windows, and other `io.error` values."
+    complexity: the system's process creation time
+    allocation: an operating system process
+    safety: Arguments are passed as a list and never through a shell; on Windows they are quoted for the standard command-line parser and batch files are refused, so no argument is interpreted as a command.
+    imports: [io]
+    example: |
+      if target.os != windows
+          variable lister = must process.spawn("ls", ["-a"])
+          constant status = must lister.wait()
+          ignore(status)
+  - name: wait
+    signature: export function integer32 wait(edit child running) fails io.error
+    semantics: Waits for the child to finish and returns its exit status; `kill` asks it to stop.
+    related:
+      - name: kill
+        signature: export function kill(edit child running) fails io.error
+    errors: "`io.error` values."
+    complexity: the child's remaining run time
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      if target.os != windows
+          variable sleeper = must process.spawn("sleep", ["5"])
+          must sleeper.kill()
+          ignore(sleeper.wait())
+  - name: identifier
+    signature: export function unsignedinteger32 identifier()
+    semantics: The process identifier.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{process.identifier() > 0}")
+    output: |
+      true
+  - name: spawnwith
+    signature: export function child spawnwith(string program, view of string arguments, spawnoptions options) fails io.error
+    semantics: "As `spawn`, with the options given. A stream connected with `pipe` is taken from the child once, with `takeinput`, `takeoutput` or `takeerror`, which return `none` for a stream that is not piped or was taken already."
+    related:
+      - name: takeinput
+        signature: export function optional of io.stream takeinput(edit child running)
+      - name: takeoutput
+        signature: export function optional of io.stream takeoutput(edit child running)
+      - name: takeerror
+        signature: export function optional of io.stream takeerror(edit child running)
+    errors: "as `spawn`; `invalidinput` for an environment entry without `=`."
+    complexity: the system's process creation time
+    allocation: an operating system process, and a pipe for each piped stream
+    safety: Arguments are passed as a list and never through a shell; on Windows they are quoted for the standard command-line parser and batch files are refused, so no argument is interpreted as a command.
+    imports: [io, memory]
+    example: |
+      if target.os != windows
+          constant options = process.spawnoptions(directory = "/", output = process.stdio.pipe)
+          variable child = must process.spawnwith("pwd", [], options)
+          ignore(child.takeinput())
+          ignore(child.takeerror())
+          if constant output = child.takeoutput()
+              variable reader = io.bufferedreader(move output, memory.heap)
+              if constant line = must reader.readline()
+                  print(line)
+          ignore(must child.wait())
+  - name: rawarguments
+    signature: export function view of view of unsignedinteger8 rawarguments()
+    semantics: The command-line arguments as the bytes that the system passed, WTF-8 on Windows, as fresh values in the result region of the calling statement; `rawenvironment` gives the value of one environment variable the same way.
+    related:
+      - name: rawenvironment
+        signature: export function optional of view of unsignedinteger8 rawenvironment(view of unsignedinteger8 name)
+    errors: none
+    complexity: linear in the total length of the values
+    allocation: the values, in the result region of the calling statement
+    safety: none
+    example: |
+      print("{process.rawarguments().length >= 1}")
+      print("{process.rawenvironment("HUROS_UNSET_VARIABLE".bytes) is none}")
+    output: |
+      true
+      true

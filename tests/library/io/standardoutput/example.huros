@@ -1,0 +1,9 @@
+import io
+
+function main()
+    variable output = io.standardoutput()
+    must output.writeall("direct\n".bytes)
+    variable errors = io.standarderror()
+    must errors.writeall("to standard error\n".bytes)
+    variable input = io.standardinput()
+    ignore(move input)

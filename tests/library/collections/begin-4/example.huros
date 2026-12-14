@@ -1,0 +1,13 @@
+import collections
+import memory
+
+function main()
+    variable waiting = collections.deque of integer (memory.heap)
+    waiting.pushback(5)
+    waiting.pushfront(4)
+    variable place = waiting.beginedit()
+    while constant item = waiting.nextedit(edit place)
+        item += 1
+    variable position = waiting.begin()
+    while constant item = waiting.next(edit position)
+        print("{item}")

@@ -1,0 +1,11 @@
+import filesystem
+import io
+
+function main()
+    variable listing = must filesystem.listdirectory(".")
+    variable rest = filesystem.consume(move listing)
+    variable count = 0
+    while constant result = rest.nextowned()
+        if result is success
+            count += 1
+    print("{count >= 0}")

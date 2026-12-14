@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Two editviews of one array"
+origin = "documentation/specification/source/chapters/05-safety.md:1336"
+section = "5.12.19"
+source = "alias.huros"
+code = "H0404"
+requires = []

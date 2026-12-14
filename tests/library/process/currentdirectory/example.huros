@@ -1,0 +1,6 @@
+import process
+import io
+
+function main()
+    constant directory = must process.currentdirectory()
+    print("{directory.length > 0}")

@@ -1,0 +1,5 @@
+import process
+
+function main()
+    print("bye")
+    process.exit(0)

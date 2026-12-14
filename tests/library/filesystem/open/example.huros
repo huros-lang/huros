@@ -1,0 +1,8 @@
+import filesystem
+import io
+
+function main()
+    if constant handle = filesystem.open("missing.txt", filesystem.openmode.readonly)
+        print("found")
+    else
+        print("missing")

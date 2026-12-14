@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Lines, indentation and blocks"
+origin = "documentation/specification/source/chapters/02-lexical.md:23"
+section = "2.2"
+source = "sample.huros"
+requires = []

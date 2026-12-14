@@ -1,0 +1,5 @@
+function integer divide(integer dividend, integer divisor)
+    return dividend / divisor
+
+function main()
+    print("{divide(1, 0)}")

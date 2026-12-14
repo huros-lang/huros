@@ -1,0 +1,94 @@
+# Continuous integration (Chapter 11). Milestone 1 covers the first host target of
+# decision 0004, x86_64-unknown-linux-gnu, with the stage 0 compiler; each later milestone
+# raises HUROS_MILESTONE and adds the jobs its scope needs.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The conformance cases in scope (decision 0008).
+  HUROS_MILESTONE: "1"
+  # The pinned LLVM release of decision 0002, and the SHA-256 of its archive.
+  LLVM_RELEASE: "23.1.7"
+  LLVM_ARCHIVE: LLVM-23.1.7-Linux-X64.tar.xz
+  LLVM_SHA256: 18d3b71c62d87d2593e10fb8043b2c7484f3467fd2628c0055ff4629bfe48d78
+  CARGO_TERM_COLOR: never
+
+jobs:
+  specification:
+    name: specification tools and conformance suite
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install the build tools' Python packages
+        run: python3 -m pip install "PyYAML==6.0.3" "beautifulsoup4==4.15.0"
+      - name: Test the reference grammar validator
+        working-directory: documentation/specification/tools
+        run: python3 -m unittest test_hurosparse
+      - name: Check that the conformance suite matches the specification
+        run: python3 tests/generate.py --check
+
+  stage0-x86_64-unknown-linux-gnu:
+    name: stage 0 on x86_64-unknown-linux-gnu
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install Rust stable
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          rustc --version
+      - name: Restore LLVM
+        id: llvm-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/llvm
+          key: llvm-${{ env.LLVM_SHA256 }}
+      - name: Download and verify LLVM
+        if: steps.llvm-cache.outputs.cache-hit != 'true'
+        run: |
+          curl --fail --location --retry 4 --output "$RUNNER_TEMP/$LLVM_ARCHIVE" \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_RELEASE/$LLVM_ARCHIVE"
+          echo "$LLVM_SHA256  $RUNNER_TEMP/$LLVM_ARCHIVE" | sha256sum --check
+          mkdir -p ~/llvm
+          tar -xJf "$RUNNER_TEMP/$LLVM_ARCHIVE" -C ~/llvm --strip-components=1 \
+            --wildcards '*/bin/llc' '*/bin/lld' '*/bin/ld.lld' '*/bin/lld-link'
+      - name: Use LLVM
+        run: |
+          echo "HUROS_STAGE0_LLVM=$HOME/llvm/bin" >> "$GITHUB_ENV"
+          "$HOME/llvm/bin/llc" --version | head -n 3
+      - name: Check formatting
+        working-directory: compiler/stage0
+        run: cargo fmt --check
+      - name: Lint
+        working-directory: compiler/stage0
+        run: cargo clippy --all-targets --locked -- --deny warnings
+      - name: Unit tests
+        working-directory: compiler/stage0
+        run: cargo test --locked
+      - name: Build
+        working-directory: compiler/stage0
+        run: cargo build --release --locked
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Conformance suite
+        run: |
+          python3 tests/run.py --compiler compiler/stage0/target/release/huros \
+            --milestone "$HUROS_MILESTONE" --log conformance.log
+      - name: Keep the conformance log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: conformance-log
+          path: conformance.log
+          if-no-files-found: ignore

@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Initialization and destruction"
+origin = "documentation/specification/source/chapters/06-semantics.md:18"
+section = "6.2"
+source = "sample.huros"
+requires = []

@@ -1,0 +1,6 @@
+import memory
+
+variable optional of memory.box of integer cell = none
+
+function main()
+    cell = memory.box of integer (memory.heap, 1)

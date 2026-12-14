@@ -1,0 +1,14 @@
+function main()
+    variable integer cell = 5
+    constant numbers = [10, 20, 30]
+    constant view of integer all = numbers
+    constant place = addressof(cell)
+    unchecked "place is the address of cell, a live local; all has three elements"
+        place.store(6)
+        print("{place.load()}")
+        place.volatilestore(7)
+        print("{place.volatileload()}")
+        print("{uncheckedelement(all, 2)}")
+        constant tail = view of integer.fromparts(all.start.offset(1), 2)
+        print("{tail.length} {tail[1]}")
+    print("{cell}")

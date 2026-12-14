@@ -1,0 +1,9 @@
+import network
+import io
+
+function main()
+    variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    must listener.setnonblocking(true)
+    variable client = must network.connect(listener.localaddress())
+    must client.setnonblocking(false)
+    must client.setnodelay(true)

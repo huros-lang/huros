@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A text place could be coerced to an editview of its bytes."
+origin = "documentation/specification/review-log.md, cycle 9, finding 2"
+source = "text.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 4.8: a strings.text place is never coerced to an editview, so the argument does not match (H0301)."

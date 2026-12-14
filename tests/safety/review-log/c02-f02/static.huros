@@ -1,0 +1,4 @@
+constant view of integer numbers = regionview(4, 0)
+
+function main()
+    print("{numbers[0]}")

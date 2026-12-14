@@ -1,0 +1,10 @@
+import memory
+
+function main()
+    constant request = memory.layout(size = 16, alignment = 8)
+    constant larger = memory.layout(size = 64, alignment = 8)
+    unchecked "each block is released once, with the layout it last had"
+        constant block = memory.heap.allocate(request)
+        constant grown = memory.heap.resize(block, request, larger)
+        memory.heap.release(grown, larger)
+    print("released")

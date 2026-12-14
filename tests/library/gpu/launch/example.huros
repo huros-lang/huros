@@ -1,0 +1,15 @@
+import gpu
+
+function main()
+    if constant card = gpu.opendevice(0)
+        constant code = must card.loadmodule(embedfile("kernels.ptx"))
+        constant input = must card.allocatebuffer of float32 (256)
+        constant output = must card.allocatebuffer of float32 (256)
+        constant arguments = [input.asargument(), output.asargument()]
+        unchecked "scale takes a view and an outputview of float32; the buffers are distinct"
+            constant first = addressof(arguments[0]).address
+            constant second = addressof(arguments[1]).address
+            constant addresses = [pointer of unsignedinteger8.fromaddress(first),
+                pointer of unsignedinteger8.fromaddress(second)]
+            must code.launch("scale", [1, 1, 1], [256, 1, 1], addresses)
+        must card.synchronize()

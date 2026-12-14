@@ -1,0 +1,8 @@
+kind = "toolchain"
+milestone = 8
+title = "The residual check report of a package named example"
+origin = "Section 8.5, the output of huros check --report checks"
+source = "package"
+requires = []
+stdout = "exact"
+procedure = "report-checks"

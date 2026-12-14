@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function main()
+    variable nodes = collections.pool of string (memory.heap)
+    constant leaf = nodes.add("leaf")
+    ignore(nodes.remove(leaf))
+    print("{nodes.get(leaf) is none}")

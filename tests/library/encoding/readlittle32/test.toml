@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "encoding.readlittle32"
+origin = "documentation/specification/source/data, module encoding, entry readlittle32 #1"
+section = "the encoding module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

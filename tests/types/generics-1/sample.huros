@@ -1,0 +1,13 @@
+structure Ring of (T, unsignedinteger capacity)
+    array of (T, capacity) slots
+    unsignedinteger start
+    unsignedinteger count
+
+function T firstof(view of T values, T fallback) where T is copyable
+    if values.length == 0
+        return fallback
+    return values[0]
+
+function unsignedinteger capacityof(read Ring of (T, capacity) ring) where T is type,
+        capacity is unsignedinteger
+    return capacity

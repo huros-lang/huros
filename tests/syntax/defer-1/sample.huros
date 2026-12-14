@@ -1,0 +1,10 @@
+pragma linkname "close"
+pragma callingconvention system
+foreign function integer32 systemclose(integer32 descriptor)
+
+function useboth(integer32 first, integer32 second)
+    defer
+        unchecked "both descriptors are open and owned by this function"
+            ignore(systemclose(second))
+            ignore(systemclose(first))
+    print("working")

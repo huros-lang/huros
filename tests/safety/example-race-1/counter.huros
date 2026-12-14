@@ -1,0 +1,10 @@
+import threads
+
+function main()
+    variable counter = 0
+    function first()
+        counter += 1
+    function second()
+        counter += 1
+    threads.join(move first, move second)
+    print("{counter}")

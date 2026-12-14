@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "A task that outlives a local of its starter"
+origin = "documentation/specification/source/chapters/05-safety.md:983"
+section = "5.12.12"
+source = "tasks.huros"
+code = "H0416"
+requires = []

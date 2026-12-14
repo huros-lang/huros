@@ -1,0 +1,8 @@
+kind = "toolchain"
+milestone = 8
+title = "The annotated manifest of Section 8.9, which sets every field"
+origin = "documentation/specification/source/chapters/08-toolchain.md:228"
+section = "8.9"
+source = "huros.toml"
+requires = []
+procedure = "manifest-reads"

@@ -1,0 +1,9 @@
+import gpu
+
+function main()
+    if constant card = gpu.opendevice(0)
+        variable buffer = must card.allocatebuffer of float32 (4)
+        must buffer.upload([1.0, 2.0, 3.0, 4.0])
+        variable copy = array of (float32, 4) (0.0)
+        must buffer.download(edit copy)
+        print("{copy[3]}")

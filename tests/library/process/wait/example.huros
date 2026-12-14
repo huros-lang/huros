@@ -1,0 +1,8 @@
+import process
+import io
+
+function main()
+    if target.os != windows
+        variable sleeper = must process.spawn("sleep", ["5"])
+        must sleeper.kill()
+        ignore(sleeper.wait())

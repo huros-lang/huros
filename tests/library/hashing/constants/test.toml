@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "hashing.constants"
+origin = "documentation/specification/source/data, module hashing, entry constants #1"
+section = "the hashing module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

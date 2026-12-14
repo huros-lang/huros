@@ -1,0 +1,7 @@
+import filesystem
+import io
+
+function main()
+    must filesystem.writeentire("draft.txt", "x".bytes)
+    must filesystem.rename("draft.txt", "final.txt")
+    print("{filesystem.exists("final.txt")}")

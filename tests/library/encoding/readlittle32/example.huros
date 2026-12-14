@@ -1,0 +1,7 @@
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 8) bytes = [1, 2, 0, 0, 0, 0, 0, 0]
+    print("{encoding.readlittle32(bytes, 0)} {encoding.readbig32(bytes, 0)}")
+    print("{encoding.readlittle16(bytes, 0)} {encoding.readbig16(bytes, 0)}")
+    print("{encoding.readlittle64(bytes, 0)} {encoding.readbig64(bytes, 0)}")

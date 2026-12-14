@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    constant unsignedinteger8 raw = 1
+    unchecked "raw holds 1, a valid representation of boolean"
+        constant flag = memory.uncheckedreinterpret of (boolean, unsignedinteger8) (raw)
+        print("{flag}")

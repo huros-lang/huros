@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant seen = collections.set of string (memory.heap)
+    print("{seen.length}")

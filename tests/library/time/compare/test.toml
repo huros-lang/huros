@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "time.compare"
+origin = "documentation/specification/source/data, module time, entry compare #1"
+section = "the time module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

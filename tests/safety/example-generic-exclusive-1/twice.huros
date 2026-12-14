@@ -1,0 +1,21 @@
+import memory
+
+enumeration Slot
+    boxed(memory.box of integer content)
+    empty
+
+function confuse(editview of Slot first, editview of Slot second)
+    match first[0]
+        case boxed(content)
+            second[0] = Slot.empty
+            print("{content.contents()}")
+        else
+            pass
+
+function twice(T value, F action) where T is type, F is function (T, T)
+    action(value, value)
+
+function main()
+    variable slots = [Slot.boxed(memory.box of integer (memory.heap, 7)), Slot.empty]
+    constant (front, back) = slots.editsplitat(1)
+    twice(move front, confuse)

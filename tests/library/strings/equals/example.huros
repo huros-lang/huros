@@ -1,0 +1,13 @@
+import strings
+import memory
+import hashing
+
+function main()
+    variable first = strings.text(memory.heap)
+    first.append("apple")
+    variable second = strings.text(memory.heap)
+    second.append("banana")
+    print("{first.equals(second)} {first.compare(second) is less} {first}")
+    variable state = hashing.hasher(hashing.fixedkey)
+    first.feed(edit state)
+    print("{state.finish() == hashing.hashvalue("apple", hashing.fixedkey)}")

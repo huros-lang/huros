@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "simd.load"
+origin = "documentation/specification/source/data, module simd, entry load #1"
+section = "the simd module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

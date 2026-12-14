@@ -1,0 +1,7 @@
+import io
+import memory
+
+function main()
+    variable lines = io.bufferedreader(io.standardinput(), memory.heap)
+    while constant line = must lines.readline()
+        print(line)

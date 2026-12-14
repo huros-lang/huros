@@ -1,0 +1,19 @@
+structure Parser
+    string source
+    unsignedinteger position
+
+enumeration ParseError
+    unexpectedend
+    unexpectedcharacter(character found)
+
+function view of integer firsthalf(view of integer values) from values
+    return values[0 until values.length / 2]
+
+function T largest(view of T values) fails ParseError where T is ordered and copyable
+    if values.length == 0
+        fail ParseError.unexpectedend
+    variable result = values[0]
+    for value in values
+        if value > result
+            result = value
+    return result

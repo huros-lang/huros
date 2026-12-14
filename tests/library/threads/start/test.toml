@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "threads.start"
+origin = "documentation/specification/source/data, module threads, entry start #1"
+section = "the threads module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    variable seen = collections.set of string (memory.heap)
+    print("{seen.insert("x")} {seen.insert("x")}")

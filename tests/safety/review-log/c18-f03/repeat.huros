@@ -1,0 +1,8 @@
+function main()
+    variable count = 0
+    repeat
+        count += 1
+        if count < 3
+            continue
+        constant done = count >= 5
+    until done

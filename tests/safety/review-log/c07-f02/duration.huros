@@ -1,0 +1,9 @@
+import memory
+import time
+
+function T forge(unsignedinteger64 bits) where T is plain
+    return memory.reinterpret of (T, unsignedinteger64) (bits)
+
+function main()
+    constant span = forge of time.duration (5)
+    ignore(span)

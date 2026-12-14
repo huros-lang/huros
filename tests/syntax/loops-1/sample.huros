@@ -1,0 +1,14 @@
+from collections import map
+
+function demonstrateloops(edit array of (integer, 4) values, map of (string, integer) totals)
+    for edit value in values
+        value *= 2
+    for (name, total) in totals
+        print("{name} {total}")
+    for index in 0 until values.length
+        print("{index}: {values[index]}")
+    variable attempts = 0
+    repeat
+        constant done = attempts >= 3
+        attempts += 1
+    until done

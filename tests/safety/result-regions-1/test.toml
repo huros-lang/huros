@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Result regions"
+origin = "documentation/specification/source/chapters/05-safety.md:169"
+section = "5.7"
+source = "sample.huros"
+requires = []

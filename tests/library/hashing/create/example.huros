@@ -1,0 +1,6 @@
+import hashing
+
+function main()
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write([1, 2, 3])
+    print("{state.finish() != 0}")

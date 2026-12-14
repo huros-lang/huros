@@ -1,0 +1,12 @@
+error H0701 in peek.huros at line 9, column 16
+  this index needs a run-time bounds check, which pragma checks forbid does not allow
+
+   5 | pragma checks forbid bounds
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^ run-time bounds checks are forbidden in peek
+   8 |     if index < values.length and advance(edit index)
+     |                                          ^^^^^^^^^^ lent for editing after the test
+   9 |         return values[index]
+     |                ^^^^^^^^^^^^^ no fact bounds index here
+
+  why: the edit loan removes the fact that the comparison added
+  help: compare index after the call that changes it

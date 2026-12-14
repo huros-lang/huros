@@ -1,0 +1,140 @@
+name: simd
+layer: freestanding
+availability: every target; targets without vector registers execute lane by lane
+depends: []
+summary: Vector construction, loads and stores, lane-wise comparison and selection, shuffles, reductions and processor feature tests.
+description: |
+  `vector of (T, N)` is a prelude type ([Section 4.14](#vector-types){.xref}); operators apply lane by lane. This module provides the operations that are not operators. Type arguments that cannot be inferred are written with `of`, as in `simd.splat of (float32, 8) (0.0)`.
+types:
+  vectorelement:
+    declaration: export interface vectorelement of T
+    semantics: A closed interface ([Section 9.4](#standard-interfaces){.xref}), satisfied exactly by the lane types of `vector`, which are the integers of 8, 16, 32 and 64 bits, `float16`, `float32`, `float64` and `boolean`.
+functions:
+  - name: splat
+    signature: export function vector of (T, N) splat(T value) where T is vectorelement, N is unsignedinteger
+    semantics: A vector with every lane equal to `value`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant ones = simd.splat of (float32, 4) (1.0)
+      print("{simd.sum(ones)}")
+    output: |
+      4.0
+  - name: load
+    signature: export function vector of (T, N) load(view of T values, unsignedinteger offset) where T is vectorelement, N is unsignedinteger
+    semantics: The N elements starting at `offset`, which need no particular alignment.
+    errors: "`T0001` when `offset + N` exceeds the length."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant data = [1.0, 2.0, 3.0, 4.0]
+      constant lanes = simd.load of (float64, 4) (data, 0)
+      print("{simd.sum(lanes)}")
+    output: |
+      10.0
+  - name: store
+    signature: export function store(vector of (T, N) lanes, editview of T values, unsignedinteger offset) where T is vectorelement, N is unsignedinteger
+    semantics: Writes the lanes to N elements starting at `offset`.
+    errors: "`T0001` when `offset + N` exceeds the length."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable out = array of (float32, 4) (0.0)
+      simd.store(simd.splat of (float32, 4) (2.0), edit out, 0)
+      print("{out[3]}")
+    output: |
+      2.0
+  - name: sum
+    signature: export function T sum(vector of (T, N) lanes) where T is floatingpoint and vectorelement, N is unsignedinteger
+    semantics: The sum of the lanes, added pairwise in a fixed order so the result is the same on every target. `wrappingsum` sums integer lanes modulo 2 to the width.
+    errors: none
+    complexity: O(log N)
+    allocation: none
+    safety: none
+    example: |
+      print("{simd.sum(simd.splat of (float64, 2) (0.5))}")
+    output: |
+      1.0
+  - name: lessthan
+    signature: export function vector of (boolean, N) lessthan(vector of (T, N) first, vector of (T, N) second) where T is vectorelement, N is unsignedinteger
+    semantics: A mask whose lanes are true where the first lane is less than the second; the related functions compare for equality and for greater than.
+    related: [equal, greaterthan]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant low = simd.splat of (integer32, 4) (1)
+      constant high = simd.splat of (integer32, 4) (2)
+      constant below = simd.lessthan(low, high)
+      constant above = simd.greaterthan(low, high)
+      print("{simd.alllanes(below)} {simd.alllanes(above)} {simd.alllanes(simd.equal(low, low))}")
+    output: |
+      true false true
+  - name: select
+    signature: export function vector of (T, N) select(vector of (boolean, N) mask, vector of (T, N) whentrue, vector of (T, N) whenfalse) where T is vectorelement, N is unsignedinteger
+    semantics: Each lane from `whentrue` where the mask is true, otherwise from `whenfalse`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant zero = simd.splat of (float32, 4) (0.0)
+      constant one = simd.splat of (float32, 4) (1.0)
+      print("{simd.sum(simd.select(simd.lessthan(zero, one), one, zero))}")
+    output: |
+      4.0
+  - name: shuffle
+    signature: export function vector of (T, N) shuffle(vector of (T, N) first, vector of (T, N) second, array of (unsignedinteger8, N) indices) where T is vectorelement, N is unsignedinteger
+    semantics: Lane i of the result is lane `indices[i]` of the concatenation of `first` and `second`. The indices must be a compile-time constant; an index of 2N or more is error `H0315`.
+    errors: none at run time
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant left = simd.splat of (integer32, 4) (1)
+      constant right = simd.splat of (integer32, 4) (2)
+      constant mixed = simd.shuffle(left, right, [0, 4, 1, 5])
+      print("{simd.wrappingsum(mixed)}")
+    output: |
+      6
+  - name: wrappingsum
+    signature: export function T wrappingsum(vector of (T, N) lanes) where T is integral and vectorelement, N is unsignedinteger
+    semantics: The sum of integer lanes modulo 2 to the width.
+    errors: none
+    complexity: O(log N)
+    allocation: none
+    safety: none
+    example: |
+      print("{simd.wrappingsum(simd.splat of (integer16, 8) (3))}")
+    output: |
+      24
+  - name: alllanes
+    signature: export function boolean alllanes(vector of (boolean, N) mask) where N is unsignedinteger
+    semantics: Whether every lane is true; `anylane` tests whether some lane is true.
+    related: [anylane]
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant yes = simd.splat of (boolean, 4) (true)
+      constant no = simd.splat of (boolean, 4) (false)
+      print("{simd.alllanes(yes)} {simd.anylane(no)}")
+    output: |
+      true false
+  - name: supports
+    signature: export function boolean supports(string feature)
+    semantics: Whether the processor running the program has an instruction set feature, using the processor's identification instructions or the operating system's report. The result is computed once per process. Inside the true branch of a condition that calls it, functions compiled for the feature may be called ([Section 6.12](#hardware){.xref}).
+    errors: A literal feature name that the compilation target does not define is error `H0313`.
+    complexity: constant after the first call
+    allocation: none
+    safety: none
+    example: |
+      if target.architecture == x64
+          if simd.supports("avx2")
+              print("using the AVX2 path")

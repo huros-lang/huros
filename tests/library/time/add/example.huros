@@ -1,0 +1,7 @@
+import time
+
+function main()
+    constant total = time.add(time.seconds(1), time.milliseconds(500))
+    constant rest = time.subtract(total, time.milliseconds(200))
+    print("{time.totalmilliseconds(total)} {time.totalmilliseconds(rest)}")
+    print("{time.totalmilliseconds(total - rest)}")

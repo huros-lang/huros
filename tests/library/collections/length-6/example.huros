@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant nodes = collections.pool of string (memory.heap)
+    print("{nodes.length}")

@@ -1,0 +1,6 @@
+import target
+
+function main()
+    if target.architecture == x64
+        if target.hasfeature("avx2")
+            print("compiled for AVX2")

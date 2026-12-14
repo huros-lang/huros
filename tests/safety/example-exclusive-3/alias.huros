@@ -1,0 +1,16 @@
+enumeration Slot
+    number(integer value)
+    word(string text)
+
+function confuse(editview of Slot first, editview of Slot second)
+    match first[0]
+        case word(text)
+            second[0] = Slot.number(4096)
+            print(text)
+        else
+            pass
+
+function main()
+    variable slots = [Slot.word("hello"), Slot.number(1)]
+    constant (front, back) = slots.editsplitat(1)
+    confuse(move front, move back)

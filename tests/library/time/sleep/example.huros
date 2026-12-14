@@ -1,0 +1,5 @@
+import time
+
+function main()
+    time.sleep(time.milliseconds(10))
+    print("awake")

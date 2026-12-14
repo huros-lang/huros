@@ -1,0 +1,9 @@
+import strings
+import memory
+
+function main()
+    variable original = strings.text(memory.heap)
+    original.append("copy me")
+    constant copy = original.clone(memory.heap)
+    original.clear()
+    print(copy)

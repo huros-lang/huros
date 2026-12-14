@@ -1,0 +1,6 @@
+import hashing
+
+function main()
+    constant first = hashing.hashvalue(42, hashing.fixedkey)
+    constant second = hashing.hashvalue(42, hashing.fixedkey)
+    print("{first == second}")

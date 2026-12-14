@@ -1,0 +1,4 @@
+import hashing
+
+function main()
+    print("{hashing.crc32("123456789".bytes) as hex}")

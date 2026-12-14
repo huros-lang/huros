@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "GPU buffers exposed device memory of types that are not plain to checked code."
+origin = "documentation/specification/review-log.md, cycle 3, finding 7"
+source = "buffer.huros"
+command = "check"
+code = "H0301"
+requires = ["gpu-host"]
+rule = "Section 9.20: devicebuffer requires a plain element type, and boolean is not plain; erratum E15 (H0301)."

@@ -1,0 +1,7 @@
+import math
+
+function main()
+    constant angle = 0.0
+    print("{math.sine(angle) as fixed 3} {math.tangent(angle) as fixed 3}")
+    print("{math.arcsine(angle) as fixed 3} {math.arctangent(angle) as fixed 3}")
+    print("{math.arccosine(1.0) as fixed 3}")

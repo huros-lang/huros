@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant tasks = collections.priorityqueue of integer (memory.heap)
+    print("{tasks.length}")

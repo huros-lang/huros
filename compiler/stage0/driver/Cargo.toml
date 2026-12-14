@@ -1,0 +1,19 @@
+[package]
+name = "driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "huros"
+path = "src/main.rs"
+
+[dependencies]
+base = { path = "../base" }
+frontend = { path = "../frontend" }
+flow = { path = "../flow" }
+backend = { path = "../backend" }
+
+[lints]
+workspace = true

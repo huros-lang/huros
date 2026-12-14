@@ -1,0 +1,10 @@
+function calltwice(F action) where F is function ()
+    action()
+    action()
+
+function main()
+    variable count = 0
+    function bump()
+        count += 1
+    calltwice(bump)
+    print("{count}")

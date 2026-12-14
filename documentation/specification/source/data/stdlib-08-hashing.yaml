@@ -1,0 +1,134 @@
+name: hashing
+layer: freestanding
+availability: every target
+depends: []
+summary: The hashable interface, a keyed hasher, and checksums.
+description: |
+  `hashable` is the bound that hash-based collections use. The standard hasher is SipHash-1-3 with a 128-bit key, which gives collision resistance against inputs chosen by an attacker when the key is secret; the collections that use it are in [Section 9.6](#library-collections){.xref}. The prelude's scalar types other than the floating-point types, `string`, and tuples, arrays and optionals of hashable types are hashable through functions in this module, which feed a value as follows: an integer as its bytes in little-endian order, a `boolean` as one byte, a `character` as its scalar value in four bytes, a `string` as its bytes followed by the byte 0xFF, which UTF-8 text never contains, so that differently divided texts hash differently, a tuple or array as its elements in order, and an optional as the byte 0 when it is `none` and otherwise the byte 1 followed by its value.
+types:
+  hashable:
+    declaration: |
+      export interface hashable of T where T is equatable
+          function feed(T value, edit hasher state)
+    semantics: A type that can feed its contents to a hasher. Equal values must feed equal input.
+  hasher:
+    declaration: export structure hasher
+    semantics: The running state of SipHash-1-3.
+  key:
+    declaration: export structure key
+    semantics: A 128-bit hashing key.
+constants:
+  - name: fixedkey
+    declaration: export constant key fixedkey = key()
+    semantics: The all-zero key, which makes hashing deterministic across runs.
+constants_example: |
+  print("{hashing.hashvalue(1, hashing.fixedkey) == hashing.hashvalue(1, hashing.fixedkey)}")
+constants_output: |
+  true
+functions:
+  - name: create
+    signature: export function hasher create(key seed)
+    semantics: A hasher keyed with `seed`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      variable state = hashing.hasher(hashing.fixedkey)
+      state.write([1, 2, 3])
+      print("{state.finish() != 0}")
+    output: |
+      true
+  - name: write
+    signature: export function write(edit hasher state, view of unsignedinteger8 bytes)
+    semantics: Feeds bytes to the hasher.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      variable whole = hashing.hasher(hashing.fixedkey)
+      whole.write("abc".bytes)
+      variable pieces = hashing.hasher(hashing.fixedkey)
+      pieces.write("ab".bytes)
+      pieces.write("c".bytes)
+      print("{whole.finish() == pieces.finish()}")
+    output: |
+      true
+  - name: finish
+    signature: export function unsignedinteger64 finish(read hasher state)
+    semantics: The hash of everything fed so far; the hasher may continue to be fed afterwards.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant state = hashing.hasher(hashing.fixedkey)
+      print("{state.finish() == state.finish()}")
+    output: |
+      true
+  - name: feed
+    signature: export function feed(integer value, edit hasher state)
+    semantics: "The conformances to `hashable` of the prelude's hashable types, which feed a value as the module description states: one function `export function feed(I value, edit hasher state)` for every integer type I, signed or unsigned, of every width that [Section 4.2](#primitive-types){.xref} lists, of which this entry shows those for `integer` and `unsignedinteger8`, feeding the bytes of the value's storage with the bits beyond its width extended as that section states; one each for `boolean`, `character` and `string`; one for arrays of hashable elements, and, provided by the compiler in this module, one for each tuple type whose elements are hashable, feeding the elements in order, and one for each optional type whose value type is hashable, feeding the byte 0 for `none` and otherwise the byte 1 and the value. Floating-point types have none and are not hashable. A type declared elsewhere becomes hashable through its own `feed`, which usually calls these."
+    related:
+      - name: feed
+        signature: export function feed(unsignedinteger8 value, edit hasher state)
+      - name: feed
+        signature: export function feed(boolean value, edit hasher state)
+      - name: feed
+        signature: export function feed(character value, edit hasher state)
+      - name: feed
+        signature: export function feed(string value, edit hasher state)
+      - name: feed
+        signature: export function feed(array of (T, length) value, edit hasher state) where T is hashable, length is unsignedinteger
+    errors: none
+    complexity: linear in the number of bytes fed
+    allocation: none
+    safety: none
+    example: |
+      variable first = hashing.hasher(hashing.fixedkey)
+      hashing.feed(42, edit first)
+      hashing.feed(true, edit first)
+      hashing.feed("tag", edit first)
+      variable second = hashing.hasher(hashing.fixedkey)
+      hashing.feed(42, edit second)
+      hashing.feed(true, edit second)
+      hashing.feed("tag", edit second)
+      print("{first.finish() == second.finish()}")
+    output: |
+      true
+  - name: hashvalue
+    signature: export function unsignedinteger64 hashvalue(read T value, key seed) where T is hashable
+    semantics: The hash of one value with the given key.
+    errors: none
+    complexity: linear in the size of the value's input
+    allocation: none
+    safety: none
+    example: |
+      constant first = hashing.hashvalue(42, hashing.fixedkey)
+      constant second = hashing.hashvalue(42, hashing.fixedkey)
+      print("{first == second}")
+    output: |
+      true
+  - name: crc32
+    signature: export function unsignedinteger32 crc32(view of unsignedinteger8 bytes)
+    semantics: The CRC-32 checksum with the polynomial used by IEEE 802.3, for integrity checks against accidental corruption; it offers no protection against deliberate changes.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print("{hashing.crc32("123456789".bytes) as hex}")
+    output: |
+      cbf43926
+  - name: fnv1a
+    signature: export function unsignedinteger64 fnv1a(view of unsignedinteger8 bytes)
+    semantics: The 64-bit FNV-1a hash, a fast unkeyed hash for trusted inputs.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print("{hashing.fnv1a("".bytes) as hex}")
+    output: |
+      cbf29ce484222325

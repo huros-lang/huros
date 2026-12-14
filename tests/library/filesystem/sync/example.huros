@@ -1,0 +1,7 @@
+import filesystem
+import io
+
+function main()
+    variable handle = must filesystem.open("state.bin", filesystem.openmode.writenew)
+    ignore(must handle.write([1, 2, 3]))
+    must handle.sync()

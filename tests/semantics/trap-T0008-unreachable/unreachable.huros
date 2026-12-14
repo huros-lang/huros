@@ -1,0 +1,7 @@
+function integer pick(integer value)
+    if value > 0
+        return value
+    unreachable()
+
+function main()
+    print("{pick(0)}")

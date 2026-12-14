@@ -1,0 +1,5 @@
+interface measurable of T
+    type unit
+    function unit measure(T value)
+    function string describe(T value)
+        return "measurable value"

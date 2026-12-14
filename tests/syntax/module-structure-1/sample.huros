@@ -1,0 +1,8 @@
+pragma module checks forbid bounds
+
+import collections
+import memory as allocation
+from strings import text
+
+export function integer count(view of integer values)
+    return integer.convert(values.length) else 0

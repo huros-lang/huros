@@ -1,0 +1,13 @@
+export structure Point
+    export float64 x = 0.0
+    export float64 y = 0.0
+
+structure Marker
+    pass
+
+structure Pair of (A, B)
+    A first
+    B second
+
+function Point origin()
+    return Point(x = 0.0, y = 0.0)

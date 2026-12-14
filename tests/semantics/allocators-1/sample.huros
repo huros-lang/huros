@@ -1,0 +1,13 @@
+import memory
+from collections import list
+
+function integer sumsquares(integer count) fails memory.outofmemory
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    variable squares = list of integer (read arena)
+    for value in 0 until count
+        try squares.append(value * value)
+    variable total = 0
+    for square in squares
+        total += square
+    return total

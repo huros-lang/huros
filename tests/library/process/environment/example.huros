@@ -1,0 +1,4 @@
+import process
+
+function main()
+    print(process.environment("HUROS_UNSET_VARIABLE") else "unset")

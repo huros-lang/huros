@@ -1,0 +1,8 @@
+pragma when target.architecture == x64
+function unsignedinteger64 timestamp()
+    variable unsignedinteger32 low = 0
+    variable unsignedinteger32 high = 0
+    unchecked "rdtsc writes only eax and edx, which are declared as outputs"
+        assembly("rdtsc", output(low, "eax"), output(high, "edx"),
+            options("nomemory", "nostack"))
+    return (unsignedinteger64(high) << 32) | unsignedinteger64(low)

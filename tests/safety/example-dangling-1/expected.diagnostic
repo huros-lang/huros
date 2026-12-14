@@ -1,0 +1,9 @@
+error H0407 in firsttwo.huros at line 3, column 12
+  the returned view refers to values, which is destroyed when firsttwo returns
+
+   2 |     constant values = [1, 2, 3]
+     |              ^^^^^^ declared here, inside firsttwo
+   3 |     return values[0 until 2]
+     |            ^^^^^^^^^^^^^^^^^ returned here
+
+  help: take the values as a parameter and add "from values" to the header, or return an array

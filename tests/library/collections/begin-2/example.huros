@@ -1,0 +1,13 @@
+import collections
+import memory
+
+function main()
+    variable stock = collections.map of (string, integer) (memory.heap)
+    ignore(stock.insert("pens", 3))
+    variable position = stock.begin()
+    while constant (name, count) = stock.next(edit position)
+        print("{name} {count}")
+    variable place = stock.beginedit()
+    while constant (name, count) = stock.nextedit(edit place)
+        count += 1
+    print("{must stock.find("pens")}")

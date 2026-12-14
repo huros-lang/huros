@@ -1,0 +1,12 @@
+import memory
+
+structure Holder
+    memory.box of integer content
+
+function steal(take Holder holder)
+    ignore(move holder.content)
+
+function main()
+    constant holder = Holder(content = memory.box of integer (memory.heap, 1))
+    steal(move holder)
+    print("stolen")

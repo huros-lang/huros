@@ -1,0 +1,7 @@
+import gpu
+
+function main()
+    if constant card = gpu.opendevice(0)
+        print("opened")
+    else
+        print("no GPU")

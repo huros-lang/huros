@@ -1,0 +1,177 @@
+name: time
+layer: hosted
+availability: hosted targets
+depends: []
+summary: Monotonic instants, durations, wall-clock time in UTC and sleeping.
+description: |
+  `instant` comes from the system's monotonic clock and only measures intervals. `systemtime` is wall-clock time in Coordinated Universal Time, which can jump when the system clock is set. Time zones are outside this module.
+types:
+  duration:
+    declaration: export structure duration
+    semantics: A signed span of time with nanosecond resolution, stored as an `integer64` count of nanoseconds. Arithmetic on durations traps with `T0002` on overflow.
+  instant:
+    declaration: export structure instant
+    semantics: A reading of the monotonic clock.
+  systemtime:
+    declaration: export structure systemtime
+    semantics: Wall-clock time as nanoseconds since 1970-01-01 00:00:00 UTC, ignoring leap seconds.
+  datetime:
+    declaration: |
+      export structure datetime
+          export integer32 year
+          export unsignedinteger8 month
+          export unsignedinteger8 day
+          export unsignedinteger8 hour
+          export unsignedinteger8 minute
+          export unsignedinteger8 second
+          export unsignedinteger32 nanosecond
+    semantics: A calendar date and time in UTC, in the proleptic Gregorian calendar.
+  timeerror:
+    declaration: export structure timeerror
+    semantics: A calendar value that does not denote a time, such as February 30.
+functions:
+  - name: monotonic
+    signature: export function instant monotonic()
+    semantics: The current monotonic instant.
+    errors: none
+    complexity: constant; usually without a system call
+    allocation: none
+    safety: none
+    example: |
+      constant start = time.monotonic()
+      print("{time.elapsed(start) >= time.nanoseconds(0)}")
+    output: |
+      true
+  - name: elapsed
+    signature: export function duration elapsed(instant start)
+    semantics: The time since `start`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant start = time.monotonic()
+      time.sleep(time.milliseconds(1))
+      print("{time.elapsed(start) >= time.milliseconds(1)}")
+    output: |
+      true
+  - name: seconds
+    signature: export function duration seconds(integer64 count)
+    semantics: A duration of whole seconds; the related functions construct durations from other units.
+    related: [milliseconds, microseconds, nanoseconds]
+    errors: "`T0002` when the nanosecond count overflows."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant total = time.seconds(2) + time.milliseconds(3) +
+          time.microseconds(4000) + time.nanoseconds(5000000)
+      print("{time.totalmilliseconds(total)}")
+    output: |
+      2012
+  - name: totalmilliseconds
+    signature: export function integer64 totalmilliseconds(duration span)
+    semantics: The duration in whole milliseconds, rounded toward zero.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{time.totalmilliseconds(time.microseconds(2500))}")
+    output: |
+      2
+  - name: add
+    signature: export function duration add(duration first, duration second)
+    semantics: The sum, which is what `+` on durations calls; `subtract` is what `-` calls.
+    related: [subtract]
+    errors: "`T0002` on overflow."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant total = time.add(time.seconds(1), time.milliseconds(500))
+      constant rest = time.subtract(total, time.milliseconds(200))
+      print("{time.totalmilliseconds(total)} {time.totalmilliseconds(rest)}")
+      print("{time.totalmilliseconds(total - rest)}")
+    output: |
+      1500 1300
+      200
+  - name: compare
+    signature: export function order compare(duration first, duration second)
+    semantics: Orders durations by length, which makes them `ordered`; `equals` makes them `equatable`.
+    related:
+      - name: equals
+        signature: export function boolean equals(duration first, duration second)
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{time.compare(time.seconds(1), time.milliseconds(999)) is greater}")
+      print("{time.equals(time.seconds(1), time.milliseconds(1000))}")
+      print("{time.seconds(1) > time.milliseconds(999)}")
+    output: |
+      true
+      true
+      true
+  - name: sleep
+    signature: export function sleep(duration span)
+    semantics: Suspends the calling thread for at least `span`; zero and negative durations return at once.
+    errors: none
+    complexity: the requested time
+    allocation: none
+    safety: none
+    example: |
+      time.sleep(time.milliseconds(10))
+      print("awake")
+    output: |
+      awake
+  - name: wallclock
+    signature: export function systemtime wallclock()
+    semantics: The current wall-clock time.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant now = time.calendar(time.wallclock())
+      print("{now.year >= 2026}")
+    output: |
+      true
+  - name: calendar
+    signature: export function datetime calendar(systemtime moment)
+    semantics: The calendar fields of a moment in UTC.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant fields = time.calendar(time.fromunixseconds(0))
+      print("{fields.year}-{fields.month}-{fields.day}")
+    output: |
+      1970-1-1
+  - name: fromunixseconds
+    signature: export function systemtime fromunixseconds(integer64 count)
+    semantics: The moment `count` seconds after 1970-01-01 00:00:00 UTC.
+    errors: "`T0002` when the nanosecond count overflows."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant fields = time.calendar(time.fromunixseconds(86400))
+      print("{fields.day}")
+    output: |
+      2
+  - name: fromcalendar
+    signature: export function systemtime fromcalendar(datetime fields) fails timeerror
+    semantics: The moment described by calendar fields in UTC.
+    errors: "`timeerror` when a field is out of range for its month or year."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      constant fields = time.datetime(year = 2026, month = 2, day = 30, hour = 0, minute = 0,
+          second = 0, nanosecond = 0)
+      print("{time.fromcalendar(fields) is failure}")
+    output: |
+      true

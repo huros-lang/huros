@@ -1,0 +1,10 @@
+structure Token
+    integer id
+
+function cleanup(edit Token token)
+    pass
+
+constant Token shared = Token(id = 1)
+
+function main()
+    ignore(move shared)

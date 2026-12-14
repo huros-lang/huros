@@ -1,0 +1,9 @@
+import io
+import time
+
+function main()
+    variable events = must io.poller()
+    constant empty = io.event(token = 0, readable = false, writable = false)
+    variable ready = array of (io.event, 16) (empty)
+    constant count = must events.wait(edit ready, time.milliseconds(1))
+    print("{count}")

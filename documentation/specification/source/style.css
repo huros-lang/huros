@@ -1,0 +1,435 @@
+/* Print stylesheet for the Huros specification. */
+
+:root {
+    --text: #1b1f24;
+    --muted: #5b6570;
+    --heading: #10273a;
+    --accent: #2b5a78;
+    --rule: #d5dbe1;
+    --tint: #f4f6f8;
+    --tint-strong: #e9eef2;
+    --reject: #8f3a3a;
+}
+
+@page {
+    size: A4;
+    margin: 22mm 19mm 20mm 19mm;
+    @top-left {
+        content: string(running);
+        font: 500 7.6pt Inter;
+        color: var(--muted);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+    }
+    @top-right {
+        content: "Huros Language Specification, Version 0.1";
+        font: 400 7.6pt Inter;
+        color: var(--muted);
+        vertical-align: bottom;
+        padding-bottom: 3mm;
+    }
+    @bottom-center {
+        content: counter(page);
+        font: 500 8pt Inter;
+        color: var(--muted);
+    }
+}
+
+@page cover {
+    margin: 0;
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+}
+
+@page front {
+    @top-left { content: none; }
+}
+
+html {
+    font-family: Inter, "DejaVu Sans", sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.47;
+    color: var(--text);
+    font-feature-settings: "tnum" 0;
+}
+
+body {
+    margin: 0;
+    counter-reset: figure table;
+}
+
+/* Cover */
+
+.cover {
+    page: cover;
+    height: 297mm;
+    text-align: center;
+    break-after: page;
+    padding-top: 62mm;
+    box-sizing: border-box;
+}
+
+.cover-logo {
+    width: 64mm;
+    height: 64mm;
+    display: block;
+    margin: 0 auto 14mm auto;
+}
+
+.cover-name {
+    font-family: "Inter Display", Inter, sans-serif;
+    font-size: 40pt;
+    font-weight: 600;
+    letter-spacing: 0.5pt;
+    color: var(--heading);
+}
+
+.cover-title {
+    font-size: 16pt;
+    font-weight: 400;
+    color: var(--heading);
+    margin-top: 3mm;
+}
+
+.cover-version {
+    margin-top: 22mm;
+    font-size: 11pt;
+    color: var(--text);
+}
+
+.cover-date {
+    margin-top: 2mm;
+    font-size: 10pt;
+    color: var(--muted);
+}
+
+/* Contents */
+
+.toc {
+    page: front;
+    break-after: page;
+}
+
+.toc-heading {
+    font-family: "Inter Display", Inter, sans-serif;
+    font-size: 20pt;
+    font-weight: 600;
+    color: var(--heading);
+    margin: 0 0 8mm 0;
+    string-set: running "Contents";
+    bookmark-level: 1;
+}
+
+.toc a {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.toc a::after {
+    content: leader(". ") target-counter(attr(href), page);
+    color: var(--muted);
+}
+
+.toc-chapter {
+    font-weight: 600;
+    margin-top: 2.6mm;
+    color: var(--heading);
+}
+
+.toc-section {
+    padding-left: 9mm;
+    font-size: 8.8pt;
+    margin-top: 0.4mm;
+}
+
+.toc-number {
+    display: inline-block;
+    min-width: 9mm;
+    margin-right: 1.5mm;
+    color: var(--accent);
+}
+
+.toc-chapter .toc-number { min-width: 9mm; }
+
+/* Headings */
+
+h1, h2, h3, h4 {
+    font-family: "Inter Display", Inter, sans-serif;
+    color: var(--heading);
+    break-after: avoid;
+    line-height: 1.25;
+}
+
+h1 {
+    break-before: page;
+    font-size: 21pt;
+    font-weight: 600;
+    margin: 0 0 7mm 0;
+    padding-bottom: 3mm;
+    border-bottom: 0.8pt solid var(--rule);
+    string-set: running attr(data-running);
+    bookmark-level: 1;
+}
+
+h2 {
+    font-size: 13.2pt;
+    font-weight: 600;
+    margin: 8mm 0 2.5mm 0;
+    bookmark-level: 2;
+}
+
+h3 {
+    font-size: 10.6pt;
+    font-weight: 600;
+    margin: 6mm 0 1.8mm 0;
+    bookmark-level: 3;
+}
+
+h4 {
+    font-size: 9.6pt;
+    font-weight: 600;
+    margin: 4.5mm 0 1.2mm 0;
+    bookmark-level: none;
+}
+
+.heading-number {
+    color: var(--accent);
+    margin-right: 1.6mm;
+}
+
+p {
+    margin: 0 0 2.4mm 0;
+    text-align: left;
+    orphans: 3;
+    widows: 3;
+}
+
+ul, ol {
+    margin: 0 0 2.6mm 0;
+    padding-left: 6mm;
+}
+
+li { margin-bottom: 0.9mm; }
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a.xref { font-weight: 500; }
+
+strong { font-weight: 600; }
+
+code, pre, .api-signature {
+    font-variant-ligatures: none;
+    font-feature-settings: "calt" 0, "liga" 0;
+}
+
+code {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 8.3pt;
+    color: #23303b;
+}
+
+blockquote {
+    margin: 2.5mm 0 3mm 0;
+    padding: 2mm 4mm;
+    border-left: 2pt solid var(--accent);
+    background: var(--tint);
+    color: var(--text);
+}
+
+blockquote p:last-child { margin-bottom: 0; }
+
+/* Code blocks */
+
+.code-block {
+    margin: 1.6mm 0 3.2mm 0;
+    border: 0.6pt solid var(--rule);
+    border-radius: 1.2mm;
+    background: var(--tint);
+    break-inside: avoid;
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 2.2mm 3mm;
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.9pt;
+    line-height: 1.42;
+    white-space: pre;
+}
+
+.code-label {
+    font-size: 6.9pt;
+    font-weight: 600;
+    letter-spacing: 0.4pt;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 1.2mm 3mm 0 3mm;
+}
+
+.code-reject { border-left: 2pt solid var(--reject); }
+.code-reject .code-label { color: var(--reject); }
+.code-diagnostic { background: #fbfbfa; }
+.code-output { background: #fbfbfa; }
+.code-matrix pre, .code-tree pre { font-size: 7.4pt; }
+.code-matrix { break-inside: auto; }
+.code-ebnf { break-inside: auto; }
+
+.kw { color: #1f4b73; font-weight: 600; }
+.ty { color: #0e5a52; }
+.st { color: #74421a; }
+.cm { color: #6d7782; font-style: italic; }
+.dc { color: #4d5f70; font-style: italic; }
+.nu { color: #5a2f6b; }
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2mm 0 4mm 0;
+    font-size: 8.1pt;
+    line-height: 1.36;
+}
+
+caption::before {
+    content: "Table " counter(table) ". ";
+}
+
+caption {
+    counter-increment: table;
+    caption-side: top;
+    text-align: left;
+    font-weight: 600;
+    font-size: 8.4pt;
+    color: var(--heading);
+    padding-bottom: 1.4mm;
+}
+
+thead th {
+    background: var(--tint-strong);
+    color: var(--heading);
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 0.8pt solid #b9c3cc;
+}
+
+th, td {
+    padding: 1.2mm 1.8mm;
+    vertical-align: top;
+    border-bottom: 0.5pt solid var(--rule);
+}
+
+tr { break-inside: avoid; }
+
+td code, th code { font-size: 7.6pt; }
+
+.small { font-size: 7.2pt; color: var(--muted); }
+
+table.keywords td:first-child,
+table.aliases td:first-child { white-space: nowrap; }
+
+table.builtins td:first-child { width: 30%; }
+table.targets td:first-child { width: 28%; }
+table.targets td:nth-child(2) { width: 17%; }
+
+/* Library reference */
+
+.api {
+    margin: 2.8mm 0 4.2mm 0;
+    padding-left: 3mm;
+    border-left: 1.4pt solid var(--rule);
+    break-inside: avoid;
+}
+
+.api-signature {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.9pt;
+    background: var(--tint);
+    padding: 1.4mm 2.2mm;
+    border-radius: 1mm;
+    margin: 0 0 1.4mm 0;
+    white-space: pre;
+}
+
+.api p { margin-bottom: 1.4mm; }
+
+table.api-facts {
+    margin: 0.6mm 0 1.4mm 0;
+    font-size: 7.8pt;
+}
+
+table.api-facts th {
+    width: 18%;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: left;
+    background: none;
+    border-bottom: 0.4pt solid var(--rule);
+}
+
+table.api-facts td { border-bottom: 0.4pt solid var(--rule); }
+
+.api-example .code-block { margin-bottom: 1.2mm; }
+
+/* Figures */
+
+figure {
+    margin: 3mm 0 4.5mm 0;
+    break-inside: avoid;
+    text-align: center;
+}
+
+figure svg { max-width: 100%; }
+
+figcaption {
+    font-size: 8.2pt;
+    color: var(--muted);
+    margin-top: 1.6mm;
+    counter-increment: figure;
+}
+
+figcaption::before {
+    content: "Figure " counter(figure) ". ";
+    font-weight: 600;
+    color: var(--heading);
+}
+
+/* Back matter */
+
+.glossary dl { margin: 0; }
+
+.glossary dt {
+    font-weight: 600;
+    color: var(--heading);
+    margin-top: 2.2mm;
+    break-after: avoid;
+}
+
+.glossary dd {
+    margin: 0.4mm 0 0 6mm;
+}
+
+.ix-columns {
+    columns: 2;
+    column-gap: 9mm;
+    font-size: 8.3pt;
+}
+
+.ix-letter {
+    font-size: 10pt;
+    margin: 3mm 0 1mm 0;
+    color: var(--accent);
+    bookmark-level: none;
+    break-after: avoid;
+}
+
+.ix-entry { margin-bottom: 0.5mm; break-inside: avoid; }
+.ix-refs a { color: var(--accent); }
+a.ix-page::after { content: target-counter(attr(href), page); }
+
+h1.back { string-set: running content(); }

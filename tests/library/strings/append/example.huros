@@ -1,0 +1,8 @@
+import strings
+import memory
+
+function main()
+    variable message = strings.text(memory.heap)
+    message.append("Hello, ")
+    message.append("Huros")
+    print(message)

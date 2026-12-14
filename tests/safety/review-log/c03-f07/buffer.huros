@@ -1,0 +1,4 @@
+import gpu
+
+function fill(edit gpu.devicebuffer of boolean buffer)
+    pass

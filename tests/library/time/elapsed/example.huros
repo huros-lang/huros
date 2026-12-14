@@ -1,0 +1,6 @@
+import time
+
+function main()
+    constant start = time.monotonic()
+    time.sleep(time.milliseconds(1))
+    print("{time.elapsed(start) >= time.milliseconds(1)}")

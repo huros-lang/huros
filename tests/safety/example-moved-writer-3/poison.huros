@@ -1,0 +1,14 @@
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function relabel(take Writer writer, string label)
+    variable kept = move writer
+    kept.target.label = label
+
+function main()
+    variable holder = Holder(label = "static")
+    relabel(Writer(target = edit holder), "updated")
+    print(holder.label)

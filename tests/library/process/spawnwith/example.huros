@@ -1,0 +1,15 @@
+import process
+import io
+import memory
+
+function main()
+    if target.os != windows
+        constant options = process.spawnoptions(directory = "/", output = process.stdio.pipe)
+        variable child = must process.spawnwith("pwd", [], options)
+        ignore(child.takeinput())
+        ignore(child.takeerror())
+        if constant output = child.takeoutput()
+            variable reader = io.bufferedreader(move output, memory.heap)
+            if constant line = must reader.readline()
+                print(line)
+        ignore(must child.wait())

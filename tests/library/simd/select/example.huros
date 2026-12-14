@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant zero = simd.splat of (float32, 4) (0.0)
+    constant one = simd.splat of (float32, 4) (1.0)
+    print("{simd.sum(simd.select(simd.lessthan(zero, one), one, zero))}")

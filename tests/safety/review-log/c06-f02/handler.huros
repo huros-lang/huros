@@ -1,0 +1,19 @@
+import diagnostics
+import hardware
+
+function integer deep(integer level)
+    if level == 0
+        return 0
+    return deep(level - 1) + 1
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    ignore(deep(10))
+    while true
+        hardware.waitforinterrupt()

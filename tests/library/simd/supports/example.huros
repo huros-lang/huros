@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    if target.architecture == x64
+        if simd.supports("avx2")
+            print("using the AVX2 path")

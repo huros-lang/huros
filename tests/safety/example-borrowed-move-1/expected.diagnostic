@@ -1,0 +1,10 @@
+error H0421 in steal.huros at line 7, column 12
+  holder.content cannot be moved, because steal does not own holder
+
+   6 | function steal(Holder holder)
+     |                ^^^^^^^^^^^^^ lent to steal for reading only
+   7 |     ignore(move holder.content)
+     |            ^^^^^^^^^^^^^^^^^^^ moved here
+
+  why: the caller still owns holder, and would read and destroy the box again
+  help: declare the parameter as take Holder holder, so that the caller moves it in

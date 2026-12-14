@@ -1,0 +1,11 @@
+structure Point
+    integer x
+
+documentation
+    Writes the point.
+    safety none
+unchecked function format(Point value, edit formatter output)
+    output.writevalue(value.x)
+
+function main()
+    print(Point(x = 1))

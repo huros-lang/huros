@@ -1,0 +1,11 @@
+import threads
+
+function main()
+    variable counter = 0
+    function work(edit threads.group tasks)
+        counter += 1
+        function bump()
+            counter += 1
+        tasks.start(move bump)
+    threads.scope(move work)
+    print("{counter}")

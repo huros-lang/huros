@@ -1,0 +1,4 @@
+import time
+
+function main()
+    print("{time.totalmilliseconds(time.microseconds(2500))}")

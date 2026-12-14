@@ -1,0 +1,5 @@
+structure Holder
+    editview of integer items
+
+function view of integer peek(edit Holder holder) from holder.items
+    return holder.items

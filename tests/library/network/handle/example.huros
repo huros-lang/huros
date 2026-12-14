@@ -1,0 +1,5 @@
+import network
+
+function main()
+    constant listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    print("{listener.handle() >= 0}")

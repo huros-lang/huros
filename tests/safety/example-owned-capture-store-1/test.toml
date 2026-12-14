@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Keeping a loan in an owned capture"
+origin = "documentation/specification/source/chapters/05-safety.md:870"
+section = "5.12.10"
+source = "remember.huros"
+code = "H0416"
+requires = []

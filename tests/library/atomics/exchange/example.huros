@@ -1,0 +1,5 @@
+import atomics
+
+function main()
+    constant slot = atomics.atomic of integer (1)
+    print("{slot.exchange(2, atomics.ordering.acquirerelease)}")

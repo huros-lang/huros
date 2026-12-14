@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "diagnostics.log"
+origin = "documentation/specification/source/data, module diagnostics, entry log #1"
+section = "the diagnostics module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "exact"

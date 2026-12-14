@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "BPF programs had no rules for recursion."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10"
+source = "filter.huros"
+target = "bpfel-unknown-none"
+command = "compile"
+code = "H0812"
+requires = []
+rule = "Section 6.12: a BPF program that recurses is H0812."

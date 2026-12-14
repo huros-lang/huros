@@ -1,0 +1,10 @@
+import threads
+
+function main()
+    variable total = 0
+    function work(edit threads.group tasks)
+        function addone()
+            total += 1
+        tasks.start(move addone)
+    threads.scope(move work)
+    print("{total}")

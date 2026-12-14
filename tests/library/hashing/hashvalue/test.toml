@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "hashing.hashvalue"
+origin = "documentation/specification/source/data, module hashing, entry hashvalue #1"
+section = "the hashing module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

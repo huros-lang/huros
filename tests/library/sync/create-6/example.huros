@@ -1,0 +1,6 @@
+import sync
+
+function main()
+    constant slots = sync.semaphore(2)
+    slots.acquire()
+    print("{slots.tryacquire()}")

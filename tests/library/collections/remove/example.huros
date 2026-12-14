@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(1)
+    numbers.append(2)
+    constant first = numbers.remove(0)
+    print("{first} {numbers.length}")

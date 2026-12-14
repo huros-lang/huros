@@ -1,0 +1,4 @@
+documentation
+    Returns the number of rows in a table of the example package.
+export function integer rows()
+    return 3

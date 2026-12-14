@@ -1,0 +1,7 @@
+import sync
+
+function main()
+    constant counter = sync.mutex of integer (0)
+    variable held = counter.lock()
+    held.access() += 1
+    print("{held.access()}")

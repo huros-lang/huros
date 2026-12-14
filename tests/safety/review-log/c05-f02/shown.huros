@@ -1,0 +1,19 @@
+import threads
+
+interface describable of T where T is sendable
+    function describe(T value)
+
+structure Item
+    integer id
+
+function describe(Item value)
+    print("{value.id}")
+
+function main()
+    constant item = Item(id = 1)
+    constant dynamic of describable shown = item
+    function first()
+        ignore(shown)
+    function second()
+        pass
+    threads.join(move first, move second)

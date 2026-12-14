@@ -1,0 +1,5 @@
+import collections
+
+function main()
+    constant samples = collections.fixedlist of (integer16, 8) ()
+    print("{samples.length}")

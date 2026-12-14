@@ -1,0 +1,8 @@
+kind = "toolchain"
+milestone = 8
+title = "The canonical text of the lockfile of Section 8.12"
+origin = "documentation/specification/source/chapters/08-toolchain.md:364"
+section = "8.12"
+source = "huros.lock"
+requires = []
+procedure = "lockfile-canonical"

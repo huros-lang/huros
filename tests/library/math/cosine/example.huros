@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.cosine(0.0)}")

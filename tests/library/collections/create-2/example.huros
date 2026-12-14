@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant ages = collections.map of (string, integer) (memory.heap)
+    print("{ages.length}")

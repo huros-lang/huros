@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "A residual check where none is allowed"
+origin = "documentation/specification/source/chapters/05-safety.md:1536"
+section = "5.12.23"
+source = "increases.huros"
+requires = []

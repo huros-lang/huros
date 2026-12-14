@@ -1,0 +1,14 @@
+import strings
+
+enumeration ConfigError
+    missingseparator
+    badnumber(strings.parseerror cause)
+
+function integer readport(string line) fails ConfigError
+    constant parts = strings.splitonce(line, "=") else fail ConfigError.missingseparator
+    constant port = try strings.parseinteger(parts.1)
+    return port
+
+function main()
+    constant port = readport("port=8080") else 80
+    print("port {port}")

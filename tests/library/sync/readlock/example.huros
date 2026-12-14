@@ -1,0 +1,8 @@
+import sync
+
+function main()
+    constant table = sync.readwritelock of integer (7)
+    table.writelock().writing() += 1
+    constant first = table.readlock()
+    constant second = table.readlock()
+    print("{first.reading() + second.reading()}")

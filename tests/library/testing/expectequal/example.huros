@@ -1,0 +1,5 @@
+import testing
+
+function main()
+    testing.expectequal("huros".length, 5)
+    print("passed")

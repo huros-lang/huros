@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Use after move"
+origin = "documentation/specification/source/chapters/05-safety.md:487"
+section = "5.12.3"
+source = "message.huros"
+code = "H0401"
+requires = []

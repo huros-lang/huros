@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "Changing a module-level variable"
+origin = "documentation/specification/source/chapters/05-safety.md:1277"
+section = "5.12.17"
+source = "total.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

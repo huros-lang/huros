@@ -1,0 +1,5 @@
+interface cloner of T
+    function T duplicate(T value)
+
+function show(dynamic of cloner item)
+    pass

@@ -1,0 +1,10 @@
+import network
+import io
+
+function main()
+    variable receiver = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+    variable sender = must network.bindudp(must network.parseaddress("127.0.0.1:0"))
+    ignore(must sender.sendto("hi".bytes, receiver.socketaddressof()))
+    variable buffer = array of (unsignedinteger8, 16) (0)
+    constant received = must receiver.receivefrom(edit buffer)
+    print("{received.0}")

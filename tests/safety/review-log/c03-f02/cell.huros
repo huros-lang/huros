@@ -1,0 +1,4 @@
+import memory
+
+function store(read memory.cell of string place)
+    pass

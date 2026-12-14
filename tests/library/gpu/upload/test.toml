@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "gpu.upload"
+origin = "documentation/specification/source/data, module gpu, entry upload #1"
+section = "the gpu module"
+source = "example.huros"
+requires = ["gpu-host"]
+stdout = "any"
+stderr = "any"

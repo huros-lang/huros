@@ -1,0 +1,8 @@
+import random
+import hashing
+
+function main()
+    constant secret = must random.hashkey()
+    variable state = hashing.hasher(secret)
+    state.write("x".bytes)
+    print("{state.finish() == state.finish()}")

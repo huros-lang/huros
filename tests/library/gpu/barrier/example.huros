@@ -1,0 +1,8 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function rotate(view of float32 input, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    unchecked "every thread of the block executes this barrier"
+        gpu.barrier()
+    slot = input[(gpu.globalindex() + 1) % input.length]

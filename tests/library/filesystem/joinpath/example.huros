@@ -1,0 +1,5 @@
+import filesystem
+
+function main()
+    constant path = filesystem.joinpath("source", "main.huros")
+    print("{path.length}")

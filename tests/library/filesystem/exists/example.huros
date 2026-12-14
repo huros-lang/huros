@@ -1,0 +1,4 @@
+import filesystem
+
+function main()
+    print("{filesystem.exists("/definitely/not/here")}")

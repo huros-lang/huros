@@ -1,0 +1,19 @@
+enumeration Shape
+    circle(float64 radius)
+    rectangle(float64 width, float64 height)
+    empty
+
+pragma representation unsignedinteger8
+enumeration Color
+    red = 1
+    green = 2
+    blue = 4
+
+function float64 area(Shape shape)
+    match shape
+        case circle(radius)
+            return 3.14159 * radius * radius
+        case rectangle(width, height)
+            return width * height
+        case empty
+            return 0.0

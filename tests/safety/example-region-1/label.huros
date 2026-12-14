@@ -1,0 +1,6 @@
+function main()
+    constant items = [1, 2, 3]
+    variable label = ""
+    for item in items
+        label = "item {item}"
+    print(label)

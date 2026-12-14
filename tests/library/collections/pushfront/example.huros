@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable waiting = collections.deque of integer (memory.heap)
+    waiting.pushfront(5)
+    print("{must waiting.popback()}")

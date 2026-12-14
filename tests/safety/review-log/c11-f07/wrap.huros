@@ -1,0 +1,6 @@
+import memory
+
+function wrap(memory.box of integer box)
+    function inner() take box
+        print("{box.contents()}")
+    inner()

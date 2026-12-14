@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Documentation"
+origin = "documentation/specification/source/chapters/02-lexical.md:106"
+section = "2.4"
+source = "sample.huros"
+requires = []

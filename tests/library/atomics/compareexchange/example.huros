@@ -1,0 +1,7 @@
+import atomics
+
+function main()
+    constant slot = atomics.atomic of integer (5)
+    constant result = slot.compareexchange(5, 6, atomics.ordering.sequential,
+        atomics.ordering.relaxed)
+    print("{result is success} {slot.load(atomics.ordering.relaxed)}")

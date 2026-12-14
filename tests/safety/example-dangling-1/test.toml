@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Returning a view of a local"
+origin = "documentation/specification/source/chapters/05-safety.md:452"
+section = "5.12.2"
+source = "firsttwo.huros"
+code = "H0407"
+requires = []

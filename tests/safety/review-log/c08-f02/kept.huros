@@ -1,0 +1,11 @@
+function view of integer pick(view of integer values) from values
+    return values
+
+function main()
+    constant chooser = pick
+    constant initial = [9]
+    variable view of integer kept = initial
+    if true
+        constant local = [1, 2, 3]
+        kept = chooser(local)
+    print("{kept[0]}")

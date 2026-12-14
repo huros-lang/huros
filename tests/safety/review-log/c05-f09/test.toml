@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "An interrupt function could be used as a value outside hardware.handler."
+origin = "documentation/specification/review-log.md, cycle 5, finding 9"
+source = "handler.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0810"
+requires = []
+rule = "Section 3.7 and erratum E3: an interrupt function becomes a value only as the argument of hardware.handler (H0810)."

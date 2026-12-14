@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "A sample applied == to the order enumeration."
+origin = "documentation/specification/review-log.md, cycle 12, finding 5"
+source = "order.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.6: == on a declared type calls equals of the prelude interface equatable, which the prelude's order enumeration does not satisfy; erratum E15 (H0308)."

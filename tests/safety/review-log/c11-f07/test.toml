@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A take capture of a parameter that holds a loan of a value that is not copyable was unspecified."
+origin = "documentation/specification/review-log.md, cycle 11, finding 7"
+source = "wrap.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 3.2.1: naming in take a parameter that holds a loan of a value that is not copyable is H0421."

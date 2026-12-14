@@ -1,0 +1,4 @@
+import simd
+
+function main()
+    print("{simd.wrappingsum(simd.splat of (integer16, 8) (3))}")

@@ -1,0 +1,5 @@
+pragma threadlocal
+variable integer counter = 0
+
+function read integer peek()
+    return read counter

@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    variable slot = memory.uninitialized of integer ()
+    slot.write(5)
+    print("written")

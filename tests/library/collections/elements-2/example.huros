@@ -1,0 +1,14 @@
+import collections
+
+function main()
+    variable readings = collections.fixedlist of (integer, 4) ()
+    must readings.append(7)
+    must readings.append(9)
+    readings.editelements()[0] = 8
+    print("{readings.elements()[0]} {readings[1]}")
+    variable place = readings.beginedit()
+    while constant item = readings.nextedit(edit place)
+        item *= 2
+    variable position = readings.begin()
+    while constant item = readings.next(edit position)
+        print("{item}")

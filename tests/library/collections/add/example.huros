@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable nodes = collections.pool of string (memory.heap)
+    constant root = nodes.add("root")
+    print(must nodes.get(root))

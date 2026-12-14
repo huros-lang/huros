@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "A sample passed an integer array where bytes were expected."
+origin = "documentation/specification/review-log.md, cycle 1, finding 12b"
+source = "bytes.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Sections 4.18 and 6.6: an array of integer coerces only to a view of integer, so the argument does not match view of unsignedinteger8 (H0301)."

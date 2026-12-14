@@ -1,0 +1,6 @@
+import gpu
+
+function main()
+    if constant card = gpu.opendevice(0)
+        constant buffer = must card.allocatebuffer of float32 (1024)
+        ignore(move buffer)

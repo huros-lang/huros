@@ -1,0 +1,5 @@
+import random
+
+function main()
+    variable source = must random.seeded()
+    print("{source.between(0, 0)}")

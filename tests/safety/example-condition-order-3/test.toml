@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 6
+title = "A fact that a later operand removes"
+origin = "documentation/specification/source/chapters/05-safety.md:1578"
+section = "5.12.24"
+source = "peek.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

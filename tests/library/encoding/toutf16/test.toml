@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "encoding.toutf16"
+origin = "documentation/specification/source/data, module encoding, entry toutf16 #1"
+section = "the encoding module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

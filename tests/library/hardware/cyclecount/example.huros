@@ -1,0 +1,6 @@
+import hardware
+
+function main()
+    constant start = hardware.cyclecount()
+    constant finish = hardware.cyclecount()
+    ignore(finish >= start)

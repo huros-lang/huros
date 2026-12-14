@@ -1,0 +1,6 @@
+import random
+
+function main()
+    variable first = random.generator(7)
+    variable second = random.generator(7)
+    print("{first.nextvalue() == second.nextvalue()}")

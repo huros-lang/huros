@@ -1,0 +1,10 @@
+error H0416 in poison.huros at line 14, column 25
+  a view of owned is stored through kept into a place that poison's caller provided
+
+  13 |     variable kept = move writer
+     |                          ^^^^^^ holds an edit loan that the caller made
+  14 |     kept.target.label = owned
+     |                         ^^^^^ a local of poison, destroyed when it returns
+
+  why: kept holds writer's edit loan, so kept.target is rooted in the outer root
+  help: store a string that the caller provides, which outlives the call

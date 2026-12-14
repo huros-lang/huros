@@ -1,0 +1,11 @@
+import atomics
+
+variable atomics.atomic of integer total = atomics.atomic of integer (0)
+
+function add(integer amount)
+    ignore(total.add(amount, atomics.ordering.relaxed))
+
+function main()
+    add(2)
+    add(3)
+    print("{total.load(atomics.ordering.relaxed)}")

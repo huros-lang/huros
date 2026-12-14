@@ -1,0 +1,6 @@
+import time
+
+function main()
+    print("{time.compare(time.seconds(1), time.milliseconds(999)) is greater}")
+    print("{time.equals(time.seconds(1), time.milliseconds(1000))}")
+    print("{time.seconds(1) > time.milliseconds(999)}")

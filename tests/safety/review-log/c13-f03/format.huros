@@ -1,0 +1,7 @@
+structure Point
+    integer x
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function format(Point value, edit formatter output)
+    output.writevalue(value.x)

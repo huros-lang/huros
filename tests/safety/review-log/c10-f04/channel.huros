@@ -1,0 +1,13 @@
+import memory
+import sync
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    constant (sender, receiver) = must sync.openchannel of integer (4, read arena)
+    function produce()
+        ignore(sender.send(1))
+    function consume()
+        pass
+    threads.join(move produce, move consume)

@@ -1,0 +1,5 @@
+import gpu
+
+function main()
+    if constant card = gpu.opendevice(0)
+        must card.synchronize()

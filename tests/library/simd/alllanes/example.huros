@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant yes = simd.splat of (boolean, 4) (true)
+    constant no = simd.splat of (boolean, 4) (false)
+    print("{simd.alllanes(yes)} {simd.anylane(no)}")

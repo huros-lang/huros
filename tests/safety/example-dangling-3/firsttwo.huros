@@ -1,0 +1,7 @@
+function view of integer firsttwo(view of integer values) from values
+    return values[0 until 2]
+
+function main()
+    constant values = [1, 2, 3]
+    for value in firsttwo(values)
+        print("{value}")

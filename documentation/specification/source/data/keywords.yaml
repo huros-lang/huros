@@ -1,0 +1,197 @@
+keywords:
+  - word: function
+    category: declaration
+    origin: kept from the starting inventory
+    justification: Introduces function declarations, nested closures, anonymous functions and function types, so one word covers every form of callable (G3).
+  - word: return
+    category: control
+    origin: kept from the starting inventory
+    justification: Ends a function with an optional value; needed because blocks are statements, not expressions (G3).
+  - word: if
+    category: control
+    origin: kept from the starting inventory
+    justification: Conditional block; also introduces binding conditions such as `if constant entry = table.find(key)` (G3).
+  - word: elseif
+    category: control
+    origin: kept from the starting inventory
+    justification: One word for a chained condition keeps chains at a single indentation level (G3).
+  - word: else
+    category: control and operator
+    origin: kept and extended
+    justification: Final branch of `if` and `match`; as an infix operator it supplies a fallback for an optional or an outcome (G3).
+  - word: for
+    category: control
+    origin: kept from the starting inventory
+    justification: Iterates over ranges and iterable values; the loop holds a loan on its subject, which is how iterator invalidation is rejected (G2, G3).
+  - word: in
+    category: control
+    origin: added
+    justification: Separates the loop variable from the loop subject in `for` (G3).
+  - word: while
+    category: control
+    origin: kept from the starting inventory
+    justification: Pre-tested loop; also accepts binding conditions (G3).
+  - word: repeat
+    category: control
+    origin: kept from the starting inventory
+    justification: Post-tested loop whose condition may use variables declared in the body, as device polling needs (G4).
+  - word: until
+    category: control and operator
+    origin: kept and extended
+    justification: Ends a `repeat` loop; as an infix operator it forms half-open ranges such as `0 until count` (G3).
+  - word: to
+    category: operator
+    origin: added
+    justification: Forms inclusive ranges, which full-width ranges such as `0 to 255` over `unsignedinteger8` require (G3, G4).
+  - word: break
+    category: control
+    origin: added
+    justification: Leaves the innermost or the labelled loop (G3).
+  - word: continue
+    category: control
+    origin: added
+    justification: Starts the next iteration of the innermost or the labelled loop (G3).
+  - word: match
+    category: control
+    origin: added
+    justification: Multi-way branch over values and enumeration variants with exhaustiveness checking (G2, G3).
+  - word: case
+    category: control
+    origin: added
+    justification: One arm of a `match`, holding patterns and an optional guard (G3).
+  - word: pass
+    category: statement
+    origin: added
+    justification: The explicit empty statement, so an empty block is written rather than implied (G3).
+  - word: defer
+    category: statement
+    origin: added
+    justification: Runs a statement on every exit from the enclosing block; covers foreign resources that have no wrapper type (G4).
+  - word: structure
+    category: declaration
+    origin: kept from the starting inventory
+    justification: Product types with named fields (G6).
+  - word: enumeration
+    category: declaration
+    origin: kept from the starting inventory
+    justification: Closed sum types with optional payloads, the only tagged union mechanism (G2, G6).
+  - word: interface
+    category: declaration
+    origin: added
+    justification: Names required functions and associated types; bounds type parameters and defines dynamic dispatch (G6).
+  - word: type
+    category: declaration
+    origin: added
+    justification: Declares type aliases and associated types, and marks unconstrained type parameters in `where` clauses (G3).
+  - word: constant
+    category: declaration
+    origin: kept from the starting inventory
+    justification: Immutable binding; at module level its initializer is evaluated at compile time (G1, G3).
+  - word: variable
+    category: declaration
+    origin: kept from the starting inventory
+    justification: Mutable binding (G3).
+  - word: foreign
+    category: declaration
+    origin: added
+    justification: Declares functions and variables defined outside Huros; the entry point of the foreign function interface (G4).
+  - word: unchecked
+    category: safety
+    origin: added
+    justification: Marks code whose memory safety the programmer asserts; the only construct that permits the operations of Section 5.11, beside which only the assumption pragmas make unchecked assertions (G2, G4).
+  - word: import
+    category: module
+    origin: kept from the starting inventory
+    justification: Makes another module available by name (G3).
+  - word: export
+    category: module
+    origin: kept from the starting inventory
+    justification: The single visibility marker for declarations and fields (G3).
+  - word: from
+    category: module and declaration
+    origin: kept and extended
+    justification: Selective imports; in a function header it names the parameters a returned loan or view is derived from (G2, G3).
+  - word: as
+    category: module and control
+    origin: kept and extended
+    justification: Renames imports, labels loops and introduces format specifications inside interpolation (G3).
+  - word: fails
+    category: error handling
+    origin: added
+    justification: Declares the error type a function may report (G2, G3).
+  - word: fail
+    category: error handling
+    origin: added
+    justification: Reports an error from the current function (G3).
+  - word: try
+    category: error handling
+    origin: added
+    justification: Propagates an error or absence to the caller (G3).
+  - word: must
+    category: error handling
+    origin: added
+    justification: Turns an error or absence into a trap at a visible site (G1, G2).
+  - word: read
+    category: ownership
+    origin: added
+    justification: Shared, immutable access mode and loan type (G2, G3).
+  - word: edit
+    category: ownership
+    origin: added
+    justification: Exclusive, mutable access mode and loan type, and the call-site marker for edit arguments (G2, G3).
+  - word: take
+    category: ownership
+    origin: added
+    justification: Ownership-transferring parameter mode and the capture clause of escaping closures (G2).
+  - word: move
+    category: ownership
+    origin: added
+    justification: Marks a transfer of ownership out of a named place, so every transfer is visible (G2, G3).
+  - word: and
+    category: operator
+    origin: added
+    justification: Short-circuit conjunction written as a word (G3).
+  - word: or
+    category: operator
+    origin: added
+    justification: Short-circuit disjunction written as a word; also separates alternative patterns (G3).
+  - word: not
+    category: operator
+    origin: added
+    justification: Logical negation written as a word (G3).
+  - word: is
+    category: operator
+    origin: added
+    justification: Variant tests in expressions and bounds in `where` clauses (G3).
+  - word: of
+    category: types
+    origin: added
+    justification: Applies type arguments, as in `list of integer`, and declares the parameters of generic types (G3).
+  - word: where
+    category: types
+    origin: added
+    justification: Declares and constrains the type parameters of functions (G3, G6).
+  - word: "true"
+    category: literal
+    origin: added
+    justification: Boolean literal (G3).
+  - word: "false"
+    category: literal
+    origin: added
+    justification: Boolean literal (G3).
+  - word: none
+    category: literal
+    origin: added
+    justification: The absent value of an optional; replaces a null address (G2).
+  - word: comment
+    category: source text
+    origin: kept from the starting inventory
+    justification: Introduces all three comment forms (G3).
+  - word: documentation
+    category: source text
+    origin: kept from the starting inventory
+    justification: Structured documentation attached to the following declaration (G3).
+  - word: pragma
+    category: source text
+    origin: kept from the starting inventory
+    justification: Compiler directive with a fixed, enumerated set of names (G4).

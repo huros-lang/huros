@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "filesystem.setreadonly"
+origin = "documentation/specification/source/data, module filesystem, entry setreadonly #1"
+section = "the filesystem module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

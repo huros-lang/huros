@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Overlapping edit arguments"
+origin = "documentation/specification/source/chapters/05-safety.md:1297"
+section = "5.12.18"
+source = "exchange.huros"
+code = "H0404"
+requires = []

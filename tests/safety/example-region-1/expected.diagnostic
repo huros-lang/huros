@@ -1,0 +1,10 @@
+error H0408 in label.huros at line 5, column 17
+  this text is stored in the result region of the loop body and cannot outlive it
+
+   3 |     variable label = ""
+     |              ^^^^^ declared outside the loop
+   5 |         label = "item {item}"
+     |                 ^^^^^^^^^^^^^ created once per iteration
+
+  why: keeping it would leave one copy per iteration in the region until main returns
+  help: build the text in a strings.text with an allocator, or use it inside the loop

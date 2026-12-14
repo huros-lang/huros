@@ -1,0 +1,4 @@
+increases.huros line 4 column 12: bounds check; needed index + 1 < values.length
+increases.huros line 5 column 13: overflow check on count + 1; no upper bound on count
+parse.huros line 41 column 20: overflow check on count + width; no bound on width
+3 residual checks in package example

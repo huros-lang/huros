@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked reinterpretation ignored padding bytes."
+origin = "documentation/specification/review-log.md, cycle 1, finding 9"
+source = "padding.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 5.11: a structure with padding bytes is not plain, and memory.reinterpret requires plain types; erratum E15 (H0301)."

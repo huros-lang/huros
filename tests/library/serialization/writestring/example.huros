@@ -1,0 +1,15 @@
+import serialization
+import memory
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginarray()
+    writer.writestring("line\nbreak")
+    writer.writeinteger(42)
+    writer.writenumber(2.5)
+    writer.writeboolean(false)
+    writer.writeempty()
+    writer.endarray()
+    print(output)

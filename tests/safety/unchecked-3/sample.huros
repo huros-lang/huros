@@ -1,0 +1,14 @@
+import diagnostics
+import hardware
+
+pragma entry
+function never reset()
+    hardware.enableinterrupts()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never halt(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    constant boxed = memory.box of integer (memory.heap, 41)
+    print("{boxed.contents() + 1}")

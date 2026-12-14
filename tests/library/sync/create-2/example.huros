@@ -1,0 +1,6 @@
+import sync
+
+function main()
+    constant signal = sync.condition()
+    signal.notifyall()
+    print("notified")

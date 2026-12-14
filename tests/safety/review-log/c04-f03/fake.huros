@@ -1,0 +1,19 @@
+import memory
+from collections import list
+
+structure Fake
+    integer unused
+
+function pointer of unsignedinteger8 allocate(Fake source, memory.layout request) fails never
+    trap("no memory")
+
+function release(Fake source, pointer of unsignedinteger8 address, memory.layout request)
+    pass
+
+function pointer of unsignedinteger8 resize(Fake source, pointer of unsignedinteger8 address,
+        memory.layout old, memory.layout new) fails never
+    trap("no memory")
+
+function main()
+    variable numbers = list of (integer, Fake) (Fake(unused = 0))
+    numbers.append(1)

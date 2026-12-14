@@ -1,0 +1,4 @@
+import diagnostics
+
+function main()
+    diagnostics.log(diagnostics.level.warning, "disk almost full")

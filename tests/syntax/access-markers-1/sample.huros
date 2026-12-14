@@ -1,0 +1,14 @@
+from strings import text
+import memory
+
+function keep(take text value)
+    print(value)
+
+function main()
+    variable message = text(memory.heap)
+    message.append("hello")
+    keep(move message)
+    variable numbers = [4, 5, 6]
+    constant slot = edit numbers[1]
+    slot = 50
+    print("{numbers[1]}")

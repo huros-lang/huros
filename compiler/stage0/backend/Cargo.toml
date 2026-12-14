@@ -1,0 +1,14 @@
+[package]
+name = "backend"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+base = { path = "../base" }
+frontend = { path = "../frontend" }
+flow = { path = "../flow" }
+
+[lints]
+workspace = true

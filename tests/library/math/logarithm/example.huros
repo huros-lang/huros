@@ -1,0 +1,7 @@
+import math
+
+function main()
+    constant natural = math.logarithm(1.0)
+    constant binary = math.logarithm2(8.0)
+    constant common = math.logarithm10(1000.0)
+    print("{natural as fixed 3} {binary as fixed 3} {common as fixed 3}")

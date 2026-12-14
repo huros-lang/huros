@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "filesystem.write"
+origin = "documentation/specification/source/data, module filesystem, entry write #1"
+section = "the filesystem module"
+source = "example.huros"
+requires = []
+stdout = "any"
+stderr = "any"

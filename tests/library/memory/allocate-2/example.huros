@@ -1,0 +1,12 @@
+import memory
+
+function main()
+    constant request = memory.layout(size = 64, alignment = 16)
+    constant larger = memory.layout(size = 128, alignment = 16)
+    unchecked "each block is released once, with the layout it last had"
+        if constant block = memory.fallibleheap.allocate(request)
+            if constant grown = memory.fallibleheap.resize(block, request, larger)
+                memory.fallibleheap.release(grown, larger)
+            else
+                memory.fallibleheap.release(block, request)
+            print("allocated")

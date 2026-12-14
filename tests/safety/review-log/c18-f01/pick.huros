@@ -1,0 +1,6 @@
+function integer pick(boolean flag, integer amount)
+    match flag
+        case true if amount > 0
+            return 1
+        case false
+            return 0

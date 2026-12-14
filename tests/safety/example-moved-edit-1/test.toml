@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Edit access moved into a call"
+origin = "documentation/specification/source/chapters/05-safety.md:685"
+section = "5.12.7"
+source = "holder.huros"
+code = "H0405"
+requires = []

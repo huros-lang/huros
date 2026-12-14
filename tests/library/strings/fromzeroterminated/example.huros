@@ -1,0 +1,6 @@
+import strings
+
+function main()
+    constant bytes = strings.zeroterminated("abc")
+    unchecked "bytes is zero-terminated and stays alive for this call"
+        print(must strings.fromzeroterminated(bytes.start))

@@ -1,0 +1,4 @@
+import hashing
+
+function main()
+    print("{hashing.hashvalue(1, hashing.fixedkey) == hashing.hashvalue(1, hashing.fixedkey)}")

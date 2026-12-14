@@ -1,0 +1,9 @@
+function apply(take F action) where F is edit function (integer)
+    action(1)
+
+function main()
+    variable label = ""
+    function update(integer value)
+        label = "item {value}"
+    apply(move update)
+    print(label)

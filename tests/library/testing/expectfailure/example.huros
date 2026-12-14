@@ -1,0 +1,8 @@
+import testing
+import strings
+
+function main()
+    function parsebad() fails strings.parseerror
+        ignore(try strings.parseinteger("x"))
+    testing.expectfailure(move parsebad)
+    print("passed")

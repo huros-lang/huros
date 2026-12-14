@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    print("{space.remaining()}")

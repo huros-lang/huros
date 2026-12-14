@@ -1,0 +1,10 @@
+error H0416 in remember.huros at line 14, column 20
+  a view of owned is stored into previous, which remember keeps between its calls
+
+  10 |     function remember(string word) take previous
+     |                                         ^^^^^^^^ captured by ownership
+  14 |         previous = owned
+     |                    ^^^^^ destroyed when this call of remember returns
+
+  why: an owned capture outlives each call, so it may not hold a loan of a call's locals
+  help: make previous a text that owns its characters, and copy word into it

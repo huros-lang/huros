@@ -1,0 +1,10 @@
+error H0403 in counter.huros at line 8, column 9
+  cannot edit counter while it is held for editing by first
+
+   5 |     function first()
+     |              ^^^^^ captures counter for editing; the capture lasts until line 9
+   8 |         counter += 1
+     |         ^^^^^^^ second needs counter for editing here
+
+  why: first and second are both alive at line 9, and threads.join runs them at the same time
+  help: give each task its own data, or make counter an atomics.atomic of integer

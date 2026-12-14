@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "memory.reset"
+origin = "documentation/specification/source/data, module memory, entry reset #1"
+section = "the memory module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

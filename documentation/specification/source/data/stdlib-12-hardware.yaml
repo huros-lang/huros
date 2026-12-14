@@ -1,0 +1,189 @@
+name: hardware
+layer: freestanding
+availability: every target; interrupt and barrier functions map to the target's instructions, and on hosted targets interrupt control is unavailable (`H0207`). Examples of the freestanding-only functions run in the freestanding harness of Section 9.5
+depends: []
+summary: Device registers, interrupt control, barriers, cycle counters and start-up code for bare-metal programs.
+description: |
+  Creating a register from an address is the single unchecked step in most drivers; the rest of a driver is checked code ([Section 5.11](#unchecked){.xref}). The module also provides `naked` start-up functions for each supported microcontroller family, which set the stack pointer, copy initialized data, clear zero-initialized data and call the function marked `pragma entry`.
+types:
+  register:
+    declaration: export structure register of T where T is registervalue
+    semantics: A device register at a fixed address. Every load and store is a volatile access of exactly the width of T, never merged, split or removed.
+  registervalue:
+    declaration: export interface registervalue of T
+    semantics: A closed interface ([Section 9.4](#standard-interfaces){.xref}), satisfied exactly by `unsignedinteger8`, `unsignedinteger16`, `unsignedinteger32`, `unsignedinteger64` and structures with `pragma layout bits` of those widths whose fields are integers and booleans, so that every bit pattern a device returns is a valid value.
+  handler:
+    declaration: export structure handler
+    semantics: An entry of an interrupt vector table, holding the address of a function with the `interrupt` calling convention or of the default handler; plain data that a module-level constant can hold ([Section 6.12](#hardware){.xref}).
+  interruptstate:
+    declaration: export structure interruptstate
+    semantics: Whether interrupts were enabled, as returned by `disableinterrupts`.
+functions:
+  - name: create
+    signature: export unchecked function register of T create(pointer of T address) where T is registervalue
+    semantics: A register at `address`.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: "`address` is a device register of type T that is valid for the program's lifetime; no other register value refers to it, except through loans of this one; and no value that checked code can store through it makes the device or the processor access memory, change memory protection or the vector table, or start execution on a core. Registers that can do so, such as DMA address and start registers, memory protection and vector table offset registers and core release registers, are not made into `register` values; they are written with unchecked volatile stores ([Section 9.2](#builtins){.xref})."
+    harness: freestanding
+    example: |
+      unchecked "0x40004010 is the baud divider register of UART0, which nothing else uses"
+          constant address = pointer of unsignedinteger32.fromaddress(0x40004010)
+          variable divider = hardware.register of unsignedinteger32 (address)
+          divider.store(16)
+          report("{divider.load()}")
+    output: |
+      16
+  - name: load
+    signature: export function T load(read register of T device) where T is registervalue
+    semantics: A volatile load.
+    errors: none
+    complexity: one load instruction
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      variable full = true
+      unchecked "0x40004004 is the state register of UART0; report is not called while it lives"
+          constant address = pointer of unsignedinteger32.fromaddress(0x40004004)
+          constant state = hardware.register of unsignedinteger32 (address)
+          full = (state.load() & 1) != 0
+      report("{full}")
+    output: |
+      false
+  - name: store
+    signature: export function store(edit register of T device, T value) where T is registervalue
+    semantics: A volatile store.
+    errors: none
+    complexity: one store instruction
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      unchecked "0x40004000 is the data register of UART0; report is not called while it lives"
+          constant address = pointer of unsignedinteger32.fromaddress(0x40004000)
+          variable data = hardware.register of unsignedinteger32 (address)
+          data.store(72)
+          data.store(105)
+          data.store(10)
+    output: |
+      Hi
+  - name: disableinterrupts
+    signature: export function interruptstate disableinterrupts()
+    semantics: Disables interrupts and returns whether they were enabled.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      constant previous = hardware.disableinterrupts()
+      report("disabled")
+      hardware.restoreinterrupts(previous)
+    output: |
+      disabled
+  - name: restoreinterrupts
+    signature: export function restoreinterrupts(interruptstate previous)
+    semantics: Enables interrupts if `previous` says they were enabled.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      hardware.restoreinterrupts(hardware.disableinterrupts())
+      report("restored")
+    output: |
+      restored
+  - name: enableinterrupts
+    signature: export function enableinterrupts()
+    semantics: Enables interrupts.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      hardware.enableinterrupts()
+      report("enabled")
+    output: |
+      enabled
+  - name: waitforinterrupt
+    signature: export function waitforinterrupt()
+    semantics: Halts the processor until an interrupt arrives, using the target's wait instruction.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      report("waiting")
+      hardware.waitforinterrupt()
+    output: |
+      waiting
+  - name: criticalsection
+    signature: export function R criticalsection(take F body) where R is type, F is take function R ()
+    semantics: Runs `body` with interrupts disabled and restores the previous state afterwards, including when `body` returns early.
+    errors: none
+    complexity: the cost of `body` plus two instructions
+    allocation: none
+    safety: none
+    harness: freestanding
+    example: |
+      variable ticks = 0
+      function increment()
+          ticks += 1
+      hardware.criticalsection(move increment)
+      report("{ticks}")
+    output: |
+      1
+  - name: memorybarrier
+    signature: export function memorybarrier()
+    semantics: Orders all earlier memory accesses, including device accesses, before all later ones; `instructionbarrier` instead flushes the instruction pipeline after code or configuration changes.
+    related: [instructionbarrier]
+    errors: none
+    complexity: one barrier instruction
+    allocation: none
+    safety: none
+    example: |
+      hardware.memorybarrier()
+      hardware.instructionbarrier()
+  - name: cyclecount
+    signature: export function unsignedinteger64 cyclecount()
+    semantics: The processor's cycle or time-stamp counter, where the target has one readable at the program's privilege level; zero otherwise.
+    errors: none
+    complexity: one instruction
+    allocation: none
+    safety: none
+    example: |
+      constant start = hardware.cyclecount()
+      constant finish = hardware.cyclecount()
+      ignore(finish >= start)
+  - name: create
+    signature: export function handler create(take F routine) where F is take function ()
+    semantics: "The vector table entry for `routine`, written `hardware.handler(name)`. The argument must name a module-level function with the `interrupt` calling convention (`H0810`), and this call is the only way to use such a function as a value. `defaulthandler` gives the entry for interrupts the program does not handle, which calls the trap handler with `T0009` and the message `unexpected interrupt`. The example installs `systemtick` as entry 15 of a Cortex-M table, the system timer, after the stack pointer and reset entries of the start-up code ([Section 6.12](#hardware){.xref})."
+    related:
+      - name: defaulthandler
+        signature: export function handler defaulthandler()
+    errors: none
+    complexity: evaluated at compile time in a vector table
+    allocation: none
+    safety: none; the vector table that holds the entries is placed with `pragma section`, an assumption pragma
+    imports: [atomics]
+    declarations: |
+      variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+      pragma callingconvention interrupt
+      function systemtick()
+          ignore(ticks.add(1, atomics.ordering.relaxed))
+
+      pragma section "vectors"
+      constant array of (hardware.handler, 14) vectors = [
+          hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+          hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+          hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+          hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+          hardware.defaulthandler(), hardware.handler(systemtick)
+      ]
+

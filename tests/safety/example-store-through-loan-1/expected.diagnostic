@@ -1,0 +1,12 @@
+error H0405 in holder.huros at line 13, column 22
+  owned is destroyed at the end of its block while holder still refers to it
+
+  10 |         variable owned = text(memory.heap)
+     |                  ^^^^^ declared in the if block, which ends after line 13
+  13 |         slot.label = owned
+     |                      ^^^^^ a view of owned is stored through slot into holder
+  14 |     print(holder.label)
+     |           ^^^^^^ used here, after owned is destroyed
+
+  why: slot is an edit loan of holder, so a store through slot changes holder
+  help: declare owned before holder, in the same block, so that it lives longer

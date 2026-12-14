@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.fusedmultiplyadd(2.0, 3.0, 1.0)}")

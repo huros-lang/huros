@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    constant place = addressof(index)
+    ignore(place)
+    if index < values.length
+        return values[index]
+    return 0

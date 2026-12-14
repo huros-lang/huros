@@ -1,0 +1,11 @@
+import sync
+
+function main()
+    constant ready = sync.mutex of boolean (true)
+    constant signal = sync.condition()
+    variable held = ready.lock()
+    while not held.access()
+        held = signal.wait(move held)
+    signal.notifyone()
+    signal.notifyall()
+    print("ready")

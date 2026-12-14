@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "from p.f dropped the call's loan for a field holding an editview."
+origin = "documentation/specification/review-log.md, cycle 4, finding 2"
+source = "holder.huros"
+command = "check"
+code = "H0420"
+requires = []
+rule = "Section 5.6: from p.f may name only a field that gives no mutable access (H0420)."

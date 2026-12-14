@@ -1,0 +1,3 @@
+function view of integer firsttwo()
+    constant values = [1, 2, 3]
+    return values[0 until 2]

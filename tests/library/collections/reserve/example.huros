@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.reserve(100)
+    print("{numbers.capacity() >= 100}")

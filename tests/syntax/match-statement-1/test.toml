@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Match"
+origin = "documentation/specification/source/chapters/03-syntax.md:267"
+section = "3.3.4"
+source = "sample.huros"
+requires = []

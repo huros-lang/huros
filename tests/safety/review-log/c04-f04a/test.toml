@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "An interrupt function could be called directly."
+origin = "documentation/specification/review-log.md, cycle 4, finding 4a"
+source = "tick.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0810"
+requires = []
+rule = "Section 3.7: a direct call of a function with the interrupt calling convention is H0810."

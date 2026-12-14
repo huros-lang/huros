@@ -1,0 +1,5 @@
+pragma linkname "getpid"
+foreign function integer32 systemprocessid()
+
+function main()
+    print("no call")

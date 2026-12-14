@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "threads.spawn"
+origin = "documentation/specification/source/data, module threads, entry spawn #1"
+section = "the threads module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

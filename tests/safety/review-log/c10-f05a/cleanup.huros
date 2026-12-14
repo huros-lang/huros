@@ -1,0 +1,8 @@
+structure Token
+    integer id
+
+documentation
+    Releases nothing.
+    safety none
+unchecked function cleanup(edit Token token)
+    pass

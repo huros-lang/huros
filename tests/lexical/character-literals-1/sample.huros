@@ -1,0 +1,5 @@
+function main()
+    constant character initial = "H"
+    constant unsignedinteger8 separator = ","
+    if separator == ","
+        print("comma")

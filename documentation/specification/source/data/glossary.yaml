@@ -1,0 +1,115 @@
+terms:
+  - term: alias
+    definition: A second spelling of a reserved word, such as `int` for `integer`, replaced by the canonical word before parsing.
+  - term: anchor
+    definition: Something a value depends on for its validity, such as a loan, a result region block or static storage.
+  - term: anchor set
+    definition: The set of anchors of a value, computed by the compiler; while the value is live, every loan in it stays live.
+  - term: anchored type
+    definition: A type whose values can depend on storage other than static storage, such as loans, views, `string` and closures.
+  - term: assumption pragma
+    definition: '`pragma assume`, `pragma stackcheck off`, or `pragma linkname`, `pragma linkage weak` or `pragma section` on a function, variable or constant defined in Huros: a pragma that asserts a property the compiler cannot check, listed in the audit report like an unchecked block.'
+  - term: block
+    definition: The lines that follow a block header and are indented exactly four spaces more than it.
+  - term: checked program
+    definition: A program none of whose packages, apart from the standard library, contains an unchecked block, an unchecked function, an assumption pragma or a foreign declaration.
+  - term: closure
+    definition: A nested or anonymous function value together with the variables it captures.
+  - term: configuration condition
+    definition: A compile-time expression over `target` properties, evaluated before name resolution, that selects declarations and branches for a target.
+  - term: conformance
+    definition: The relation between a type and an interface that it satisfies, decided only by functions in the module of the type or of the interface.
+  - term: consuming closure
+    definition: A closure that moves out of a variable it owns; calling it consumes it, so it runs at most once and is passed only in take mode.
+  - term: continuation line
+    definition: A physical line that continues the previous logical line because a bracket is open or the previous line ended with an operator.
+  - term: copyable
+    definition: A type whose values are copied bit for bit on assignment and argument passing.
+  - term: definite initialization
+    definition: The rule that every local is assigned on every path before it is read.
+  - term: edit loan
+    definition: Exclusive, mutable access to a place for as long as the loan is live.
+  - term: editing closure
+    definition: A closure that assigns or edits a variable it captured, by loan or by ownership; it can be called only through edit access or ownership.
+  - term: editview
+    definition: A window onto contiguous elements through which they can be modified.
+  - term: erased function value
+    definition: The two-address form of a closure, its code and the address of its captured state, written as a function type.
+  - term: exclusive value
+    definition: 'An edit loan, an editview or an editdynamic value: a value that grants access no other value may grant at the same time, which is never copied, only moved or re-lent.'
+  - term: flatlowercase
+    definition: The naming convention of the language and library surface; all lowercase, with words joined and no separators.
+  - term: flow facts
+    definition: Constraints of the form `a - b <= c` between integer locals and lengths that the compiler uses to prove indices and arithmetic safe.
+  - term: foreign-compatible type
+    definition: A type with a representation defined by the platform's foreign function ABI, allowed in foreign signatures.
+  - term: freestanding target
+    definition: A target without an operating system.
+  - term: fresh value
+    definition: A value created in a result region during a call and returned to the caller.
+  - term: handler code
+    definition: An interrupt handler without `pragma region`, together with every function it reaches through direct calls without passing through a function with `pragma region`; it may not allocate in the result region or call through a function value or a `dynamic` value.
+  - term: hosted target
+    definition: A target with an operating system.
+  - term: interface
+    definition: A named set of required functions and associated types, used to bound type parameters and for dynamic dispatch.
+  - term: interface file
+    definition: The compiler's record of a module's exported declarations, generic bodies and conformances, read by importing modules.
+  - term: live
+    definition: Said of a loan or value that may still be used at a program point.
+  - term: loan
+    definition: Temporary access to a place owned by someone else, either read or edit.
+  - term: logical line
+    definition: One physical line, or several joined by continuation.
+  - term: module
+    definition: One source file.
+  - term: move
+    definition: The transfer of ownership of a value out of a place, which leaves the place empty.
+  - term: outcome
+    definition: The value of a call to a failable function that was not handled at the call, with variants `success` and `failure`.
+  - term: outer root
+    definition: The root of a place reached through an edit loan, editview or `editdynamic` value that came into a function inside a value it received; it stands for the caller's places and outlives everything the function creates.
+  - term: owner
+    definition: 'For a value in a result region, the block or statement whose end releases its storage: the outermost block that declares a local place the value is stored in; for a value returned from a function or reported with fail, the calling statement in the caller, to which the same rules then apply; or else the statement that created it.'
+  - term: package
+    definition: A directory with a manifest, its modules, and its dependencies.
+  - term: place
+    definition: A location that holds a value, such as a variable, field, element or the referent of a loan.
+  - term: plain
+    definition: Derived property of a type at a place in the program, holding when every bit pattern is a valid value, the type has no padding bytes and every field of it is visible there, as for the integer types of widths 8, 16, 32, 64 and 128, `integer`, `unsignedinteger` and the floating-point types; reinterpreting one plain type as another is checked code.
+  - term: pragma
+    definition: A compiler directive from a fixed list, written `pragma` name arguments.
+  - term: prelude
+    definition: The declarations available in every module without an import.
+  - term: read loan
+    definition: Shared, immutable access to a place for as long as the loan is live.
+  - term: residual check
+    definition: A run-time check the compiler could not discharge with flow facts; listed by `huros check --report checks`.
+  - term: result region
+    definition: A per-thread stack of memory that holds values of run-time size returned from functions; each value's storage is released when its owner ends. A function with `pragma region` runs with a region of its own in its stack frame.
+  - term: root
+    definition: Of a place, a local, parameter or captured variable whose value a write to the place can change; a place reached through a loan or editview is also rooted in the places that loan was taken from, and, when the loan came into the function inside a value, in the outer root.
+  - term: sendable
+    definition: A type whose values may move to, or be edited by, another thread.
+  - term: shareable
+    definition: A type whose read loans may be used by several threads at the same time.
+  - term: source root
+    definition: The directory that contains a package's manifest or, when a single source file is compiled, the directory that contains that file.
+  - term: specialisation
+    definition: The copy of a generic declaration compiled for one combination of type and value arguments.
+  - term: target identifier
+    definition: The name of a compilation target, made of architecture, vendor, system and environment.
+  - term: target support package
+    definition: The content-hashed archive of start-up objects and system libraries needed to link for one target.
+  - term: trap
+    definition: The defined termination of a program at an operation that cannot proceed, identified by a code.
+  - term: type call
+    definition: A type name used like a function to construct a value.
+  - term: unanchored
+    definition: A type whose values never depend on storage other than static storage; required of values that outlive their creator, such as tasks of new threads.
+  - term: unchecked context
+    definition: An `unchecked` block, where operations whose safety the compiler cannot verify are allowed.
+  - term: view
+    definition: A read-only window onto contiguous elements stored elsewhere, made of an address and a length.
+  - term: widening
+    definition: The step of the flow-fact analysis at a loop head that removes every bound that grew weaker in the last iteration, which makes the analysis terminate.

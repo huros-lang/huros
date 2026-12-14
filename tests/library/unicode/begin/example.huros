@@ -1,0 +1,7 @@
+import unicode
+
+function main()
+    constant clusters = unicode.graphemes("ab")
+    variable position = clusters.begin()
+    while constant cluster = clusters.next(edit position)
+        print(cluster)

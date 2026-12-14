@@ -1,0 +1,15 @@
+# How tests/run.py runs the conformance suite for x86_64-unknown-linux-gnu.
+#
+# Executables of this target run directly on the build machine. A case runs here only if
+# every capability it requires is listed below and its target, when it names one, is in
+# targets; any other case in scope is reported as skipped, with its reason.
+
+target = "x86_64-unknown-linux-gnu"
+
+# Targets whose executables or checks this configuration can run.
+targets = ["x86_64-unknown-linux-gnu"]
+
+# x64: the target's architecture is x86-64, so `target.architecture == x64` holds.
+# gpu-host: the host functions of the gpu module are available on hosted Linux targets
+#   (Section 9.20); their examples run without a GPU and print what they find.
+capabilities = ["x64", "gpu-host"]

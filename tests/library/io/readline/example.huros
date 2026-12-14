@@ -1,0 +1,9 @@
+import io
+import memory
+
+function main()
+    variable lines = io.bufferedreader(io.standardinput(), memory.heap)
+    variable count = 0
+    while constant line = must lines.readline()
+        count += 1
+    print("{count >= 0}")

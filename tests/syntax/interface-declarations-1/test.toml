@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Interfaces"
+origin = "documentation/specification/source/chapters/03-syntax.md:156"
+section = "3.2.4"
+source = "sample.huros"
+requires = []

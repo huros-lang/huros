@@ -1,0 +1,8 @@
+comment This is a single line comment
+
+comment
+    This is a comment that
+    takes multiple lines
+
+function integer answer() comment a trailing comment after a signature
+    return 42

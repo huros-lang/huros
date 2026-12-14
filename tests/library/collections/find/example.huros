@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function main()
+    variable ages = collections.map of (string, integer) (memory.heap)
+    ignore(ages.insert("ana", 31))
+    if constant age = ages.find("ana")
+        print("{age}")

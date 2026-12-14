@@ -1,0 +1,5 @@
+function unsignedinteger32 hash(view of unsignedinteger8 bytes)
+    variable unsignedinteger32 state = 2166136261
+    for byte in bytes
+        state = wrapping((state ^ unsignedinteger32(byte)) * 16777619)
+    return state

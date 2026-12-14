@@ -1,0 +1,5 @@
+function integer depth(integer level)
+    return depth(level + 1) + 1
+
+function main()
+    print("{depth(0)}")

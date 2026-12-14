@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A store into a cell through a read-captured closure escaped rule R6."
+origin = "documentation/specification/review-log.md, cycle 3, finding 2"
+source = "cell.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 5.6: every type with interior mutability requires unanchored contents; memory.cell of string does not satisfy the bound of cell; erratum E15 (H0308)."

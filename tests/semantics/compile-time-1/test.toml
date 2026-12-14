@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 5
+title = "Compile-time evaluation"
+origin = "documentation/specification/source/chapters/06-semantics.md:142"
+section = "6.7"
+source = "sample.huros"
+requires = []

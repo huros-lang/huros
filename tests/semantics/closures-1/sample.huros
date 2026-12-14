@@ -1,0 +1,8 @@
+function function integer (integer) makeadder(integer amount)
+    function add(integer value) take amount
+        return value + amount
+    return add
+
+function main()
+    constant addfive = makeadder(5)
+    print("{addfive(10)}")

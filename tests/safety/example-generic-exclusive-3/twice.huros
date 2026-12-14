@@ -1,0 +1,8 @@
+function twice(T value, F action) where T is copyable, F is function (T, T)
+    action(value, value)
+
+function show(integer first, integer second)
+    print("{first + second}")
+
+function main()
+    twice(21, show)

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 10
+title = "hardware.enableinterrupts"
+origin = "documentation/specification/source/data, module hardware, entry enableinterrupts #1"
+section = "the hardware module"
+source = "example.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+stdout = "exact"
+stderr = "empty"

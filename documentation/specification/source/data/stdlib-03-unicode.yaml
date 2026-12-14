@@ -1,0 +1,198 @@
+name: unicode
+layer: freestanding
+availability: every target
+depends: []
+summary: Character properties, case mapping, normalization, grapheme clusters and display width from the Unicode Character Database.
+description: |
+  The data tables are generated from the Unicode Character Database version pinned in the repository, which `unicode.version()` reports, and are compiled into the program only for the functions it uses. Functions that produce text return a fresh `string` in the caller's result region.
+types:
+  category:
+    declaration: |
+      export enumeration category
+          uppercaseletter
+          lowercaseletter
+          titlecaseletter
+          modifierletter
+          otherletter
+          nonspacingmark
+          spacingmark
+          enclosingmark
+          decimalnumber
+          letternumber
+          othernumber
+          connectorpunctuation
+          dashpunctuation
+          openpunctuation
+          closepunctuation
+          initialpunctuation
+          finalpunctuation
+          otherpunctuation
+          mathsymbol
+          currencysymbol
+          modifiersymbol
+          othersymbol
+          spaceseparator
+          lineseparator
+          paragraphseparator
+          control
+          format
+          surrogate
+          privateuse
+          unassigned
+    semantics: The General_Category property of a character, one variant for each of the 30 values of the Unicode standard.
+  normalform:
+    declaration: |
+      export enumeration normalform
+          composed
+          decomposed
+          compatibilitycomposed
+          compatibilitydecomposed
+    semantics: The four normalization forms, NFC, NFD, NFKC and NFKD.
+  graphemeclusters:
+    declaration: export structure graphemeclusters
+    semantics: An iterable over the extended grapheme clusters of a string, through `begin` and `next`; each item is a `string` view.
+functions:
+  - name: version
+    signature: export function string version()
+    semantics: The version of the Unicode Character Database the tables were generated from, such as `"16.0.0"`, as static text.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.version().length > 0}")
+    output: |
+      true
+  - name: categoryof
+    signature: export function category categoryof(character value)
+    semantics: The general category of a character.
+    errors: none
+    complexity: constant, through a two-level table lookup
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.categoryof("A") is uppercaseletter}")
+    output: |
+      true
+  - name: isalphabetic
+    signature: export function boolean isalphabetic(character value)
+    semantics: The Alphabetic property.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.isalphabetic("ß")} {unicode.isalphabetic("7")}")
+    output: |
+      true false
+  - name: isnumeric
+    signature: export function boolean isnumeric(character value)
+    semantics: Whether the character has a numeric type in the database.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.isnumeric("7")}")
+    output: |
+      true
+  - name: iswhitespace
+    signature: export function boolean iswhitespace(character value)
+    semantics: The White_Space property.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.iswhitespace("\t")}")
+    output: |
+      true
+  - name: uppercase
+    signature: export function string uppercase(string value)
+    semantics: Full uppercase mapping, which may change the length, as "ß" becoming "SS".
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print(unicode.uppercase("straße"))
+    output: |
+      STRASSE
+  - name: lowercase
+    signature: export function string lowercase(string value)
+    semantics: Full lowercase mapping, including the final form of Greek sigma.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print(unicode.lowercase("HUROS"))
+    output: |
+      huros
+  - name: casefold
+    signature: export function string casefold(string value)
+    semantics: Full case folding, for comparisons that ignore case.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      print("{unicode.casefold("Straße") == unicode.casefold("STRASSE")}")
+    output: |
+      true
+  - name: normalize
+    signature: export function string normalize(string value, normalform form)
+    semantics: The text in the requested normalization form.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      constant composed = unicode.normalize("e\u{301}", unicode.normalform.composed)
+      print("{composed.length}")
+    output: |
+      2
+  - name: graphemes
+    signature: export function graphemeclusters graphemes(string value) from value
+    semantics: The extended grapheme clusters of the text, in order.
+    errors: none
+    complexity: linear over the iteration
+    allocation: none
+    safety: The items are views of `value`.
+    example: |
+      variable count = 0
+      for cluster in unicode.graphemes("e\u{301}a")
+          count += 1
+      print("{count}")
+    output: |
+      2
+  - name: displaywidth
+    signature: export function unsignedinteger displaywidth(string value)
+    semantics: The number of terminal columns the text occupies, using the East Asian Width property and treating combining marks as zero width.
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print("{unicode.displaywidth("\u{65E5}\u{672C}")}")
+    output: |
+      4
+  - name: begin
+    signature: export function unsignedinteger begin(read graphemeclusters clusters)
+    semantics: "The iteration functions of `graphemeclusters`, which make it `iterable` with items `string`, one extended grapheme cluster each."
+    related:
+      - name: next
+        signature: export function optional of string next(read graphemeclusters clusters, edit unsignedinteger position) from clusters
+    errors: none
+    complexity: linear in the length of the cluster returned
+    allocation: none
+    safety: The clusters are views of the text.
+    example: |
+      constant clusters = unicode.graphemes("ab")
+      variable position = clusters.begin()
+      while constant cluster = clusters.next(edit position)
+          print(cluster)
+    output: |
+      a
+      b
+

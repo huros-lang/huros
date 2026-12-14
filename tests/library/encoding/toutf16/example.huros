@@ -1,0 +1,4 @@
+import encoding
+
+function main()
+    print("{encoding.toutf16("é\u{1F600}").length}")

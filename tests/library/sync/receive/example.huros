@@ -1,0 +1,8 @@
+import sync
+import memory
+
+function main()
+    constant ends = sync.openchannel of integer (2, memory.heap)
+    must ends.0.send(5)
+    print("{must ends.1.receive()}")
+    print("{(must ends.1.tryreceive()) is none}")

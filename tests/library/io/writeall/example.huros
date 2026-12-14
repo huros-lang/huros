@@ -1,0 +1,5 @@
+import io
+
+function main()
+    variable output = io.standardoutput()
+    must output.writeall("complete\n".bytes)

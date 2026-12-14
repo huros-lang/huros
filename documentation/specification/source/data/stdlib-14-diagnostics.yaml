@@ -1,0 +1,60 @@
+name: diagnostics
+layer: freestanding
+availability: every target; `log`, `backtrace` and `debugprint` need a hosted target, and on WebAssembly targets, which cannot walk their own stack, `backtrace` returns empty text, so its example runs only on the other hosted targets
+depends: []
+summary: Trap information for freestanding trap handlers, logging to standard error, backtraces and debug printing.
+description: |
+  Freestanding programs receive a `trapinfo` in their trap handler ([Section 6.13](#traps){.xref}). Hosted programs can write leveled log lines and backtraces to standard error.
+types:
+  trapinfo:
+    declaration: |
+      export structure trapinfo
+          export unsignedinteger16 code
+          export string file
+          export unsignedinteger32 line
+          export unsignedinteger32 column
+          export string message
+    semantics: Where and why a trap happened. The strings refer to static data.
+  level:
+    declaration: |
+      export enumeration level
+          failure
+          warning
+          information
+          detail
+    semantics: The severity of a log line.
+functions:
+  - name: log
+    signature: export function log(level severity, string message)
+    semantics: Writes one line to standard error, under the lock that `printerror` takes, so lines from different threads are never interleaved. The line is the name of the severity as `level` declares it, a colon, a space and the message, followed by a line feed. In the message every backslash is written as two backslashes and every line feed as a backslash followed by `n`, so one call always writes one line and the message can be recovered from it.
+    errors: none; write errors are ignored, as for `printerror`
+    complexity: linear in the message length
+    allocation: none
+    safety: none
+    example: |
+      diagnostics.log(diagnostics.level.warning, "disk almost full")
+    stderr: |
+      warning: disk almost full
+  - name: backtrace
+    signature: export function string backtrace()
+    semantics: The current call stack as text, one frame per line, with function names and source locations when debug information is present. On WebAssembly targets the text is empty, because a WebAssembly program cannot read its own call stack.
+    errors: none; without debug information the text contains addresses only
+    complexity: linear in the stack depth
+    allocation: the result region
+    safety: none
+    example: |
+      constant frames = diagnostics.backtrace()
+      print("{frames.length > 0}")
+    output: |
+      true
+  - name: debugprint
+    signature: export function debugprint(T value) where T is printable
+    semantics: Writes the debug form of `value` and a line feed to standard error.
+    errors: none
+    complexity: linear in the formatted length
+    allocation: none
+    safety: none
+    example: |
+      diagnostics.debugprint([1, 2, 3])
+    stderr: |
+      [1, 2, 3]

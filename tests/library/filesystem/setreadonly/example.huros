@@ -1,0 +1,10 @@
+import filesystem
+
+function main()
+    must filesystem.writeentire("locked.txt", "x".bytes)
+    must filesystem.setreadonly("locked.txt", true)
+    must filesystem.setreadonly("locked.txt", false)
+    if target.os != windows
+        must filesystem.setmode("locked.txt", 0o644)
+    must filesystem.remove("locked.txt")
+    print("changed")

@@ -1,0 +1,5 @@
+import strings
+
+function main()
+    constant parts = must strings.splitonce("port=8080", "=")
+    print("{parts.0} {parts.1}")

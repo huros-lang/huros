@@ -1,0 +1,5 @@
+import math
+
+function main()
+    constant unsignedinteger8 flags = 0b1011
+    print("{math.countones(flags)} {math.leadingzeros(flags)} {math.trailingzeros(flags)}")

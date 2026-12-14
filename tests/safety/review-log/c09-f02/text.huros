@@ -1,0 +1,10 @@
+import memory
+from strings import text
+
+function zero(editview of unsignedinteger8 bytes)
+    bytes[0] = 255
+
+function main()
+    variable message = text(memory.heap)
+    message.append("a")
+    zero(edit message)

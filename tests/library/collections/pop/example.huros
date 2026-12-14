@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(7)
+    print("{numbers.pop() else 0} {numbers.pop() else 0}")

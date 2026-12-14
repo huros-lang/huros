@@ -1,0 +1,4 @@
+import hashing
+
+function main()
+    print("{hashing.fnv1a("".bytes) as hex}")

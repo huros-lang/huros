@@ -1,0 +1,7 @@
+import collections
+import memory
+
+function main()
+    variable ages = collections.map of (string, integer) (memory.heap)
+    ignore(ages.insert("ana", 31))
+    print("{ages.remove("ana") else 0} {ages.length}")

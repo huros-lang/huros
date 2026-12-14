@@ -1,0 +1,7 @@
+import io
+import memory
+
+function main()
+    variable output = io.bufferedwriter(io.standardoutput(), memory.heap)
+    ignore(must output.write("buffered\n".bytes))
+    must output.flush()

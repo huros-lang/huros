@@ -1,0 +1,23 @@
+import hardware
+
+export structure Uart
+    hardware.register of unsignedinteger32 data
+    hardware.register of unsignedinteger32 status
+
+documentation
+    The UART0 registers of the board.
+    safety call at most once in the program, so that one Uart refers to the registers
+export unchecked function Uart openuart()
+    unchecked "0x4000C000 and 0x4000C018 are the data and status registers of UART0"
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x4000C000)
+        constant statusaddress = pointer of unsignedinteger32.fromaddress(0x4000C018)
+        return Uart(
+            data = hardware.register of unsignedinteger32 (dataaddress),
+            status = hardware.register of unsignedinteger32 (statusaddress)
+        )
+
+export function send(edit Uart uart, view of unsignedinteger8 bytes)
+    for byte in bytes
+        while (uart.status.load() & 0x20) != 0
+            pass
+        uart.data.store(unsignedinteger32(byte))

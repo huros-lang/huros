@@ -1,0 +1,5 @@
+structure Writer
+    edit integer target
+
+function poke(Writer writer)
+    writer.target = 1

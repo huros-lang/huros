@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "A function compiled for extra instruction set features could escape as a value."
+origin = "documentation/specification/review-log.md, cycle 4, finding 4b"
+source = "fast.huros"
+command = "check"
+code = "H0704"
+requires = ["x64"]
+rule = "Section 6.12: a targetfeature function is used as a value only under a feature test (H0704)."

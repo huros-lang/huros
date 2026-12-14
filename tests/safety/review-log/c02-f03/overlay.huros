@@ -1,0 +1,4 @@
+pragma layout overlay
+structure Forge
+    boolean flag
+    unsignedinteger8 raw

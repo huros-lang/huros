@@ -1,0 +1,9 @@
+import threads
+import atomics
+
+function main()
+    constant total = atomics.atomic of unsignedinteger (0)
+    function addindex(unsignedinteger index)
+        ignore(total.add(index, atomics.ordering.relaxed))
+    threads.parallelfor(0 until 100, addindex)
+    print("{total.load(atomics.ordering.relaxed)}")

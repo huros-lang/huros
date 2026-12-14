@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.power(2.0, 10.0)}")

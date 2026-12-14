@@ -1,0 +1,97 @@
+name: target
+layer: core
+availability: every target; every module may use it without an import
+depends: []
+summary: Compile-time properties of the compilation target, used in configuration conditions.
+description: |
+  Every member of this module is a compile-time constant or a function evaluated at compile time ([Section 6.7](#compile-time){.xref}). Configuration conditions compare them with variants written without qualification, as in `target.os == linux`.
+types:
+  systemkind:
+    declaration: |
+      export enumeration systemkind
+          linux
+          android
+          windows
+          macos
+          ios
+          tvos
+          watchos
+          visionos
+          freebsd
+          netbsd
+          openbsd
+          dragonfly
+          illumos
+          solaris
+          cygwin
+          wasi
+          emscripten
+          uefi
+          freestanding
+    semantics: "The system of the target, named by the system part of its identifier: `android` for the Android targets, `macos` for `darwin`, `wasi` for every WASI version, `uefi` for the UEFI targets, and `freestanding` for the systems `none`, `cuda` and `unknown`, that is, the bare-metal, GPU and system-less WebAssembly targets."
+  architecturekind:
+    declaration: |
+      export enumeration architecturekind
+          x86
+          x64
+          aarch64
+          arm
+          riscv32
+          riscv64
+          powerpc
+          powerpc64
+          s390x
+          loongarch64
+          mips
+          mips64
+          sparc64
+          wasm32
+          wasm64
+          bpf
+          nvptx64
+    semantics: The processor family; `x64` is x86-64, and `arm` covers both Arm and Thumb instruction sets.
+  byteorder:
+    declaration: |
+      export enumeration byteorder
+          little
+          big
+    semantics: The byte order of the target.
+constants:
+  - name: os
+    declaration: export constant systemkind os = systemkind.linux
+    semantics: The target's operating system; the value shown is the one for Linux targets.
+  - name: architecture
+    declaration: export constant architecturekind architecture = architecturekind.x64
+    semantics: The target's processor family; the value shown is the one for x86-64 targets.
+  - name: pointerbits
+    declaration: export constant unsignedinteger pointerbits = 64
+    semantics: The address width, 32 or 64.
+  - name: endian
+    declaration: export constant byteorder endian = byteorder.little
+    semantics: The byte order.
+  - name: hosted
+    declaration: export constant boolean hosted = true
+    semantics: Whether the target is hosted ([Section 8.10](#target-names){.xref}); false for every target whose `os` is `uefi` or `freestanding`, true for all others.
+  - name: identifier
+    declaration: export constant string identifier = "x86_64-unknown-linux-gnu"
+    semantics: The target identifier ([Section 8.8](#target-names){.xref}).
+  - name: environment
+    declaration: export constant string environment = "gnu"
+    semantics: The environment component of the identifier, or the empty string.
+constants_example: |
+  constant width = target.pointerbits
+  print("{width == 32 or width == 64} {target.identifier.length > 0}")
+  if target.hosted and target.os == linux and target.architecture == x64
+      print("{target.environment} {target.endian is little}")
+functions:
+  - name: hasfeature
+    signature: export function boolean hasfeature(string feature)
+    semantics: Whether the target's baseline, as selected by the target and `--cpu`, includes an instruction set feature. Evaluated at compile time only.
+    errors: A literal feature name that the target does not define is error `H0313`.
+    complexity: compile time only
+    allocation: none
+    safety: none
+    example: |
+      if target.architecture == x64
+          if target.hasfeature("avx2")
+              print("compiled for AVX2")

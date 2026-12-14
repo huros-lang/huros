@@ -1,0 +1,7 @@
+function shift(editview of integer first, editview of integer second)
+    first[0] = second[0]
+
+function main()
+    variable values = [1, 2, 3, 4]
+    shift(edit values[0 until 2], edit values[2 until 4])
+    print("{values[0]}")

@@ -1,0 +1,5 @@
+import strings
+
+function main()
+    constant array of (unsignedinteger8, 2) bytes = [104, 105]
+    print(must strings.fromutf8(bytes))

@@ -1,0 +1,8 @@
+error H0404 in shift.huros at line 6, column 11
+  values[0 until 3] and values[2 until 4] share element 2
+
+   6 |     shift(edit values[0 until 3], edit values[2 until 4])
+     |           ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^ both lent for editing
+
+  why: two editviews of one element would let shift write it through either
+  help: pass disjoint ranges, or split values with editsplitat

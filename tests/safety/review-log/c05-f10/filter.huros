@@ -1,0 +1,9 @@
+pragma section "socket"
+pragma entry
+function integer64 filter(pointer of unsignedinteger8 context)
+    return depth(3)
+
+function integer64 depth(integer64 level)
+    if level == 0
+        return 0
+    return depth(level - 1)

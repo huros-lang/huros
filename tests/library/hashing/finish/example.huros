@@ -1,0 +1,5 @@
+import hashing
+
+function main()
+    constant state = hashing.hasher(hashing.fixedkey)
+    print("{state.finish() == state.finish()}")

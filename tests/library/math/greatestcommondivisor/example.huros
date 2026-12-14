@@ -1,0 +1,4 @@
+import math
+
+function main()
+    print("{math.greatestcommondivisor(84, 36)}")

@@ -1,0 +1,9 @@
+error H0401 in message.huros at line 11, column 11
+  message has no value here
+
+  10 |     keep(move message)
+     |          ^^^^^^^^^^^^ moved here, into keep
+  11 |     print(message)
+     |           ^^^^^^^ read here
+
+  help: print before moving, or keep a copy with message.clone(memory.heap)

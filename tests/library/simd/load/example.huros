@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant data = [1.0, 2.0, 3.0, 4.0]
+    constant lanes = simd.load of (float64, 4) (data, 0)
+    print("{simd.sum(lanes)}")

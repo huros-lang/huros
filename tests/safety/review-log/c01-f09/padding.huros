@@ -1,0 +1,9 @@
+import memory
+
+structure Padded
+    unsignedinteger8 tag
+    unsignedinteger32 value
+
+function main()
+    constant bits = memory.reinterpret of (unsignedinteger64, Padded) (Padded(tag = 1, value = 2))
+    print("{bits}")

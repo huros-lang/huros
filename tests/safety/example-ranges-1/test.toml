@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Overlapping ranges"
+origin = "documentation/specification/source/chapters/05-safety.md:1391"
+section = "5.12.20"
+source = "shift.huros"
+code = "H0404"
+requires = []

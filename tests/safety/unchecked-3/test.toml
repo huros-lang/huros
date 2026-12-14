@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 10
+title = "Unchecked code"
+origin = "documentation/specification/source/chapters/05-safety.md:380"
+section = "5.11"
+source = "sample.huros"
+target = "thumbv7em-none-eabihf"
+requires = []

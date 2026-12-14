@@ -1,0 +1,8 @@
+from collections import list
+
+structure Person
+    string name
+    integer age
+
+function sortbyage(edit list of Person people)
+    people.sort(function(first, second) first.age < second.age)

@@ -1,0 +1,12 @@
+error H0308 in namer.huros at line 14, column 10
+  Thing does not satisfy namer, so it cannot be given for T
+
+   2 |     function string name(T value, string source) from source
+     |                                                  ^^^^^^^^^^^ the requirement's clause
+   7 | function string name(Thing value, string source)
+     |                 ^^^^ this function has none, so it may return a fresh value
+  14 |     show(Thing(id = 7))
+     |          ^^^^^^^^^^^^^ Thing is given for T, which must satisfy namer
+
+  why: generic code would place a fresh result as if it came from source
+  help: give name the clause from source, or drop the clause from the requirement

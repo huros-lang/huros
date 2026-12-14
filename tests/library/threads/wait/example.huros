@@ -1,0 +1,11 @@
+import threads
+
+function main()
+    function answer()
+        return 1
+    function background()
+        return 2
+    constant worker = threads.spawn(move answer)
+    constant other = threads.spawn(move background)
+    threads.detach(move other)
+    print("{threads.wait(move worker)}")

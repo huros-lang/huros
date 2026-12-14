@@ -1,0 +1,5 @@
+import time
+
+function main()
+    constant now = time.calendar(time.wallclock())
+    print("{now.year >= 2026}")

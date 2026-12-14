@@ -1,0 +1,8 @@
+import serialization
+
+function main()
+    variable reader = serialization.jsonreader("[1, 2]")
+    variable count = 0
+    while constant event = must reader.next()
+        count += 1
+    print("{count}")

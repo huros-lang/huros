@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant first = memory.box of integer (memory.heap, 1)
+    constant second = must memory.box of integer (memory.fallibleheap, 2)
+    print("{first.contents()} {second.contents()}")

@@ -1,0 +1,10 @@
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+    returns a new string in the caller's result region
+    example
+        print(greet("Ana"))
+    output
+        Hello Ana
+export function string greet(string name)
+    return "Hello {name}"

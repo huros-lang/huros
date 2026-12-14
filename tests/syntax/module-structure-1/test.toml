@@ -1,0 +1,7 @@
+kind = "check"
+milestone = 7
+title = "Module structure"
+origin = "documentation/specification/source/chapters/03-syntax.md:9"
+section = "3.1"
+source = "sample.huros"
+requires = []

@@ -1,0 +1,15 @@
+export structure Bump
+    editview of unsignedinteger8 storage
+    unsignedinteger used
+
+export function optional of pointer of unsignedinteger8 reserve(edit Bump arena,
+        unsignedinteger size, unsignedinteger alignment)
+    constant current = arena.storage.start.address + arena.used
+    constant padding = (alignment - current % alignment) % alignment
+    constant end = checked(arena.used + padding + size) else return none
+    if end > arena.storage.length
+        return none
+    constant offset = integer.convert(arena.used + padding) else return none
+    arena.used = end
+    unchecked "offset + size is at most storage.length, as checked; no range is given twice"
+        return arena.storage.start.offset(offset)

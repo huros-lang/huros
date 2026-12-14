@@ -1,0 +1,11 @@
+import network
+import time
+
+function main()
+    variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    variable client = must network.connect(listener.localaddress())
+    variable server = must listener.accept()
+    must client.settimeouts(time.milliseconds(500), none)
+    must client.shutdown(network.shutdownmode.writing)
+    variable buffer = array of (unsignedinteger8, 4) (0)
+    print("{must server.readinto(edit buffer)}")

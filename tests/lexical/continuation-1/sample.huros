@@ -1,0 +1,11 @@
+import math
+
+function integer weightedtotal(integer first, integer second, integer third)
+    constant total = first * 3 +
+            second * 2 +
+            third
+    return math.clamp(
+        total,
+        0,
+        1000
+    )

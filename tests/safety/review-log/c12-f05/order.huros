@@ -1,0 +1,4 @@
+function main()
+    constant result = compare(1, 2)
+    if result == less
+        print("less")

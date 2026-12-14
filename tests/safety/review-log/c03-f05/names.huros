@@ -1,0 +1,11 @@
+import memory
+import threads
+from collections import list
+
+function main()
+    variable names = list of string (memory.heap)
+    names.append("static")
+    function count() take names
+        print("{names.length}")
+    constant handle = threads.spawn(move count)
+    threads.wait(move handle)

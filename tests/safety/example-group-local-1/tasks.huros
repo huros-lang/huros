@@ -1,0 +1,9 @@
+import threads
+
+function main()
+    function work(edit threads.group tasks)
+        variable local = 5
+        function reader()
+            print("{local}")
+        tasks.start(move reader)
+    threads.scope(move work)

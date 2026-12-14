@@ -1,0 +1,58 @@
+name: testing
+layer: freestanding
+availability: every target; on freestanding targets tests run under the target's configured emulator
+depends: []
+summary: Assertions for tests run by huros test.
+description: |
+  A test is a function marked `pragma test` ([Section 8.4](#tool-test){.xref}). The functions below stop the test with trap `T0007` and a message that shows the values involved; because each test runs in its own process on hosted targets, the other tests still run.
+functions:
+  - name: expect
+    signature: export function expect(boolean condition, string message = "")
+    semantics: Fails the test when the condition is false.
+    errors: "`T0007` when the condition is false."
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      testing.expect(1 + 1 == 2, "arithmetic")
+      print("passed")
+    output: |
+      passed
+  - name: expectequal
+    signature: export function expectequal(T actual, T expected) where T is equatable and printable
+    semantics: Fails the test when the values differ, printing both.
+    errors: "`T0007` when the values differ."
+    complexity: the cost of comparing and, on failure, formatting the values
+    allocation: none
+    safety: none
+    example: |
+      testing.expectequal("huros".length, 5)
+      print("passed")
+    output: |
+      passed
+  - name: expectfailure
+    signature: export function expectfailure(take F operation) where F is take function () fails E, E is type
+    semantics: Calls `operation` and fails the test if it returns without failing.
+    errors: "`T0007` when the operation succeeds."
+    complexity: the cost of the operation
+    allocation: none
+    safety: none
+    imports: [strings]
+    example: |
+      function parsebad() fails strings.parseerror
+          ignore(try strings.parseinteger("x"))
+      testing.expectfailure(move parsebad)
+      print("passed")
+    output: |
+      passed
+  - name: skip
+    signature: export function never skip(string reason)
+    semantics: Ends the test and reports it as skipped with the reason, without failing.
+    errors: none
+    complexity: constant
+    allocation: none
+    safety: none
+    example: |
+      if target.os == windows
+          testing.skip("this test needs a POSIX system")
+      print("ran")

@@ -1,0 +1,10 @@
+error H0416 in stash.huros at line 8, column 20
+  a view of source cannot be stored in holder, which outlives the call
+
+   7 | function stash(edit Holder holder, text source)
+     |                                    ^^^^^^^^^^^ lent to stash only until it returns
+   8 |     holder.label = source
+     |                    ^^^^^^ stored here, into a place the caller keeps
+
+  why: the caller may destroy source after the call, while holder still refers to it
+  help: take a string parameter, so that the caller sees what holder depends on

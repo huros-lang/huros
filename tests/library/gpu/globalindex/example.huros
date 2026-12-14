@@ -1,0 +1,13 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function indices(take gpu.outputview of unsignedinteger32 output)
+    constant thread = gpu.threadindex()
+    constant block = gpu.blockindex()
+    constant size = gpu.blockdimension()
+    constant grid = gpu.griddimension()
+    constant slot = output.mine()
+    if grid[1] == 1 and size[1] == 1
+        slot = block[0] * size[0] + thread[0]
+    else
+        slot = unsignedinteger32.truncate(gpu.globalindex())

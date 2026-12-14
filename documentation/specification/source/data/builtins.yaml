@@ -1,0 +1,210 @@
+functions:
+  - signature: function print(T value) where T is printable
+    semantics: Writes the text of `value` and a line feed to standard output through a buffer that is flushed at each line feed when standard output is a terminal, and when full or at exit otherwise. Calls from different threads take a lock on the buffer, and each call adds its whole text and line feed while holding it, so lines from different threads never interleave. When `main` returns, the buffer is flushed under the same lock before the process ends, and text that a still running thread prints after that is lost; a trap flushes it as [Section 6.13](#traps){.xref} describes. Write errors are ignored; programs that must detect them use `io.standardoutput()`. Freestanding targets have no standard streams, so a call there is error `H0207`.
+    allocation: none; the buffer is static
+    failure: none
+    complexity: linear in the text length
+    compiletime: "no"
+    safety: none
+  - signature: function printerror(T value) where T is printable
+    semantics: As `print`, to standard error, without buffering; each call writes its whole text and line feed under its own lock, so lines from different threads never interleave. Error `H0207` on freestanding targets.
+    allocation: none
+    failure: none
+    complexity: linear in the text length
+    compiletime: "no"
+    safety: none
+  - signature: function assert(boolean condition, string message = "")
+    semantics: Traps with `T0007` and the message when the condition is false.
+    allocation: none
+    failure: trap `T0007`
+    complexity: constant
+    compiletime: yes; a false condition is error `H0318`
+    safety: none
+  - signature: function debugassert(boolean condition, string message = "")
+    semantics: As `assert` in profiles whose `optimize` setting is `none`; in other profiles the condition is not evaluated. This is the only profile-dependent builtin, and its name says so.
+    allocation: none
+    failure: trap `T0007`
+    complexity: constant
+    compiletime: "yes"
+    safety: none
+  - signature: function staticassert(boolean condition, string message)
+    semantics: Evaluated at compile time; a false condition is error `H0318` with the message.
+    allocation: none
+    failure: compile-time error
+    complexity: none at run time
+    compiletime: only
+    safety: none
+  - signature: function never trap(string message)
+    semantics: Traps with `T0009` and the message.
+    allocation: none
+    failure: trap `T0009`
+    complexity: constant
+    compiletime: yes; becomes error `H0318`
+    safety: none
+  - signature: function never unreachable()
+    semantics: Traps with `T0008`. Marks code the programmer believes cannot run; the compiler does not assume it cannot.
+    allocation: none
+    failure: trap `T0008`
+    complexity: constant
+    compiletime: "yes"
+    safety: none; it traps rather than assuming the code cannot run
+  - signature: function ignore(take T value) where T is type
+    semantics: Consumes and destroys a value whose result would otherwise have to be used, including an outcome.
+    allocation: none
+    failure: none
+    complexity: the cost of destroying the value
+    compiletime: "yes"
+    safety: none
+  - signature: wrapping(expression)
+    semantics: Form. Integer `+`, `-`, `*` and negation written directly inside wrap modulo the width; shift amounts are reduced modulo the width ([Section 4.19](#arithmetic){.xref}).
+    allocation: none
+    failure: division by zero still traps with `T0003`
+    complexity: the operations themselves, without checks
+    compiletime: "yes"
+    safety: none
+  - signature: saturating(expression)
+    semantics: Form. Integer `+`, `-`, `*` and negation written directly inside clamp to the type's range.
+    allocation: none
+    failure: division by zero and shift range still trap
+    complexity: one comparison or conditional move per operation
+    compiletime: "yes"
+    safety: none
+  - signature: checked(expression)
+    semantics: Form. Yields `optional of T`; any overflow, zero divisor or shift out of range in the operations written directly inside makes the result `none`. The remainder of the signed minimum divided by -1 does not overflow and gives 0.
+    allocation: none
+    failure: none
+    complexity: one branch per operation
+    compiletime: "yes"
+    safety: none
+  - signature: compiletime(expression)
+    semantics: Form. Evaluates the expression at compile time and uses the result as a constant ([Section 6.7](#compile-time){.xref}).
+    allocation: results become static data
+    failure: compile-time errors `H0316` to `H0318`
+    complexity: none at run time
+    compiletime: only
+    safety: none
+  - signature: function view of unsignedinteger8 embedfile(string path)
+    semantics: Form. The bytes of a file of the package, read at compile time; the path is relative to the module's file and may not leave the package. The result has the static anchor.
+    allocation: static data
+    failure: a missing file or a path outside the package is error `H0316`
+    complexity: none at run time
+    compiletime: only
+    safety: none
+  - signature: function pointer of T addressof(read T place) where T is type
+    semantics: Form. The address of a place, as a raw pointer. Obtaining an address is checked; using the pointer is not.
+    allocation: none
+    failure: none
+    complexity: constant
+    compiletime: "no"
+    safety: none; using the pointer is unchecked ([Section 5.11](#unchecked){.xref})
+  - signature: function swap(edit T first, edit T second) where T is type
+    semantics: Exchanges two values. The two places must not overlap (`H0404`).
+    allocation: none
+    failure: none
+    complexity: proportional to the size of T
+    compiletime: "yes"
+    safety: none
+  - signature: function T replace(edit T place, take T value) where T is type
+    semantics: Stores `value` in the place and returns the old value.
+    allocation: none
+    failure: none
+    complexity: proportional to the size of T
+    compiletime: "yes"
+    safety: none
+  - signature: function T minimum(T first, T second) where T is ordered and copyable
+    semantics: The smaller argument; the first when they are equal. For floating-point arguments, a NaN argument gives that NaN, the first when both are NaN; otherwise the numeric order decides, with `-0.0` smaller than `+0.0`, and the arguments are equal only when they are the same value.
+    allocation: none
+    failure: none
+    complexity: constant
+    compiletime: "yes"
+    safety: none
+  - signature: function T maximum(T first, T second) where T is ordered and copyable
+    semantics: The larger argument; the first when they are equal. For floating-point arguments, a NaN argument gives that NaN, the first when both are NaN; otherwise the numeric order decides, with `+0.0` larger than `-0.0`, and the arguments are equal only when they are the same value.
+    allocation: none
+    failure: none
+    complexity: constant
+    compiletime: "yes"
+    safety: none
+  - signature: function editview of T regionview(unsignedinteger count, T value) where T is copyable
+    semantics: A fresh editview of `count` copies of `value` in the result region ([Section 5.7](#result-regions){.xref}). The size in bytes is `count` times the size of `T`, and the allocation compares it with the space between the region's top and its limit without wrapping around, so no `count` can make it reach past the limit. A `count` of zero uses no storage and gives an empty editview whose start is not zero, on every thread.
+    allocation: the result region
+    failure: trap `T0002` when the size in bytes overflows `unsignedinteger`, and `T0005` when it does not fit between the region's top and its limit
+    complexity: linear in `count`
+    compiletime: "no; an editview cannot become static data (`H0316`)"
+    safety: none
+  - signature: unchecked function read T uncheckedelement(view of T values, unsignedinteger index) from values where T is type
+    semantics: The element at `index` without a bounds check. Unchecked; the caller guarantees that `index` is less than `values.length`.
+    allocation: none
+    failure: none
+    complexity: constant
+    compiletime: "no"
+    safety: "unchecked: `index` is less than the length of `values` ([Section 5.11](#unchecked){.xref})"
+  - signature: assembly(template, operands...)
+    semantics: Form, unchecked. Emits target instructions; operands are written with `input`, `output`, `inputoutput`, `clobbers` and `options` ([Section 6.12](#hardware){.xref}).
+    allocation: none
+    failure: as the instructions
+    complexity: as the instructions
+    compiletime: "no"
+    safety: "unchecked: the obligations of [Section 5.11](#unchecked){.xref}"
+
+properties:
+  - form: T.size
+    applies: every type
+    result: "`unsignedinteger`"
+    semantics: The size in bytes under the type's layout.
+    failure: none
+    safety: none
+  - form: T.alignment
+    applies: every type
+    result: "`unsignedinteger`"
+    semantics: The alignment in bytes.
+    failure: none
+    safety: none
+  - form: T.offset(field)
+    applies: structures, with a field name
+    result: "`unsignedinteger`"
+    semantics: The byte offset of the field; not available for `bits` layouts.
+    failure: none
+    safety: none
+  - form: T.bits
+    applies: integer types
+    result: "`unsignedinteger`"
+    semantics: The width N.
+    failure: none
+    safety: none
+  - form: T.minimum, T.maximum
+    applies: integer and floating-point types
+    result: T
+    semantics: The smallest and largest values; for floating-point types, the largest finite values.
+    failure: none
+    safety: none
+  - form: T.name
+    applies: every type
+    result: "`string`, static"
+    semantics: The type as written in source, with type arguments.
+    failure: none
+    safety: none
+  - form: T.convert(x)
+    applies: numeric types, `character`, enumerations with a representation
+    result: "`optional of T`"
+    semantics: The exact conversion of [Section 4.18](#conversions){.xref}, or `none`.
+    failure: "`none` when the value cannot be represented exactly"
+    safety: none
+  - form: T.truncate(x), T.saturate(x), T.nearest(x)
+    applies: numeric types
+    result: T
+    semantics: The conversions of [Section 4.18](#conversions){.xref}.
+    failure: none
+    safety: none
+  - form: pointer of T.fromaddress(n)
+    applies: pointer types
+    result: "`pointer of T`"
+    semantics: Unchecked. A pointer to the address n, which must not be zero.
+    failure: none
+    safety: "unchecked: n is not zero, and is aligned for T when the pointer is used ([Section 5.11](#unchecked){.xref})"
+  - form: view of T.fromparts(p, n), editview of T.fromparts(p, n)
+    applies: view and editview types
+    result: the view type
+    semantics: Unchecked. A view of n elements starting at p ([Section 5.11](#unchecked){.xref}).
+    failure: none
+    safety: "unchecked: p refers to n valid, initialized elements for as long as the view is used ([Section 5.11](#unchecked){.xref})"

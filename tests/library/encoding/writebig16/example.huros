@@ -1,0 +1,14 @@
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 8) (0)
+    encoding.writebig16(edit bytes, 0, 0x0102)
+    encoding.writelittle16(edit bytes, 2, 0x0102)
+    print("{bytes[0]} {bytes[1]} {bytes[2]} {bytes[3]}")
+    encoding.writebig32(edit bytes, 0, 1)
+    encoding.writelittle32(edit bytes, 4, 1)
+    print("{bytes[3]} {bytes[4]}")
+    encoding.writebig64(edit bytes, 0, 2)
+    print("{bytes[7]}")
+    encoding.writelittle64(edit bytes, 0, 3)
+    print("{bytes[0]}")

@@ -1,0 +1,6 @@
+import collections
+import memory
+
+function main()
+    constant waiting = collections.deque of integer (memory.heap)
+    print("{waiting.length}")

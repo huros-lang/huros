@@ -1,0 +1,5 @@
+function check(integer value)
+    assert(value > 2, "value is at most two")
+
+function main()
+    check(1)

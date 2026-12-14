@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "random.hashkey"
+origin = "documentation/specification/source/data, module random, entry hashkey #1"
+section = "the random module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

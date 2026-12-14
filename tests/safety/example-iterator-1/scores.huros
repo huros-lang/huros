@@ -1,0 +1,10 @@
+import memory
+from collections import list
+
+function main()
+    variable scores = list of integer (memory.heap)
+    scores.append(10)
+    scores.append(3)
+    for score in scores
+        if score > 5
+            scores.append(score)

@@ -1,0 +1,12 @@
+error H0403 in counter.huros at line 9, column 9
+  cannot edit counter while it is held for editing by bump
+
+   6 |         function bump()
+     |                  ^^^^ captures counter for editing
+   8 |         tasks.start(move bump)
+     |         ^^^^^ tasks now holds bump, and an edit parameter is used until work returns
+   9 |         counter += 1
+     |         ^^^^^^^ edit needed here
+
+  why: bump may be running on another thread at this point
+  help: update counter before starting the task, or make it an atomics.atomic of integer

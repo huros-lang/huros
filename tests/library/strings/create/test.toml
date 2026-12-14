@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "strings.create"
+origin = "documentation/specification/source/data, module strings, entry create #1"
+section = "the strings module"
+source = "example.huros"
+requires = []
+stdout = "exact"
+stderr = "empty"

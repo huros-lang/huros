@@ -1,0 +1,758 @@
+runners:
+  - label: ubuntu-latest
+    image: Ubuntu 26.04
+    architecture: x86-64
+    note: Listed. The label moves from Ubuntu 24.04 to 26.04 over October and November 2026; jobs that must not move pin a version label.
+  - label: ubuntu-26.04
+    image: Ubuntu 26.04
+    architecture: x86-64
+    note: Listed; generally available since 17 September 2026.
+  - label: ubuntu-24.04
+    image: Ubuntu 24.04
+    architecture: x86-64
+    note: Listed.
+  - label: ubuntu-22.04
+    image: Ubuntu 22.04
+    architecture: x86-64
+    note: "Listed, but deprecated since 17 September 2026: GitHub runs brownouts during which jobs on this label fail, and the image is unsupported from 17 April 2027. No target status depends on it."
+  - label: ubuntu-26.04-arm
+    image: Ubuntu 26.04
+    architecture: arm64
+    note: Listed. Arm64 Linux runners are free for public repositories, and GitHub maintains their images.
+  - label: ubuntu-24.04-arm
+    image: Ubuntu 24.04
+    architecture: arm64
+    note: Listed.
+  - label: ubuntu-22.04-arm
+    image: Ubuntu 22.04
+    architecture: arm64
+    note: "Listed, but deprecated since 17 September 2026: GitHub runs brownouts during which jobs on this label fail, and the image is unsupported from 17 April 2027. No target status depends on it."
+  - label: windows-latest
+    image: Windows Server 2025
+    architecture: x86-64
+    note: Listed; resolves to Windows Server 2025.
+  - label: windows-2025
+    image: Windows Server 2025
+    architecture: x86-64
+    note: Listed; `windows-2025-vs2026` selects the same image with Visual Studio 2026.
+  - label: windows-2022
+    image: Windows Server 2022
+    architecture: x86-64
+    note: Listed.
+  - label: windows-11-arm
+    image: Windows 11 Arm64 with Visual Studio 2026
+    architecture: arm64
+    note: Listed; moved to Visual Studio 2026 in September 2026.
+  - label: windows-11-vs2026-arm
+    image: Windows 11 Arm64 with Visual Studio 2026
+    architecture: arm64
+    note: Listed; generally available since 20 August 2026.
+  - label: macos-latest
+    image: macOS 26
+    architecture: arm64
+    note: Listed; resolves to macOS 26 on Apple silicon.
+  - label: macos-15
+    image: macOS 15
+    architecture: arm64
+    note: Listed.
+  - label: macos-26
+    image: macOS 26
+    architecture: arm64
+    note: Listed; generally available since 26 February 2026.
+  - label: macos-15-intel
+    image: macOS 15
+    architecture: x86-64
+    note: Listed.
+  - label: macos-26-intel
+    image: macOS 26
+    architecture: x86-64
+    note: Listed in the runner images list. The 2025 announcements described the macOS 15 image as the last Intel image, so the duration of support for this label was not confirmed; the matrix uses `macos-15-intel` where both would do.
+  - label: GPU larger runner
+    image: Ubuntu or Windows with the NVIDIA driver
+    architecture: x86-64 with one NVIDIA Tesla T4
+    note: Exists as a larger-runner size with 4 processors, 28 GB of memory and a T4 with 16 GB. Available only to organizations on the GitHub Team or Enterprise Cloud plans, and selected by the name the organization gives the runner, not by a fixed label.
+
+matrix_as_included: |
+  # Apple Mobile, TV, Watch & Vision (via Xcode on macos-* runners)
+  aarch64-apple-ios
+  aarch64-apple-ios-sim
+  aarch64-apple-ios-macabi
+  x86_64-apple-ios
+  x86_64-apple-ios-macabi
+  aarch64-apple-tvos
+  aarch64-apple-tvos-sim
+  x86_64-apple-tvos
+  aarch64-apple-visionos
+  aarch64-apple-visionos-sim
+  aarch64-apple-watchos
+  aarch64-apple-watchos-sim
+  arm64_32-apple-watchos
+  x86_64-apple-watchos-sim
+  arm64e-apple-ios
+  arm64e-apple-tvos
+
+  # Android (via Android NDK + KVM-accelerated Emulator on ubuntu-* runners)
+  aarch64-linux-android
+  armv7-linux-androideabi
+  arm-linux-androideabi
+  thumbv7neon-linux-androideabi
+  x86_64-linux-android
+  i686-linux-android
+  riscv64-linux-android
+
+  # WebAssembly (build + test via Wasmtime / Node / headless browsers)
+  wasm32-unknown-unknown
+  wasm32-wasip1
+  wasm32-wasip1-threads
+  wasm32-wasip2
+  wasm32-wasip3
+  wasm32-unknown-emscripten
+  wasm32v1-none
+  wasm64-unknown-unknown
+
+  # Linux Other Architectures (via cross-compilation + QEMU user-mode on ubuntu-*)
+  arm-unknown-linux-gnueabi
+  arm-unknown-linux-gnueabihf
+  arm-unknown-linux-musleabi
+  arm-unknown-linux-musleabihf
+  armv5te-unknown-linux-gnueabi
+  armv5te-unknown-linux-musleabi
+  armv7-unknown-linux-gnueabi
+  armv7-unknown-linux-gnueabihf
+  armv7-unknown-linux-musleabi
+  armv7-unknown-linux-musleabihf
+  thumbv7neon-unknown-linux-gnueabihf
+  thumbv7neon-unknown-linux-musleabihf
+  riscv64gc-unknown-linux-gnu
+  riscv64gc-unknown-linux-musl
+  powerpc-unknown-linux-gnu
+  powerpc-unknown-linux-musl
+  powerpc64-unknown-linux-gnu
+  powerpc64-unknown-linux-musl
+  powerpc64le-unknown-linux-gnu
+  powerpc64le-unknown-linux-musl
+  s390x-unknown-linux-gnu
+  s390x-unknown-linux-musl
+  loongarch64-unknown-linux-gnu
+  loongarch64-unknown-linux-musl
+  mips-unknown-linux-gnu
+  mips-unknown-linux-musl
+  mipsel-unknown-linux-gnu
+  mipsel-unknown-linux-musl
+  mips64-unknown-linux-gnuabi64
+  mips64-unknown-linux-muslabi64
+  mips64el-unknown-linux-gnuabi64
+  mips64el-unknown-linux-muslabi64
+  sparc64-unknown-linux-gnu
+
+  # BSDs & Solaris/illumos (via KVM VM actions on ubuntu-* or cross-compile)
+  x86_64-unknown-freebsd
+  aarch64-unknown-freebsd
+  x86_64-unknown-netbsd
+  aarch64-unknown-netbsd
+  x86_64-unknown-openbsd
+  aarch64-unknown-openbsd
+  x86_64-unknown-dragonfly
+  x86_64-unknown-illumos
+  x86_64-pc-solaris
+
+  # Bare-Metal, UEFI & eBPF (cross-compile + QEMU where supported)
+  x86_64-unknown-uefi
+  aarch64-unknown-uefi
+  i686-unknown-uefi
+  x86_64-unknown-none
+  aarch64-unknown-none
+  aarch64-unknown-none-softfloat
+  thumbv6m-none-eabi
+  thumbv7m-none-eabi
+  thumbv7em-none-eabi
+  thumbv7em-none-eabihf
+  thumbv8m.base-none-eabi
+  thumbv8m.main-none-eabi
+  thumbv8m.main-none-eabihf
+  riscv32i-unknown-none-elf
+  riscv32im-unknown-none-elf
+  riscv32imc-unknown-none-elf
+  riscv32imac-unknown-none-elf
+  riscv32imafc-unknown-none-elf
+  riscv64imac-unknown-none-elf
+  riscv64gc-unknown-none-elf
+  bpfel-unknown-none
+  bpfeb-unknown-none
+
+  # Linux x86_64 (ubuntu-latest / ubuntu-24.04 / ubuntu-22.04 / ubuntu-26.04)
+  x86_64-unknown-linux-gnu
+  x86_64-unknown-linux-musl
+  i686-unknown-linux-gnu
+  i686-unknown-linux-musl
+  i586-unknown-linux-gnu
+  i586-unknown-linux-musl
+
+  # Linux ARM64 (ubuntu-24.04-arm / ubuntu-22.04-arm / ubuntu-26.04-arm)
+  aarch64-unknown-linux-gnu
+  aarch64-unknown-linux-musl
+
+  # Windows x86_64 (windows-latest / windows-2025 / windows-2022)
+  x86_64-pc-windows-msvc
+  x86_64-pc-windows-gnu
+  x86_64-pc-windows-gnullvm
+  i686-pc-windows-msvc
+  i686-pc-windows-gnu
+  i686-pc-windows-gnullvm
+  x86_64-pc-cygwin
+
+  # Windows ARM64 (windows-11-arm / windows-11-vs2026-arm)
+  aarch64-pc-windows-msvc
+  aarch64-pc-windows-gnullvm
+  arm64ec-pc-windows-msvc
+
+  # macOS Apple Silicon / ARM64 (macos-latest / macos-15 / macos-26)
+  aarch64-apple-darwin
+  arm64e-apple-darwin
+
+  # macOS Intel / x86_64 (macos-15-intel / macos-26-intel)
+  x86_64-apple-darwin
+  x86_64h-apple-darwin
+
+  # NVIDIA GPU (GPU larger runners with Tesla T4)
+  nvptx64-nvidia-cuda
+
+groups:
+  - key: apple
+    title: Apple mobile, TV, watch and vision targets
+    intro: |
+      Apple targets are compiled and linked on macOS runners with the Xcode SDKs, whose licence restricts them to Apple hardware. Hosted runners have no attached devices, so device targets are linked but not run. Simulator targets run in the Simulator, which executes the binary on the host processor inside a simulated device; they are counted with emulation because the tests do not run on the target device. Simulator runtimes for iOS, tvOS, watchOS and visionOS appear in the published contents of the macOS 26 images.
+    entries:
+      - id: aarch64-apple-ios
+        status: link
+        how: Linked with the iOS SDK on `macos-26`; no device is attached to hosted runners.
+        basis: Verified; device execution needs physical hardware or a self-hosted runner with a device.
+      - id: aarch64-apple-ios-sim
+        status: emulated
+        how: iOS Simulator on `macos-26`.
+        basis: Verified from the image contents.
+      - id: aarch64-apple-ios-macabi
+        status: native
+        how: Mac Catalyst executables run directly on `macos-26`.
+        basis: Verified; Mac Catalyst code runs on macOS.
+      - id: x86_64-apple-ios
+        status: emulated
+        how: iOS Simulator on `macos-15-intel`.
+        basis: Assumed that the Intel image carries an iOS Simulator runtime; fallback is link only.
+      - id: x86_64-apple-ios-macabi
+        status: native
+        how: Mac Catalyst executables on `macos-15-intel`.
+        basis: Verified.
+      - id: aarch64-apple-tvos
+        status: link
+        how: Linked with the tvOS SDK on `macos-26`.
+        basis: Verified; no device on hosted runners.
+      - id: aarch64-apple-tvos-sim
+        status: emulated
+        how: tvOS Simulator on `macos-26`.
+        basis: Verified from the image contents.
+      - id: x86_64-apple-tvos
+        status: emulated
+        how: tvOS Simulator on `macos-15-intel`.
+        basis: Assumed that the Intel image carries a tvOS Simulator runtime; fallback is link only.
+      - id: aarch64-apple-visionos
+        status: link
+        how: Linked with the visionOS SDK on `macos-26`.
+        basis: Verified; no device on hosted runners.
+      - id: aarch64-apple-visionos-sim
+        status: emulated
+        how: visionOS Simulator on `macos-26`; the visionOS Simulator requires Apple silicon.
+        basis: Verified from the image contents.
+      - id: aarch64-apple-watchos
+        status: link
+        how: Linked with the watchOS SDK on `macos-26`.
+        basis: Verified; no device on hosted runners.
+      - id: aarch64-apple-watchos-sim
+        status: emulated
+        how: watchOS Simulator on `macos-26`.
+        basis: Verified from the image contents.
+      - id: arm64_32-apple-watchos
+        status: link
+        how: Linked with the watchOS SDK; arm64_32 exists only on devices.
+        basis: Verified; no device on hosted runners.
+      - id: x86_64-apple-watchos-sim
+        status: emulated
+        how: watchOS Simulator on `macos-15-intel`.
+        basis: Assumed that the Intel image carries a watchOS Simulator runtime; fallback is link only.
+      - id: arm64e-apple-ios
+        status: link
+        how: Linked with the iOS SDK; arm64e code runs only on devices.
+        basis: Verified; no device on hosted runners.
+      - id: arm64e-apple-tvos
+        status: link
+        how: Linked with the tvOS SDK.
+        basis: Verified; no device on hosted runners.
+  - key: android
+    title: Android targets
+    intro: |
+      Android targets are linked against the Android NDK on `ubuntu-24.04`. GitHub provides hardware-accelerated Android virtualization on its x86-64 Linux runners, so the x86 and x86-64 targets run their tests in the Android Emulator. Arm system images cannot use that acceleration on an x86-64 host, and no source confirmed virtualization support on the Arm64 Linux runners, so the Arm targets are linked but not run on hosted runners.
+    entries:
+      - id: aarch64-linux-android
+        status: link
+        how: Linked with the NDK on `ubuntu-24.04`.
+        basis: Verified that accelerated emulation is documented for x86-64 runners only; tests need an Arm device or a self-hosted Arm runner with virtualization.
+      - id: armv7-linux-androideabi
+        status: link
+        how: Linked with the NDK on `ubuntu-24.04`.
+        basis: As above.
+      - id: arm-linux-androideabi
+        status: link
+        how: Linked with the NDK, whose libraries target ARMv7; the code itself uses only the older instruction set of this target.
+        basis: As above.
+      - id: thumbv7neon-linux-androideabi
+        status: link
+        how: Linked with the NDK on `ubuntu-24.04`.
+        basis: As above.
+      - id: x86_64-linux-android
+        status: emulated
+        how: Android Emulator with an x86-64 system image and KVM on `ubuntu-24.04`.
+        basis: Verified; GitHub documents hardware-accelerated Android virtualization on Linux runners.
+      - id: i686-linux-android
+        status: emulated
+        how: Android Emulator with a 32-bit x86 system image and KVM on `ubuntu-24.04`.
+        basis: Assumed that a 32-bit x86 system image remains installable; fallback is link only.
+      - id: riscv64-linux-android
+        status: link
+        how: Linked with an NDK release that includes riscv64.
+        basis: Assumed; the NDK's riscv64 support is available, but the RISC-V ABI for Android was announced as still being finalized during 2026 and the standard SDK offers no emulator image for tests.
+  - key: wasm
+    title: WebAssembly targets
+    intro: |
+      WebAssembly modules run in a WebAssembly engine, which is a virtual machine, so all of them are counted with emulation. Node is preinstalled on `ubuntu-24.04`; Wasmtime is not, so each WebAssembly job installs a pinned Wasmtime release and verifies the archive's hash. Headless browsers are not needed for any target in the matrix.
+    entries:
+      - id: wasm32-unknown-unknown
+        status: emulated
+        how: Node, which supplies the harness's imported `report` and calls its entry function (Section 6.12).
+        basis: Verified that Node runs WebAssembly modules and supplies their imports from the host side; the harness is part of the Huros test tools.
+      - id: wasm32-wasip1
+        status: emulated
+        how: Wasmtime.
+        basis: Verified.
+      - id: wasm32-wasip1-threads
+        status: emulated
+        how: Wasmtime with its WASI threads support enabled.
+        basis: Verified that Wasmtime implements WASI threads behind an option.
+      - id: wasm32-wasip2
+        status: emulated
+        how: Wasmtime running components.
+        basis: Verified.
+      - id: wasm32-wasip3
+        status: emulated
+        how: Wasmtime 46 or later, which enables WASI 0.3 by default.
+        basis: Verified that WASI 0.3.0 was ratified on 11 June 2026 and that Wasmtime 46 enables it; the Huros component bindings for it are assumed.
+      - id: wasm32-unknown-emscripten
+        status: emulated
+        how: Linked with the Emscripten SDK and run with Node.
+        basis: Verified.
+      - id: wasm32v1-none
+        status: emulated
+        how: Node, with the module restricted to WebAssembly 1.0 features and the same harness as `wasm32-unknown-unknown`.
+        basis: Verified that Node runs WebAssembly 1.0 modules; the harness is part of the Huros test tools.
+      - id: wasm64-unknown-unknown
+        status: emulated
+        how: Node, with the same harness as `wasm32-unknown-unknown`.
+        basis: Verified that 64-bit memories are part of WebAssembly 3.0, published in September 2025; that the Node release on the runner enables them by default is assumed, with its experimental option as the fallback.
+  - key: linux-other
+    title: Linux on other architectures
+    intro: |
+      These targets are cross-compiled on `ubuntu-24.04` and their tests run under QEMU user-mode emulation, which provides an emulator for every architecture below. LLVM has code generators for all of them. The system libraries come from distribution cross packages where available and are otherwise built from source: musl supports every architecture below except SPARC, and the GNU system library supports all of them.
+    entries:
+      - id: arm-unknown-linux-gnueabi
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: arm-unknown-linux-gnueabihf
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: arm-unknown-linux-musleabi
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: arm-unknown-linux-musleabihf
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: armv5te-unknown-linux-gnueabi
+        status: emulated
+        how: QEMU user mode with an ARMv5TE processor model.
+        basis: Verified.
+      - id: armv5te-unknown-linux-musleabi
+        status: emulated
+        how: QEMU user mode with an ARMv5TE processor model.
+        basis: Verified.
+      - id: armv7-unknown-linux-gnueabi
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: armv7-unknown-linux-gnueabihf
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: armv7-unknown-linux-musleabi
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: armv7-unknown-linux-musleabihf
+        supplied: armv7-unknown-linux-muslhfbihf
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified. The supplied identifier was malformed and is corrected ([Section 11.5](#ci-corrections){.xref}).
+      - id: thumbv7neon-unknown-linux-gnueabihf
+        status: emulated
+        how: QEMU user mode with a Cortex-A processor model that has NEON.
+        basis: Verified.
+      - id: thumbv7neon-unknown-linux-musleabihf
+        status: emulated
+        how: QEMU user mode with a Cortex-A processor model that has NEON.
+        basis: Verified.
+      - id: riscv64gc-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: riscv64gc-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc64-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc64-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc64le-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: powerpc64le-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: s390x-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: s390x-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: loongarch64-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified; the system library is built from source when no cross package is available.
+      - id: loongarch64-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified; musl supports LoongArch since version 1.2.5.
+      - id: mips-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified; the system library is built from source.
+      - id: mips-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: mipsel-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified; the system library is built from source.
+      - id: mipsel-unknown-linux-musl
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: mips64-unknown-linux-gnuabi64
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified; the system library is built from source.
+      - id: mips64-unknown-linux-muslabi64
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: mips64el-unknown-linux-gnuabi64
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: mips64el-unknown-linux-muslabi64
+        status: emulated
+        how: QEMU user mode.
+        basis: Verified.
+      - id: sparc64-unknown-linux-gnu
+        status: emulated
+        how: QEMU user mode.
+        basis: Assumed; QEMU provides SPARC64 user-mode emulation, but it is less exercised than the other architectures. Fallback is link only.
+  - key: bsd
+    title: BSD, illumos and Solaris targets
+    intro: |
+      These systems run as full virtual machines on `ubuntu-24.04`, with KVM acceleration for x86-64 guests and unaccelerated full-system emulation for Arm64 guests, using community-maintained virtual machine actions that are published for each of these systems. The compiler is built for the guest and tests run inside it.
+    entries:
+      - id: x86_64-unknown-freebsd
+        status: emulated
+        how: FreeBSD virtual machine with KVM.
+        basis: Verified.
+      - id: aarch64-unknown-freebsd
+        status: emulated
+        how: FreeBSD virtual machine under full-system emulation.
+        basis: Verified that such virtual machines are published; run time is several times slower than native.
+      - id: x86_64-unknown-netbsd
+        status: emulated
+        how: NetBSD virtual machine with KVM.
+        basis: Verified.
+      - id: aarch64-unknown-netbsd
+        status: emulated
+        how: NetBSD virtual machine under full-system emulation.
+        basis: Verified; slower than native.
+      - id: x86_64-unknown-openbsd
+        status: emulated
+        how: OpenBSD virtual machine with KVM. OpenBSD requires system calls to go through its system library, which Huros uses on this target.
+        basis: Verified.
+      - id: aarch64-unknown-openbsd
+        status: emulated
+        how: OpenBSD virtual machine under full-system emulation.
+        basis: Verified; slower than native.
+      - id: x86_64-unknown-dragonfly
+        status: emulated
+        how: DragonFly BSD virtual machine with KVM.
+        basis: Verified.
+      - id: x86_64-unknown-illumos
+        status: emulated
+        how: OmniOS virtual machine with KVM.
+        basis: Verified.
+      - id: x86_64-pc-solaris
+        status: emulated
+        how: Oracle Solaris 11.4 virtual machine with KVM.
+        basis: Verified that such virtual machines are published; use under the Solaris licence terms for development is assumed acceptable.
+  - key: baremetal
+    title: Bare-metal, UEFI and eBPF targets
+    intro: |
+      Freestanding targets are cross-compiled on `ubuntu-24.04`. Tests run under QEMU full-system emulation on the reference board of each target's support package, a machine model with the target's processor, and report through the board's serial port as Section 8.4 describes; UEFI targets run with open-source UEFI firmware and report on its console.
+    entries:
+      - id: x86_64-unknown-uefi
+        status: emulated
+        how: QEMU with x86-64 UEFI firmware.
+        basis: Verified.
+      - id: aarch64-unknown-uefi
+        status: emulated
+        how: QEMU `virt` machine with Arm64 UEFI firmware.
+        basis: Verified.
+      - id: i686-unknown-uefi
+        status: emulated
+        how: QEMU with 32-bit x86 UEFI firmware.
+        basis: Assumed that a 32-bit firmware build is packaged; fallback is building it from the firmware sources.
+      - id: x86_64-unknown-none
+        status: emulated
+        how: QEMU's standard PC machine with a boot stub, reporting through its serial port.
+        basis: Assumed; the harness is part of the Huros test tools.
+      - id: aarch64-unknown-none
+        status: emulated
+        how: QEMU `virt` machine, reporting through its serial port.
+        basis: Verified.
+      - id: aarch64-unknown-none-softfloat
+        status: emulated
+        how: QEMU `virt` machine, reporting through its serial port.
+        basis: Verified.
+      - id: thumbv6m-none-eabi
+        status: emulated
+        how: QEMU with a Cortex-M0 machine model.
+        basis: Verified.
+      - id: thumbv7m-none-eabi
+        status: emulated
+        how: QEMU with a Cortex-M3 machine model.
+        basis: Verified.
+      - id: thumbv7em-none-eabi
+        status: emulated
+        how: QEMU with a Cortex-M4 machine model.
+        basis: Verified.
+      - id: thumbv7em-none-eabihf
+        status: emulated
+        how: QEMU with a Cortex-M4 machine model with its floating-point unit.
+        basis: Verified.
+      - id: thumbv8m.base-none-eabi
+        status: emulated
+        how: QEMU with a Cortex-M33 machine model, because QEMU has no Cortex-M23 model; the Baseline instruction set is a subset of the Mainline one.
+        basis: Assumed; tests cannot detect an accidental use of a Mainline-only instruction, which the compiler's target settings prevent.
+      - id: thumbv8m.main-none-eabi
+        status: emulated
+        how: QEMU with a Cortex-M33 machine model.
+        basis: Verified.
+      - id: thumbv8m.main-none-eabihf
+        status: emulated
+        how: QEMU with a Cortex-M33 machine model with its floating-point unit.
+        basis: Verified.
+      - id: riscv32i-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine with a 32-bit RISC-V processor whose optional extensions are disabled.
+        basis: Assumed that every extension can be disabled through processor options; fallback is a model with extensions the compiler does not use.
+      - id: riscv32im-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine with the integer multiplication extension only.
+        basis: Assumed, as above.
+      - id: riscv32imc-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine with the integer multiplication and compressed instruction extensions.
+        basis: Assumed, as above.
+      - id: riscv32imac-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine.
+        basis: Verified.
+      - id: riscv32imafc-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine with the F extension.
+        basis: Verified.
+      - id: riscv64imac-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine.
+        basis: Verified.
+      - id: riscv64gc-unknown-none-elf
+        status: emulated
+        how: QEMU `virt` machine.
+        basis: Verified.
+      - id: bpfel-unknown-none
+        status: emulated
+        how: Programs are loaded into the runner's Linux kernel with its BPF test-run facility, using the runner's administrator access. They run in the kernel's BPF virtual machine, so, like WebAssembly, this target is counted with emulation.
+        basis: Verified that hosted Linux runners grant administrator access and that the kernel provides the facility; that the programs the compiler emits under the model of Section 6.12 pass the kernel's verifier is assumed.
+      - id: bpfeb-unknown-none
+        status: emulated
+        how: No hosted runner has a big-endian kernel, so programs are loaded into the kernel of a big-endian s390x Linux guest that QEMU full-system emulation runs on `ubuntu-24.04`, with the kernel's BPF test-run facility and administrator access inside the guest.
+        basis: Assumed that the s390x kernel of the guest image provides the BPF test-run facility; fallback is link only, compiling to BPF object files.
+  - key: linux-x86
+    title: Linux on x86 and x86-64
+    intro: |
+      These targets build and run natively on `ubuntu-24.04` and `ubuntu-26.04`, and on the deprecated `ubuntu-22.04` until GitHub removes it; the 32-bit targets run through the 32-bit compatibility support of the x86-64 kernel.
+    entries:
+      - id: x86_64-unknown-linux-gnu
+        status: native
+        how: Native on `ubuntu-24.04` and `ubuntu-26.04`.
+        basis: Verified.
+      - id: x86_64-unknown-linux-musl
+        status: native
+        how: Native, statically linked.
+        basis: Verified.
+      - id: i686-unknown-linux-gnu
+        status: native
+        how: Native through 32-bit compatibility, with the distribution's 32-bit system library.
+        basis: Assumed that 32-bit system library packages remain installable on Ubuntu 26.04; fallback is the musl target's static linking.
+      - id: i686-unknown-linux-musl
+        status: native
+        how: Native, statically linked.
+        basis: Verified.
+      - id: i586-unknown-linux-gnu
+        status: native
+        how: Native; x86-64 processors execute i586 code.
+        basis: Assumed, as for `i686-unknown-linux-gnu`.
+      - id: i586-unknown-linux-musl
+        status: native
+        how: Native, statically linked.
+        basis: Verified.
+  - key: linux-arm64
+    title: Linux on Arm64
+    intro: |
+      These targets build and run natively on `ubuntu-24.04-arm` and `ubuntu-26.04-arm`, and on the deprecated `ubuntu-22.04-arm` until GitHub removes it.
+    entries:
+      - id: aarch64-unknown-linux-gnu
+        status: native
+        how: Native on `ubuntu-24.04-arm` and `ubuntu-26.04-arm`.
+        basis: Verified.
+      - id: aarch64-unknown-linux-musl
+        status: native
+        how: Native, statically linked.
+        basis: Verified.
+  - key: windows-x86
+    title: Windows on x86 and x86-64
+    intro: |
+      These targets build and run natively on `windows-2025` and `windows-2022`. The 32-bit targets run through the system's 32-bit subsystem. The `gnu` targets use the MinGW-w64 toolchain that the runner images provide through MSYS2, and the `gnullvm` targets use an LLVM-based MinGW-w64 distribution downloaded by the job.
+    entries:
+      - id: x86_64-pc-windows-msvc
+        status: native
+        how: Native.
+        basis: Verified.
+      - id: x86_64-pc-windows-gnu
+        status: native
+        how: Native with MinGW-w64 libraries.
+        basis: Verified.
+      - id: x86_64-pc-windows-gnullvm
+        status: native
+        how: Native with LLVM-based MinGW-w64 libraries.
+        basis: Assumed that the download is reachable from the runner.
+      - id: i686-pc-windows-msvc
+        status: native
+        how: Native through the 32-bit subsystem.
+        basis: Verified.
+      - id: i686-pc-windows-gnu
+        status: native
+        how: Native with 32-bit MinGW-w64 libraries.
+        basis: Verified.
+      - id: i686-pc-windows-gnullvm
+        status: native
+        how: Native with LLVM-based MinGW-w64 libraries.
+        basis: Assumed, as above.
+      - id: x86_64-pc-cygwin
+        status: native
+        how: Native inside a Cygwin installation set up by the job, linked with the Cygwin linker and libraries.
+        basis: Assumed; LLVM's support for this target was extended during 2025 and is less exercised than the others. Fallback is cross-compile and link only.
+  - key: windows-arm64
+    title: Windows on Arm64
+    intro: |
+      These targets build and run natively on `windows-11-arm`, which is the same image as `windows-11-vs2026-arm`.
+    entries:
+      - id: aarch64-pc-windows-msvc
+        status: native
+        how: Native.
+        basis: Verified.
+      - id: aarch64-pc-windows-gnullvm
+        status: native
+        how: Native with LLVM-based MinGW-w64 libraries.
+        basis: Assumed that the download is reachable from the runner.
+      - id: arm64ec-pc-windows-msvc
+        status: native
+        how: Native; Windows 11 on Arm runs Arm64EC code.
+        basis: Verified.
+  - key: macos-arm64
+    title: macOS on Apple silicon
+    intro: |
+      These targets build on `macos-26` and `macos-15`.
+    entries:
+      - id: aarch64-apple-darwin
+        status: native
+        how: Native.
+        basis: Verified.
+      - id: arm64e-apple-darwin
+        status: link
+        how: Linked with the macOS SDK. macOS runs arm64e binaries from third parties only when a boot argument is set with System Integrity Protection disabled, which hosted runners do not allow.
+        basis: Verified from the operating system's behaviour as documented by its vendor's developer forums.
+  - key: macos-x86
+    title: macOS on Intel processors
+    intro: |
+      These targets build and run on `macos-15-intel`; `macos-26-intel` is used as well while it is listed.
+    entries:
+      - id: x86_64-apple-darwin
+        status: native
+        how: Native.
+        basis: Verified.
+      - id: x86_64h-apple-darwin
+        status: native
+        how: Native; the runners' processors are newer than Haswell.
+        basis: Assumed for the processor generation of the hosted machines.
+  - key: gpu
+    title: NVIDIA GPU target
+    intro: |
+      The GPU target is compiled to PTX text on any runner. Tests run on a GPU larger runner, whose availability depends on the organization's plan.
+    entries:
+      - id: nvptx64-nvidia-cuda
+        status: native
+        how: Kernels run on the Tesla T4 of a GPU larger runner with the NVIDIA driver. Without such a runner, the target is compiled only.
+        basis: Verified that GitHub offers T4 runners to organizations on the Team and Enterprise Cloud plans; assumed that the project's organization has such a plan. Fallback is cross-compile and link only.

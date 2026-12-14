@@ -1,0 +1,323 @@
+name: filesystem
+layer: hosted
+availability: hosted targets with a file system, including WASI with preopened directories; `setreadonly` and `setmode` compile on WASI but report `unsupported` there, since WASI has no interface for permissions, so their example runs only on other systems
+depends: [io, memory, collections, time]
+summary: Files, metadata, directories and path manipulation.
+description: |
+  Paths are `string` values in UTF-8. On systems whose file names may contain bytes that are not valid UTF-8, such names are reported as `io.error.invalidinput` when they are listed. A `file` closes itself when destroyed.
+types:
+  file:
+    declaration: export structure file
+    semantics: An open file. Its cleanup function closes the operating system handle; closing errors are not reported, so programs that must see them call `sync` first.
+  openmode:
+    declaration: |
+      export enumeration openmode
+          readonly
+          writenew
+          appendonly
+          readwrite
+    semantics: "How to open a file. `readonly` opens an existing file for reading. `writenew` creates the file, or truncates an existing one, for writing. `appendonly` opens the file for writing at its end, creating it when it is missing and never truncating it. `readwrite` opens an existing file for reading and writing without truncating it. `readonly` and `readwrite` fail with `notfound` when the file is missing."
+  metadata:
+    declaration: |
+      export structure metadata
+          export unsignedinteger64 size
+          export entrykind kind
+          export time.systemtime modified
+    semantics: Facts about a file.
+  entrykind:
+    declaration: |
+      export enumeration entrykind
+          regular
+          directory
+          symboliclink
+          other
+    semantics: The kind of a directory entry.
+  directorylisting:
+    declaration: export structure directorylisting
+    semantics: The entries of a directory, in the order the system returns them. It is `consumable`, not `iterable`, because reading an entry advances the operating system's position; `consume` and `nextowned` yield one `outcome of (directoryentry, io.error)` per entry, and a `for` loop over a listing consumes it.
+  seekorigin:
+    declaration: |
+      export enumeration seekorigin
+          start
+          current
+          end
+    semantics: Where `seek` counts its offset from.
+  directoryentry:
+    declaration: |
+      export structure directoryentry
+          export string name
+          export view of unsignedinteger8 rawname
+          export entrykind kind
+    semantics: One entry of a directory listing. `name` is the entry's name with any bytes that are not valid UTF-8 replaced with U+FFFD, and `rawname` the name's bytes as the system gives them, which on Windows are WTF-8, the encoding of UTF-16 code units that equals UTF-8 for valid text. Both are fresh values in the result region of the statement that read the entry, which in a `for` loop is the loop body.
+functions:
+  - name: open
+    signature: export function file open(string path, openmode mode) fails io.error
+    semantics: Opens a file.
+    errors: "`notfound`, `permissiondenied`, `alreadyexists` and other `io.error` values."
+    complexity: one system call
+    allocation: an operating system handle
+    safety: none
+    imports: [io]
+    example: |
+      if constant handle = filesystem.open("missing.txt", filesystem.openmode.readonly)
+          print("found")
+      else
+          print("missing")
+    output: |
+      missing
+  - name: readinto
+    signature: export function unsignedinteger readinto(edit file handle, editview of unsignedinteger8 buffer) fails io.error
+    semantics: Reads bytes at the current position; zero at the end of the file.
+    errors: "`io.error` from the system."
+    complexity: linear in the bytes read
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      must filesystem.writeentire("note.txt", "abc".bytes)
+      variable handle = must filesystem.open("note.txt", filesystem.openmode.readonly)
+      variable buffer = array of (unsignedinteger8, 8) (0)
+      print("{must handle.readinto(edit buffer)}")
+    output: |
+      3
+  - name: write
+    signature: export function unsignedinteger write(edit file handle, view of unsignedinteger8 bytes) fails io.error
+    semantics: Writes bytes at the current position and returns how many were written.
+    errors: "`io.error` from the system."
+    complexity: linear in the bytes written
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      variable handle = must filesystem.open("log.txt", filesystem.openmode.appendonly)
+      ignore(must handle.write("line\n".bytes))
+  - name: sync
+    signature: export function sync(edit file handle) fails io.error
+    semantics: Writes buffered data to the storage device and reports any error the system has recorded for the file.
+    errors: "`io.error` from the system."
+    complexity: the device's write time
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      variable handle = must filesystem.open("state.bin", filesystem.openmode.writenew)
+      ignore(must handle.write([1, 2, 3]))
+      must handle.sync()
+  - name: information
+    signature: export function metadata information(string path) fails io.error
+    semantics: Metadata of the file at `path`, following symbolic links.
+    errors: "`notfound` and other `io.error` values."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      must filesystem.writeentire("size.txt", "12345".bytes)
+      print("{(must filesystem.information("size.txt")).size}")
+    output: |
+      5
+  - name: readentire
+    signature: export function collections.list of (unsignedinteger8, A) readentire(string path, take A allocator) from allocator fails io.error where A is memory.allocator
+    semantics: The whole contents of a file. Allocator exhaustion is reported as `outofmemory`.
+    errors: "`io.error` values, including `outofmemory`."
+    complexity: linear in the file size
+    allocation: the list's buffer through `allocator`
+    safety: none
+    imports: [io, memory, collections]
+    example: |
+      must filesystem.writeentire("hello.txt", "hi".bytes)
+      constant bytes = must filesystem.readentire("hello.txt", memory.heap)
+      print("{bytes.length}")
+    output: |
+      2
+  - name: writeentire
+    signature: export function writeentire(string path, view of unsignedinteger8 bytes) fails io.error
+    semantics: Creates or truncates the file and writes all bytes.
+    errors: "`io.error` values."
+    complexity: linear
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      must filesystem.writeentire("out.txt", "done".bytes)
+      print("{filesystem.exists("out.txt")}")
+    output: |
+      true
+  - name: listdirectory
+    signature: export function directorylisting listdirectory(string path) fails io.error
+    semantics: The entries of a directory, without `.` and `..`.
+    errors: "`notfound`, `permissiondenied` and other `io.error` values, also during iteration as `invalidinput` for undecodable names."
+    complexity: linear over the iteration
+    allocation: an operating system handle and a fixed buffer inside the listing
+    safety: none
+    imports: [io]
+    example: |
+      for result in must filesystem.listdirectory(".")
+          if constant entry = result
+              if entry.kind is directory
+                  print(entry.name)
+  - name: createdirectory
+    signature: export function createdirectory(string path) fails io.error
+    semantics: Creates a directory; its parent must exist.
+    errors: "`alreadyexists`, `notfound` and other `io.error` values."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      ignore(filesystem.createdirectory("cache"))
+      print("{filesystem.exists("cache")}")
+    output: |
+      true
+  - name: remove
+    signature: export function remove(string path) fails io.error
+    semantics: Removes a file or an empty directory.
+    errors: "`notfound` and other `io.error` values."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      must filesystem.writeentire("temporary.txt", "x".bytes)
+      must filesystem.remove("temporary.txt")
+      print("{filesystem.exists("temporary.txt")}")
+    output: |
+      false
+  - name: rename
+    signature: export function rename(string source, string destination) fails io.error
+    semantics: Renames atomically within one file system, replacing an existing destination file.
+    errors: "`notfound` and other `io.error` values."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [io]
+    example: |
+      must filesystem.writeentire("draft.txt", "x".bytes)
+      must filesystem.rename("draft.txt", "final.txt")
+      print("{filesystem.exists("final.txt")}")
+    output: |
+      true
+  - name: exists
+    signature: export function boolean exists(string path)
+    semantics: Whether something exists at `path`; errors other than `notfound` also give false.
+    errors: none
+    complexity: one system call
+    allocation: none
+    safety: none
+    example: |
+      print("{filesystem.exists("/definitely/not/here")}")
+    output: |
+      false
+  - name: joinpath
+    signature: export function string joinpath(string first, string second)
+    semantics: The two parts joined with the system's separator, unless `second` is absolute, in which case it is `second`.
+    errors: none
+    complexity: linear
+    allocation: the result region
+    safety: none
+    example: |
+      constant path = filesystem.joinpath("source", "main.huros")
+      print("{path.length}")
+    output: |
+      17
+  - name: filename
+    signature: export function string filename(string path) from path
+    semantics: The final component of a path. `parent` returns everything before it as an optional, and `extension` the part after the last dot of the final component as an optional.
+    related:
+      - name: parent
+        signature: export function optional of string parent(string path) from path
+      - name: extension
+        signature: export function optional of string extension(string path) from path
+    errors: none
+    complexity: linear
+    allocation: none
+    safety: none
+    example: |
+      print(filesystem.filename("source/main.huros"))
+      print(filesystem.parent("source/main.huros") else "")
+      print(filesystem.extension("source/main.huros") else "")
+    output: |
+      main.huros
+      source
+      huros
+  - name: consume
+    signature: export function directorylisting consume(take directorylisting listing) from listing
+    semantics: "The iteration functions of `directorylisting`, which make it `consumable` with items `outcome of (directoryentry, io.error)`: `consume` returns the listing itself as the remainder, and `nextowned` reads the next entry, or returns `none` after the last one."
+    related:
+      - name: nextowned
+        signature: export function optional of outcome of (directoryentry, io.error) nextowned(edit directorylisting rest)
+    errors: "An entry that cannot be read is an item with `failure`, such as `invalidinput` for an undecodable name."
+    complexity: one system call per batch of entries
+    allocation: the entry name in the result region
+    safety: none
+    imports: [io]
+    example: |
+      variable listing = must filesystem.listdirectory(".")
+      variable rest = filesystem.consume(move listing)
+      variable count = 0
+      while constant result = rest.nextowned()
+          if result is success
+              count += 1
+      print("{count >= 0}")
+    output: |
+      true
+  - name: seek
+    signature: export function unsignedinteger64 seek(edit file handle, integer64 offset, seekorigin origin) fails io.error
+    semantics: "Moves the file's position to `offset` bytes from the start, from the current position or from the end, and returns the new position counted from the start. `position` returns the position without moving it. `truncate` sets the file's length, cutting it or extending it with zero bytes, and leaves the position where it is."
+    related:
+      - name: position
+        signature: export function unsignedinteger64 position(read file handle) fails io.error
+      - name: truncate
+        signature: export function truncate(edit file handle, unsignedinteger64 length) fails io.error
+    errors: "`invalidinput` when the new position would lie before the start; `error` from the system."
+    complexity: one system call
+    allocation: none
+    safety: none
+    imports: [memory]
+    example: |
+      variable handle = must filesystem.open("seek.txt", filesystem.openmode.writenew)
+      ignore(must handle.write("abcdef".bytes))
+      print("{must handle.position()} {must handle.seek(2, filesystem.seekorigin.start)}")
+      must handle.truncate(3)
+      ignore(move handle)
+      constant contents = must filesystem.readentire("seek.txt", memory.heap)
+      print("{contents.length}")
+      must filesystem.remove("seek.txt")
+    output: |
+      6 2
+      3
+  - name: setreadonly
+    signature: export function setreadonly(string path, boolean readonly) fails io.error
+    semantics: Makes the file at `path` read-only, or writable again, on every system except WASI, which has no interface for permissions. `setmode` sets the permission bits of POSIX systems directly and reports `unsupported` on systems without them, such as Windows.
+    related:
+      - name: setmode
+        signature: export function setmode(string path, unsignedinteger32 mode) fails io.error
+    errors: "`notfound`, `permissiondenied`, `unsupported` for both on WASI and for `setmode` without permission bits, or `error` from the system."
+    complexity: one system call
+    allocation: none
+    safety: none
+    example: |
+      must filesystem.writeentire("locked.txt", "x".bytes)
+      must filesystem.setreadonly("locked.txt", true)
+      must filesystem.setreadonly("locked.txt", false)
+      if target.os != windows
+          must filesystem.setmode("locked.txt", 0o644)
+      must filesystem.remove("locked.txt")
+      print("changed")
+    output: |
+      changed
+  - name: openraw
+    signature: export function file openraw(view of unsignedinteger8 path, openmode mode) fails io.error
+    semantics: As `open`, with the path given as the bytes that the system uses, which on Windows are WTF-8, so that paths that are not valid UTF-8, such as the `rawname` of a directory entry, can be opened.
+    errors: as `open`
+    complexity: one system call
+    allocation: none
+    safety: none
+    example: |
+      must filesystem.writeentire("raw.txt", "r".bytes)
+      variable handle = must filesystem.openraw("raw.txt".bytes, filesystem.openmode.readonly)
+      ignore(move handle)
+      must filesystem.remove("raw.txt")
+      print("opened")
+    output: |
+      opened

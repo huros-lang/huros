@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Text that outlives its loop iteration"
+origin = "documentation/specification/source/chapters/05-safety.md:1471"
+section = "5.12.22"
+source = "label.huros"
+code = "H0408"
+requires = []

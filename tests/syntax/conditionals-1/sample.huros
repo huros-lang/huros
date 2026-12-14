@@ -1,0 +1,9 @@
+from collections import map
+
+function describe(map of (string, integer) stock, string item)
+    if constant count = stock.find(item)
+        print("{item}: {count}")
+    elseif item == ""
+        print("no item given")
+    else
+        print("{item} is not stocked")

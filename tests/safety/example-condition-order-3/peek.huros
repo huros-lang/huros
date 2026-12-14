@@ -1,0 +1,13 @@
+function boolean advance(edit unsignedinteger position)
+    position += 1000
+    return true
+
+pragma checks forbid bounds
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    if advance(edit index) and index < values.length
+        return values[index]
+    return 0
+
+function main()
+    print("{peek([7])}")

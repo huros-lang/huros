@@ -1,0 +1,19 @@
+import threads
+
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        sum += value
+    return sum
+
+function main()
+    constant numbers = [4, 8, 15, 16, 23, 42]
+    constant halves = numbers.splitat(3)
+    variable leftsum = 0
+    variable rightsum = 0
+    function sumleft()
+        leftsum = total(halves.0)
+    function sumright()
+        rightsum = total(halves.1)
+    threads.join(move sumleft, move sumright)
+    print("{leftsum + rightsum}")

@@ -1,0 +1,5 @@
+import sync
+
+function main()
+    constant table = sync.readwritelock of integer (3)
+    print("{table.readlock().reading()}")

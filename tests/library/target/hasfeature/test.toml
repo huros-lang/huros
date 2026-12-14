@@ -1,0 +1,9 @@
+kind = "run"
+milestone = 7
+title = "target.hasfeature"
+origin = "documentation/specification/source/data, module target, entry hasfeature #1"
+section = "the target module"
+source = "example.huros"
+requires = []
+stdout = "any"
+stderr = "any"

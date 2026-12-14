@@ -1,0 +1,9 @@
+import hashing
+
+function main()
+    variable whole = hashing.hasher(hashing.fixedkey)
+    whole.write("abc".bytes)
+    variable pieces = hashing.hasher(hashing.fixedkey)
+    pieces.write("ab".bytes)
+    pieces.write("c".bytes)
+    print("{whole.finish() == pieces.finish()}")

@@ -1,0 +1,12 @@
+import serialization
+
+function main()
+    variable reader = serialization.jsonreader("\{\"port\": 8080\}")
+    while constant event = must reader.next()
+        match event
+            case key(name)
+                print(name)
+            case wholenumber(value)
+                print("{value}")
+            else
+                pass

@@ -1,0 +1,8 @@
+kind = "reject"
+milestone = 5
+title = "Moving out of a borrowed value"
+origin = "documentation/specification/source/chapters/05-safety.md:582"
+section = "5.12.5"
+source = "steal.huros"
+code = "H0421"
+requires = []
