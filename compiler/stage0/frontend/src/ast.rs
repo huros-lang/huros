@@ -18,8 +18,10 @@ pub enum Item {
     Function(FunctionDeclaration),
 }
 
-/// A function declaration (Section 3.2.1). Parameters, result types and clauses are not
-/// implemented yet (decision 0010), so a function here has none.
+/**
+    A function declaration (Section 3.2.1). Parameters, result types and clauses are not
+    implemented yet (decision 0010), so a function here has none.
+*/
 #[derive(Clone, Debug, PartialEq)]
 pub struct FunctionDeclaration {
     pub documentation: Option<String>,

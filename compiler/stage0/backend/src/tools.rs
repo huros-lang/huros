@@ -1,5 +1,7 @@
-//! The LLVM tools that stage 0 drives (decision 0002): `llc` and `ld.lld`, of the pinned
-//! release only.
+/*!
+    The LLVM tools that stage 0 drives (decision 0002): `llc` and `ld.lld`, of the pinned
+    release only.
+*/
 
 use crate::target::{Linker, Target};
 use base::LLVM_RELEASE;
@@ -11,8 +13,10 @@ use std::process::Command;
 /// The environment variable that names the directory holding the LLVM tools.
 pub const LLVM_DIRECTORY_VARIABLE: &str = "HUROS_STAGE0_LLVM";
 
-/// A failure of the tools or of their environment, which is an internal error of the
-/// compiler (Section 8.8, exit status 4).
+/**
+    A failure of the tools or of their environment, which is an internal error of the
+    compiler (Section 8.8, exit status 4).
+*/
 #[derive(Debug, PartialEq, Eq)]
 pub struct ToolError {
     pub message: String,
@@ -45,8 +49,10 @@ pub struct Tools {
 }
 
 impl Tools {
-    /// Finds `llc` and `ld.lld` in the directory named by `HUROS_STAGE0_LLVM`, or else on
-    /// the `PATH`, and refuses them unless both are of the pinned LLVM release.
+    /**
+        Finds `llc` and `ld.lld` in the directory named by `HUROS_STAGE0_LLVM`, or else on
+        the `PATH`, and refuses them unless both are of the pinned LLVM release.
+    */
     pub fn locate() -> Result<Tools, ToolError> {
         let llc = find("llc")?;
         let linker = find("ld.lld")?;
@@ -55,8 +61,10 @@ impl Tools {
         Ok(Tools { llc, linker })
     }
 
-    /// Compiles one module of textual IR without optimization, as stage 0 always does
-    /// (Section 7.13).
+    /**
+        Compiles one module of textual IR without optimization, as stage 0 always does
+        (Section 7.13).
+    */
     pub fn compile(&self, target: &Target, input: &Path, output: &Path, kind: OutputKind) -> Result<(), ToolError> {
         let file_type = match kind {
             OutputKind::Object => "obj",

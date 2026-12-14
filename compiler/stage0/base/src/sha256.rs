@@ -1,5 +1,7 @@
-//! SHA-256 as FIPS 180-4 defines it, for the symbol names of erratum E11 and the content
-//! hash of Section 8.11 (decision 0006).
+/*!
+    SHA-256 as FIPS 180-4 defines it, for the symbol names of erratum E11 and the content
+    hash of Section 8.11 (decision 0006).
+*/
 
 const ROUND_CONSTANTS: [u32; 64] = [
     0x428a_2f98,
@@ -133,8 +135,10 @@ impl Sha256 {
         digest
     }
 
-    /// One application of the compression function of FIPS 180-4, Section 6.2.2, whose
-    /// eight working variables the standard names a to h.
+    /**
+        One application of the compression function of FIPS 180-4, Section 6.2.2, whose
+        eight working variables the standard names a to h.
+    */
     #[allow(clippy::many_single_char_names)]
     fn compress(&mut self, block: &[u8; BLOCK_BYTES]) {
         let mut schedule = [0u32; 64];

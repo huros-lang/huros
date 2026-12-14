@@ -1,12 +1,16 @@
-//! Diagnostics in the format of Section 8.13, and the refusal of constructs that stage 0
-//! does not implement yet (decision 0010).
+/*!
+    Diagnostics in the format of Section 8.13, and the refusal of constructs that stage 0
+    does not implement yet (decision 0010).
+*/
 
 use crate::TOOLCHAIN_VERSION;
 use crate::source::{SourceFile, Span};
 use std::fmt::Write as _;
 
-/// Width of the right-aligned line number in front of each source line, as in the
-/// examples of Section 5.12: "   8 |".
+/**
+    Width of the right-aligned line number in front of each source line, as in the
+    examples of Section 5.12: "   8 |".
+*/
 const LINE_NUMBER_WIDTH: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -37,8 +41,10 @@ impl Label {
     }
 }
 
-/// A diagnostic: a code, a position, a message, and optionally labelled source lines and
-/// `why` and `help` lines.
+/**
+    A diagnostic: a code, a position, a message, and optionally labelled source lines and
+    `why` and `help` lines.
+*/
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Diagnostic {
     pub severity: Severity,

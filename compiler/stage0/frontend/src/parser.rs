@@ -51,8 +51,10 @@ impl Parser {
         Failure::NotImplemented(Limitation::new(PHASE, construct, Some(self.current().span)))
     }
 
-    /// Consumes the expected token, or refuses: until milestone 3 the parser cannot tell
-    /// a syntax error from a construct it does not know.
+    /**
+        Consumes the expected token, or refuses: until milestone 3 the parser cannot tell
+        a syntax error from a construct it does not know.
+    */
     fn expect(&mut self, kind: &TokenKind) -> Result<Token, Failure> {
         if self.at(kind) {
             Ok(self.advance())

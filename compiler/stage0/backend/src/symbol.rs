@@ -29,8 +29,10 @@ impl PackageIdentity {
     }
 }
 
-/// The default symbol name of a definition without type arguments: `_H` followed by the
-/// decimal length and bytes of each component (erratum E11).
+/**
+    The default symbol name of a definition without type arguments: `_H` followed by the
+    decimal length and bytes of each component (erratum E11).
+*/
 pub fn default_symbol(package: &PackageIdentity, module_path: &str, name: &str) -> String {
     let mut symbol = String::from("_H");
     for component in [package.hash_prefix().as_str(), module_path, name] {

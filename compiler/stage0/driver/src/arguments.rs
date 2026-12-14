@@ -71,8 +71,10 @@ pub struct UsageError(pub String);
 
 const REPORTS: [&str; 4] = ["checks", "unchecked", "layout", "timings"];
 
-/// The commands that stage 0 implements so far; the others are refused (decision 0010),
-/// so their own options are not read.
+/**
+    The commands that stage 0 implements so far; the others are refused (decision 0010),
+    so their own options are not read.
+*/
 pub const IMPLEMENTED_COMMANDS: [&str; 2] = ["compile", "check"];
 
 /// The options each implemented command accepts besides the options of every command.

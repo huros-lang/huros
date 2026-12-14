@@ -75,8 +75,10 @@ const PRELUDE_TYPES: &[&str] = &[
     "plain",
 ];
 
-/// Names that every module may use without a declaration or an import, besides the
-/// functions and types above: the variants of `order` and the `target` module (Section 9.1).
+/**
+    Names that every module may use without a declaration or an import, besides the
+    functions and types above: the variants of `order` and the `target` module (Section 9.1).
+*/
 const OTHER_PRELUDE_NAMES: &[&str] = &["less", "equal", "greater", "target"];
 
 /// The checked tree of one module (Section 7.3).
@@ -170,8 +172,10 @@ pub fn check(module: &Module, module_path: &str) -> Result<Checked, Failure> {
     Ok(Checked { program: Program { module_path: module_path.to_string(), functions: checked }, warnings })
 }
 
-/// What a name means where it is used (Section 6.9): a declaration of the module, then a
-/// name of the prelude.
+/**
+    What a name means where it is used (Section 6.9): a declaration of the module, then a
+    name of the prelude.
+*/
 enum Meaning {
     Function(usize),
     Print,

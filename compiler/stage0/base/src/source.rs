@@ -1,8 +1,10 @@
-//! Source files and positions.
-//!
-//! Offsets are byte offsets into the text of a file after its byte order mark, if any, has
-//! been removed (Section 2.1). Line and column numbers count from 1, and a column counts
-//! Unicode scalar values (erratum E14).
+/*!
+    Source files and positions.
+
+    Offsets are byte offsets into the text of a file after its byte order mark, if any, has
+    been removed (Section 2.1). Line and column numbers count from 1, and a column counts
+    Unicode scalar values (erratum E14).
+*/
 
 use std::fmt;
 
@@ -50,9 +52,11 @@ pub struct SourceFile {
 }
 
 impl SourceFile {
-    /// Creates a source file. `name` is the file's path as diagnostics show it, relative
-    /// to the directory that holds the module files (the source root of a single-file
-    /// program, Section 8.1).
+    /**
+        Creates a source file. `name` is the file's path as diagnostics show it, relative
+        to the directory that holds the module files (the source root of a single-file
+        program, Section 8.1).
+    */
     pub fn new(name: impl Into<String>, text: impl Into<String>) -> Self {
         let mut text = text.into();
         if text.starts_with(BYTE_ORDER_MARK) {

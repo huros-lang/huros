@@ -34,11 +34,15 @@ pub struct BasicBlock {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum FlowStatement {
-    /// A call of the function of the module with this index, which takes nothing and
-    /// returns nothing.
+    /**
+        A call of the function of the module with this index, which takes nothing and
+        returns nothing.
+    */
     Call { function: usize },
-    /// `print` of a string constant: its text and a line feed, written to standard output
-    /// through the runtime's buffer (Section 9.2).
+    /**
+        `print` of a string constant: its text and a line feed, written to standard output
+        through the runtime's buffer (Section 9.2).
+    */
     Print { text: String },
 }
 

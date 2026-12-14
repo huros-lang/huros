@@ -77,8 +77,10 @@ words! {
 }
 
 impl Symbol {
-    /// The symbols listed in `ALL` are ordered longest first, so the first one that matches
-    /// at a position is the longest match.
+    /**
+        The symbols listed in `ALL` are ordered longest first, so the first one that matches
+        at a position is the longest match.
+    */
     pub fn longest_at(text: &str) -> Option<Symbol> {
         Symbol::ALL.iter().copied().find(|symbol| text.starts_with(symbol.spelling()))
     }
@@ -132,8 +134,10 @@ pub enum StringPart {
     Hole(Hole),
 }
 
-/// An interpolation hole (Section 2.9.5): the tokens of its expression and of its format
-/// specification, which follows `as`.
+/**
+    An interpolation hole (Section 2.9.5): the tokens of its expression and of its format
+    specification, which follows `as`.
+*/
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hole {
     pub tokens: Vec<Token>,

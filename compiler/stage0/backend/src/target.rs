@@ -1,7 +1,9 @@
 //! Targets (Section 8.10) and the ones that stage 0 implements (decision 0004).
 
-/// Every target identifier of the matrix of Chapter 11, with the correction of Section
-/// 11.5, which `--target` accepts (Section 8.10).
+/**
+    Every target identifier of the matrix of Chapter 11, with the correction of Section
+    11.5, which `--target` accepts (Section 8.10).
+*/
 pub const ACCEPTED_TARGETS: [&str; 118] = [
     "aarch64-apple-darwin",
     "aarch64-apple-ios",

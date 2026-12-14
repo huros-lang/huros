@@ -1,5 +1,7 @@
-//! Pieces shared by every phase of the stage 0 compiler: source files and positions,
-//! diagnostics in the format of Section 8.13, and SHA-256.
+/*!
+    Pieces shared by every phase of the stage 0 compiler: source files and positions,
+    diagnostics in the format of Section 8.13, and SHA-256.
+*/
 
 pub mod diagnostic;
 pub mod sha256;

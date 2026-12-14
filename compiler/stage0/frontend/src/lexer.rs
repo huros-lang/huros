@@ -21,8 +21,10 @@ const LARGEST_SCALAR_VALUE: u32 = 0x10_FFFF;
 const SURROGATES: std::ops::RangeInclusive<u32> = 0xD800..=0xDFFF;
 const LARGEST_ASCII: u32 = 0x7F;
 
-/// A lexical error. The diagnostic is boxed, so that the result of every scanning step
-/// stays as small as a token.
+/**
+    A lexical error. The diagnostic is boxed, so that the result of every scanning step
+    stays as small as a token.
+*/
 fn reject(code: &'static str, span: Span, message: impl Into<String>) -> Box<Diagnostic> {
     Box::new(Diagnostic::error(code, span, message))
 }
@@ -128,8 +130,10 @@ fn logical_lines(text: &str, lines: &[PhysicalLine]) -> Result<Vec<LogicalLine>,
     joiner.finish()
 }
 
-/// Joins physical lines into logical lines (Section 2.2.1), setting aside comments and
-/// documentation as it reads them (Sections 2.3 and 2.4).
+/**
+    Joins physical lines into logical lines (Section 2.2.1), setting aside comments and
+    documentation as it reads them (Sections 2.3 and 2.4).
+*/
 struct Joiner<'a> {
     text: &'a str,
     lines: &'a [PhysicalLine],
@@ -168,8 +172,10 @@ impl Joiner<'_> {
         self.join(tokens, indent, start)
     }
 
-    /// Handles a comment that ends a physical line, and returns whether the line holds
-    /// nothing else (Section 2.3, rules 2 to 6).
+    /**
+        Handles a comment that ends a physical line, and returns whether the line holds
+        nothing else (Section 2.3, rules 2 to 6).
+    */
     fn comment(&mut self, word: Span, text: &str, alone: bool, indent: usize) -> Result<bool, Box<Diagnostic>> {
         if text.is_empty() && !alone {
             return Err(reject("H0004", word, "a trailing comment must contain text"));
@@ -232,8 +238,10 @@ impl Joiner<'_> {
         Ok(())
     }
 
-    /// Adds the tokens of a physical line to the current logical line, which continues
-    /// inside brackets and after an operator (Section 2.2.1).
+    /**
+        Adds the tokens of a physical line to the current logical line, which continues
+        inside brackets and after an operator (Section 2.2.1).
+    */
     fn join(&mut self, tokens: Vec<Token>, indent: usize, start: usize) -> Result<(), Box<Diagnostic>> {
         for token in &tokens {
             if token.is_symbol(Symbol::OpenParenthesis) || token.is_symbol(Symbol::OpenBracket) {
@@ -286,9 +294,11 @@ impl Joiner<'_> {
     }
 }
 
-/// The end of the body of a multi-line comment or documentation block that starts after
-/// line `from`, and the number of non-blank lines in it: every following line that is blank
-/// or indented more than `indent` (Section 2.3, rule 4).
+/**
+    The end of the body of a multi-line comment or documentation block that starts after
+    line `from`, and the number of non-blank lines in it: every following line that is blank
+    or indented more than `indent` (Section 2.3, rule 4).
+*/
 fn indented_body(text: &str, lines: &[PhysicalLine], from: usize, indent: usize) -> (usize, usize) {
     let mut index = from;
     let mut body_lines = 0;

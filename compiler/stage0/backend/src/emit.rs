@@ -14,8 +14,10 @@ pub struct ModuleInput<'a> {
     /// The source file's name, recorded as the module's `source_filename`.
     pub source_name: &'a str,
     pub package: &'a PackageIdentity,
-    /// The index of `main` when the module is the main module of an executable: the
-    /// emitter then adds the start-up glue's C-level `main` (decision 0007).
+    /**
+        The index of `main` when the module is the main module of an executable: the
+        emitter then adds the start-up glue's C-level `main` (decision 0007).
+    */
     pub entry: Option<usize>,
 }
 
@@ -114,8 +116,10 @@ fn global_name(symbol: &str) -> String {
     format!("@{}", quoted(symbol.as_bytes()))
 }
 
-/// An LLVM string: printable ASCII other than the quotation mark and the backslash as it
-/// is, every other byte as a backslash and two hexadecimal digits.
+/**
+    An LLVM string: printable ASCII other than the quotation mark and the backslash as it
+    is, every other byte as a backslash and two hexadecimal digits.
+*/
 fn quoted(bytes: &[u8]) -> String {
     let mut text = String::with_capacity(bytes.len() + 2);
     text.push('"');

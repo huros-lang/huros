@@ -50,8 +50,10 @@ fn not_implemented(construct: &str) -> Stop {
     Stop::NotImplemented(Limitation::new("driver", construct, None).render(None))
 }
 
-/// The built-in profiles of Section 7.6. Stage 0 performs no optimization in any of them
-/// (Section 7.13), so they differ only in the directory their outputs go to.
+/**
+    The built-in profiles of Section 7.6. Stage 0 performs no optimization in any of them
+    (Section 7.13), so they differ only in the directory their outputs go to.
+*/
 const BUILT_IN_PROFILES: [&str; 3] = ["debug", "release", "small"];
 const DEFAULT_PROFILE: &str = "debug";
 const OUTPUT_FOLDER: &str = "compiled";
@@ -64,8 +66,10 @@ struct SingleFile {
     file: SourceFile,
     /// The directory that contains the file.
     source_root: PathBuf,
-    /// The file name without its extension: the module path (erratum E13) and the name of
-    /// the executable (Section 8.2).
+    /**
+        The file name without its extension: the module path (erratum E13) and the name of
+        the executable (Section 8.2).
+    */
     stem: String,
 }
 
@@ -248,8 +252,10 @@ fn compile(
     Ok(())
 }
 
-/// Compiles the runtime support library of the target into the build directory
-/// (decision 0007).
+/**
+    Compiles the runtime support library of the target into the build directory
+    (decision 0007).
+*/
 fn build_runtime(tools: &Tools, target: &Target, directory: &Path) -> Result<PathBuf, Stop> {
     let runtime = directory.join("runtime");
     create_directory(&runtime)?;
