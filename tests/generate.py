@@ -140,10 +140,14 @@ class HeadingNumbers:
         return ".".join([self.label] + [str(value) for value in self.counters[: level - 1]])
 
 
-def chapter_blocks(data: dict) -> list[Block]:
-    """Every fenced block of every chapter, with the number of the section that holds it."""
+def chapter_blocks(data: dict) -> tuple[list[Block], dict[str, str]]:
+    """
+        Every fenced block of every chapter, with the number of the section that holds it,
+        and the number of every heading by its identifier.
+    """
     numbers = HeadingNumbers()
     blocks: list[Block] = []
+    sections: dict[str, str] = {}
     for chapter in sorted(CHAPTERS.glob("*.md")):
         raw = chapter.read_text(encoding="utf-8")
         expanded = build.expand_generated(raw, data)
@@ -163,6 +167,7 @@ def chapter_blocks(data: dict) -> list[Block]:
             if match and not inside:
                 section = numbers.number(len(match.group(1)), match.group(4))
                 heading, title, ordinal = match.group(3), match.group(2), 0
+                sections[heading] = section
                 continue
             while fence_index < len(expanded_fences) and expanded_fences[fence_index].start() == start:
                 fence = expanded_fences[fence_index]
@@ -181,7 +186,7 @@ def chapter_blocks(data: dict) -> list[Block]:
                 fence_index += 1
         if fence_index != len(expanded_fences):
             raise GenerationError(f"{chapter.name}: {len(expanded_fences) - fence_index} fenced blocks were not placed")
-    return blocks
+    return blocks, sections
 
 
 def parse_sample(language: str, code: str):
@@ -307,10 +312,13 @@ def chapter_cases(blocks: list[Block], catalog: dict) -> list[TestCase]:
 # Library examples (Chapter 9)
 
 
-def library_cases(data: dict, catalog: dict) -> list[TestCase]:
+def library_cases(data: dict, catalog: dict, sections: dict[str, str]) -> list[TestCase]:
     cases: list[TestCase] = []
     for module in data["stdlib"]["modules"]:
         name = module["name"]
+        section = sections.get(f"library-{name}")
+        if not section:
+            raise GenerationError(f"the PDF has no section for the {name} module")
         seen: dict[str, int] = {}
         entries = []
         if module.get("constants"):
@@ -336,7 +344,7 @@ def library_cases(data: dict, catalog: dict) -> list[TestCase]:
                 milestone=7,
                 title=f"{name}.{entry['name']}",
                 origin=f"documentation/specification/source/data, module {name}, entry {entry['name']} #{seen[entry['name']]}",
-                section=f"the {name} module",
+                section=section,
                 source="example.huros",
             )
             case.files[case.source] = program
@@ -653,9 +661,9 @@ def write_case(case: TestCase, root: Path) -> None:
 def generate(root: Path) -> dict[str, int]:
     data = build.load_data()
     catalog = generators.library_catalog(data)
-    blocks = chapter_blocks(data)
+    blocks, sections = chapter_blocks(data)
     cases = chapter_cases(blocks, catalog)
-    cases.extend(library_cases(data, catalog))
+    cases.extend(library_cases(data, catalog, sections))
     curated = tomllib.loads(CURATED.read_text(encoding="utf-8"))
     for entry in curated["case"]:
         if entry["id"] == "content-hash-vector":
