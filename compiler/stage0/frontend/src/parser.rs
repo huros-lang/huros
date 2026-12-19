@@ -1,11 +1,12 @@
-/*
+/*!
     The recursive-descent parser of Appendix A. It implements the constructs of the
     walking skeleton: modules of function declarations without parameters, result types or
     clauses, whose bodies hold `pass` and calls of names with string literal arguments.
-    Every other construct is refused with exit status 4 (decision 0010); milestone 3
-    completes the grammar.
+    Every other construct, documentation included, is refused with exit status 4 (decision
+    0010); milestone 3 completes the grammar.
 */
 
+use crate::NESTING_LIMIT;
 use crate::ast::{Block, Expression, FunctionDeclaration, Identifier, Item, Module, Statement};
 use crate::token::{Keyword, StringPart, Symbol, Token, TokenKind};
 use base::diagnostic::{Failure, Limitation};
@@ -13,7 +14,7 @@ use base::diagnostic::{Failure, Limitation};
 const PHASE: &str = "parser";
 
 pub fn parse(tokens: Vec<Token>) -> Result<Module, Failure> {
-    let mut parser = Parser { tokens, position: 0 };
+    let mut parser = Parser { tokens, position: 0, depth: 0 };
     let mut items = Vec::new();
     while !parser.at(&TokenKind::EndOfFile) {
         items.push(parser.declaration_item()?);
@@ -24,6 +25,8 @@ pub fn parse(tokens: Vec<Token>) -> Result<Module, Failure> {
 struct Parser {
     tokens: Vec<Token>,
     position: usize,
+    /// How many expressions enclose the position.
+    depth: usize,
 }
 
 impl Parser {
@@ -51,6 +54,11 @@ impl Parser {
         Failure::NotImplemented(Limitation::new(PHASE, construct, Some(self.current().span)))
     }
 
+    /// Refuses the token after a complete expression, which no construct of the skeleton accepts.
+    fn refuse_after_expression(&self) -> Failure {
+        self.refuse(format!("an operator or expression starting at {}", self.current().describe()))
+    }
+
     /**
         Consumes the expected token, or refuses: until milestone 3 the parser cannot tell
         a syntax error from a construct it does not know.
@@ -64,24 +72,13 @@ impl Parser {
     }
 
     fn declaration_item(&mut self) -> Result<Item, Failure> {
-        let mut documentation: Option<String> = None;
-        while let TokenKind::Documentation(text) = &self.current().kind {
-            let text = text.clone();
-            self.advance();
-            self.expect(&TokenKind::Newline)?;
-            documentation = Some(match documentation {
-                Some(earlier) => format!("{earlier}\n{text}"),
-                None => text,
-            });
-        }
         let exported = self.at(&TokenKind::Keyword(Keyword::Export));
         if exported {
             self.advance();
         }
         match &self.current().kind {
-            TokenKind::Keyword(Keyword::Function) => {
-                Ok(Item::Function(self.function_declaration(documentation, exported)?))
-            }
+            TokenKind::Keyword(Keyword::Function) => Ok(Item::Function(self.function_declaration(exported)?)),
+            TokenKind::Documentation(_) => Err(self.refuse("documentation")),
             TokenKind::Keyword(keyword) => Err(self.refuse(match keyword {
                 Keyword::Pragma => "a pragma line",
                 Keyword::Import | Keyword::From => "an import line",
@@ -98,12 +95,8 @@ impl Parser {
         }
     }
 
-    fn function_declaration(
-        &mut self,
-        documentation: Option<String>,
-        exported: bool,
-    ) -> Result<FunctionDeclaration, Failure> {
-        let start = self.expect(&TokenKind::Keyword(Keyword::Function))?.span;
+    fn function_declaration(&mut self, exported: bool) -> Result<FunctionDeclaration, Failure> {
+        self.expect(&TokenKind::Keyword(Keyword::Function))?;
         let names_function =
             matches!(self.current().kind, TokenKind::Identifier(_)) && self.ahead(1).is_symbol(Symbol::OpenParenthesis);
         if !names_function {
@@ -118,14 +111,14 @@ impl Parser {
         if !self.current().is_symbol(Symbol::CloseParenthesis) {
             return Err(self.refuse("a function parameter"));
         }
-        let close = self.advance();
+        self.advance();
         if let TokenKind::Keyword(Keyword::Take | Keyword::From | Keyword::Fails | Keyword::Where) = self.current().kind
         {
             return Err(self.refuse("a take, from, fails or where clause"));
         }
         self.expect(&TokenKind::Newline)?;
         let body = if self.at(&TokenKind::Indent) { Some(self.block()?) } else { None };
-        Ok(FunctionDeclaration { documentation, exported, name, header: start.to(close.span), body })
+        Ok(FunctionDeclaration { exported, name, body })
     }
 
     fn block(&mut self) -> Result<Block, Failure> {
@@ -140,7 +133,10 @@ impl Parser {
 
     fn statement(&mut self) -> Result<Statement, Failure> {
         let statement = match &self.current().kind {
-            TokenKind::Keyword(Keyword::Pass) => Statement::Pass(self.advance().span),
+            TokenKind::Keyword(Keyword::Pass) => {
+                self.advance();
+                Statement::Pass
+            }
             TokenKind::Keyword(keyword) => {
                 return Err(self.refuse(match keyword {
                     Keyword::Function => "a nested function",
@@ -159,26 +155,40 @@ impl Parser {
                     _ => "this statement",
                 }));
             }
-            TokenKind::Documentation(_) => return Err(self.refuse("a nested function")),
+            TokenKind::Documentation(_) => return Err(self.refuse("documentation")),
             _ => {
                 let expression = self.expression()?;
                 if let TokenKind::Symbol(symbol) = self.current().kind
-                    && symbol.spelling().ends_with('=')
-                    && !matches!(
-                        symbol,
-                        Symbol::Equal | Symbol::NotEqual | Symbol::LessOrEqual | Symbol::GreaterOrEqual
-                    )
+                    && symbol.is_assignment()
                 {
                     return Err(self.refuse("an assignment"));
                 }
                 Statement::Expression(expression)
             }
         };
-        self.expect(&TokenKind::Newline)?;
+        if !self.at(&TokenKind::Newline) {
+            return Err(self.refuse_after_expression());
+        }
+        self.advance();
         Ok(statement)
     }
 
+    /**
+        An expression, nested at most `NESTING_LIMIT` deep (decision 0011). It ends at the
+        first token that cannot continue it, which the caller checks.
+    */
     fn expression(&mut self) -> Result<Expression, Failure> {
+        if self.depth == NESTING_LIMIT {
+            return Err(self.refuse(format!("an expression nested in more than {NESTING_LIMIT} expressions")));
+        }
+        self.depth += 1;
+        let expression = self.postfix_expression();
+        self.depth -= 1;
+        expression
+    }
+
+    /// A primary expression and the calls applied to it.
+    fn postfix_expression(&mut self) -> Result<Expression, Failure> {
         let mut expression = self.primary()?;
         loop {
             match &self.current().kind {
@@ -192,18 +202,12 @@ impl Parser {
                 TokenKind::Symbol(Symbol::Dot) => return Err(self.refuse("member access")),
                 TokenKind::Symbol(Symbol::OpenBracket) => return Err(self.refuse("indexing")),
                 TokenKind::Keyword(Keyword::Of) => return Err(self.refuse("type arguments")),
-                TokenKind::Symbol(Symbol::Comma | Symbol::CloseParenthesis) | TokenKind::Newline => {
-                    return Ok(expression);
-                }
-                _ => {
-                    return Err(
-                        self.refuse(format!("an operator or expression starting at {}", self.current().describe()))
-                    );
-                }
+                _ => return Ok(expression),
             }
         }
     }
 
+    /// The arguments of a call, up to its closing parenthesis, which is left to the caller.
     fn arguments(&mut self) -> Result<Vec<Expression>, Failure> {
         let mut arguments = Vec::new();
         if self.current().is_symbol(Symbol::CloseParenthesis) {
@@ -214,10 +218,13 @@ impl Parser {
                 return Err(self.refuse("a named argument"));
             }
             arguments.push(self.expression()?);
-            if !self.current().is_symbol(Symbol::Comma) {
-                return Ok(arguments);
+            match self.current().kind {
+                TokenKind::Symbol(Symbol::Comma) => {
+                    self.advance();
+                }
+                TokenKind::Symbol(Symbol::CloseParenthesis) => return Ok(arguments),
+                _ => return Err(self.refuse_after_expression()),
             }
-            self.advance();
         }
     }
 
@@ -257,6 +264,13 @@ mod tests {
         parse(tokenize(&file).expect("valid tokens"))
     }
 
+    fn refused_construct(text: &str) -> String {
+        match parse_text(text) {
+            Err(Failure::NotImplemented(limitation)) => limitation.construct,
+            other => panic!("{text:?} gave {other:?}"),
+        }
+    }
+
     #[test]
     fn parses_the_walking_skeleton() {
         let module = parse_text("function main()\n    print(\"hello\")\n").expect("the skeleton parses");
@@ -271,11 +285,13 @@ mod tests {
     }
 
     #[test]
-    fn keeps_documentation_and_export() {
-        let module = parse_text("documentation Greets.\nexport function greet()\n    pass\n").expect("parses");
-        let [Item::Function(greet)] = module.items.as_slice() else { panic!("one function") };
+    fn keeps_export_and_a_missing_body() {
+        let module = parse_text("export function greet()\n    pass\nfunction later()\n").expect("parses");
+        let [Item::Function(greet), Item::Function(later)] = module.items.as_slice() else { panic!("two functions") };
         assert!(greet.exported);
-        assert_eq!(greet.documentation.as_deref(), Some("Greets."));
+        assert_eq!(greet.body.as_ref().map(|body| body.statements.as_slice()), Some([Statement::Pass].as_slice()));
+        assert!(!later.exported);
+        assert_eq!(later.body, None);
     }
 
     #[test]
@@ -287,12 +303,37 @@ mod tests {
             ("function main()\n    if true\n        pass\n", "an if statement"),
             ("function main()\n    print(\"{1}\")\n", "string interpolation"),
             ("structure Point\n    integer x\n", "a structure declaration"),
+            ("function main()\n    x = \"a\"\n", "an assignment"),
+            ("function main()\n    x += \"a\"\n", "an assignment"),
+            ("function main()\n    print(\"a\") + 1\n", "an operator or expression starting at '+'"),
+            ("function main()\n    print(\"a\" \"b\")\n", "an operator or expression starting at string literal"),
+            ("function main()\n    pass\n    x.y()\n", "member access"),
         ];
         for (text, construct) in cases {
-            match parse_text(text) {
-                Err(Failure::NotImplemented(limitation)) => assert_eq!(limitation.construct, construct, "{text:?}"),
-                other => panic!("{text:?} gave {other:?}"),
-            }
+            assert_eq!(refused_construct(text), construct, "{text:?}");
         }
+    }
+
+    #[test]
+    fn refuses_documentation_until_its_fields_are_checked() {
+        let cases = [
+            "documentation Greets.\nfunction main()\n    pass\n",
+            "documentation\n    Prints a greeting.\n    parameter name the person to greet\nfunction main()\n    pass\n",
+            "documentation\n    see nothere.atall\nexport function main()\n    pass\n",
+            "function main()\n    documentation Inside.\n    pass\n",
+        ];
+        for text in cases {
+            assert_eq!(refused_construct(text), "documentation", "{text:?}");
+        }
+    }
+
+    #[test]
+    fn expressions_nested_beyond_the_limit_are_refused() {
+        let nested = |depth: usize| format!("function main()\n    {}\"x\"{}\n", "f(".repeat(depth), ")".repeat(depth));
+        assert!(parse_text(&nested(NESTING_LIMIT - 1)).is_ok());
+        assert_eq!(
+            refused_construct(&nested(NESTING_LIMIT)),
+            format!("an expression nested in more than {NESTING_LIMIT} expressions")
+        );
     }
 }

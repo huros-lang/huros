@@ -33,7 +33,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E3. Interrupt functions as values
 
-- **Location**: page 42; Section 4.12. Related: Section 6.12 (page 105) and H0810 (page 136).
+- **Location**: page 42; Section 4.12. Related: Section 6.12 (page 105) and H0810 (page 135).
 - **Problem**: Section 4.12 states that "interrupt and kernel functions never become values", which contradicts `hardware.handler(name)`, the documented way to put an interrupt function into a vector table.
 - **Resolution**: Interrupt functions become values only as the argument of hardware.handler; kernel functions never do.
 - **Goal**: G4 (vector tables of freestanding programs), keeping G2.
@@ -130,7 +130,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 ## E13. The package identity hashed by default symbol names
 
 - **Location**: pages 113, 127 to 128 and 131; Sections 7.5, 8.11 and 8.12, and erratum E11.
-- **Problem**: E11 hashes "the package identity". Section 8.11 defines a package's identity for packages fetched from git, as its repository address, directory and compatibility line, but not as an exact text, and does not define it for the root package, a path dependency, a single-file program or the standard library. Every default symbol name depends on it, including that of `main`.
+- **Problem**: E11 hashes "the package identity". Sections 8.11 and 8.12 make a package's source, directory and compatibility line its identity for the packages that a lockfile lists, those fetched from git and path dependencies (page 131), but give no exact text for it, and no identity at all for the root package, a single-file program or the standard library, which no lockfile lists. Every default symbol name depends on it, including that of `main`.
 - **Resolution**: The package identity that a default symbol name hashes (E11) is the UTF-8 text made of three fields, each followed by one line feed: the package's source, its directory and its compatibility line. For a package fetched from git, these are the values of `source`, `directory` and `line` that its lockfile entry holds (Section 8.12), with an empty directory when the entry has none. For a package in a local directory, the source is `path+` followed by the path of its directory relative to the root package's source root, with `/` between components, the directory is empty, and the line is the compatibility line of the version in its manifest; the root package's source is `path+.`. A single-file program is a package whose source is `path+.`, whose directory and line are empty, and whose only module has the path formed by the file name without its `.huros` extension. The standard library's source is `standard`, its directory is empty and its line is the language version, `0.1`. The 16 hexadecimal digits that E11 takes from the hash are lowercase, as in a content hash (Section 8.11).
 - **Goal**: G2 (distinct packages never share symbol names, and the names do not depend on the machine that builds them, as Section 7.12 requires) and G4.
 - **Origin**: implementation, milestone 1: the symbol name of `main` needs it.
@@ -147,7 +147,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E15. The code of an unsatisfied bound
 
-- **Location**: pages 44, 61, 66 to 67, 96 and 133 to 135; Sections 4.17, 5.8 (rule R11), 5.11, 6.5, 6.6 and 8.13.
+- **Location**: pages 44, 61, 67, 95 to 97 and 133 to 135; Sections 4.17, 5.8 (rule R11), 5.11, 6.5, 6.6 and 8.13.
 - **Problem**: One unsatisfied bound can fall under several codes: `H0308`, "an interface that is not satisfied", which covers the derived interfaces of Section 4.17 as well; `H0601` to `H0603` of rule R11, for values passed to parameters bounded by `sendable`, `shareable` or `unanchored`; `H0301`, for exclusive type arguments (Section 6.6) and for reinterpretations and GPU buffer element types that are not plain (Section 5.11); and `H0418`, for a callable given for a function-type bound that asks for more than its capability (Section 6.5). An operator applied to a declared type calls the function of a prelude interface (Section 6.6), so a type without that function falls under both `H0301`, a call that reaches no function, and `H0308`. The specification does not say which code a given unsatisfied bound reports, so one program could be reported with different codes by two compilers.
 - **Resolution**: An unsatisfied bound is reported with exactly one code, chosen in this order. A type that does not satisfy `plain` is H0301, as the entries for reinterpretation and GPU buffers state, and an exclusive type given where Section 6.6 forbids one is H0301. A callable whose capability a function-type bound does not allow is H0418. Where a value is passed to a parameter whose type is a type parameter bounded by `sendable`, `shareable` or `unanchored`, or a callable so passed returns a value whose type is a type parameter with such a bound, a type that lacks the property is H0601, H0602 or H0603 respectively (rule R11). An operator applied to values of a declared type that does not satisfy the operator's prelude interface (Section 6.6) is H0308. Every other unsatisfied bound, including one on a type argument written in a type, is H0308.
 - **Goal**: G3: one program, one code, on every conforming compiler.
@@ -166,8 +166,80 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 ## E17. A source file that is not valid UTF-8
 
 - **Location**: pages 14 and 132; Sections 2.1 and 8.13 (`H0011`).
-- **Problem**: Section 2.1 states that a source file is a sequence of Unicode scalar values encoded in UTF-8, but no diagnostic covers a file whose bytes are not valid UTF-8.
-- **Resolution**: A source file whose bytes are not valid UTF-8 is error H0011, reported at the first byte that does not begin or continue a valid UTF-8 sequence; its column counts the Unicode scalar values before that byte on its line (erratum E14).
+- **Problem**: Section 2.1 states that a source file is a sequence of Unicode scalar values encoded in UTF-8, but no diagnostic covers a file whose bytes are not valid UTF-8. The nearest code, H0011, covers characters that may not appear outside string literals, comments and documentation (page 132), while an invalid byte can stand anywhere, inside a string or a comment as well.
+- **Resolution**: A source file whose bytes are not valid UTF-8 is error H0011, wherever the bytes stand, string literals, comments and documentation included; this extends the meaning that Section 8.13 gives H0011. It is reported at the first byte that does not begin or continue a valid UTF-8 sequence; its column counts the Unicode scalar values before that byte on its line (erratum E14), after the byte order mark that may begin the file, which is ignored (Section 2.1).
 - **Goal**: G3: every invalid source file is rejected with a code at a position, like any other character that may not appear.
 - **Origin**: implementation, milestone 1: the driver reads source files.
 - **Implemented in**: milestone 1.
+
+## E18. Control characters
+
+- **Location**: pages 21, 22, 132 and 325; Sections 2.9.4, 2.9.5 and 8.13 (`H0016`), and the production `string-character` of Appendix A.1.
+- **Problem**: A string literal may not contain control characters (Section 2.9.4 and the production `string-character`), and the format word `quoted` writes escapes for them (Section 2.9.5), but the specification does not define the term. The control characters of Unicode, its general category Cc, include U+0080 to U+009F, which the reference validator in `tools/hurosparse.py` accepts in strings; it rejects only U+0000 to U+001F and U+007F.
+- **Resolution**: A control character is a Unicode scalar value of the general category Cc: U+0000 to U+001F and U+007F to U+009F. A string literal that contains one is error H0016; it is written as an escape, such as `\u{85}`.
+- **Goal**: G3 (no invisible character changes a string without a visible escape).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 6.
+- **Implemented in**: milestone 1 (string literals) and milestone 7 (the format word `quoted`).
+
+## E19. Where warnings W0101 and W0102 are reported
+
+- **Location**: pages 17, 20 and 136; Sections 2.5, 2.7 and 8.13.
+- **Problem**: W0101 reports "an identifier that differs from a reserved word only by letter case", and W0102 an identifier that has the form of a sized type name with an invalid width. An identifier occurs where it is declared and wherever it is used, and the specification does not say which occurrences produce the warning: one name could produce one warning or one for each use, and a program could receive warnings for names that another package declares.
+- **Resolution**: W0101 and W0102 are reported once for each declaration whose name is such an identifier, at that name: a module-level declaration, a nested function, a parameter, a binding, including the names that a pattern or a for loop binds, a field, a variant, an interface member, a type parameter and an import alias. Uses of the name produce no warning.
+- **Goal**: G3 (each name is flagged once, where its code base can rename it, as Section 2.5 intends).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 8.
+- **Implemented in**: milestone 1 (function names) and milestone 4 (every other declaration).
+
+## E20. An expression statement that is not a call
+
+- **Location**: pages 28, 133 and 327; Sections 3.3.1 and 8.13 (`H0307`), and the production `simple-statement` of Appendix A.2.
+- **Problem**: Section 3.3.1 states that an expression used as a statement must be a call, possibly under `try`, `must` or `else`, but names no code for a statement that is not one, such as a name or a literal alone on a line. The grammar accepts any expression as a simple statement, so such a statement is not a syntax error (`H0101`).
+- **Resolution**: An expression used as a statement that is not a call, possibly under try, must or else, is error H0307, reported at the expression, whose value is not used.
+- **Goal**: G3 (one code for every statement whose value is lost).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 19.
+- **Implemented in**: milestone 1.
+
+## E21. Executables named like a folder of the build
+
+- **Location**: page 118; Section 8.2.
+- **Problem**: Each target and profile directory of the output folder holds the executable, named after the package or, for a single-file program, after the file, with the target's conventional extension, next to the folders `modules` and `reports`. On targets whose executables have no extension, a program named `modules` or `reports` has an executable with the name of one of those folders, so the two cannot both be written.
+- **Resolution**: Compiling an executable whose name, with the target's executable extension, is modules or reports is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package. Either is reported before anything is written.
+- **Goal**: G3 (every build has the layout of Section 8.2).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 13.
+- **Implemented in**: milestone 1 (single-file programs) and milestone 8 (packages).
+
+## E22. Trap reports in Standard error blocks
+
+- **Location**: pages 91, 108, 113 and 114; Sections 5.12.25, 6.13, 7.6 and 7.7.
+- **Problem**: On hosted targets a trap report holds the code, the source location and function, a message, "and a backtrace when debug information is present" (Section 6.13). Every built-in profile has debug information (Section 7.6), which trap reports use to print backtraces (Section 7.7). The Standard error block of Section 5.12.25 shows the first two lines of a report and no backtrace, and the specification gives no text for a backtrace, so no compiler's output can equal that block.
+- **Resolution**: A Standard error block that shows a trap report shows it without its backtrace: the report begins with exactly the lines shown, and the backtrace, when debug information is present, follows them. Such a block is therefore a prefix of the program's standard error.
+- **Goal**: G3 (the examples stay exact wherever the specification fixes the text).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 17.
+- **Implemented in**: milestone 6.
+
+## E23. The names that warning W0205 covers
+
+- **Location**: pages 17, 31, 136 and 138 to 150; Sections 2.5, 3.4.2, 8.13 (`W0205`), 9.2 and 9.4.
+- **Problem**: W0205 reports a module-level declaration that hides "a prelude function, type or constant other than a member of an interface". The prelude declares nothing it calls a constant, though the variants `less`, `equal` and `greater` of its enumeration `order` are written as bare names, as in `result == less`. The members of sequences, pointers and foreign function values (Section 9.2) are prelude functions that member syntax calls (Section 3.4.2), and the forms of Table 4, such as `checked`, are builtins that are not ordinary functions. The specification does not say which of these names the warning covers.
+- **Resolution**: W0205 covers the names of the prelude's types and interfaces (the composite type constructors, order, formatter and the prelude interfaces of Section 9.4), of its builtin functions and forms (Table 4), of the members of sequences, pointers and foreign function values (Section 9.2), properties included, of the three functions of formatter, and of the variants less, equal and greater of order, which are the prelude's constants. It does not cover the functions that satisfy the requirements of the prelude interfaces (equals, compare, format, debugformat, begin, next, beginedit, nextedit, consume, nextowned, add, subtract, multiply, divide, remainder and negate), which are interface members, the variants present, success and failure of optional and outcome, which are written in patterns, or the compile-time target module.
+- **Goal**: G3 (one warning for exactly the declarations that change what a prelude name means in their module).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 9.
+- **Implemented in**: milestone 1 (function declarations) and milestone 4 (every other module-level declaration).
+
+## E24. Single-file programs whose file names are not UTF-8
+
+- **Location**: pages 117, 118 and 136; Sections 8.1, 8.2 and 8.13 (`H1008`), and erratum E13.
+- **Problem**: The file name of a single-file program, without `.huros`, names its module (erratum E13) and its executable (Section 8.2), and diagnostics show the file name (Section 8.13). Systems such as Linux allow file names that are not valid UTF-8. The specification rejects such paths inside packages, whose content hash they would make differ between systems (`H1008`), but says nothing of a single-file program, which has no content hash.
+- **Resolution**: A single-file program whose file name is not valid UTF-8 cannot be compiled or checked: huros reports an invalid command line, exit status 2.
+- **Goal**: G3 (a program's name reads the same in every diagnostic and on every system).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 12.
+- **Implemented in**: milestone 1.
+
+## E25. A fails field on a declaration without a fails clause
+
+- **Location**: pages 16 and 132; Sections 2.4 and 8.13 (`H0024`).
+- **Problem**: The documentation field `fails` is "allowed only on declarations with a fails clause" (Section 2.4), but no code is given for a `fails` field on a declaration without one.
+- **Resolution**: A documentation fails field on a declaration without a fails clause is error H0024, reported at the field word; this extends H0024 from parameter fields to fails fields, which both name something that the declaration does not have.
+- **Goal**: G3 (every documentation field that does not fit its declaration has a code).
+- **Origin**: implementation review of milestone 1, cycle 1, finding 3.
+- **Implemented in**: milestone 4. Until then stage 0 refuses documentation with exit status 4 (decision 0010).

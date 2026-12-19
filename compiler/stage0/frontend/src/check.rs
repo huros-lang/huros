@@ -1,85 +1,18 @@
-/*
+/*!
     The resolver and type checker of Chapters 4 and 6, for the constructs that the parser
     implements so far. It binds every name, checks every call, and produces the checked
     tree of Section 7.3. Constructs that it does not implement yet, including every prelude
     name other than `print`, are refused with exit status 4 (decision 0010).
 */
 
-use crate::ast::{Expression, Item, Module, Statement};
+use crate::ast::{Expression, Identifier, Item, Module, Statement};
+use crate::prelude;
+use crate::token::{has_invalid_sized_type_form, reserved_word_differing_in_case};
 use base::diagnostic::{Diagnostic, Failure, Label, Limitation};
 use base::source::Span;
 use std::collections::HashMap;
 
 const PHASE: &str = "checker";
-
-/// The builtin functions and forms that the prelude declares (Section 9.2).
-const PRELUDE_FUNCTIONS: &[&str] = &[
-    "addressof",
-    "assembly",
-    "assert",
-    "checked",
-    "compiletime",
-    "debugassert",
-    "embedfile",
-    "ignore",
-    "maximum",
-    "minimum",
-    "print",
-    "printerror",
-    "regionview",
-    "replace",
-    "saturating",
-    "staticassert",
-    "swap",
-    "trap",
-    "uncheckedelement",
-    "unreachable",
-    "wrapping",
-];
-
-/// The types and interfaces that the prelude declares (Sections 2.7, 9.2 and 9.4).
-const PRELUDE_TYPES: &[&str] = &[
-    "view",
-    "editview",
-    "array",
-    "tuple",
-    "optional",
-    "outcome",
-    "pointer",
-    "vector",
-    "dynamic",
-    "editdynamic",
-    "foreignfunction",
-    "range",
-    "order",
-    "formatter",
-    "equatable",
-    "ordered",
-    "printable",
-    "iterable",
-    "editable",
-    "consumable",
-    "addable",
-    "subtractable",
-    "multipliable",
-    "divisible",
-    "negatable",
-    "integral",
-    "byteintegral",
-    "floatingpoint",
-    "numeric",
-    "copyable",
-    "sendable",
-    "shareable",
-    "unanchored",
-    "plain",
-];
-
-/**
-    Names that every module may use without a declaration or an import, besides the
-    functions and types above: the variants of `order` and the `target` module (Section 9.1).
-*/
-const OTHER_PRELUDE_NAMES: &[&str] = &["less", "equal", "greater", "target"];
 
 /// The checked tree of one module (Section 7.3).
 #[derive(Clone, Debug, PartialEq)]
@@ -92,7 +25,6 @@ pub struct Program {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Function {
     pub name: String,
-    pub span: Span,
     pub exported: bool,
     /// Every function that the checker implements so far has the result type `nothing`.
     pub body: Vec<CheckedStatement>,
@@ -100,10 +32,10 @@ pub struct Function {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum CheckedStatement {
-    /// A call of the function of the module with this index.
+    /// A call of the function of the module with this index, at this span.
     Call { function: usize, span: Span },
     /// `print` of a value of type `string`: the text and a line feed (Section 9.2).
-    Print { text: String, span: Span },
+    Print { text: String },
 }
 
 impl Program {
@@ -120,9 +52,27 @@ pub struct Checked {
     pub warnings: Vec<Diagnostic>,
 }
 
+/**
+    Checks a module. When it is rejected, the diagnostics hold the warnings found before the
+    error as well, in the order of their positions, so that only `--quiet` leaves them out
+    (Section 8.1).
+*/
 pub fn check(module: &Module, module_path: &str) -> Result<Checked, Failure> {
-    let mut functions: HashMap<&str, usize> = HashMap::new();
     let mut warnings = Vec::new();
+    match check_module(module, module_path, &mut warnings) {
+        Ok(program) => Ok(Checked { program, warnings }),
+        Err(Failure::Rejected(errors)) => {
+            let mut diagnostics = warnings;
+            diagnostics.extend(errors);
+            diagnostics.sort_by_key(|diagnostic| diagnostic.span.start);
+            Err(Failure::Rejected(diagnostics))
+        }
+        Err(failure) => Err(failure),
+    }
+}
+
+fn check_module(module: &Module, module_path: &str, warnings: &mut Vec<Diagnostic>) -> Result<Program, Failure> {
+    let mut functions: HashMap<&str, usize> = HashMap::new();
     for (index, Item::Function(function)) in module.items.iter().enumerate() {
         let name = function.name.name.as_str();
         if let Some(&first) = functions.get(name) {
@@ -137,13 +87,8 @@ pub fn check(module: &Module, module_path: &str) -> Result<Checked, Failure> {
             .into());
         }
         functions.insert(name, index);
-        if PRELUDE_FUNCTIONS.contains(&name) || PRELUDE_TYPES.contains(&name) {
-            warnings.push(Diagnostic::warning(
-                "W0205",
-                function.name.span,
-                format!("this declaration hides the prelude's {name} in this module"),
-            ));
-        }
+        warnings.extend(identifier_warning(&function.name));
+        warnings.extend(module_level_warning(&function.name));
     }
     let mut checked = Vec::new();
     for Item::Function(function) in &module.items {
@@ -158,23 +103,55 @@ pub fn check(module: &Module, module_path: &str) -> Result<Checked, Failure> {
         let mut statements = Vec::new();
         for statement in &body.statements {
             match statement {
-                Statement::Pass(_) => {}
+                Statement::Pass => {}
                 Statement::Expression(expression) => statements.push(check_statement(expression, &functions)?),
             }
         }
-        checked.push(Function {
-            name: function.name.name.clone(),
-            span: function.name.span,
-            exported: function.exported,
-            body: statements,
-        });
+        checked.push(Function { name: function.name.name.clone(), exported: function.exported, body: statements });
     }
-    Ok(Checked { program: Program { module_path: module_path.to_string(), functions: checked }, warnings })
+    Ok(Program { module_path: module_path.to_string(), functions: checked })
+}
+
+/**
+    The warning of Section 2.5 or 2.7 for an identifier, reported where a declaration
+    introduces it (erratum E19). An identifier has at most one: W0101 needs a capital
+    letter, and W0102 a lowercase prefix.
+*/
+fn identifier_warning(name: &Identifier) -> Option<Diagnostic> {
+    if let Some(reserved) = reserved_word_differing_in_case(&name.name) {
+        return Some(Diagnostic::warning(
+            "W0101",
+            name.span,
+            format!("{} differs from the reserved word {reserved} only in letter case", name.name),
+        ));
+    }
+    has_invalid_sized_type_form(&name.name).then(|| {
+        Diagnostic::warning(
+            "W0102",
+            name.span,
+            format!(
+                "{} has the form of a sized type name with an invalid width; a width is 2 to 128 after integer \
+                 and int, 1 to 128 after unsignedinteger and uint, and has no leading zero",
+                name.name
+            ),
+        )
+    })
+}
+
+/// Warning W0205 for a module-level declaration that hides a prelude name (Section 2.5, erratum E23).
+fn module_level_warning(name: &Identifier) -> Option<Diagnostic> {
+    prelude::is_hidden_by_declaration(&name.name).then(|| {
+        Diagnostic::warning(
+            "W0205",
+            name.span,
+            format!("this declaration hides the prelude's {} in this module", name.name),
+        )
+    })
 }
 
 /**
     What a name means where it is used (Section 6.9): a declaration of the module, then a
-    name of the prelude.
+    name of the prelude or the target module.
 */
 enum Meaning {
     Function(usize),
@@ -182,22 +159,23 @@ enum Meaning {
     OtherPrelude,
 }
 
-fn resolve(name: &str, span: Span, functions: &HashMap<&str, usize>) -> Result<Meaning, Failure> {
-    if let Some(&index) = functions.get(name) {
+fn resolve(identifier: &Identifier, functions: &HashMap<&str, usize>) -> Result<Meaning, Failure> {
+    if let Some(&index) = functions.get(identifier.name.as_str()) {
         return Ok(Meaning::Function(index));
     }
-    if name == "print" {
+    if identifier.name == "print" {
         return Ok(Meaning::Print);
     }
-    if PRELUDE_FUNCTIONS.contains(&name) || PRELUDE_TYPES.contains(&name) || OTHER_PRELUDE_NAMES.contains(&name) {
+    if prelude::is_in_scope(&identifier.name) {
         return Ok(Meaning::OtherPrelude);
     }
-    Err(Diagnostic::error("H0201", span, format!("unknown name {name}")).into())
+    Err(Diagnostic::error("H0201", identifier.span, format!("unknown name {}", identifier.name)).into())
 }
 
+/// An expression statement that is not a call (Section 3.3.1, erratum E20).
 fn unused_value(span: Span) -> Failure {
     Diagnostic::error("H0307", span, "the value of this expression is not used")
-        .with_help("an expression used as a statement must be a call (Section 3.3.1)")
+        .with_help("an expression used as a statement must be a call")
         .into()
 }
 
@@ -205,7 +183,7 @@ fn unused_value(span: Span) -> Failure {
 fn check_statement(expression: &Expression, functions: &HashMap<&str, usize>) -> Result<CheckedStatement, Failure> {
     let Expression::Call { callee, arguments, span } = expression else {
         if let Expression::Name(identifier) = expression
-            && let Meaning::OtherPrelude | Meaning::Print = resolve(&identifier.name, identifier.span, functions)?
+            && let Meaning::OtherPrelude | Meaning::Print = resolve(identifier, functions)?
         {
             return Err(Limitation::new(PHASE, "a prelude name used as a value", Some(identifier.span)).into());
         }
@@ -214,7 +192,7 @@ fn check_statement(expression: &Expression, functions: &HashMap<&str, usize>) ->
     let Expression::Name(identifier) = callee.as_ref() else {
         return Err(Limitation::new(PHASE, "a call of an expression other than a name", Some(callee.span())).into());
     };
-    match resolve(&identifier.name, identifier.span, functions)? {
+    match resolve(identifier, functions)? {
         Meaning::Function(function) => {
             if let Some(first) = arguments.first() {
                 return Err(Diagnostic::error(
@@ -233,7 +211,7 @@ fn check_statement(expression: &Expression, functions: &HashMap<&str, usize>) ->
     }
 }
 
-/*
+/**
     `print(T value) where T is printable` (Section 9.2). A string literal argument needs an
     expected type, so it is skipped while T is inferred, and T then takes the type that
     rule 5 of Section 4.18 gives the literal, `string`, which satisfies `printable`
@@ -245,8 +223,8 @@ fn check_print(
     functions: &HashMap<&str, usize>,
 ) -> Result<CheckedStatement, Failure> {
     match arguments {
-        [Expression::String { text, .. }] => Ok(CheckedStatement::Print { text: text.clone(), span }),
-        [Expression::Name(identifier)] => match resolve(&identifier.name, identifier.span, functions)? {
+        [Expression::String { text, .. }] => Ok(CheckedStatement::Print { text: text.clone() }),
+        [Expression::Name(identifier)] => match resolve(identifier, functions)? {
             Meaning::Function(_) | Meaning::Print | Meaning::OtherPrelude => {
                 Err(Limitation::new(PHASE, "a function value", Some(identifier.span)).into())
             }
@@ -281,14 +259,22 @@ mod tests {
         }
     }
 
+    fn warning_codes(text: &str) -> Vec<&'static str> {
+        check_text(text).expect("accepted").warnings.iter().map(|warning| warning.code).collect()
+    }
+
+    fn refused_construct(text: &str) -> String {
+        match check_text(text) {
+            Err(Failure::NotImplemented(limitation)) => limitation.construct,
+            other => panic!("{text:?} gave {other:?}"),
+        }
+    }
+
     #[test]
     fn checks_the_walking_skeleton() {
         let checked = check_text("function main()\n    print(\"hello\")\n").expect("accepted");
         assert_eq!(checked.program.main(), Some(0));
-        assert_eq!(
-            checked.program.functions[0].body,
-            [CheckedStatement::Print { text: "hello".into(), span: Span::new(20, 34) }]
-        );
+        assert_eq!(checked.program.functions[0].body, [CheckedStatement::Print { text: "hello".into() }]);
         assert_eq!(checked.warnings, []);
     }
 
@@ -303,9 +289,19 @@ mod tests {
     }
 
     #[test]
+    fn accepts_recursion_which_only_compiling_refuses() {
+        let checked = check_text("function main()\n    main()\n").expect("accepted");
+        assert_eq!(
+            checked.program.functions[0].body,
+            [CheckedStatement::Call { function: 0, span: Span::new(20, 26) }]
+        );
+    }
+
+    #[test]
     fn reports_rule_violations() {
         let cases = [
             ("function main()\n    greet()\n", "H0201"),
+            ("function main()\n    input(\"x\")\n", "H0201"),
             ("function f()\n    pass\nfunction f()\n    pass\n", "H0205"),
             ("function f()\n    pass\nfunction main()\n    f(\"x\")\n", "H0301"),
             ("function main()\n    print()\n", "H0301"),
@@ -320,17 +316,50 @@ mod tests {
     }
 
     #[test]
-    fn warns_when_a_declaration_hides_a_prelude_function() {
-        let checked = check_text("function trap()\n    pass\n").expect("accepted");
-        assert_eq!(checked.warnings.len(), 1);
-        assert_eq!(checked.warnings[0].code, "W0205");
+    fn warns_where_a_declaration_hides_a_prelude_name() {
+        for name in ["trap", "view", "length", "store", "write", "less"] {
+            assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), ["W0205"], "{name}");
+        }
+        for name in ["format", "add", "remainder", "target", "present", "greet"] {
+            assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), Vec::<&str>::new(), "{name}");
+        }
     }
 
     #[test]
-    fn refuses_prelude_functions_it_does_not_implement() {
-        match check_text("function main()\n    printerror(\"x\")\n") {
-            Err(Failure::NotImplemented(limitation)) => assert_eq!(limitation.construct, "the prelude's printerror"),
+    fn warns_about_names_that_resemble_reserved_words() {
+        for name in ["Match", "Int", "READ"] {
+            assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), ["W0101"], "{name}");
+        }
+        for name in ["int1", "integer200", "uint256"] {
+            assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), ["W0102"], "{name}");
+        }
+    }
+
+    #[test]
+    fn a_rejection_keeps_the_warnings_found_before_it_in_order() {
+        match check_text("function main()\n    greet()\nfunction trap()\n    pass\n") {
+            Err(Failure::Rejected(diagnostics)) => {
+                let codes: Vec<&str> = diagnostics.iter().map(|diagnostic| diagnostic.code).collect();
+                assert_eq!(codes, ["H0201", "W0205"]);
+            }
             other => panic!("{other:?}"),
+        }
+    }
+
+    #[test]
+    fn refuses_prelude_names_it_does_not_implement() {
+        let cases = [
+            ("function main()\n    printerror(\"x\")\n", "the prelude's printerror"),
+            ("function main()\n    compare(\"a\", \"b\")\n", "the prelude's compare"),
+            ("function main()\n    equals(\"a\", \"b\")\n", "the prelude's equals"),
+            ("function main()\n    format(\"a\", \"b\")\n", "the prelude's format"),
+            ("function main()\n    writevalue(\"a\")\n", "the prelude's writevalue"),
+            ("function main()\n    first(\"a\")\n", "the prelude's first"),
+            ("function main()\n    target\n", "a prelude name used as a value"),
+            ("function main()\n    print(main)\n", "a function value"),
+        ];
+        for (text, construct) in cases {
+            assert_eq!(refused_construct(text), construct, "{text:?}");
         }
     }
 }

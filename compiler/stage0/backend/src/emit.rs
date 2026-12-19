@@ -1,8 +1,10 @@
 //! Textual LLVM IR emission (decision 0002).
 
+use crate::stack::check_stack_use;
 use crate::symbol::{PackageIdentity, default_symbol};
 use crate::target::Target;
 use base::TOOLCHAIN_VERSION;
+use base::diagnostic::Limitation;
 use flow::{FlowProgram, FlowStatement, Terminator};
 use std::fmt::Write as _;
 
@@ -30,8 +32,12 @@ declare void @_H0outputend() nounwind
 declare void @_H0finish() nounwind
 ";
 
-/// The text of the LLVM module for one Huros module.
-pub fn emit(input: &ModuleInput<'_>) -> String {
+/**
+    The text of the LLVM module for one Huros module, or the refusal of a program whose
+    stack use stage 0 cannot bound yet (decision 0011).
+*/
+pub fn emit(input: &ModuleInput<'_>) -> Result<String, Limitation> {
+    check_stack_use(input.program)?;
     let symbols: Vec<String> = input
         .program
         .functions
@@ -47,7 +53,7 @@ pub fn emit(input: &ModuleInput<'_>) -> String {
             let _ = writeln!(functions, "block{index}:");
             for statement in &block.statements {
                 match statement {
-                    FlowStatement::Call { function } => {
+                    FlowStatement::Call { function, .. } => {
                         let _ = writeln!(functions, "  call void {}()", global_name(&symbols[*function]));
                     }
                     FlowStatement::Print { text } => {
@@ -90,10 +96,10 @@ pub fn emit(input: &ModuleInput<'_>) -> String {
         text.push_str(&start_up_glue(&symbols[entry]));
     }
     text.push_str(RUNTIME_DECLARATIONS);
-    text
+    Ok(text)
 }
 
-/*
+/**
     The C-level main that the system's start-up objects call (decision 0007): it starts the
     runtime, calls the program's main, writes the standard output buffer, and turns the
     return of main into exit status 0 (Section 7.11).
@@ -165,7 +171,7 @@ mod tests {
             package: &package,
             entry: Some(0),
         };
-        let text = emit(&input);
+        let text = emit(&input).expect("the program has no cycle of calls");
         let main = default_symbol(&package, "hello", "main");
         assert!(text.contains("target triple = \"x86_64-unknown-linux-gnu\""));
         assert!(
@@ -188,5 +194,6 @@ mod tests {
             entry: Some(0),
         };
         assert_eq!(emit(&input), emit(&input));
+        assert!(emit(&input).is_ok());
     }
 }

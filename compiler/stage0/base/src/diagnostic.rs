@@ -76,18 +76,12 @@ impl Diagnostic {
     }
 
     #[must_use]
-    pub fn with_why(mut self, why: impl Into<String>) -> Self {
-        self.why = Some(why.into());
-        self
-    }
-
-    #[must_use]
     pub fn with_help(mut self, help: impl Into<String>) -> Self {
         self.help = Some(help.into());
         self
     }
 
-    /*
+    /**
         Renders the diagnostic as Section 8.13 and the examples of Section 5.12 show it:
         the header line, the message indented by two spaces, then, after a blank line,
         each labelled source line with a marker line under it, and, after another blank
@@ -123,7 +117,7 @@ impl Diagnostic {
     }
 }
 
-/*
+/**
     A labelled source line: the line number right-aligned in four characters, " | " and
     the source line, then a marker line with one caret per Unicode scalar value of each
     span and the label text after the last span (erratum E14). A span that continues past
@@ -151,6 +145,14 @@ fn render_label(label: &Label, file: &SourceFile) -> String {
     format!("{line:>LINE_NUMBER_WIDTH$} | {source}\n{gutter} | {markers} {}", label.text)
 }
 
+/**
+    The message of exit status 4, which identifies the compiler version and the phase
+    (Section 8.8, decision 0010).
+*/
+pub fn internal_error(phase: &str, message: &str) -> String {
+    format!("internal error in huros {TOOLCHAIN_VERSION} stage 0, phase {phase}: {message}")
+}
+
 /// A construct that stage 0 does not implement yet (decision 0010).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Limitation {
@@ -165,10 +167,7 @@ impl Limitation {
     }
 
     pub fn render(&self, file: Option<&SourceFile>) -> String {
-        let mut text = format!(
-            "internal error in huros {TOOLCHAIN_VERSION} stage 0, phase {}: {} is not implemented yet",
-            self.phase, self.construct
-        );
+        let mut text = internal_error(self.phase, &format!("{} is not implemented yet", self.construct));
         if let (Some(file), Some(span)) = (file, self.span) {
             let position = file.position(span.start);
             let _ = write!(text, "\n  in {} at {position}", file.name());
@@ -229,7 +228,7 @@ function main()
     #[test]
     fn renders_the_iterator_example_of_section_5_12() {
         let file = SourceFile::new("scores.huros", SCORES);
-        let diagnostic =
+        let mut diagnostic =
             Diagnostic::error("H0402", span_of(&file, 10, 13, 6), "cannot edit scores while it is held for reading")
                 .with_label(Label::new(
                     span_of(&file, 8, 18, 6),
@@ -239,8 +238,8 @@ function main()
                     span_of(&file, 10, 13, 6),
                     "edit needed here: append takes its first parameter in edit mode",
                 ))
-                .with_why("appending may move the elements of scores, and score refers to one of them")
                 .with_help("collect the new values in another list and append them after the loop");
+        diagnostic.why = Some("appending may move the elements of scores, and score refers to one of them".into());
         let expected = "error H0402 in scores.huros at line 10, column 13
   cannot edit scores while it is held for reading
 
@@ -278,6 +277,14 @@ function main()
         assert_eq!(
             diagnostic.render(&file),
             "error H0002 in a.huros at line 2, column 1\n  a tab character in indentation"
+        );
+    }
+
+    #[test]
+    fn renders_an_internal_error() {
+        assert_eq!(
+            internal_error("linker", "ld.lld failed"),
+            "internal error in huros 0.1.0 stage 0, phase linker: ld.lld failed"
         );
     }
 

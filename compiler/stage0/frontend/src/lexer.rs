@@ -1,4 +1,4 @@
-/*
+/*!
     The lexer and the layout rules of Chapter 2 and Appendix A.1.
 
     The procedure follows the layout paragraph of Appendix A.1. The physical lines are read
@@ -10,27 +10,44 @@
     Aliases are replaced by their canonical words (Section 2.8).
 */
 
+use crate::NESTING_LIMIT;
 use crate::token::{Hole, Keyword, StringPart, Symbol, Token, TokenKind, classify_word};
-use base::diagnostic::Diagnostic;
+use base::diagnostic::{Diagnostic, Failure, Limitation};
 use base::source::{SourceFile, Span};
+use std::ops::RangeInclusive;
 
 /// Each block is indented exactly this many spaces more than its header (Section 2.2).
 pub const INDENT_WIDTH: usize = 4;
 
-const LARGEST_SCALAR_VALUE: u32 = 0x10_FFFF;
-const SURROGATES: std::ops::RangeInclusive<u32> = 0xD800..=0xDFFF;
-const LARGEST_ASCII: u32 = 0x7F;
+const PHASE: &str = "lexer";
+
+/// A `\x` escape is followed by two hexadecimal digits, from 00 to 7F (Section 2.9.4).
+const HEX_ESCAPE_OPENING: &str = "\\x";
+const HEX_ESCAPE_DIGITS: usize = 2;
+const LARGEST_HEX_ESCAPE: u32 = 0x7F;
+
+/// A `\u{...}` escape holds one to six hexadecimal digits (Section 2.9.4).
+const UNICODE_ESCAPE_OPENING: &str = "\\u{";
+const UNICODE_ESCAPE_CLOSING: &str = "}";
+const UNICODE_ESCAPE_DIGITS: RangeInclusive<usize> = 1..=6;
+
+const HEXADECIMAL_RADIX: u32 = 16;
+
+/// A lexical error: a diagnostic of Section 8.13 at a span.
+fn reject(code: &'static str, span: Span, message: impl Into<String>) -> Failure {
+    Diagnostic::error(code, span, message).into()
+}
 
 /**
-    A lexical error. The diagnostic is boxed, so that the result of every scanning step
-    stays as small as a token.
+    A control character is a Unicode scalar value of the general category Cc: U+0000 to U+001F
+    and U+007F to U+009F (erratum E18).
 */
-fn reject(code: &'static str, span: Span, message: impl Into<String>) -> Box<Diagnostic> {
-    Box::new(Diagnostic::error(code, span, message))
+fn is_control_character(character: char) -> bool {
+    character.is_control()
 }
 
 /// Produces the token stream of a file, ending with `EndOfFile`.
-pub fn tokenize(file: &SourceFile) -> Result<Vec<Token>, Box<Diagnostic>> {
+pub fn tokenize(file: &SourceFile) -> Result<Vec<Token>, Failure> {
     let lines = physical_lines(file.text())?;
     let logical = logical_lines(file.text(), &lines)?;
     layout(logical, file.text().len())
@@ -43,7 +60,7 @@ struct PhysicalLine {
     end: usize,
 }
 
-fn physical_lines(text: &str) -> Result<Vec<PhysicalLine>, Box<Diagnostic>> {
+fn physical_lines(text: &str) -> Result<Vec<PhysicalLine>, Failure> {
     let bytes = text.as_bytes();
     let mut lines = Vec::new();
     let mut start = 0;
@@ -73,30 +90,23 @@ struct LogicalLine {
     tokens: Vec<Token>,
 }
 
-fn leading_spaces(text: &str, start: usize) -> Result<usize, Box<Diagnostic>> {
-    for (index, character) in text.char_indices() {
-        match character {
-            ' ' => {}
-            '\t' => {
-                return Err(reject(
-                    "H0002",
-                    Span::new(start + index, start + index + 1),
-                    "indentation must use spaces only",
-                ));
-            }
-            _ => return Ok(index),
-        }
+/// A physical line that contains only spaces is blank (Section 2.2).
+fn is_blank(line: &str) -> bool {
+    line.bytes().all(|byte| byte == b' ')
+}
+
+/// The number of spaces that begin a physical line: its indentation (Section 2.2).
+fn leading_spaces(line: &str) -> usize {
+    line.len() - line.trim_start_matches(' ').len()
+}
+
+/// The indentation of a non-blank physical line; a tab before its first token is H0002.
+fn indentation(line: &str, start: usize) -> Result<usize, Failure> {
+    let indent = leading_spaces(line);
+    if line[indent..].starts_with('\t') {
+        return Err(reject("H0002", Span::new(start + indent, start + indent + 1), "indentation must use spaces only"));
     }
-    Ok(text.len())
-}
-
-/// Leading spaces and tabs, which measure the extent of comment and documentation bodies.
-fn leading_blank(text: &str) -> usize {
-    text.len() - text.trim_start_matches([' ', '\t']).len()
-}
-
-fn is_blank(text: &str) -> bool {
-    text.trim_start_matches([' ', '\t']).is_empty()
+    Ok(indent)
 }
 
 /// What a physical line holds besides its tokens.
@@ -114,7 +124,7 @@ enum LineEnd {
     },
 }
 
-fn logical_lines(text: &str, lines: &[PhysicalLine]) -> Result<Vec<LogicalLine>, Box<Diagnostic>> {
+fn logical_lines(text: &str, lines: &[PhysicalLine]) -> Result<Vec<LogicalLine>, Failure> {
     let mut joiner = Joiner {
         text,
         lines,
@@ -147,14 +157,14 @@ struct Joiner<'a> {
 }
 
 impl Joiner<'_> {
-    fn physical_line(&mut self) -> Result<(), Box<Diagnostic>> {
+    fn physical_line(&mut self) -> Result<(), Failure> {
         let line = self.lines[self.next];
         self.next += 1;
         let content = &self.text[line.start..line.end];
-        if content.trim_start_matches(' ').is_empty() {
+        if is_blank(content) {
             return Ok(());
         }
-        let indent = leading_spaces(content, line.start)?;
+        let indent = indentation(content, line.start)?;
         let start = line.start + indent;
         let previous = self.pending.as_ref().and_then(|line| line.tokens.last()).cloned();
         let (tokens, end) = LineScanner::new(self.text, start, line.end).scan_line(previous.as_ref())?;
@@ -174,9 +184,11 @@ impl Joiner<'_> {
 
     /**
         Handles a comment that ends a physical line, and returns whether the line holds
-        nothing else (Section 2.3, rules 2 to 6).
+        nothing else (Section 2.3, rules 2 to 6). Only inside brackets is the multi-line
+        form refused (rule 6); after a continuation operator it is removed like any other
+        comment, and the logical line continues after its body.
     */
-    fn comment(&mut self, word: Span, text: &str, alone: bool, indent: usize) -> Result<bool, Box<Diagnostic>> {
+    fn comment(&mut self, word: Span, text: &str, alone: bool, indent: usize) -> Result<bool, Failure> {
         if text.is_empty() && !alone {
             return Err(reject("H0004", word, "a trailing comment must contain text"));
         }
@@ -184,12 +196,8 @@ impl Joiner<'_> {
             return Ok(false);
         }
         if text.is_empty() {
-            if self.pending.is_some() {
-                return Err(reject(
-                    "H0004",
-                    word,
-                    "a multi-line comment cannot start inside brackets or a continued line",
-                ));
+            if self.bracket_depth > 0 {
+                return Err(reject("H0004", word, "a multi-line comment cannot start inside brackets"));
             }
             let (next, body_lines) = indented_body(self.text, self.lines, self.next, indent);
             if body_lines == 0 {
@@ -208,7 +216,7 @@ impl Joiner<'_> {
         alone: bool,
         indent: usize,
         start: usize,
-    ) -> Result<(), Box<Diagnostic>> {
+    ) -> Result<(), Failure> {
         if !alone {
             return Err(reject("H0020", word, "documentation must begin its own line"));
         }
@@ -242,7 +250,7 @@ impl Joiner<'_> {
         Adds the tokens of a physical line to the current logical line, which continues
         inside brackets and after an operator (Section 2.2.1).
     */
-    fn join(&mut self, tokens: Vec<Token>, indent: usize, start: usize) -> Result<(), Box<Diagnostic>> {
+    fn join(&mut self, tokens: Vec<Token>, indent: usize, start: usize) -> Result<(), Failure> {
         for token in &tokens {
             if token.is_symbol(Symbol::OpenParenthesis) || token.is_symbol(Symbol::OpenBracket) {
                 self.bracket_depth += 1;
@@ -282,7 +290,7 @@ impl Joiner<'_> {
         Ok(())
     }
 
-    fn finish(self) -> Result<Vec<LogicalLine>, Box<Diagnostic>> {
+    fn finish(self) -> Result<Vec<LogicalLine>, Failure> {
         if let Some(open) = self.pending {
             return Err(reject(
                 "H0023",
@@ -297,7 +305,8 @@ impl Joiner<'_> {
 /**
     The end of the body of a multi-line comment or documentation block that starts after
     line `from`, and the number of non-blank lines in it: every following line that is blank
-    or indented more than `indent` (Section 2.3, rule 4).
+    or indented more than `indent` (Section 2.3, rule 4). Blank lines and indentation are
+    those of Section 2.2, made of spaces only.
 */
 fn indented_body(text: &str, lines: &[PhysicalLine], from: usize, indent: usize) -> (usize, usize) {
     let mut index = from;
@@ -305,7 +314,7 @@ fn indented_body(text: &str, lines: &[PhysicalLine], from: usize, indent: usize)
     while index < lines.len() {
         let content = &text[lines[index].start..lines[index].end];
         if !is_blank(content) {
-            if leading_blank(content) <= indent {
+            if leading_spaces(content) <= indent {
                 break;
             }
             body_lines += 1;
@@ -315,7 +324,7 @@ fn indented_body(text: &str, lines: &[PhysicalLine], from: usize, indent: usize)
     (index, body_lines)
 }
 
-fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, Box<Diagnostic>> {
+fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, Failure> {
     let mut stack = vec![0];
     let mut stream = Vec::new();
     for line in logical {
@@ -355,16 +364,33 @@ fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, B
     Ok(stream)
 }
 
+/**
+    The message of H0011 for a character that cannot begin a token (Section 2.1). Control
+    characters are named by their code, so that the message prints no invisible character.
+*/
+fn disallowed_character(character: char) -> String {
+    let code = u32::from(character);
+    if character == '\t' {
+        "a tab character may appear only inside comments and documentation".to_string()
+    } else if is_control_character(character) {
+        format!("the control character U+{code:04X} may appear only inside comments and documentation")
+    } else {
+        format!("the character '{character}' (U+{code:04X}) may appear only inside strings, comments and documentation")
+    }
+}
+
 /// Scans the tokens of one physical line, or of one interpolation hole.
 struct LineScanner<'a> {
     text: &'a str,
     position: usize,
     end: usize,
+    /// How many interpolation holes enclose the position.
+    hole_depth: usize,
 }
 
 impl<'a> LineScanner<'a> {
     fn new(text: &'a str, position: usize, end: usize) -> Self {
-        Self { text, position, end }
+        Self { text, position, end, hole_depth: 0 }
     }
 
     fn rest(&self) -> &'a str {
@@ -375,24 +401,21 @@ impl<'a> LineScanner<'a> {
         self.rest().chars().next()
     }
 
-    fn error(&self, code: &'static str, length: usize, message: impl Into<String>) -> Box<Diagnostic> {
+    fn error(&self, code: &'static str, length: usize, message: impl Into<String>) -> Failure {
         reject(code, Span::new(self.position, (self.position + length).min(self.end)), message)
     }
 
-    /// The tokens of a physical line, and the comment or documentation that ends it.
-    fn scan_line(&mut self, previous: Option<&Token>) -> Result<(Vec<Token>, LineEnd), Box<Diagnostic>> {
+    /**
+        The tokens of a physical line, and the comment or documentation that ends it. The
+        line starts at its first token, so every tab met here follows a token and is H0011
+        (Section 2.1); a tab before the first token is H0002 (Section 2.2, rule 1).
+    */
+    fn scan_line(&mut self, previous: Option<&Token>) -> Result<(Vec<Token>, LineEnd), Failure> {
         let mut tokens: Vec<Token> = Vec::new();
         while let Some(character) = self.peek() {
             let start = self.position;
             match character {
                 ' ' => self.position += 1,
-                '\t' => {
-                    return Err(self.error(
-                        "H0002",
-                        1,
-                        "tab characters may appear only inside comments and documentation",
-                    ));
-                }
                 'A'..='Z' | 'a'..='z' | '_' => {
                     let word = self.take_word();
                     if word == "comment" || word == "documentation" {
@@ -420,8 +443,13 @@ impl<'a> LineScanner<'a> {
         Ok((tokens, LineEnd::Nothing))
     }
 
-    /// The tokens of an interpolation hole, up to its closing brace, which is consumed.
-    fn scan_hole(&mut self) -> Result<(Vec<Token>, Vec<Token>), Box<Diagnostic>> {
+    /**
+        The tokens of an interpolation hole, up to its closing brace, which is consumed.
+        The expression of a hole is code (Section 2.9.5), so the characters between its
+        tokens follow Section 2.1 as on any line, and `comment` and `documentation` begin
+        nothing inside a string literal (Section 2.3, rule 1).
+    */
+    fn scan_hole(&mut self) -> Result<(Vec<Token>, Vec<Token>), Failure> {
         let mut tokens: Vec<Token> = Vec::new();
         let mut format_at: Option<usize> = None;
         let mut depth: usize = 0;
@@ -432,13 +460,6 @@ impl<'a> LineScanner<'a> {
             let start = self.position;
             match character {
                 ' ' => self.position += 1,
-                '\t' => {
-                    return Err(self.error(
-                        "H0002",
-                        1,
-                        "tab characters may appear only inside comments and documentation",
-                    ));
-                }
                 '}' if depth == 0 => {
                     let format = match format_at {
                         Some(index) => tokens.split_off(index),
@@ -486,38 +507,31 @@ impl<'a> LineScanner<'a> {
         &rest[..length]
     }
 
-    fn scan_symbol(&mut self) -> Result<Token, Box<Diagnostic>> {
+    fn scan_symbol(&mut self) -> Result<Token, Failure> {
         let start = self.position;
         if let Some(symbol) = Symbol::longest_at(self.rest()) {
             self.position += symbol.spelling().len();
             return Ok(Token::new(TokenKind::Symbol(symbol), Span::new(start, self.position)));
         }
         let character = self.peek().expect("scan_symbol is called before the end of the line");
-        Err(self.error(
-            "H0011",
-            character.len_utf8(),
-            format!(
-                "the character '{}' may appear only in strings, comments and documentation",
-                character.escape_default()
-            ),
-        ))
+        Err(self.error("H0011", character.len_utf8(), disallowed_character(character)))
     }
 
-    /*
+    /**
         A numeric literal (Sections 2.9.1 and 2.9.2). Immediately after the symbol `.`,
         digits form a decimal literal and never a floating-point literal (Appendix A.1).
-        A literal followed directly by a letter or underscore, and a decimal literal other
-        than 0 that starts with 0, are H0010.
+        A literal followed directly by a letter, digit or underscore, and a decimal literal
+        other than 0 that starts with 0, are H0010.
     */
-    fn scan_number(&mut self, previous: Option<&Token>) -> Result<Token, Box<Diagnostic>> {
+    fn scan_number(&mut self, previous: Option<&Token>) -> Result<Token, Failure> {
         let start = self.position;
         let rest = self.rest();
-        if previous.is_some_and(|token| token.is_symbol(Symbol::Dot)) {
-            let length = rest.bytes().take_while(u8::is_ascii_digit).count();
-            self.position += length;
-            return Ok(Token::new(TokenKind::Integer(rest[..length].to_string()), Span::new(start, self.position)));
-        }
-        let (length, is_float) = numeric_literal_length(rest);
+        let after_dot = previous.is_some_and(|token| token.is_symbol(Symbol::Dot));
+        let (length, is_float) = if after_dot {
+            (digit_run(rest.as_bytes(), 0, u8::is_ascii_digit), false)
+        } else {
+            numeric_literal_length(rest)
+        };
         let spelling = &rest[..length];
         if let Some(following) = rest[length..].chars().next()
             && (following.is_ascii_alphanumeric() || following == '_')
@@ -542,7 +556,7 @@ impl<'a> LineScanner<'a> {
         Ok(Token::new(kind, Span::new(start, self.position)))
     }
 
-    fn scan_string(&mut self) -> Result<Token, Box<Diagnostic>> {
+    fn scan_string(&mut self) -> Result<Token, Failure> {
         let start = self.position;
         self.position += 1;
         let mut parts = Vec::new();
@@ -559,23 +573,19 @@ impl<'a> LineScanner<'a> {
                 '\\' => text.push(self.scan_escape()?),
                 '{' => {
                     parts.push(StringPart::Text(std::mem::take(&mut text)));
-                    let hole_start = self.position;
-                    self.position += 1;
-                    let (tokens, format) = self.scan_hole()?;
-                    let span = Span::new(hole_start, self.position);
-                    if tokens.is_empty() {
-                        return Err(reject("H0018", span, "interpolation hole has no expression"));
-                    }
-                    parts.push(StringPart::Hole(Hole { tokens, format, span }));
+                    parts.push(StringPart::Hole(self.hole()?));
                 }
                 '}' => {
                     return Err(self.error("H0015", 1, "a closing brace in a string must be written as \\}"));
                 }
-                character if u32::from(character) < 0x20 || u32::from(character) == LARGEST_ASCII => {
+                character if is_control_character(character) => {
                     return Err(self.error(
                         "H0016",
-                        1,
-                        "control characters in string literals must be written as escapes",
+                        character.len_utf8(),
+                        format!(
+                            "the control character U+{:04X} must be written as an escape in a string literal",
+                            u32::from(character)
+                        ),
                     ));
                 }
                 character => {
@@ -588,11 +598,39 @@ impl<'a> LineScanner<'a> {
         Ok(Token::new(TokenKind::String(parts), Span::new(start, self.position)))
     }
 
-    /// An escape sequence of Section 2.9.4.
-    fn scan_escape(&mut self) -> Result<char, Box<Diagnostic>> {
+    /// An interpolation hole, starting at its opening brace (Section 2.9.5).
+    fn hole(&mut self) -> Result<Hole, Failure> {
+        let hole_start = self.position;
+        if self.hole_depth == NESTING_LIMIT {
+            return Err(Limitation::new(
+                PHASE,
+                format!("a string literal nested in more than {NESTING_LIMIT} interpolation holes"),
+                Some(Span::new(hole_start, hole_start + 1)),
+            )
+            .into());
+        }
+        self.position += 1;
+        self.hole_depth += 1;
+        let scanned = self.scan_hole();
+        self.hole_depth -= 1;
+        let (tokens, format) = scanned?;
+        let span = Span::new(hole_start, self.position);
+        if tokens.is_empty() {
+            return Err(reject("H0018", span, "interpolation hole has no expression"));
+        }
+        Ok(Hole { tokens, format, span })
+    }
+
+    /**
+        An escape sequence of Section 2.9.4. A malformed one is H0017, marked on the
+        backslash and the character after it; a `\u{...}` escape whose digits are not a
+        Unicode scalar value is marked whole.
+    */
+    fn scan_escape(&mut self) -> Result<char, Failure> {
         let rest = self.rest();
-        let mut characters = rest.chars().skip(1);
-        let simple = match characters.next() {
+        let letter = rest['\\'.len_utf8()..].chars().next();
+        let introducer = '\\'.len_utf8() + letter.map_or(0, char::len_utf8);
+        let simple = match letter {
             Some('\\') => Some('\\'),
             Some('"') => Some('"'),
             Some('n') => Some('\n'),
@@ -604,43 +642,75 @@ impl<'a> LineScanner<'a> {
             _ => None,
         };
         if let Some(character) = simple {
-            self.position += 2;
+            self.position += introducer;
             return Ok(character);
         }
-        if let Some(digits) = rest.strip_prefix("\\x") {
-            let digits = digits.get(..2).filter(|digits| digits.bytes().all(|byte| byte.is_ascii_hexdigit()));
-            let value = digits.and_then(|digits| u32::from_str_radix(digits, 16).ok());
-            return match value.filter(|value| *value <= LARGEST_ASCII) {
-                Some(value) => {
-                    self.position += 4;
-                    Ok(char::from_u32(value).expect("an ASCII value is a scalar value"))
-                }
-                None => Err(self.error("H0017", 2, "\\x escapes take two hexadecimal digits from 00 to 7F")),
+        if let Some(after) = rest.strip_prefix(HEX_ESCAPE_OPENING) {
+            let value = after
+                .get(..HEX_ESCAPE_DIGITS)
+                .filter(|digits| digits.bytes().all(|byte| byte.is_ascii_hexdigit()))
+                .and_then(|digits| u32::from_str_radix(digits, HEXADECIMAL_RADIX).ok())
+                .filter(|value| *value <= LARGEST_HEX_ESCAPE);
+            let Some(value) = value else {
+                return Err(self.error("H0017", introducer, "\\x escapes take two hexadecimal digits from 00 to 7F"));
             };
+            self.position += HEX_ESCAPE_OPENING.len() + HEX_ESCAPE_DIGITS;
+            return Ok(char::from_u32(value).expect("an ASCII value is a scalar value"));
         }
-        if let Some(after) = rest.strip_prefix("\\u{") {
-            let digits_length = after.bytes().take_while(u8::is_ascii_hexdigit).count();
-            let closed = after.as_bytes().get(digits_length) == Some(&b'}');
-            if !(1..=6).contains(&digits_length) || !closed {
+        if let Some(after) = rest.strip_prefix(UNICODE_ESCAPE_OPENING) {
+            let digits = after.bytes().take_while(u8::is_ascii_hexdigit).count();
+            if !UNICODE_ESCAPE_DIGITS.contains(&digits) || !after[digits..].starts_with(UNICODE_ESCAPE_CLOSING) {
                 return Err(self.error(
                     "H0017",
-                    2,
+                    introducer,
                     "\\u escapes have the form \\u{hexadecimal digits}, with one to six digits",
                 ));
             }
-            let value = u32::from_str_radix(&after[..digits_length], 16).expect("validated hexadecimal digits");
-            if value > LARGEST_SCALAR_VALUE || SURROGATES.contains(&value) {
-                return Err(self.error("H0017", digits_length + 4, "\\u escape is not a Unicode scalar value"));
-            }
-            self.position += digits_length + 4;
-            return Ok(char::from_u32(value).expect("a validated scalar value"));
+            let length = UNICODE_ESCAPE_OPENING.len() + digits + UNICODE_ESCAPE_CLOSING.len();
+            let value = u32::from_str_radix(&after[..digits], HEXADECIMAL_RADIX).expect("validated hexadecimal digits");
+            let Some(character) = char::from_u32(value) else {
+                return Err(self.error("H0017", length, "\\u escape is not a Unicode scalar value"));
+            };
+            self.position += length;
+            return Ok(character);
         }
-        let shown = rest.chars().nth(1).map_or_else(String::new, |character| character.to_string());
-        Err(self.error("H0017", 1 + shown.len(), format!("unknown escape sequence \\{shown}")))
+        let shown = letter.map_or_else(String::new, String::from);
+        Err(self.error("H0017", introducer, format!("unknown escape sequence \\{shown}")))
     }
 }
 
-/*
+/**
+    The length of the run of digits at `from`, in which single underscores may separate
+    two digits (Appendix A.1): `digit { [ "_" ] digit }`.
+*/
+fn digit_run(bytes: &[u8], from: usize, valid: fn(&u8) -> bool) -> usize {
+    let mut index = from;
+    if !bytes.get(index).is_some_and(valid) {
+        return 0;
+    }
+    index += 1;
+    loop {
+        if bytes.get(index).is_some_and(valid) {
+            index += 1;
+        } else if bytes.get(index) == Some(&b'_') && bytes.get(index + 1).is_some_and(valid) {
+            index += 2;
+        } else {
+            return index - from;
+        }
+    }
+}
+
+/// The length of an exponent at `from`: a marker, an optional sign and decimal digits.
+fn exponent_length(bytes: &[u8], from: usize, markers: &[u8]) -> usize {
+    if !bytes.get(from).is_some_and(|byte| markers.contains(byte)) {
+        return 0;
+    }
+    let sign = usize::from(matches!(bytes.get(from + 1), Some(b'+' | b'-')));
+    let digits = bytes[from + 1 + sign..].iter().take_while(|byte| byte.is_ascii_digit()).count();
+    if digits == 0 { 0 } else { 1 + sign + digits }
+}
+
+/**
     The length of the numeric literal at the start of `text`, and whether it is a
     floating-point literal: the longest of the forms of Appendix A.1, tried in the order of
     the reference validator: hexadecimal floating point, hexadecimal, octal and binary
@@ -649,31 +719,6 @@ impl<'a> LineScanner<'a> {
 */
 fn numeric_literal_length(text: &str) -> (usize, bool) {
     let bytes = text.as_bytes();
-    let digits = |from: usize, valid: fn(&u8) -> bool| -> usize {
-        // A run of digits in which single underscores may separate two digits.
-        let mut index = from;
-        if !bytes.get(index).is_some_and(valid) {
-            return 0;
-        }
-        index += 1;
-        loop {
-            if bytes.get(index).is_some_and(valid) {
-                index += 1;
-            } else if bytes.get(index) == Some(&b'_') && bytes.get(index + 1).is_some_and(valid) {
-                index += 2;
-            } else {
-                return index - from;
-            }
-        }
-    };
-    let exponent = |from: usize, marker: &[u8]| -> usize {
-        if !bytes.get(from).is_some_and(|byte| marker.contains(byte)) {
-            return 0;
-        }
-        let sign = usize::from(matches!(bytes.get(from + 1), Some(b'+' | b'-')));
-        let run = bytes[from + 1 + sign..].iter().take_while(|byte| byte.is_ascii_digit()).count();
-        if run == 0 { 0 } else { 1 + sign + run }
-    };
     if let Some(prefix) = text.get(..2) {
         let based: Option<fn(&u8) -> bool> = match prefix {
             "0x" => Some(u8::is_ascii_hexdigit),
@@ -682,30 +727,31 @@ fn numeric_literal_length(text: &str) -> (usize, bool) {
             _ => None,
         };
         if let Some(valid) = based {
-            let integer = digits(2, valid);
+            let integer = digit_run(bytes, prefix.len(), valid);
             if integer > 0 {
-                if prefix == "0x" && bytes.get(2 + integer) == Some(&b'.') {
-                    let fraction = digits(3 + integer, valid);
+                let point = prefix.len() + integer;
+                if prefix == "0x" && bytes.get(point) == Some(&b'.') {
+                    let fraction = digit_run(bytes, point + 1, valid);
                     if fraction > 0 {
-                        let power = exponent(3 + integer + fraction, b"p");
+                        let power = exponent_length(bytes, point + 1 + fraction, b"p");
                         if power > 0 {
-                            return (3 + integer + fraction + power, true);
+                            return (point + 1 + fraction + power, true);
                         }
                     }
                 }
-                return (2 + integer, false);
+                return (point, false);
             }
         }
     }
-    let integer = digits(0, u8::is_ascii_digit);
+    let integer = digit_run(bytes, 0, u8::is_ascii_digit);
     if bytes.get(integer) == Some(&b'.') {
-        let fraction = digits(integer + 1, u8::is_ascii_digit);
+        let fraction = digit_run(bytes, integer + 1, u8::is_ascii_digit);
         if fraction > 0 {
-            let power = exponent(integer + 1 + fraction, b"eE");
+            let power = exponent_length(bytes, integer + 1 + fraction, b"eE");
             return (integer + 1 + fraction + power, true);
         }
     }
-    let power = exponent(integer, b"eE");
+    let power = exponent_length(bytes, integer, b"eE");
     if power > 0 {
         return (integer + power, true);
     }
@@ -722,9 +768,23 @@ mod tests {
         tokenize(&file).expect("the text is valid").into_iter().map(|token| token.kind).collect()
     }
 
-    fn error_code(text: &str) -> &'static str {
+    fn rejection(text: &str) -> Diagnostic {
         let file = SourceFile::new("test.huros", text);
-        tokenize(&file).expect_err("the text is invalid").code
+        match tokenize(&file) {
+            Err(Failure::Rejected(mut diagnostics)) => diagnostics.remove(0),
+            other => panic!("{text:?} gave {other:?}"),
+        }
+    }
+
+    fn error_code(text: &str) -> &'static str {
+        rejection(text).code
+    }
+
+    /// The line and column of the first diagnostic for `text`.
+    fn error_position(text: &str) -> (usize, usize) {
+        let file = SourceFile::new("test.huros", text);
+        let position = file.position(rejection(text).span.start);
+        (position.line, position.column)
     }
 
     fn identifier(name: &str) -> TokenKind {
@@ -766,6 +826,22 @@ mod tests {
     }
 
     #[test]
+    fn a_multi_line_comment_may_follow_a_continuation_operator() {
+        let text = "function main()\n    constant x = 1 +\n        comment\n            the second operand follows\n        2\n    print(\"hello\")\n";
+        let kinds = kinds(text);
+        let newlines = kinds.iter().filter(|kind| **kind == TokenKind::Newline).count();
+        assert_eq!(newlines, 3);
+        assert!(kinds.contains(&TokenKind::Integer("2".into())));
+    }
+
+    #[test]
+    fn a_multi_line_comment_inside_brackets_is_h0004() {
+        let text = "function main()\n    print(\n        comment\n            the text\n        \"hello\"\n    )\n";
+        assert_eq!(error_code(text), "H0004");
+        assert_eq!(error_position(text), (3, 9));
+    }
+
+    #[test]
     fn member_numbers_are_integers() {
         let kinds = kinds("pair.0.1\n");
         assert_eq!(
@@ -778,6 +854,14 @@ mod tests {
                 TokenKind::Integer("1".into()),
             ]
         );
+    }
+
+    #[test]
+    fn member_numbers_follow_the_decimal_literal_rules() {
+        assert_eq!(kinds("x.1_0\n")[2], TokenKind::Integer("1_0".into()));
+        for text in ["x.01\n", "x.0_1\n", "x.0abc\n", "x.1e5\n", "x.0x1\n", "x.1_\n", "0x1.8P3\n"] {
+            assert_eq!(error_code(text), "H0010", "{text:?}");
+        }
     }
 
     #[test]
@@ -800,7 +884,7 @@ mod tests {
 
     #[test]
     fn malformed_numbers_are_h0010() {
-        for text in ["12x\n", "012\n", "0x\n", "1_\n", "00.5\n", "0_1\n"] {
+        for text in ["12x\n", "012\n", "0x\n", "1_\n", "00.5\n", "0_1\n", "0o78\n", "0b12\n"] {
             assert_eq!(error_code(text), "H0010", "{text:?}");
         }
     }
@@ -818,20 +902,76 @@ mod tests {
     }
 
     #[test]
+    fn unicode_escapes_stop_at_the_largest_scalar_value() {
+        let TokenKind::String(parts) = &kinds("\"\\u{10FFFF}\\u{0}\"\n")[0] else { panic!("a string literal") };
+        assert_eq!(parts[0], StringPart::Text("\u{10FFFF}\0".into()));
+        for text in ["\"\\u{110000}\"\n", "\"\\u{D800}\"\n", "\"\\u{DFFF}\"\n", "\"\\u{}\"\n", "\"\\u{1234567}\"\n"] {
+            assert_eq!(error_code(text), "H0017", "{text:?}");
+        }
+        assert_eq!(error_position("x = \"ab\\u{110000}\"\n"), (1, 8));
+    }
+
+    #[test]
+    fn hex_escapes_stop_at_7f() {
+        let TokenKind::String(parts) = &kinds("\"\\x7F\\x00\"\n")[0] else { panic!("a string literal") };
+        assert_eq!(parts[0], StringPart::Text("\u{7F}\0".into()));
+        for text in ["\"\\x80\"\n", "\"\\x7\"\n", "\"\\xé1\"\n"] {
+            assert_eq!(error_code(text), "H0017", "{text:?}");
+        }
+    }
+
+    #[test]
+    fn control_characters_in_strings_are_h0016() {
+        for character in ['\u{0}', '\t', '\u{1F}', '\u{7F}', '\u{80}', '\u{85}', '\u{9F}'] {
+            let text = format!("x = \"a{character}b\"\n");
+            assert_eq!(error_code(&text), "H0016", "U+{:04X}", u32::from(character));
+            assert_eq!(error_position(&text), (1, 7));
+        }
+        let TokenKind::String(parts) = &kinds("\"a\u{A0}b\u{FEFF}\"\n")[0] else { panic!("a string literal") };
+        assert_eq!(parts[0], StringPart::Text("a\u{A0}b\u{FEFF}".into()));
+    }
+
+    #[test]
+    fn tabs_after_the_first_token_are_h0011_and_before_it_h0002() {
+        let cases = [
+            ("function main()\t\n    pass\n", "H0011", (1, 16)),
+            ("function main()\n    print(\t\"hello\")\n", "H0011", (2, 11)),
+            ("function main()\n    print(\"{x\t}\")\n", "H0011", (2, 14)),
+            ("x = (1,\n\t2)\n", "H0002", (2, 1)),
+            ("x = (1,\n    \t2)\n", "H0002", (2, 5)),
+        ];
+        for (text, code, position) in cases {
+            assert_eq!(error_code(text), code, "{text:?}");
+            assert_eq!(error_position(text), position, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_tab_indented_line_ends_a_comment_body() {
+        assert_eq!(error_code("comment\n\tindented with a tab\n"), "H0004");
+        assert_eq!(error_code("function main()\n    comment\n    \ttext\n    pass\n"), "H0004");
+        assert!(kinds("comment\n    text\twith a tab\nfunction main()\n    pass\n").contains(&identifier("main")));
+    }
+
+    #[test]
     fn lexical_errors_have_their_codes() {
         let cases = [
             ("function main()\r    pass\n", "H0001"),
             ("function main()\n\tpass\n", "H0002"),
+            ("function main()\n    \tpass\n", "H0002"),
             ("function main()\n      pass\n", "H0003"),
             ("comment\nfunction main()\n", "H0004"),
             ("function main() comment\n    pass\n", "H0004"),
             ("function main()\n    if true\n        pass\n  pass\n", "H0005"),
             ("x = 5 $ 3\n", "H0011"),
             ("x = é\n", "H0011"),
+            ("x = \u{85}\n", "H0011"),
+            ("x = {\n", "H0011"),
             ("x = \"abc\n", "H0014"),
             ("x = \"a}\"\n", "H0015"),
             ("x = \"a\u{1}\"\n", "H0016"),
             ("x = \"\\q\"\n", "H0017"),
+            ("x = \"\\\n", "H0017"),
             ("x = \"\\x80\"\n", "H0017"),
             ("x = \"\\u{D800}\"\n", "H0017"),
             ("x = \"{}\"\n", "H0018"),
@@ -839,6 +979,7 @@ mod tests {
             ("x = \"{a as}\"\n", "H0019"),
             ("x = \"{a\n", "H0013"),
             ("x = \"{a\"\n", "H0014"),
+            ("x = \"{é}\"\n", "H0011"),
             ("x = 1 documentation text\n", "H0020"),
             ("x = (1))\n", "H0021"),
             ("x = 1 +\ny\n", "H0022"),
@@ -848,6 +989,18 @@ mod tests {
         for (text, code) in cases {
             assert_eq!(error_code(text), code, "{text:?}");
         }
+    }
+
+    #[test]
+    fn the_message_of_h0011_names_control_characters_by_code() {
+        assert_eq!(
+            rejection("x = \u{1}\n").message,
+            "the control character U+0001 may appear only inside comments and documentation"
+        );
+        assert_eq!(
+            rejection("x = é\n").message,
+            "the character 'é' (U+00E9) may appear only inside strings, comments and documentation"
+        );
     }
 
     #[test]
@@ -870,5 +1023,15 @@ mod tests {
         let kinds = kinds("\u{FEFF}function main()\r\n    pass\r\n");
         assert_eq!(kinds[0], TokenKind::Keyword(Keyword::Function));
         assert!(kinds.contains(&TokenKind::Keyword(Keyword::Pass)));
+    }
+
+    #[test]
+    fn interpolation_nested_beyond_the_limit_is_refused() {
+        let nested = |depth: usize| format!("x = {}a{}\n", "\"{".repeat(depth), "}\"".repeat(depth));
+        assert!(tokenize(&SourceFile::new("test.huros", nested(NESTING_LIMIT))).is_ok());
+        match tokenize(&SourceFile::new("test.huros", nested(NESTING_LIMIT + 1))) {
+            Err(Failure::NotImplemented(limitation)) => assert_eq!(limitation.phase, PHASE),
+            other => panic!("{other:?}"),
+        }
     }
 }

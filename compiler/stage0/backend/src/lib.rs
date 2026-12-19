@@ -5,6 +5,7 @@
 */
 
 pub mod emit;
+pub mod stack;
 pub mod symbol;
 pub mod target;
 pub mod tools;

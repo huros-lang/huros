@@ -41,7 +41,19 @@ impl fmt::Display for Position {
     }
 }
 
-const BYTE_ORDER_MARK: char = '\u{FEFF}';
+/// A source file may start with a byte order mark, which is ignored (Section 2.1).
+const BYTE_ORDER_MARK: &str = "\u{FEFF}";
+
+/**
+    A source file whose bytes are not valid UTF-8 (erratum E17): the file decoded with
+    U+FFFD in place of each invalid sequence, which diagnostics show, and the offset in its
+    text of the first byte that does not begin or continue a valid sequence.
+*/
+#[derive(Debug)]
+pub struct InvalidEncoding {
+    pub file: SourceFile,
+    pub offset: usize,
+}
 
 /// The text of one source file, with the name that diagnostics show for it.
 #[derive(Debug)]
@@ -60,10 +72,27 @@ impl SourceFile {
     pub fn new(name: impl Into<String>, text: impl Into<String>) -> Self {
         let mut text = text.into();
         if text.starts_with(BYTE_ORDER_MARK) {
-            text.drain(..BYTE_ORDER_MARK.len_utf8());
+            text.drain(..BYTE_ORDER_MARK.len());
         }
         let line_starts = std::iter::once(0).chain(text.match_indices('\n').map(|(offset, _)| offset + 1)).collect();
         Self { name: name.into(), text, line_starts }
+    }
+
+    /**
+        Decodes the bytes of a source file. Offsets, here and in every diagnostic, count
+        from after a byte order mark at the start, which is ignored (Section 2.1).
+    */
+    pub fn from_bytes(name: impl Into<String>, bytes: Vec<u8>) -> Result<Self, InvalidEncoding> {
+        match String::from_utf8(bytes) {
+            Ok(text) => Ok(Self::new(name, text)),
+            Err(error) => {
+                let valid = error.utf8_error().valid_up_to();
+                let bytes = error.into_bytes();
+                let ignored = if bytes.starts_with(BYTE_ORDER_MARK.as_bytes()) { BYTE_ORDER_MARK.len() } else { 0 };
+                let file = Self::new(name, String::from_utf8_lossy(&bytes).into_owned());
+                Err(InvalidEncoding { file, offset: valid - ignored })
+            }
+        }
     }
 
     pub fn name(&self) -> &str {
@@ -97,10 +126,6 @@ impl SourceFile {
         };
         let end = self.line_starts.get(line).map_or(self.text.len(), |next| next - 1);
         self.text[start..end].strip_suffix('\r').unwrap_or(&self.text[start..end])
-    }
-
-    pub fn line_count(&self) -> usize {
-        self.line_starts.len()
     }
 }
 
@@ -138,6 +163,27 @@ mod tests {
         assert_eq!(file.line_text(2), "two");
         assert_eq!(file.line_text(3), "three");
         assert_eq!(file.line_text(4), "");
-        assert_eq!(file.line_count(), 3);
+    }
+
+    fn invalid_position(bytes: &[u8]) -> Position {
+        let invalid = SourceFile::from_bytes("a.huros", bytes.to_vec()).expect_err("the bytes are not UTF-8");
+        invalid.file.position(invalid.offset)
+    }
+
+    #[test]
+    fn decodes_valid_bytes_with_or_without_a_byte_order_mark() {
+        let file = SourceFile::from_bytes("a.huros", b"\xEF\xBB\xBFab\n".to_vec()).expect("valid UTF-8");
+        assert_eq!(file.text(), "ab\n");
+    }
+
+    #[test]
+    fn locates_the_first_invalid_byte_after_a_byte_order_mark() {
+        assert_eq!(invalid_position(b"ab\xFF\n"), Position { line: 1, column: 3 });
+        assert_eq!(invalid_position(b"\xEF\xBB\xBFab\xFF\n"), Position { line: 1, column: 3 });
+        assert_eq!(invalid_position(b"\xEF\xBB\xBF\xFF\n"), Position { line: 1, column: 1 });
+        assert_eq!(invalid_position(b"\xFF"), Position { line: 1, column: 1 });
+        let program = b"\xEF\xBB\xBFfunction main()\n    print(\"\xC3\xA9a\xFFb\")\n";
+        assert_eq!(invalid_position(program), Position { line: 2, column: 14 });
+        assert_eq!(invalid_position(&program[3..]), Position { line: 2, column: 14 });
     }
 }

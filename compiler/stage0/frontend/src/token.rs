@@ -85,6 +85,24 @@ impl Symbol {
         Symbol::ALL.iter().copied().find(|symbol| text.starts_with(symbol.spelling()))
     }
 
+    /// The assignment operators of Section 3.3.1: `=` and the ten compound assignments.
+    pub fn is_assignment(self) -> bool {
+        matches!(
+            self,
+            Symbol::Assign
+                | Symbol::PlusAssign
+                | Symbol::MinusAssign
+                | Symbol::TimesAssign
+                | Symbol::DivideAssign
+                | Symbol::RemainderAssign
+                | Symbol::AndAssign
+                | Symbol::OrAssign
+                | Symbol::XorAssign
+                | Symbol::ShiftLeftAssign
+                | Symbol::ShiftRightAssign
+        )
+    }
+
     /// Symbols after which a logical line continues on the next physical line (Section 2.2.1).
     pub fn continues_line(self) -> bool {
         !matches!(
@@ -205,7 +223,7 @@ const SMALLEST_SIGNED_WIDTH: u8 = 2;
 const SMALLEST_UNSIGNED_WIDTH: u8 = 1;
 const LARGEST_WIDTH: u8 = 128;
 
-/*
+/**
     Classifies a word (Sections 2.5 to 2.8): a keyword or keyword alias, a reserved type
     name or type alias, or an identifier. A width is decimal digits without a leading zero,
     from 2 to 128 after integer and int, and from 1 to 128 after unsignedinteger and uint;
@@ -239,16 +257,53 @@ pub fn classify_word(word: &str) -> TokenKind {
     TokenKind::Identifier(word.to_string())
 }
 
+/**
+    The words that a width follows in a sized type name, and whether the type is signed
+    (Sections 2.7 and 2.8). A longer prefix comes before its own prefix.
+*/
+const SIZED_TYPE_PREFIXES: [(&str, bool); 4] =
+    [("unsignedinteger", false), ("integer", true), ("uint", false), ("int", true)];
+
+fn is_decimal_digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
 fn sized_type(word: &str) -> Option<ReservedType> {
-    let (signed, digits) = [("unsignedinteger", false), ("integer", true), ("uint", false), ("int", true)]
+    let (signed, digits) = SIZED_TYPE_PREFIXES
         .iter()
         .find_map(|(prefix, signed)| word.strip_prefix(prefix).map(|digits| (*signed, digits)))?;
-    if digits.is_empty() || digits.starts_with('0') || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
+    if !is_decimal_digits(digits) || digits.starts_with('0') {
         return None;
     }
     let width: u8 = digits.parse().ok()?;
     let smallest = if signed { SMALLEST_SIGNED_WIDTH } else { SMALLEST_UNSIGNED_WIDTH };
     (smallest..=LARGEST_WIDTH).contains(&width).then_some(ReservedType::Sized { signed, width })
+}
+
+/**
+    The reserved word that `word` differs from only in letter case, if there is one: the
+    condition of warning W0101 (Section 2.5).
+*/
+pub fn reserved_word_differing_in_case(word: &str) -> Option<String> {
+    let lowercase = word.to_ascii_lowercase();
+    if lowercase == word {
+        return None;
+    }
+    match classify_word(&lowercase) {
+        TokenKind::Identifier(_) => None,
+        _ => Some(lowercase),
+    }
+}
+
+/**
+    Whether `word` has the form of a sized type name, `integer`, `unsignedinteger`, `int`
+    or `uint` followed by decimal digits, with a width that makes it an identifier: the
+    condition of warning W0102 (Section 2.7).
+*/
+pub fn has_invalid_sized_type_form(word: &str) -> bool {
+    let has_form =
+        SIZED_TYPE_PREFIXES.iter().any(|(prefix, _)| word.strip_prefix(prefix).is_some_and(is_decimal_digits));
+    has_form && sized_type(word).is_none()
 }
 
 #[cfg(test)]
@@ -283,6 +338,39 @@ mod tests {
         assert_eq!(classify_word("int32"), TokenKind::Type(ReservedType::Sized { signed: true, width: 32 }));
         assert_eq!(classify_word("uint1"), TokenKind::Type(ReservedType::Sized { signed: false, width: 1 }));
         assert_eq!(classify_word("integer128"), TokenKind::Type(ReservedType::Sized { signed: true, width: 128 }));
+    }
+
+    #[test]
+    fn words_that_differ_from_reserved_words_only_in_case() {
+        assert_eq!(reserved_word_differing_in_case("Match").as_deref(), Some("match"));
+        assert_eq!(reserved_word_differing_in_case("READ").as_deref(), Some("read"));
+        assert_eq!(reserved_word_differing_in_case("Int").as_deref(), Some("int"));
+        assert_eq!(reserved_word_differing_in_case("INTEGER8").as_deref(), Some("integer8"));
+        for word in ["match", "Type1", "Int1", "Count", "Print", "_"] {
+            assert_eq!(reserved_word_differing_in_case(word), None, "{word}");
+        }
+    }
+
+    #[test]
+    fn words_of_the_sized_type_form_with_an_invalid_width() {
+        for word in [
+            "int1",
+            "integer1",
+            "integer2000",
+            "integer129",
+            "uint129",
+            "uint256",
+            "int08",
+            "uint0",
+            "unsignedinteger0",
+        ] {
+            assert!(has_invalid_sized_type_form(word), "{word}");
+        }
+        for word in
+            ["int2", "integer128", "uint1", "uint128", "unsignedinteger1", "integer", "int", "Int1", "int1x", "intx1"]
+        {
+            assert!(!has_invalid_sized_type_form(word), "{word}");
+        }
     }
 
     #[test]

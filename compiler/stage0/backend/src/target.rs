@@ -146,6 +146,8 @@ pub struct Target {
     /// The data layout of LLVM 23.1.7 for the triple (decision 0004).
     pub data_layout: &'static str,
     pub linker: Linker,
+    /// The conventional extension of the target's executables, empty on Linux (Section 8.2).
+    pub executable_extension: &'static str,
     /// The runtime support library in LLVM IR (decision 0007).
     pub runtime: &'static str,
     /// Directories searched, in order, for the system's start-up objects and libraries.
@@ -165,6 +167,7 @@ pub const IMPLEMENTED_TARGETS: [Target; 1] = [Target {
         start_objects: ["crt1.o", "crti.o"],
         end_object: "crtn.o",
     },
+    executable_extension: "",
     runtime: LINUX_RUNTIME,
     library_directories: &["/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"],
 }];

@@ -8,6 +8,10 @@
 ; main returns. Each call of print holds a lock while it adds its text and line feed, so
 ; lines from different threads never interleave.
 
+; The fixed name keeps the object, and every executable it is linked into, independent of
+; the temporary directory where stage 0 compiles it (decision 0007).
+source_filename = "linux.ll"
+
 ; Where the system passed the command-line arguments and environment, recorded without
 ; copying them; the process module converts them when a program asks (Section 9.26).
 @_H0argumentcount = global i32 0

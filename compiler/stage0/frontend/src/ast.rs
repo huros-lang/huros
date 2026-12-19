@@ -24,11 +24,8 @@ pub enum Item {
 */
 #[derive(Clone, Debug, PartialEq)]
 pub struct FunctionDeclaration {
-    pub documentation: Option<String>,
     pub exported: bool,
     pub name: Identifier,
-    /// From the word `function` to the closing parenthesis of the parameter list.
-    pub header: Span,
     pub body: Option<Block>,
 }
 
@@ -40,7 +37,7 @@ pub struct Block {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Statement {
     /// `pass` (Section 3.3.7).
-    Pass(Span),
+    Pass,
     /// An expression used as a statement (Section 3.3.1).
     Expression(Expression),
 }
