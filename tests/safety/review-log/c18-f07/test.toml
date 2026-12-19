@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "An unrestricted type parameter passed to a restricted one was not covered."
 origin = "documentation/specification/review-log.md, cycle 18, finding 7"
+section = "6.6"
 source = "relay.huros"
 command = "check"
 code = "H0301"

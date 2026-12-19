@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "There were two rules for calling unchecked functions."
 origin = "documentation/specification/review-log.md, cycle 2, finding 16"
+section = "3.2.1"
 source = "unchecked.huros"
 command = "check"
 code = "H0801"

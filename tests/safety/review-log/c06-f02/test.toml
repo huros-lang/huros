@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "The trap handler could run past the end of the stack."
 origin = "documentation/specification/review-log.md, cycle 6, finding 2"
+section = "6.13"
 source = "handler.huros"
 target = "thumbv7em-none-eabihf"
 command = "compile"

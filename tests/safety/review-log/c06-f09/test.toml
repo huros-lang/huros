@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "How the program's vector array combines with the start-up table was unstated."
 origin = "documentation/specification/review-log.md, cycle 6, finding 9"
+section = "6.12"
 source = "vectors.huros"
 target = "thumbv7em-none-eabihf"
 command = "check"

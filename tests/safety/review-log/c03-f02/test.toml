@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A store into a cell through a read-captured closure escaped rule R6."
 origin = "documentation/specification/review-log.md, cycle 3, finding 2"
+section = "5.6"
 source = "cell.huros"
 command = "check"
 code = "H0308"

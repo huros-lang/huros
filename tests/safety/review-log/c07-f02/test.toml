@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Generic code could reinterpret bytes into a type with private fields."
 origin = "documentation/specification/review-log.md, cycle 7, finding 2"
+section = "4.17"
 source = "duration.huros"
 command = "check"
 code = "H0301"

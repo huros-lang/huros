@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "pragma checks allow was undefined."
 origin = "documentation/specification/review-log.md, cycle 8, finding 7"
+section = "3.7"
 source = "allow.huros"
 requires = []
 compiler-warnings = []

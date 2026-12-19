@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Array construction by a type call with a fill value was undefined."
 origin = "documentation/specification/review-log.md, cycle 1, finding 13"
+section = "4.8"
 source = "fill.huros"
 requires = []
 compiler-warnings = []

@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A checked type could satisfy the allocator interface."
 origin = "documentation/specification/review-log.md, cycle 4, finding 3"
+section = "6.6"
 source = "fake.huros"
 command = "check"
 code = "H0308"

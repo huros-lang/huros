@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A write through a pointer from addressof could change a local that the flow facts still described."
 origin = "documentation/specification/review-log.md, cycle 6, finding 1"
+section = "5.10.1"
 source = "exposed.huros"
 command = "check"
 code = "H0701"

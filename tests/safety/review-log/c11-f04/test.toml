@@ -2,6 +2,7 @@ kind = "run"
 milestone = 6
 title = "Direct formatting into a writer was observable when a hole's type had a format written in Huros."
 origin = "documentation/specification/review-log.md, cycle 11, finding 4"
+section = "2.9.5"
 source = "noisy.huros"
 requires = []
 compiler-warnings = []

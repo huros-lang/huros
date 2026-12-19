@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "The fact of a for loop used the current value of a bound that the body changes."
 origin = "documentation/specification/review-log.md, cycle 1, finding 5b"
+section = "5.10.1"
 source = "total.huros"
 command = "check"
 code = "H0701"

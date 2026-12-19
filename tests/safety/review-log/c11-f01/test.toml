@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A loan of a thread-local variable could outlive its thread."
 origin = "documentation/specification/review-log.md, cycle 11, finding 1"
+section = "6.8"
 source = "threadlocal.huros"
 command = "check"
 code = "H0407"

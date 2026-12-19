@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "print on freestanding targets was unspecified."
 origin = "documentation/specification/review-log.md, cycle 4, finding 10"
+section = "9.2"
 source = "firmware.huros"
 target = "thumbv7em-none-eabihf"
 command = "check"

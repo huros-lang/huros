@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "Same-named functions whose first parameters can match one argument were undefined."
 origin = "documentation/specification/review-log.md, cycle 18, finding 6"
+section = "6.6"
 source = "size.huros"
 command = "check"
 code = "H0205"

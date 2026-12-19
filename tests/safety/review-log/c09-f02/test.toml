@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A text place could be coerced to an editview of its bytes."
 origin = "documentation/specification/review-log.md, cycle 9, finding 2"
+section = "4.8"
 source = "text.huros"
 command = "check"
 code = "H0301"

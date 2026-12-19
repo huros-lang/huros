@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "dynamic of I was sendable whenever I required sendable."
 origin = "documentation/specification/review-log.md, cycle 5, finding 2"
+section = "6.8"
 source = "shown.huros"
 command = "check"
 code = "H0601"

@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Destroying packed fields that need cleanup required a forbidden loan."
 origin = "documentation/specification/review-log.md, cycle 8, finding 15"
+section = "4.21.2"
 source = "record.huros"
 command = "check"
 code = "H0322"

@@ -10,10 +10,12 @@ Section 7.9 links each target against a content-hashed target support package: f
 
 On `x86_64-unknown-linux-gnu`, stage 0 links executables with `ld.lld` against the build machine's installed GNU system library: the start-up objects `crt1.o`, `crti.o` and `crtn.o` and the library `libc.so` from the multiarch library directory (`/usr/lib/x86_64-linux-gnu`, else `/usr/lib64`, else `/usr/lib`), dynamically, with the dynamic linker `/lib64/ld-linux-x86-64.so.2`. Each host target added later records its own equivalent.
 
+The executable is not position-independent: `llc` compiles with the default relocation model of the target, which is static for executables, and `ld.lld` links without `-pie`. Section 7.9 does not ask for position-independent executables; stage 0's executables only compile stage 1, so the address randomization that a position-independent executable allows gains nothing there. `ld.lld` is given `--hash-style=gnu`, so the dynamic linker finds symbols through the GNU hash table that every supported system library reads, and `--eh-frame-hdr`, so the system's unwinder, which the trap path of milestone 6 uses for backtraces, finds the frame tables.
+
 ## Consequences
 
 - Executables built by stage 0 depend on the build machine's GNU system library version for the symbols they use, as executables built with the support package's stubs would depend on the stubs' version.
-- Reproducibility (Section 7.12) holds for a given build machine image; the support packages of milestone 8 remove that input for stage 1.
+- Reproducibility (Section 7.12) holds for a given build machine image; the support packages of milestone 8 remove that input for stage 1 (decision 0001). Until then this is an interim divergence from Sections 7.9 and 7.12.
 
 ## Goals and sections
 

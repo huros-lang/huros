@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A generic body could call an editing closure through a read loan."
 origin = "documentation/specification/review-log.md, cycle 4, finding 1"
+section = "6.5"
 source = "calltwice.huros"
 command = "check"
 code = "H0418"

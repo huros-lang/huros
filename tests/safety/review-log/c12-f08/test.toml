@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "Overload selection was undefined for literal first arguments."
 origin = "documentation/specification/review-log.md, cycle 12, finding 8"
+section = "6.6"
 source = "show.huros"
 command = "check"
 code = "H0301"

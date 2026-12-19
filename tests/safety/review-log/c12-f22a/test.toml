@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 2
 title = "H0004 omitted the multi-line comment that starts inside brackets."
 origin = "documentation/specification/review-log.md, cycle 12, finding 22a"
+section = "2.3"
 source = "comment.huros"
 command = "check"
 code = "H0004"

@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "The scope of H0307 was unclear, and an example dropped its outcome."
 origin = "documentation/specification/review-log.md, cycle 13, finding 9"
+section = "6.3"
 source = "dropped.huros"
 command = "check"
 code = "H0307"

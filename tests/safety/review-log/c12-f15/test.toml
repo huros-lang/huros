@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Field words inside examples and blank lines in outputs were ambiguous."
 origin = "documentation/specification/review-log.md, cycle 12, finding 15"
+section = "2.4"
 source = "documented.huros"
 requires = []
 compiler-warnings = []

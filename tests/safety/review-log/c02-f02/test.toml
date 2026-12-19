@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "A compile-time regionview produced static storage that threads could race on."
 origin = "documentation/specification/review-log.md, cycle 2, finding 2"
+section = "6.7"
 source = "static.huros"
 command = "check"
 code = "H0316"

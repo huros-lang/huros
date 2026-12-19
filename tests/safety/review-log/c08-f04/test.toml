@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A path could reach the end of a function that has a result."
 origin = "documentation/specification/review-log.md, cycle 8, finding 4"
+section = "3.3.5"
 source = "sign.huros"
 command = "check"
 code = "H0328"

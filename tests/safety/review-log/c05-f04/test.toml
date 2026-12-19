@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Overlay structures could forge values of types with private fields."
 origin = "documentation/specification/review-log.md, cycle 5, finding 4"
+section = "4.21.2"
 source = "forge.huros"
 command = "check"
 code = "H0322"

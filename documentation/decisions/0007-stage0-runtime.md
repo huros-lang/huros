@@ -9,13 +9,15 @@ Section 7.11 defines the runtime support library: the start-up glue of hosted ex
 ## Decision
 
 1. The runtime support library for stage 0's targets is written in textual LLVM IR, in `libraries/runtime/`, one file per system family, starting with `linux.ll` for the Linux targets with the GNU system library. It calls only functions of the system library.
-2. Stage 0 embeds those files when it is built and compiles the one for the target with `llc` into the build's `modules` directory, so the `huros` executable needs no other file at run time.
+2. Stage 0 embeds those files when it is built. For each link it compiles the one for the target with `llc` in a private directory of the system's temporary folder, which it removes after linking, so the build folder holds exactly the tree of Section 8.2 and no source name can collide with the runtime's object. The IR names its source file `linux.ll`, so the object, and every executable linked with it, is the same whatever that directory is. The `huros` executable needs no other file at run time.
 3. Runtime symbols begin with `_H0`. Erratum E11 makes every default symbol of a Huros definition begin with `_H16`, because its first component is always 16 hexadecimal digits, so no Huros definition can take a runtime symbol's name, and no system library is known to export a name beginning with `_H0`.
 4. The C-level `main` symbol that the system's start-up objects call is part of the start-up glue. The compiler emits it in each program's own object, because only the compiler knows the symbol name of the program's `main` (erratum E11) and whether it declares `fails`.
+5. The start-up glue ignores SIGPIPE (erratum E12) and records where the system passed the arguments and environment, without copying them.
+6. The buffer of standard output that `print` writes into (Section 9.2) holds 64 KiB, the size of a pipe's buffer on Linux, so a full buffer is written in one call when a pipe reads it. Whether standard output is a terminal is decided once, at start-up, with `isatty`: a program's standard output does not change from a terminal to a file while it runs, and one test per program costs nothing per line. Each call of `print` holds a mutex of the system library while it adds its text and line feed; the buffer is written when it is full, when a line ends on a terminal, and when `main` returns, under the same mutex, which is never released afterwards so that text printed later by a running thread is lost, as Section 9.2 states. Write errors are ignored, as Section 9.2 states, and an interrupted write is retried.
 
 ## Consequences
 
-- Hand-written IR must be reviewed as carefully as unchecked Huros code. The runtime is kept small: in milestone 1 it holds the start-up glue and the standard output buffer only.
+- Hand-written IR must be reviewed as carefully as unchecked Huros code. The runtime is kept small: in milestone 1 it holds the start-up glue and the standard output buffer only, and no trap path (decision 0011).
 - Whether the runtime stays in IR or moves to Huros once stage 0 compiles unchecked code is decided in milestone 6, when the trap path and the rest of Section 7.11 are written.
 
 ## Goals and sections

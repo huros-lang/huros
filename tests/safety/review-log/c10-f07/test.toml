@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Holes and generic arguments of loan type relied on an unstated coercion."
 origin = "documentation/specification/review-log.md, cycle 10, finding 7"
+section = "2.9.5"
 source = "show.huros"
 requires = []
 compiler-warnings = []

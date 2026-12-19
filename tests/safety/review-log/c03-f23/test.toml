@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Invalid sized words were reserved."
 origin = "documentation/specification/review-log.md, cycle 3, finding 23"
+section = "2.7"
 source = "words.huros"
 requires = []
 compiler-warnings = ["W0102 in words.huros at line 2, column 14"]

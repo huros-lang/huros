@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "The word comment in documentation text would start a comment."
 origin = "documentation/specification/review-log.md, cycle 13, finding 12"
+section = "2.3"
 source = "note.huros"
 requires = []
 compiler-warnings = []

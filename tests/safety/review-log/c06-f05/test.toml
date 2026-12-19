@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 3
 title = "Operand references in assembly templates were interpolation."
 origin = "documentation/specification/review-log.md, cycle 6, finding 5"
+section = "6.12"
 source = "assembly.huros"
 command = "check"
 code = "H0101"

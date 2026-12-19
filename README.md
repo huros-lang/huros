@@ -19,7 +19,7 @@ The repository follows the tree of Section 10.1 of the specification; decision 0
 
 ## Building stage 0
 
-Stage 0 needs Rust stable and the tools `llc` and `ld.lld` of LLVM 23.1.7 (decision 0002). Point `HUROS_STAGE0_LLVM` at the directory that holds them, or put them on the `PATH`.
+Stage 0 needs Rust 1.100.1, which `compiler/stage0/rust-toolchain.toml` pins so that `rustup` installs it, and the tools `llc` and `ld.lld` of LLVM 23.1.7 (decision 0002). Point `HUROS_STAGE0_LLVM` at the directory that holds them, or put them on the `PATH`.
 
 ```bash
 cargo build --release --manifest-path compiler/stage0/Cargo.toml
@@ -49,4 +49,4 @@ python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone
 
 ## Status
 
-Milestone 1: the walking skeleton. Stage 0 compiles a module of functions without parameters whose bodies call each other and print string literals, on `x86_64-unknown-linux-gnu`, and refuses every other construct with exit status 4 (decision 0010). The plan of milestones is in `documentation/implementation-review-log.md`.
+Milestone 1: the walking skeleton. Stage 0 checks a module of functions without parameters whose bodies call each other and print string literals, and compiles it on `x86_64-unknown-linux-gnu` when no function reaches a cycle of calls. It refuses every other construct, documentation included, with exit status 4 (decisions 0010 and 0011). The plan of milestones is in `documentation/implementation-review-log.md`.

@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "Checked code could read forged values through overlay fields."
 origin = "documentation/specification/review-log.md, cycle 2, finding 3"
+section = "4.21.2"
 source = "overlay.huros"
 command = "check"
 code = "H0322"

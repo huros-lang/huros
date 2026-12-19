@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "An interrupt function could be called directly."
 origin = "documentation/specification/review-log.md, cycle 4, finding 4a"
+section = "3.7"
 source = "tick.huros"
 target = "thumbv7em-none-eabihf"
 command = "check"

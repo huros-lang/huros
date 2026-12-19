@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 3
 title = "The grammar left several productions undefined, including the mixing of unary operators."
 origin = "documentation/specification/review-log.md, cycle 1, finding 26"
+section = "A.3"
 source = "mix.huros"
 command = "check"
 code = "H0104"

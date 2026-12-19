@@ -6,7 +6,7 @@ The conformance suite of Section 10.1: accepted programs with their exact expect
 |---|---|---|
 | `lexical/`, `syntax/`, `types/`, `safety/`, `semantics/`, `library/`, `toolchain/` | one directory per case | `generate.py` |
 | `targets/` | how cases run on each target | hand |
-| `curated.toml` | programs the specification describes in prose only | hand |
+| `curated.toml` | programs the specification describes in prose only, and a disposition for every finding of the specification's review log | hand |
 | `generate.py` | the generator | hand |
 | `run.py` | the runner | hand |
 
@@ -22,7 +22,7 @@ python3 tests/generate.py --check
 
 The generator imports the specification's build tools, which need PyYAML and Beautiful Soup.
 
-Run every case up to a milestone against a compiler:
+Run every case up to a milestone against a compiler. Programs are compiled into the default output folder of Section 8.2, and the compiler may print only the warnings a case lists in `compiler-warnings`:
 
 ```bash
 python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone 1

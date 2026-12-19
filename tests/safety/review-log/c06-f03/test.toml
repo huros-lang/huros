@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Samples passed a named resource to ignore without move."
 origin = "documentation/specification/review-log.md, cycle 6, finding 3"
+section = "5.4"
 source = "ignore.huros"
 command = "check"
 code = "H0413"

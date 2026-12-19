@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Binding conditions with tuple targets had no stated meaning."
 origin = "documentation/specification/review-log.md, cycle 6, finding 8"
+section = "3.3.2"
 source = "pair.huros"
 requires = []
 compiler-warnings = []

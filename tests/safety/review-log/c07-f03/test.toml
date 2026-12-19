@@ -2,6 +2,7 @@ kind = "run"
 milestone = 6
 title = "The evaluation order of interpolation holes and literal elements was unspecified."
 origin = "documentation/specification/review-log.md, cycle 7, finding 3"
+section = "2.9.5"
 source = "order.huros"
 requires = []
 compiler-warnings = []

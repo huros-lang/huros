@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Underscore-only identifiers were rejected."
 origin = "documentation/specification/review-log.md, cycle 2, finding 22"
+section = "2.5"
 source = "underscores.huros"
 requires = []
 compiler-warnings = []

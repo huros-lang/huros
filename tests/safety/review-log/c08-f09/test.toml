@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Assignment to places of loan type was underspecified."
 origin = "documentation/specification/review-log.md, cycle 8, finding 9"
+section = "3.3.1"
 source = "readloan.huros"
 command = "check"
 code = "H0409"

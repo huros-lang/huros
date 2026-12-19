@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 8
 title = "A package could be named like a standard module."
 origin = "documentation/specification/review-log.md, cycle 8, finding 16"
+section = "6.9"
 source = "package"
 command = "check"
 code = "H0206"

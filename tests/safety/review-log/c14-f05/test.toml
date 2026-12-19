@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "The receiver exemption from the edit marker was not stated where the marker is required."
 origin = "documentation/specification/review-log.md, cycle 14, finding 5"
+section = "3.4.3"
 source = "marker.huros"
 command = "check"
 code = "H0414"

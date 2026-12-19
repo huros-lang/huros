@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Elements reached through temporaries were not places."
 origin = "documentation/specification/review-log.md, cycle 10, finding 8"
+section = "5.4"
 source = "temporary.huros"
 requires = []
 compiler-warnings = []

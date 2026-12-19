@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "BPF has no 8-bit or 16-bit atomics."
 origin = "documentation/specification/review-log.md, cycle 20, finding 4"
+section = "9.11"
 source = "counter.huros"
 target = "bpfel-unknown-none"
 command = "check"

@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Anonymous functions passed to function-type bounds were unspecified."
 origin = "documentation/specification/review-log.md, cycle 3, finding 11"
+section = "4.18"
 source = "apply.huros"
 requires = []
 compiler-warnings = []

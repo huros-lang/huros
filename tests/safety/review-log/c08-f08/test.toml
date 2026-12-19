@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 3
 title = "Configuration conditions named constants before name resolution."
 origin = "documentation/specification/review-log.md, cycle 8, finding 8"
+section = "6.7"
 source = "condition.huros"
 command = "check"
 code = "H0101"

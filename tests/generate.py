@@ -522,6 +522,7 @@ def counterexample_identifier(entry: dict) -> str:
 
 
 REVIEW_ROW = re.compile(r"^\| ([0-9]+) \| ")
+RULE_SECTION = re.compile(r"\b(?:Sections?|Appendix) ((?:[0-9]+|A)(?:\.[0-9]+)*)")
 CYCLE_HEADING = re.compile(r"^## Cycle ([0-9]+)$")
 LEXICAL_OR_SYNTAX = re.compile(r"^H0[01][0-9]{2}$")
 
@@ -574,6 +575,10 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
         compiler_warnings=list(entry.get("compiler-warnings", [])),
         extra={"rule": entry["rule"]},
     )
+    cited = RULE_SECTION.search(entry["rule"])
+    if not cited:
+        raise GenerationError(f"counterexample {identifier} has a rule that cites no section")
+    case.section = cited.group(1)
     if disposition == "program":
         case.code = entry["code"]
         case.command = entry.get("command", "check")

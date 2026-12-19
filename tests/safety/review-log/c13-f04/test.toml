@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 8
 title = "Foreign declarations escaped the audit boundary."
 origin = "documentation/specification/review-log.md, cycle 13, finding 4"
+section = "5.11"
 source = "package"
 command = "check"
 code = "H0802"

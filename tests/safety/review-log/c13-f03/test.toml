@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A function compiled for extra features could be called implicitly through an interface."
 origin = "documentation/specification/review-log.md, cycle 13, finding 3"
+section = "3.7"
 source = "format.huros"
 command = "check"
 code = "H0704"

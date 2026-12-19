@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Several positions had no expected type, which made samples ill-typed."
 origin = "documentation/specification/review-log.md, cycle 17, finding 2"
+section = "4.18"
 source = "fallback.huros"
 requires = []
 compiler-warnings = []

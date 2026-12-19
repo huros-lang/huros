@@ -2,6 +2,7 @@ kind = "check"
 milestone = 7
 title = "Owning dynamic values were unspecified."
 origin = "documentation/specification/review-log.md, cycle 1, finding 31"
+section = "4.16"
 source = "shapes.huros"
 requires = []
 compiler-warnings = []

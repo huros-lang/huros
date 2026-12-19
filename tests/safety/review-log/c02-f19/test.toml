@@ -2,6 +2,7 @@ kind = "trap"
 milestone = 7
 title = "Allocation with an alignment that is not a power of two was unspecified."
 origin = "documentation/specification/review-log.md, cycle 2, finding 19"
+section = "9.10"
 source = "alignment.huros"
 code = "T0007"
 requires = []

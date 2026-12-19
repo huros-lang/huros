@@ -2,6 +2,7 @@ kind = "run"
 milestone = 6
 title = "Character ranges could yield surrogate code points."
 origin = "documentation/specification/review-log.md, cycle 12, finding 20"
+section = "4.9"
 source = "surrogates.huros"
 requires = []
 compiler-warnings = []

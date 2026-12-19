@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Channel endpoints were sendable regardless of their allocator."
 origin = "documentation/specification/review-log.md, cycle 10, finding 4"
+section = "6.8"
 source = "channel.huros"
 command = "check"
 code = "H0601"

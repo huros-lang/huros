@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "An unchecked function could satisfy a checked requirement and be called by interpolation."
 origin = "documentation/specification/review-log.md, cycle 10, finding 5b"
+section = "6.6"
 source = "point.huros"
 command = "check"
 code = "H0308"

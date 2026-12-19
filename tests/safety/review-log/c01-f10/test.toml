@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Inference rules did not cover operands, indices, ranges and patterns."
 origin = "documentation/specification/review-log.md, cycle 1, finding 10"
+section = "4.18"
 source = "inference.huros"
 requires = []
 compiler-warnings = []

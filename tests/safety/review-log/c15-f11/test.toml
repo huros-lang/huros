@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "H0412 disagreed with the layout table, and passing packed fields was unspecified."
 origin = "documentation/specification/review-log.md, cycle 15, finding 11"
+section = "4.21.2"
 source = "packed.huros"
 command = "check"
 code = "H0412"

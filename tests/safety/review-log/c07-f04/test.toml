@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "GPU kernels inherited a shared result region."
 origin = "documentation/specification/review-log.md, cycle 7, finding 4"
+section = "6.12"
 source = "label.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"

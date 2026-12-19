@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A function compiled for extra instruction set features could escape as a value."
 origin = "documentation/specification/review-log.md, cycle 4, finding 4b"
+section = "6.12"
 source = "fast.huros"
 command = "check"
 code = "H0704"

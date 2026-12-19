@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "GPU buffers exposed device memory of types that are not plain to checked code."
 origin = "documentation/specification/review-log.md, cycle 3, finding 7"
+section = "9.20"
 source = "buffer.huros"
 command = "check"
 code = "H0301"

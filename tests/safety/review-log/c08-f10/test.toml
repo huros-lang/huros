@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "A statement starting with function was ambiguous."
 origin = "documentation/specification/review-log.md, cycle 8, finding 10"
+section = "A.3"
 source = "nested.huros"
 requires = []
 compiler-warnings = []

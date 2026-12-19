@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Fresh values could be stored in captured variables."
 origin = "documentation/specification/review-log.md, cycle 1, finding 3"
+section = "5.7"
 source = "capture.huros"
 command = "check"
 code = "H0408"

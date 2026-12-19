@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Flow facts survived an edit loan of the compared local."
 origin = "documentation/specification/review-log.md, cycle 1, finding 5a"
+section = "5.10.1"
 source = "peek.huros"
 command = "check"
 code = "H0701"

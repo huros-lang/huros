@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A structure field holding an edit loan could be written through a read argument."
 origin = "documentation/specification/review-log.md, cycle 2, finding 1b"
+section = "5.5"
 source = "writer.huros"
 command = "check"
 code = "H0409"

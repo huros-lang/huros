@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "The freestanding entry sample lacked a trap handler."
 origin = "documentation/specification/review-log.md, cycle 1, finding 21"
+section = "6.12"
 source = "firmware.huros"
 target = "thumbv7em-none-eabihf"
 command = "check"

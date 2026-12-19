@@ -2,6 +2,7 @@ kind = "check"
 milestone = 7
 title = "The ordering rule read as forbidding declaration pragmas."
 origin = "documentation/specification/review-log.md, cycle 7, finding 6"
+section = "3.1"
 source = "pragmas.huros"
 requires = []
 compiler-warnings = []

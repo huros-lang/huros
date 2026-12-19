@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A freed box could be read through a module-level variable in single-threaded checked code."
 origin = "documentation/specification/review-log.md, cycle 1, finding 4"
+section = "3.2.6"
 source = "cell.huros"
 command = "check"
 code = "H0801"

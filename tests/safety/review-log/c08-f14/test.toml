@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 10
 title = "Atomics emulated by disabling interrupts were not atomic against non-maskable exceptions."
 origin = "documentation/specification/review-log.md, cycle 8, finding 14"
+section = "9.11"
 source = "nonmaskable.huros"
 target = "thumbv6m-none-eabi"
 command = "check"

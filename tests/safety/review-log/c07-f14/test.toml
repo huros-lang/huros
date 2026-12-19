@@ -2,6 +2,7 @@ kind = "check"
 milestone = 5
 title = "Field-word recognition in documentation was ambiguous."
 origin = "documentation/specification/review-log.md, cycle 7, finding 14"
+section = "2.4"
 source = "answer.huros"
 requires = []
 compiler-warnings = []

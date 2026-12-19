@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "Atomics could be copied, so copies raced with atomic writes."
 origin = "documentation/specification/review-log.md, cycle 5, finding 3"
+section = "4.6"
 source = "counter.huros"
 command = "check"
 code = "H0413"

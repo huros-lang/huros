@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 4
 title = "Dynamic interfaces admitted members whose result type is unknown at a dynamic call."
 origin = "documentation/specification/review-log.md, cycle 8, finding 3"
+section = "4.16"
 source = "cloner.huros"
 command = "check"
 code = "H0327"

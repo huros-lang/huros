@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 8
 title = "Link names, weak linkage and sections on definitions could replace system symbols in checked code."
 origin = "documentation/specification/review-log.md, cycle 4, finding 4c"
+section = "5.11"
 source = "package"
 command = "check"
 code = "H0802"

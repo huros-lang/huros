@@ -17,7 +17,7 @@ Section 7.13 requires the reference compiler to be written in Huros and built fr
 ## Consequences
 
 - Stage 0 must accept the complete language that the compiler sources use, and reject every program the specification rejects, since stage 1 is checked by it (decision 0003).
-- The reproducibility rules of Section 7.12 apply to stage 0's own outputs as well, so that stage 1 does not vary between build machines.
+- Stage 0's outputs are reproducible on one build machine image: the same sources, Rust release, LLVM release and system libraries give the same bytes. Until milestone 8 they are not reproducible across machines, because stage 0 links against the build machine's own system libraries instead of the support packages of Section 7.9 (decision 0009); this is an interim divergence from Sections 7.9 and 7.12. It does not weaken the bootstrap check: stage 2 and stage 3 are built by stage 1 and stage 2, which link with the support packages, so the build machine's libraries are an input of neither.
 - The bootstrap comparison is part of milestone 9.
 
 ## Goals and sections

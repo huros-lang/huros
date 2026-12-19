@@ -73,7 +73,7 @@ jobs:
       - name: Lint
         working-directory: compiler/stage0
         run: cargo clippy --all-targets --locked -- --deny warnings
-      - name: Unit tests
+      - name: Unit and integration tests
         working-directory: compiler/stage0
         run: cargo test --locked
       - name: Build

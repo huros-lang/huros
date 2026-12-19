@@ -2,6 +2,7 @@ kind = "reject-code"
 milestone = 5
 title = "A thread's result could point into the dead thread's result region."
 origin = "documentation/specification/review-log.md, cycle 1, finding 7"
+section = "6.8"
 source = "result.huros"
 command = "check"
 code = "H0603"
