@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "How the program's vector array combines with the start-up table was unstated."
+origin = "documentation/specification/review-log.md, cycle 6, finding 9"
+source = "vectors.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0813"
+requires = []
+rule = "Section 6.12: a second constant in the vectors section is error H0813."

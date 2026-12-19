@@ -1,0 +1,10 @@
+structure counter
+    integer value
+
+function read integer valueof(read counter item) from item
+    return read item.value
+
+function main()
+    constant item = counter(value = 3)
+    constant seen = valueof(item)
+    print("{seen}")

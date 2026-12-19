@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Using a call's value as an outcome was not listed as handling."
+origin = "documentation/specification/review-log.md, cycle 1, finding 23"
+source = "outcome.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.3: any use of a call's value as an outcome of (T, E), such as a match, handles it."

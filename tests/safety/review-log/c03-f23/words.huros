@@ -1,0 +1,3 @@
+function main()
+    constant integer200 = 200
+    print("{integer200}")

@@ -1,0 +1,8 @@
+function show(integer8 value)
+    print("{value}")
+
+function show(string value)
+    print(value)
+
+function main()
+    show(5)

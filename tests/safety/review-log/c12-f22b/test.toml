@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 2
+title = "The escape grammar allowed any number of digits."
+origin = "documentation/specification/review-log.md, cycle 12, finding 22b"
+source = "escape.huros"
+command = "check"
+code = "H0017"
+requires = []
+rule = "Section 2.9.4: a \\u escape holds one to six hexadecimal digits (H0017)."

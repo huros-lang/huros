@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "The other prelude properties and method calls with type arguments were undefined."
+origin = "documentation/specification/review-log.md, cycle 15, finding 6"
+source = "properties.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.4.2: start, bytes and address are properties, written without parentheses."

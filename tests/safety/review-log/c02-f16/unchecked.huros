@@ -1,0 +1,8 @@
+documentation
+    Returns one.
+    safety nothing is required of the caller
+unchecked function integer raw()
+    return 1
+
+function main()
+    print("{raw()}")

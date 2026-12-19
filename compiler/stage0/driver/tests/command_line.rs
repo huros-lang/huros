@@ -1,0 +1,321 @@
+/*!
+    Integration tests of the huros command (Sections 8.1, 8.2 and 8.8, errata E16, E17, E21
+    and E24, decisions 0010 to 0012). Each test runs the built executable on files in a
+    directory of its own. The tests that compile need the LLVM tools that
+    `HUROS_STAGE0_LLVM` or the `PATH` provides, as stage 0 itself does.
+*/
+
+use std::ffi::OsStr;
+use std::fs;
+use std::io::{ErrorKind, Read};
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::PermissionsExt;
+use std::os::unix::process::ExitStatusExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output, Stdio};
+
+const HUROS: &str = env!("CARGO_BIN_EXE_huros");
+const HOST: &str = "x86_64-unknown-linux-gnu";
+const HELLO: &str = "function main()\n    print(\"hello\")\n";
+
+/// Lines of the program whose output is larger than both the runtime's buffer and a pipe.
+const LARGE_OUTPUT_LINES: usize = 3000;
+const LARGE_OUTPUT_TEXT: &str =
+    "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890";
+
+/// A directory of one test, empty when the test starts and removed when it ends.
+struct Work {
+    path: PathBuf,
+}
+
+impl Work {
+    fn new(name: &str) -> Self {
+        let path = std::env::temp_dir().join(format!("huros-driver-test-{}-{name}", std::process::id()));
+        match fs::remove_dir_all(&path) {
+            Ok(()) => {}
+            Err(error) if error.kind() == ErrorKind::NotFound => {}
+            Err(error) => panic!("cannot empty {}: {error}", path.display()),
+        }
+        fs::create_dir_all(&path).expect("the temporary folder is writable");
+        Self { path }
+    }
+
+    fn write(&self, name: impl AsRef<Path>, bytes: &[u8]) {
+        fs::write(self.path.join(name), bytes).expect("the work directory is writable");
+    }
+
+    fn command(&self, arguments: &[&OsStr]) -> Command {
+        let mut command = Command::new(HUROS);
+        command.args(arguments).current_dir(&self.path);
+        command
+    }
+
+    fn huros(&self, arguments: &[&str]) -> Output {
+        let arguments: Vec<&OsStr> = arguments.iter().map(OsStr::new).collect();
+        self.command(&arguments).output().expect("huros runs")
+    }
+
+    fn executable(&self, stem: &str) -> PathBuf {
+        self.path.join("compiled").join(HOST).join("debug").join(stem)
+    }
+}
+
+impl Drop for Work {
+    fn drop(&mut self) {
+        if let Err(error) = fs::remove_dir_all(&self.path) {
+            eprintln!("cannot remove {}: {error}", self.path.display());
+        }
+    }
+}
+
+fn text(bytes: &[u8]) -> &str {
+    std::str::from_utf8(bytes).expect("huros prints UTF-8")
+}
+
+fn first_line(bytes: &[u8]) -> &str {
+    text(bytes).lines().next().unwrap_or("")
+}
+
+#[track_caller]
+fn assert_status(output: &Output, status: i32) {
+    assert_eq!(
+        output.status.code(),
+        Some(status),
+        "stdout: {}\nstderr: {}",
+        text(&output.stdout),
+        text(&output.stderr)
+    );
+}
+
+/// The files below a directory, relative to it, in sorted order.
+fn files_below(root: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(directory) = pending.pop() {
+        for entry in fs::read_dir(&directory).expect("the directory is readable") {
+            let path = entry.expect("the entry is readable").path();
+            if path.is_dir() {
+                pending.push(path);
+            } else {
+                found.push(path.strip_prefix(root).expect("below the root").to_string_lossy().into_owned());
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+fn large_output_program() -> String {
+    format!("function main()\n{}", format!("    print(\"{LARGE_OUTPUT_TEXT}\")\n").repeat(LARGE_OUTPUT_LINES))
+}
+
+#[test]
+fn compile_writes_exactly_the_tree_of_section_8_2() {
+    let work = Work::new("tree");
+    work.write("hello.huros", HELLO.as_bytes());
+    let output = work.huros(&["compile", "hello.huros"]);
+    assert_status(&output, 0);
+    assert_eq!(text(&output.stderr), "");
+    assert_eq!(
+        files_below(&work.path.join("compiled")),
+        [format!("{HOST}/debug/hello"), format!("{HOST}/debug/modules/hello.o")]
+    );
+    let run = Command::new(work.executable("hello")).output().expect("the executable runs");
+    assert!(run.status.success());
+    assert_eq!(text(&run.stdout), "hello\n");
+}
+
+#[test]
+fn check_writes_nothing() {
+    let work = Work::new("check");
+    work.write("hello.huros", HELLO.as_bytes());
+    let output = work.huros(&["check", "hello.huros"]);
+    assert_status(&output, 0);
+    assert_eq!((text(&output.stdout), text(&output.stderr)), ("", ""));
+    assert!(!work.path.join("compiled").exists());
+}
+
+#[test]
+fn a_file_without_main_is_rejected_only_when_compiled() {
+    let work = Work::new("no-main");
+    work.write("helper.huros", b"function helper()\n    pass\n");
+    assert_status(&work.huros(&["check", "helper.huros"]), 0);
+    let output = work.huros(&["compile", "helper.huros"]);
+    assert_status(&output, 1);
+    assert_eq!(first_line(&output.stderr), "error H0323 in helper.huros at line 1, column 1");
+}
+
+#[test]
+fn bytes_that_are_not_utf8_are_h0011_at_the_first_of_them() {
+    let work = Work::new("encoding");
+    let program = b"function main()\n    print(\"a\xFFb\")\n";
+    for (name, mark) in [("plain.huros", &b""[..]), ("marked.huros", &b"\xEF\xBB\xBF"[..])] {
+        work.write(name, &[mark, program].concat());
+        let output = work.huros(&["check", name]);
+        assert_status(&output, 1);
+        assert_eq!(first_line(&output.stderr), format!("error H0011 in {name} at line 2, column 13"));
+    }
+}
+
+#[test]
+fn exit_statuses_follow_section_8_8() {
+    let work = Work::new("statuses");
+    work.write("hello.huros", HELLO.as_bytes());
+    work.write("unknown.huros", b"function main()\n    greet()\n");
+    assert_status(&work.huros(&["check", "hello.huros"]), 0);
+    let rejected = work.huros(&["check", "unknown.huros"]);
+    assert_status(&rejected, 1);
+    assert_eq!(first_line(&rejected.stderr), "error H0201 in unknown.huros at line 2, column 5");
+    for arguments in [
+        &["frobnicate"][..],
+        &["compile", "missing.huros"],
+        &["compile", "hello.huros", "--profile", "fast"],
+        &["compile", "hello.huros", "--output"],
+        &["check", "hello.huros", "--target", "x86_64-unknown-plan9"],
+        &["check", "hello.huros", "--jobs", "0"],
+    ] {
+        assert_status(&work.huros(arguments), 2);
+    }
+    for arguments in [
+        &["run", "hello.huros"][..],
+        &["compile", "hello.huros", "--color", "always"],
+        &["check", "hello.huros", "--locked"],
+        &["check", "hello.huros", "--target", "thumbv7em-none-eabihf"],
+    ] {
+        let output = work.huros(arguments);
+        assert_status(&output, 4);
+        assert!(
+            first_line(&output.stderr).starts_with("internal error in huros 0.1.0 stage 0, phase driver: "),
+            "{}",
+            text(&output.stderr)
+        );
+    }
+}
+
+#[test]
+fn quiet_leaves_out_warnings_but_not_errors() {
+    let work = Work::new("quiet");
+    work.write("hiding.huros", b"function trap()\n    pass\n\nfunction main()\n    trap()\n");
+    work.write("both.huros", b"function trap()\n    pass\n\nfunction main()\n    greet()\n");
+    let warned = work.huros(&["check", "hiding.huros"]);
+    assert_status(&warned, 0);
+    assert_eq!(first_line(&warned.stderr), "warning W0205 in hiding.huros at line 1, column 10");
+    let quiet = work.huros(&["check", "hiding.huros", "--quiet"]);
+    assert_status(&quiet, 0);
+    assert_eq!(text(&quiet.stderr), "");
+    let both = work.huros(&["check", "both.huros"]);
+    assert_status(&both, 1);
+    let headers: Vec<&str> =
+        text(&both.stderr).lines().filter(|line| !line.starts_with(' ') && !line.is_empty()).collect();
+    assert_eq!(
+        headers,
+        ["warning W0205 in both.huros at line 1, column 10", "error H0201 in both.huros at line 5, column 5"]
+    );
+    let only_error = work.huros(&["--quiet", "check", "both.huros"]);
+    assert_status(&only_error, 1);
+    assert_eq!(first_line(&only_error.stderr), "error H0201 in both.huros at line 5, column 5");
+}
+
+#[test]
+fn refusals_and_internal_errors_name_their_phase() {
+    let work = Work::new("phases");
+    work.write("recursive.huros", b"function main()\n    main()\n");
+    work.write("hello.huros", HELLO.as_bytes());
+    let recursive = work.huros(&["compile", "recursive.huros"]);
+    assert_status(&recursive, 4);
+    assert_eq!(
+        text(&recursive.stderr),
+        "internal error in huros 0.1.0 stage 0, phase backend: a cycle of calls through main, which needs the \
+         stack exhaustion trap T0006, is not implemented yet\n  in recursive.huros at line 2, column 5\n"
+    );
+    assert_status(&work.huros(&["check", "recursive.huros"]), 0);
+    let mut missing = work.command(&[OsStr::new("compile"), OsStr::new("hello.huros")]);
+    missing.env("HUROS_STAGE0_LLVM", work.path.join("no-llvm"));
+    let output = missing.output().expect("huros runs");
+    assert_status(&output, 4);
+    assert!(
+        first_line(&output.stderr).starts_with("internal error in huros 0.1.0 stage 0, phase backend: "),
+        "{}",
+        text(&output.stderr)
+    );
+}
+
+#[test]
+fn tools_of_another_llvm_release_are_refused() {
+    let work = Work::new("fake-llvm");
+    let tools = work.path.join("llvm");
+    fs::create_dir(&tools).expect("the work directory is writable");
+    for name in ["llc", "ld.lld"] {
+        let path = tools.join(name);
+        fs::write(&path, "#!/bin/sh\necho 'LLVM version 1.0.0'\n").expect("the directory is writable");
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("the script can be made executable");
+    }
+    work.write("hello.huros", HELLO.as_bytes());
+    let mut command = work.command(&[OsStr::new("compile"), OsStr::new("hello.huros")]);
+    command.env("HUROS_STAGE0_LLVM", &tools);
+    let output = command.output().expect("huros runs");
+    assert_status(&output, 4);
+    assert!(text(&output.stderr).contains("is not of LLVM 23.1.7"), "{}", text(&output.stderr));
+}
+
+#[test]
+fn a_file_name_that_is_not_utf8_is_an_invalid_command_line() {
+    let work = Work::new("file-name");
+    let name = OsStr::from_bytes(b"h\xFFi.huros");
+    work.write(name, HELLO.as_bytes());
+    for verb in ["compile", "check"] {
+        let output = work.command(&[OsStr::new(verb), name]).output().expect("huros runs");
+        assert_status(&output, 2);
+        assert!(text(&output.stderr).contains("erratum E24"), "{}", text(&output.stderr));
+    }
+}
+
+#[test]
+fn an_executable_named_like_a_build_folder_is_an_invalid_command_line() {
+    let work = Work::new("collision");
+    work.write("modules.huros", HELLO.as_bytes());
+    assert_status(&work.huros(&["compile", "modules.huros"]), 2);
+    assert!(!work.path.join("compiled").exists());
+    assert_status(&work.huros(&["compile", "modules.huros", "--emit", "object"]), 0);
+}
+
+#[test]
+fn output_larger_than_the_buffer_arrives_whole() {
+    let work = Work::new("large");
+    work.write("large.huros", large_output_program().as_bytes());
+    assert_status(&work.huros(&["compile", "large.huros"]), 0);
+    let run = Command::new(work.executable("large")).output().expect("the executable runs");
+    assert!(run.status.success());
+    let expected: String = format!("{LARGE_OUTPUT_TEXT}\n").repeat(LARGE_OUTPUT_LINES);
+    assert_eq!(run.stdout.len(), expected.len());
+    assert_eq!(text(&run.stdout), expected);
+}
+
+#[test]
+fn a_closed_pipe_does_not_end_the_program_with_sigpipe() {
+    let work = Work::new("pipe");
+    work.write("large.huros", large_output_program().as_bytes());
+    assert_status(&work.huros(&["compile", "large.huros"]), 0);
+    let mut child = Command::new(work.executable("large")).stdout(Stdio::piped()).spawn().expect("the executable runs");
+    let mut reader = child.stdout.take().expect("standard output is piped");
+    let mut start = [0u8; 1000];
+    reader.read_exact(&mut start).expect("the program writes");
+    drop(reader);
+    let status = child.wait().expect("the program ends");
+    assert_eq!(status.signal(), None, "the program ended by a signal");
+    assert!(status.success());
+}
+
+#[test]
+fn help_prints_the_usage_of_the_command() {
+    let work = Work::new("help");
+    let check = work.huros(&["check", "anything.huros", "--help"]);
+    assert_status(&check, 0);
+    assert_eq!(first_line(&check.stdout), "usage: huros check [SOURCE] [OPTIONS]");
+    let general = work.huros(&["--help"]);
+    assert_status(&general, 0);
+    assert_eq!(first_line(&general.stdout), "usage: huros COMMAND [SOURCE] [OPTIONS]");
+    let version = work.huros(&["--version"]);
+    assert_status(&version, 0);
+    assert_eq!(text(&version.stdout), "huros 0.1.0 (stage 0), LLVM 23.1.7\n");
+}

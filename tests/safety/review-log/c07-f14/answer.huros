@@ -1,0 +1,6 @@
+documentation
+    Returns the answer.
+    Parameter words in a capitalized line are text.
+    \parameter begins this line as text.
+export function integer answer()
+    return 42

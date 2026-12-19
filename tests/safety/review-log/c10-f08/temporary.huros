@@ -1,0 +1,5 @@
+function array of (integer, 2) pair()
+    return [1, 2]
+
+function main()
+    print("{pair()[1]}")

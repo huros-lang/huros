@@ -1,0 +1,5 @@
+function show(read string text)
+    print("{text}")
+
+function main()
+    show("hello")

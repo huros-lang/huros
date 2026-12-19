@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "There were two rules for calling unchecked functions."
+origin = "documentation/specification/review-log.md, cycle 2, finding 16"
+source = "unchecked.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 3.2.1: a call of an unchecked function needs an unchecked context (H0801)."

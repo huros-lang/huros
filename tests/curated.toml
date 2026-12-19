@@ -2,27 +2,33 @@
 #
 # tests/generate.py turns every entry below into a test case, next to the cases it
 # extracts from the specification. Every program must parse with the reference grammar
-# validator, which the generator checks.
+# validator, which the generator checks; a program rejected with a lexical or syntax code
+# may instead be rejected by the validator, but only with that code.
 #
 # [[case]] entries are programs that the specification describes without writing them out:
 # the walking skeleton of milestone 1, one trap test per trap code of Section 6.13, and the
 # inputs of the toolchain tests of Chapter 8.
 #
 # [[counterexample]] entries account for every finding of the specification's review log
-# (documentation/specification/review-log.md) whose text describes a program that the
-# specification under review accepted or mishandled. The log describes these programs in
-# prose only. Each entry has one disposition:
-#   program  a program written from the finding, rejected with the code the specification
-#            names for the rule the finding added (with erratum E15 where several codes apply);
-#   sample   the specification added the program as a worked example, whose generated test
-#            is named in covered_by;
-#   none     the finding describes a program that the corrected specification accepts, or a
-#            behaviour that no single program shows at compile time; reason says which.
+# (documentation/specification/review-log.md): the generator reads the findings tables of
+# the log and fails unless each finding has at least one entry. Each entry has one
+# disposition:
+#   program   a program written from the finding, rejected with the code the specification
+#             names for the rule (with the errata where the PDF names none or several);
+#   accepted  a program written from the finding that the corrected specification accepts,
+#             checked with huros check, optionally with the warnings compiler-warnings lists;
+#   run       a program written from the finding whose output the finding fixes, in stdout;
+#   trap      a program written from the finding that traps with the code given;
+#   sample    the finding's program is a generated case of the suite, named in covered_by
+#             by its directory under tests/;
+#   none      the finding describes no program, or a behaviour that no test program can
+#             show; reason says which.
 
 # The walking skeleton: the program of the content-hash test vector of Section 8.11.
 
 [[case]]
 id = "walking-skeleton"
+section = "8.11"
 category = "toolchain"
 kind = "run"
 milestone = 1
@@ -42,6 +48,7 @@ stdout = "hello\n"
 
 [[case]]
 id = "trap-T0001-index"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -59,7 +66,26 @@ function main()
 stderr-pattern = '^trap T0001 in index\.huros at line 2, column [0-9]+, in function at$'
 
 [[case]]
+id = "trap-T0002-negation"
+section = "6.13"
+category = "semantics"
+kind = "trap"
+milestone = 6
+source = "negation.huros"
+origin = "Section 6.13, trap T0002; Section 4.20, negation of the signed minimum"
+title = "Negating the signed minimum of a width"
+program = '''
+function integer8 flip(integer8 value)
+    return -value
+
+function main()
+    print("{flip(-128)}")
+'''
+stderr-pattern = '^trap T0002 in negation\\.huros at line 2, column [0-9]+, in function flip$'
+
+[[case]]
 id = "trap-T0003-division"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -77,6 +103,7 @@ stderr-pattern = '^trap T0003 in division\.huros at line 2, column [0-9]+, in fu
 
 [[case]]
 id = "trap-T0004-must"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -94,6 +121,7 @@ stderr-pattern = '^trap T0004 in must\.huros at line 2, column [0-9]+, in functi
 
 [[case]]
 id = "trap-T0005-region"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -109,6 +137,7 @@ stderr-pattern = '^trap T0005 in region\.huros at line 2, column [0-9]+, in func
 
 [[case]]
 id = "trap-T0006-stack"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -128,6 +157,7 @@ stderr-pattern = '^trap T0006 in stack\.huros'
 
 [[case]]
 id = "trap-T0007-assert"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -145,6 +175,7 @@ stderr-pattern = '^trap T0007 in assert\.huros at line 2, column [0-9]+, in func
 
 [[case]]
 id = "trap-T0008-unreachable"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -164,6 +195,7 @@ stderr-pattern = '^trap T0008 in unreachable\.huros at line 4, column [0-9]+, in
 
 [[case]]
 id = "trap-T0009-trap"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -178,6 +210,7 @@ stderr-pattern = '^trap T0009 in stop\.huros at line 2, column [0-9]+, in functi
 
 [[case]]
 id = "trap-T0010-shift"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -195,6 +228,7 @@ stderr-pattern = '^trap T0010 in shift\.huros at line 2, column [0-9]+, in funct
 
 [[case]]
 id = "trap-T0011-boundary"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
@@ -212,6 +246,7 @@ stderr-pattern = '^trap T0011 in boundary\.huros at line 2, column [0-9]+, in fu
 
 [[case]]
 id = "trap-T0012-heap"
+section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 7
@@ -233,6 +268,7 @@ stderr-pattern = '^trap T0012 in heap\.huros at line 6, column [0-9]+, in functi
 
 [[case]]
 id = "content-hash-vector"
+section = "8.11"
 category = "toolchain"
 kind = "toolchain"
 milestone = 8
@@ -244,13 +280,14 @@ content-hash = "sha256:8f46a10da0417f288605f7d9b22dd26adb55fe21d0f121adac2dcb060
 
 [[case]]
 id = "report-checks"
+section = "8.5"
 category = "toolchain"
 kind = "toolchain"
 milestone = 8
 origin = "Section 8.5, the output of huros check --report checks"
 title = "The residual check report of a package named example"
 # Section 8.5 describes the package: increases.huros holds the rejected function of Section
-# 5.12.18 without its pragma line, and parse.huros has one more residual check, at line 41,
+# 5.12.23 without its pragma line, and parse.huros has one more residual check, at line 41,
 # column 20, on count + width. The specification does not give parse.huros; the file below
 # has exactly that check and no other, and library.huros is the module a library needs.
 manifest = '''
@@ -318,7 +355,7 @@ cycle = 1
 finding = 2
 summary = "Stores through a loan were recorded on the loan's local, read-argument loans could be stored in edit parameters, and edit parameters were not live at exit."
 disposition = "sample"
-covered_by = ["example-store-through-loan-1", "example-parameter-loan-1", "example-task-1"]
+covered_by = ["safety/example-store-through-loan-1", "safety/example-parameter-loan-1", "safety/example-task-1"]
 
 [[counterexample]]
 cycle = 1
@@ -480,7 +517,7 @@ finding = 1
 part = "a"
 summary = "Editviews passed by value in read mode could be duplicated."
 disposition = "sample"
-covered_by = ["example-exclusive-1"]
+covered_by = ["safety/example-exclusive-1"]
 
 [[counterexample]]
 cycle = 2
@@ -821,7 +858,7 @@ cycle = 5
 finding = 1
 summary = "A callee could move a box out of a read parameter."
 disposition = "sample"
-covered_by = ["example-borrowed-move-1"]
+covered_by = ["safety/example-borrowed-move-1"]
 
 [[counterexample]]
 cycle = 5
@@ -1086,7 +1123,7 @@ cycle = 7
 finding = 1
 summary = "Edit access moved into a call did not make the edited places gain the call's anchors."
 disposition = "sample"
-covered_by = ["example-moved-edit-1"]
+covered_by = ["safety/example-moved-edit-1"]
 
 [[counterexample]]
 cycle = 7
@@ -1251,7 +1288,7 @@ cycle = 9
 finding = 1
 summary = "A closure could store a loan of a variable it captured by ownership into an outer place."
 disposition = "sample"
-covered_by = ["example-owned-capture-1"]
+covered_by = ["safety/example-owned-capture-1"]
 
 [[counterexample]]
 cycle = 9
@@ -1279,14 +1316,14 @@ cycle = 10
 finding = 1
 summary = "Generic code could pass one exclusive value to two read-mode parameters."
 disposition = "sample"
-covered_by = ["example-generic-exclusive-1"]
+covered_by = ["safety/example-generic-exclusive-1"]
 
 [[counterexample]]
 cycle = 10
 finding = 2
 summary = "threads.group was unanchored, so tasks holding loans of a starter's locals escaped."
 disposition = "sample"
-covered_by = ["example-group-local-1"]
+covered_by = ["safety/example-group-local-1"]
 
 [[counterexample]]
 cycle = 10
@@ -1438,7 +1475,7 @@ cycle = 12
 finding = 2
 summary = "Range indexes had no defined loan, so two editviews could share an element."
 disposition = "sample"
-covered_by = ["example-ranges-1"]
+covered_by = ["safety/example-ranges-1"]
 
 [[counterexample]]
 cycle = 12
@@ -1460,7 +1497,7 @@ cycle = 13
 finding = 1
 summary = "A cleanup function could store through an edit loan in the destroyed value."
 disposition = "sample"
-covered_by = ["example-cleanup-store-1"]
+covered_by = ["safety/example-cleanup-store-1"]
 
 [[counterexample]]
 cycle = 13
@@ -1510,7 +1547,7 @@ cycle = 14
 finding = 1
 summary = "A function without a from clause satisfied a requirement with one."
 disposition = "sample"
-covered_by = ["example-conformance-from-1"]
+covered_by = ["safety/example-conformance-from-1"]
 
 [[counterexample]]
 cycle = 14
@@ -1530,7 +1567,7 @@ cycle = 15
 finding = 2
 summary = "The facts of and could survive a later operand that changes a term."
 disposition = "sample"
-covered_by = ["example-condition-order-1"]
+covered_by = ["safety/example-condition-order-1"]
 
 [[counterexample]]
 cycle = 16
@@ -1603,14 +1640,14 @@ cycle = 20
 finding = 1
 summary = "A value moved out of a take parameter could store a loan of a local into the caller's place."
 disposition = "sample"
-covered_by = ["example-moved-writer-1"]
+covered_by = ["safety/example-moved-writer-1"]
 
 [[counterexample]]
 cycle = 20
 finding = 2
 summary = "An owned closure capture could keep a loan of one call's locals for the next call."
 disposition = "sample"
-covered_by = ["example-owned-capture-store-1"]
+covered_by = ["safety/example-owned-capture-store-1"]
 
 [[counterexample]]
 cycle = 1
@@ -1639,3 +1676,2651 @@ finding = 3
 summary = "A zero-byte allocation on a thread without a region handed out address 0."
 disposition = "none"
 reason = "The corrected behaviour concerns the run-time values of a region's top and limit on a thread that the program did not create; no program is rejected at compile time."
+
+# Findings classified in implementation review cycle 1 of milestone 1.
+
+[[counterexample]]
+cycle = 1
+finding = 1
+summary = "Goal-conflict rows were resolved against the table's own rule."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 1
+finding = 8
+summary = "globalindex used one dimension, and launch had no aliasing obligation."
+disposition = "sample"
+covered_by = ["library/gpu/globalindex", "library/gpu/launch"]
+
+[[counterexample]]
+cycle = 1
+finding = 10
+summary = "Inference rules did not cover operands, indices, ranges and patterns."
+disposition = "accepted"
+rule = "Section 4.18: literal operands, the bounds of a range, indices and patterns take their types from their context."
+source = "inference.huros"
+program = '''
+function main()
+    constant unsignedinteger8 small = 200
+    constant total = small + 50
+    constant values = [1, 2, 3]
+    for index in 0 until values.length
+        print("{values[index]}")
+    match small
+        case 0 to 99
+            print("low")
+        else
+            print("{total}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 11
+summary = "Exported functions without a result type were errors, contradicting the samples."
+disposition = "accepted"
+rule = "Section 4.18: in an exported function an omitted result type means nothing."
+source = "greeter.huros"
+program = '''
+export function greet()
+    print("hello")
+
+function main()
+    greet()
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 13
+summary = "Array construction by a type call with a fill value was undefined."
+disposition = "accepted"
+rule = "Section 4.8: array of (T, N) (value) creates an array of N copies of value."
+source = "fill.huros"
+program = '''
+function main()
+    constant zeros = array of (integer, 4) (0)
+    print("{zeros.length} {zeros[3]}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 14
+summary = "Long code lines were soft-wrapped in the PDF."
+disposition = "none"
+reason = "The finding concerns how the PDF renders code boxes."
+
+[[counterexample]]
+cycle = 1
+finding = 15
+summary = "Inline tables of the manifest wrapped across lines, and the audit field was missing."
+disposition = "sample"
+covered_by = ["toolchain/manifest-every-field", "toolchain/lockfile-canonical"]
+
+[[counterexample]]
+cycle = 1
+finding = 16
+summary = "Several commands had no flag table or example invocation."
+disposition = "none"
+reason = "The finding concerns the documentation of the commands' options in Chapter 8, not a program."
+
+[[counterexample]]
+cycle = 1
+finding = 17
+summary = "Several library APIs were missing, and a nonexistent channel type and clone function were named."
+disposition = "sample"
+covered_by = ["library/sync/readlock", "library/sync/acquire", "library/standard-interfaces-2", "library/memory/assumeinitialized", "library/memory/allocate", "library/sync/openchannel", "library/strings/clone"]
+
+[[counterexample]]
+cycle = 1
+finding = 18
+summary = "Wasmtime was said to be preinstalled on a runner image."
+disposition = "none"
+reason = "The finding concerns a claim about CI runner images in Chapter 11, not a program."
+
+[[counterexample]]
+cycle = 1
+finding = 19
+summary = "float128 hardware and 32-bit portability were overstated."
+disposition = "none"
+reason = "The finding concerns statements about hardware, not what a program means."
+
+[[counterexample]]
+cycle = 1
+finding = 20
+summary = "The index had wrong labels and junk entries."
+disposition = "none"
+reason = "The finding concerns the index of the PDF."
+
+[[counterexample]]
+cycle = 1
+finding = 21
+summary = "The freestanding entry sample lacked a trap handler."
+disposition = "program"
+code = "H0808"
+rule = "Section 6.12: a freestanding program must declare a trap handler with pragma traphandler (H0808)."
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+pragma entry
+function never start()
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 22
+summary = "The diagnostic code scheme was inconsistent and a code was reused."
+disposition = "none"
+reason = "The finding concerns the numbering of the diagnostic catalogue and the names of report kinds, not a program."
+
+[[counterexample]]
+cycle = 1
+finding = 23
+summary = "Using a call's value as an outcome was not listed as handling."
+disposition = "accepted"
+rule = "Section 6.3: any use of a call's value as an outcome of (T, E), such as a match, handles it."
+source = "outcome.huros"
+program = '''
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant result = half(4)
+    match result
+        case success(value)
+            print("{value}")
+        case failure(message)
+            print(message)
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 24
+summary = "The vendor rule of target identifiers did not cover WASI."
+disposition = "none"
+reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+
+[[counterexample]]
+cycle = 1
+finding = 25
+summary = "bpfel was counted as a natively tested target."
+disposition = "none"
+reason = "The finding concerns the CI chapter's counts, not a program."
+
+[[counterexample]]
+cycle = 1
+finding = 26
+summary = "The grammar left several productions undefined, including the mixing of unary operators."
+disposition = "program"
+code = "H0104"
+rule = "Appendix A.3: ~a + b mixes a bitwise and an arithmetic operator without parentheses (H0104)."
+source = "mix.huros"
+program = '''
+function integer mix(integer a, integer b)
+    return ~a + b
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 27
+summary = "Alias widths outside the range were unspecified, and float was missing from the alias table."
+disposition = "accepted"
+rule = "Sections 2.7 and 2.8, as cycle 3, finding 23 left them: float is an alias of float64, and int1 is an ordinary identifier with warning W0102."
+source = "widths.huros"
+compiler-warnings = ["W0102 in widths.huros at line 3, column 14"]
+program = '''
+function main()
+    constant float half = 0.5
+    constant int1 = 1
+    print("{half} {int1}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 28
+summary = "A figure showed layers instead of dependencies."
+disposition = "none"
+reason = "The finding concerns a figure of the PDF."
+
+[[counterexample]]
+cycle = 1
+finding = 29
+summary = "A sample contained a colour emoji."
+disposition = "none"
+reason = "The finding concerns how a sample's text is written, not what it means."
+
+[[counterexample]]
+cycle = 1
+finding = 30
+summary = "Appendix B lacked several claims."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B."
+
+[[counterexample]]
+cycle = 1
+finding = 31
+summary = "Owning dynamic values were unspecified."
+disposition = "accepted"
+rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box."
+source = "shapes.huros"
+program = '''
+import memory
+
+interface shape of T
+    function integer area(T value)
+
+structure square
+    integer side
+
+function integer area(square value)
+    return value.side * value.side
+
+function keep(take memory.box of (dynamic of shape, memory.heapallocator) boxed)
+    ignore(move boxed)
+
+function main()
+    constant boxed = memory.box of square (memory.heap, square(side = 3))
+    keep(move boxed)
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 32
+summary = "Small inconsistencies in wording and labels."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 1
+finding = 33
+summary = "Platform-dependent samples lacked guards and prerequisites."
+disposition = "sample"
+covered_by = ["semantics/hardware-2", "library/gpu/launch"]
+
+[[counterexample]]
+cycle = 2
+finding = 4
+summary = "The thread-safety derivation could not express conditional properties of pointer-based generic types."
+disposition = "sample"
+covered_by = ["library/sync/create", "library/threads/spawn", "safety/review-log/c05-f02"]
+
+[[counterexample]]
+cycle = 2
+finding = 5
+summary = "A type parameter fixed only by literals was left undetermined."
+disposition = "accepted"
+rule = "Section 4.18 rule 7: a type parameter that only literals determine takes the default type of those literals."
+source = "literals.huros"
+program = '''
+function T larger(T first, T second) where T is ordered and copyable
+    if first > second
+        return first
+    return second
+
+function main()
+    print("{larger(3, 4)}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 6
+summary = "Library examples used modules that the convention did not import."
+disposition = "none"
+reason = "The finding concerns how examples of the reference are labelled; every example is built with its imports in tests/library."
+
+[[counterexample]]
+cycle = 2
+finding = 7
+summary = "Tables printed escaped bars."
+disposition = "none"
+reason = "The finding concerns how the PDF prints tables."
+
+[[counterexample]]
+cycle = 2
+finding = 8
+summary = "An accepted program was said to have no residual checks although its overflow check remains."
+disposition = "sample"
+covered_by = ["safety/example-ranges-3", "toolchain/report-checks"]
+
+[[counterexample]]
+cycle = 2
+finding = 10
+summary = "A from clause named a field not shown as exported."
+disposition = "none"
+reason = "The finding concerns how a library entry was printed; the module's examples are tested in tests/library."
+
+[[counterexample]]
+cycle = 2
+finding = 11
+summary = "Aliases were counted among the reserved type names."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 2
+finding = 12
+summary = "The present variant of optionals had no name or pattern."
+disposition = "accepted"
+rule = "Sections 3.6 and 4.11: an optional matches the patterns present(name) and none."
+source = "present.huros"
+program = '''
+function main()
+    constant optional of integer found = 4
+    match found
+        case present(value)
+            print("{value}")
+        case none
+            print("none")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 13
+summary = "No disambiguation rule existed for member numbers."
+disposition = "sample"
+covered_by = ["syntax/binding-declarations-1"]
+
+[[counterexample]]
+cycle = 2
+finding = 14
+summary = "Header-only type entries did not parse as printed."
+disposition = "none"
+reason = "The finding concerns how type entries of the reference are printed, not a program."
+
+[[counterexample]]
+cycle = 2
+finding = 15
+summary = "range of T was undefined, and the prelude lists disagreed."
+disposition = "accepted"
+rule = "Section 4.9: range of T is a prelude type whose values a for loop visits."
+source = "ranges.huros"
+program = '''
+function integer total(range of integer span)
+    variable integer sum = 0
+    for value in span
+        sum += value
+    return sum
+
+function main()
+    print("{total(1 to 4)}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 16
+summary = "There were two rules for calling unchecked functions."
+disposition = "program"
+code = "H0801"
+rule = "Section 3.2.1: a call of an unchecked function needs an unchecked context (H0801)."
+source = "unchecked.huros"
+program = '''
+documentation
+    Returns one.
+    safety nothing is required of the caller
+unchecked function integer raw()
+    return 1
+
+function main()
+    print("{raw()}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 17
+summary = "Atomics on every target were stated as fact."
+disposition = "none"
+reason = "The finding concerns a claim about target hardware, recorded in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 2
+finding = 18
+summary = "Checked reinterpretation could forge private invariants, and registers could load invalid enumerations."
+disposition = "sample"
+covered_by = ["library/memory/reinterpret", "safety/review-log/c03-f04"]
+
+[[counterexample]]
+cycle = 2
+finding = 19
+summary = "Allocation with an alignment that is not a power of two was unspecified."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.10: every allocator traps with T0007 for an alignment that is not a power of two."
+source = "alignment.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 3)
+    unchecked "the block is released with the layout it was allocated with"
+        constant block = memory.heap.allocate(request)
+        memory.heap.release(block, request)
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 20
+summary = "The variants of an enumeration in the reference were elided."
+disposition = "none"
+reason = "The finding concerns how a library entry was printed; the module's examples are tested in tests/library."
+
+[[counterexample]]
+cycle = 2
+finding = 21
+summary = "Functions documented together had no example that exercised them."
+disposition = "none"
+reason = "The finding concerns the examples of the reference, which are all tested in tests/library."
+
+[[counterexample]]
+cycle = 2
+finding = 22
+summary = "Underscore-only identifiers were rejected."
+disposition = "accepted"
+rule = "Section 2.5: _ and __1 are identifiers."
+source = "underscores.huros"
+program = '''
+function main()
+    constant __1 = 1
+    constant _cache = 2
+    print("{__1 + _cache}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 23
+summary = "Assembly operands were an unlisted exception to written modes."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 2
+finding = 24
+summary = "Test runners for other targets were undefined."
+disposition = "none"
+reason = "The finding concerns how huros test runs tests on other targets, which the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 2
+finding = 25
+summary = "The runtime support library seemed to contradict G1."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 3
+finding = 8
+summary = "The guard-page mechanism does not exist on WebAssembly."
+disposition = "none"
+reason = "The finding concerns how stack and region exhaustion are detected on WebAssembly targets, which no host of the suite runs; trap tests T0005 and T0006 cover the hosted mechanism."
+
+[[counterexample]]
+cycle = 3
+finding = 9
+summary = "H0314 also forbade module-level atomics and mutexes."
+disposition = "sample"
+covered_by = ["safety/example-module-variable-3"]
+
+[[counterexample]]
+cycle = 3
+finding = 10
+summary = "Marker interfaces without functions were satisfied by every type."
+disposition = "sample"
+covered_by = ["library/standard-interfaces-1", "library/standard-interfaces-4", "library/math/byteswap"]
+
+[[counterexample]]
+cycle = 3
+finding = 11
+summary = "Anonymous functions passed to function-type bounds were unspecified."
+disposition = "accepted"
+rule = "Section 4.18: an anonymous function passed where a function type is expected takes its parameter types from that type."
+source = "apply.huros"
+program = '''
+function integer apply(F action, integer value) where F is function integer (integer)
+    return action(value)
+
+function main()
+    print("{apply(function(value) value * 2, 21)}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 12
+summary = "Library iteration functions, fixed-list access and other functions were missing."
+disposition = "sample"
+covered_by = ["library/collections/begin", "library/collections/elements", "library/standard-interfaces-4"]
+
+[[counterexample]]
+cycle = 3
+finding = 13
+summary = "Hardware and GPU device examples could not run as bodies of main."
+disposition = "sample"
+covered_by = ["library/hardware/create", "library/gpu/launch"]
+
+[[counterexample]]
+cycle = 3
+finding = 14
+summary = "pragma checks forbid could not cover must or stack checks."
+disposition = "sample"
+covered_by = ["safety/example-forbid-1", "safety/review-log/c11-f02"]
+
+[[counterexample]]
+cycle = 3
+finding = 15
+summary = "The assumption pragma was undefined."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 3
+finding = 16
+summary = "Rules for self-containing types, cyclic constants and kernel parameters were missing."
+disposition = "program"
+code = "H0320"
+rule = "Section 4.6: a structure that contains itself by value is error H0320."
+source = "node.huros"
+program = '''
+structure node
+    integer value
+    node next
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 17
+summary = "Comparison of NaN under ordered was unspecified."
+disposition = "sample"
+covered_by = ["library/math/isnan", "library/standard-interfaces-2"]
+
+[[counterexample]]
+cycle = 3
+finding = 18
+summary = "The register example could be called twice."
+disposition = "none"
+reason = "The fix documents an obligation of an unchecked function, which no checker verifies."
+
+[[counterexample]]
+cycle = 3
+finding = 19
+summary = "Wrong references and error texts."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 3
+finding = 20
+summary = "An example's output depended on how strings are fed to a hasher."
+disposition = "sample"
+covered_by = ["library/hashing/feed"]
+
+[[counterexample]]
+cycle = 3
+finding = 21
+summary = "A tool name embedded another language's abbreviation."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 3
+finding = 22
+summary = "The line-count method of the benchmarks could not apply to other implementations."
+disposition = "none"
+reason = "The finding concerns the benchmark methodology of Section 10.2, not a program."
+
+[[counterexample]]
+cycle = 3
+finding = 23
+summary = "Invalid sized words were reserved."
+disposition = "accepted"
+rule = "Section 2.7: a word of the form of a sized type name with an invalid width is an ordinary identifier, with warning W0102."
+source = "words.huros"
+compiler-warnings = ["W0102 in words.huros at line 2, column 14"]
+program = '''
+function main()
+    constant integer200 = 200
+    print("{integer200}")
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 6
+summary = "Bare-metal programs had no start-up code, linker script or vector table."
+disposition = "sample"
+covered_by = ["library/hardware/create", "semantics/hardware-1"]
+
+[[counterexample]]
+cycle = 4
+finding = 7
+summary = "Target assumptions were missing from Appendix B."
+disposition = "none"
+reason = "The finding concerns the records of Appendix B."
+
+[[counterexample]]
+cycle = 4
+finding = 8
+summary = "An evaluative superlative."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 4
+finding = 9
+summary = "Git addresses were limited to three forms."
+disposition = "none"
+reason = "The finding concerns the dependency addresses of the manifest, which the toolchain milestone tests with packages fetched from git."
+
+[[counterexample]]
+cycle = 4
+finding = 10
+summary = "print on freestanding targets was unspecified."
+disposition = "program"
+code = "H0207"
+rule = "Section 9.2: print does not exist on freestanding targets (H0207)."
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+
+pragma entry
+function never start()
+    print("hello")
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 11
+summary = "Length was a property for sequences and a function for collections."
+disposition = "sample"
+covered_by = ["library/collections/length", "library/strings/length"]
+
+[[counterexample]]
+cycle = 4
+finding = 12
+summary = "Several rules had no code."
+disposition = "none"
+reason = "The finding concerns the completeness of the catalogue; each code it added is tested where its rule is."
+
+[[counterexample]]
+cycle = 4
+finding = 13
+summary = "Apple outputs depend on the installed Xcode."
+disposition = "none"
+reason = "The finding concerns the inputs of reproducible builds, not a program."
+
+[[counterexample]]
+cycle = 4
+finding = 14
+summary = "A GPU target's status depended on a plan without being marked assumed."
+disposition = "none"
+reason = "The finding concerns the CI chapter."
+
+[[counterexample]]
+cycle = 4
+finding = 15
+summary = "The environment omission rule was contradicted by examples."
+disposition = "none"
+reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+
+[[counterexample]]
+cycle = 4
+finding = 16
+summary = "The arena's interior mutability was not stated."
+disposition = "sample"
+covered_by = ["library/memory/reset", "library/memory/remaining"]
+
+[[counterexample]]
+cycle = 4
+finding = 17
+summary = "Kernel traps, kernel trap handlers and PTX output were unspecified."
+disposition = "none"
+reason = "The behaviours run on a GPU or in a kernel, which no host of the suite provides; the gpu examples are tested in tests/library."
+
+[[counterexample]]
+cycle = 4
+finding = 18
+summary = "Reporting a stack overflow needs stack space that was not specified."
+disposition = "sample"
+covered_by = ["semantics/trap-T0006-stack"]
+
+[[counterexample]]
+cycle = 4
+finding = 19
+summary = "Enumeration layout could differ between compilers."
+disposition = "none"
+reason = "The fix declares the layout implementation-defined, which no portable program can observe."
+
+[[counterexample]]
+cycle = 4
+finding = 20
+summary = "Generic code could assume that equals and compare agree."
+disposition = "none"
+reason = "The fix states what generic code may not assume, which no checker verifies."
+
+[[counterexample]]
+cycle = 4
+finding = 21
+summary = "simd.sum admitted non-lane types."
+disposition = "none"
+reason = "A vector of T already requires T to be a lane type (Section 4.15), so no program can call sum with another type; the fix states the bound in the signature."
+
+[[counterexample]]
+cycle = 5
+finding = 5
+summary = "A trap inside the trap handler could run past the end of the stack."
+disposition = "program"
+code = "H0811"
+rule = "Section 6.13: a trap handler may not reach a cycle of calls (H0811)."
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+
+pragma entry
+function never start()
+    while true
+        pass
+
+function spin(integer depth)
+    spin(depth + 1)
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    spin(0)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 6
+summary = "The GPU global index could wrap for very large launches."
+disposition = "none"
+reason = "The fix makes launch fail for more than 2^64 - 1 threads, which no device can be asked to run in a test."
+
+[[counterexample]]
+cycle = 5
+finding = 7
+summary = "Pointer operations had no reference entries."
+disposition = "sample"
+covered_by = ["library/memory/load", "library/memory/store", "semantics/allocators-1"]
+
+[[counterexample]]
+cycle = 5
+finding = 8
+summary = "memory.pagesource was named but never documented."
+disposition = "none"
+reason = "The fix removed a name from the document."
+
+[[counterexample]]
+cycle = 5
+finding = 11
+summary = "The traceability row and glossary listed only two assumption pragmas."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 5
+finding = 12
+summary = "The version selection rule did not match the lockfile example."
+disposition = "none"
+reason = "The finding concerns dependency resolution, which erratum E7 replaces and the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 5
+finding = 13
+summary = "Binding conditions on places had no stated binding mode."
+disposition = "accepted"
+rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place."
+source = "binding.huros"
+program = '''
+function main()
+    constant optional of string name = "huros"
+    if constant text = name
+        print(text)
+    if constant again = name
+        print(again)
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 14
+summary = "Three library statements contradicted other sections."
+disposition = "sample"
+covered_by = ["library/hashing/feed", "library/strings/equals", "library/network/parseaddress"]
+
+[[counterexample]]
+cycle = 5
+finding = 15
+summary = "The audit hash did not cover the checked code that unchecked reasons rely on."
+disposition = "none"
+reason = "The finding concerns the audit report's hash, which the toolchain milestone tests."
+
+[[counterexample]]
+cycle = 5
+finding = 16
+summary = "The owner of a value created in a loop condition was unspecified."
+disposition = "sample"
+covered_by = ["safety/example-region-3", "safety/result-regions-1"]
+
+[[counterexample]]
+cycle = 5
+finding = 17
+summary = "A date for the Arm64 runner images could not be confirmed."
+disposition = "none"
+reason = "The finding concerns the CI chapter."
+
+[[counterexample]]
+cycle = 5
+finding = 18
+summary = "Debug information for some Windows targets was unspecified."
+disposition = "none"
+reason = "The finding concerns the debug information of targets after milestone 9, not what a program means."
+
+[[counterexample]]
+cycle = 5
+finding = 19
+summary = "float128 math support, atomicvalue widths and an undefined interface in an example."
+disposition = "sample"
+covered_by = ["library/math/squareroot", "library/atomics/create"]
+
+[[counterexample]]
+cycle = 6
+finding = 6
+summary = "The deprecation of two runner images was not recorded."
+disposition = "none"
+reason = "The finding concerns the CI and runner description of Chapter 11, not a program."
+
+[[counterexample]]
+cycle = 6
+finding = 8
+summary = "Binding conditions with tuple targets had no stated meaning."
+disposition = "accepted"
+rule = "Section 3.3.2: in a binding condition with a tuple target, each name binds one element."
+source = "pair.huros"
+program = '''
+function main()
+    constant optional of tuple of (integer, string) entry = (1, "one")
+    if constant (number, name) = entry
+        print("{number} {name}")
+'''
+
+[[counterexample]]
+cycle = 6
+finding = 9
+summary = "How the program's vector array combines with the start-up table was unstated."
+disposition = "program"
+code = "H0813"
+rule = "Section 6.12: a second constant in the vectors section is error H0813."
+source = "vectors.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) primary = [hardware.defaulthandler()]
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) secondary = [hardware.defaulthandler()]
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 6
+finding = 10
+summary = "The thread behaviour of print was unspecified."
+disposition = "sample"
+covered_by = ["library/threads/spawn", "semantics/concurrency-1"]
+
+[[counterexample]]
+cycle = 6
+finding = 12
+summary = "Region and stack state for threads not created by the program were undefined."
+disposition = "none"
+reason = "The rule applies to threads that foreign code or unchecked start-up code creates, which a Huros test program cannot create."
+
+[[counterexample]]
+cycle = 6
+finding = 13
+summary = "Four worked examples lacked the promised accepted version."
+disposition = "sample"
+covered_by = ["safety/example-aliasing-3", "safety/example-exclusive-3", "safety/example-moved-3", "safety/example-ranges-3"]
+
+[[counterexample]]
+cycle = 6
+finding = 14
+summary = "Statement 1 of the guarantee did not allow access through overlay fields and plain reinterpretation."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 6
+finding = 15
+summary = "Three glossary entries disagreed with the body."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 6
+finding = 16
+summary = "Two external claims were missing from Appendix B."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 7
+finding = 3
+summary = "The evaluation order of interpolation holes and literal elements was unspecified."
+disposition = "run"
+rule = "Sections 2.9.5 and 6.1: holes run left to right, each completely, before any text is formatted, and literal elements run in the order written."
+source = "order.huros"
+program = '''
+function integer noted(integer value)
+    print("{value}")
+    return value
+
+function main()
+    print("{noted(1)} {noted(2)}")
+    constant values = [noted(3), noted(4)]
+    print("{values[0] + values[1]}")
+'''
+stdout = "1\n2\n1 2\n3\n4\n7\n"
+
+[[counterexample]]
+cycle = 7
+finding = 5
+summary = "The manifest example omitted build.trapstack."
+disposition = "sample"
+covered_by = ["toolchain/manifest-every-field"]
+
+[[counterexample]]
+cycle = 7
+finding = 6
+summary = "The ordering rule read as forbidding declaration pragmas."
+disposition = "accepted"
+rule = "Section 3.1: only module pragmas and imports are ordered; a declaration pragma may follow the imports."
+source = "pragmas.huros"
+program = '''
+import math
+
+pragma inline always
+function integer twice(integer value)
+    return value * 2
+
+function main()
+    print("{twice(math.absolute(-2))}")
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 7
+summary = "Unanchored closures were said to be sendable."
+disposition = "sample"
+covered_by = ["safety/review-log/c05-f02", "safety/example-task-1"]
+
+[[counterexample]]
+cycle = 7
+finding = 8
+summary = "unchecked was called the only way out of the checked subset."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 7
+finding = 9
+summary = "Math examples printed exact values beyond the stated accuracy."
+disposition = "sample"
+covered_by = ["library/math/arctangent2", "library/math/squareroot", "library/math/exponential"]
+
+[[counterexample]]
+cycle = 7
+finding = 10
+summary = "The launch example used an undefined kernel, and buffers could not be passed to kernels."
+disposition = "sample"
+covered_by = ["library/gpu/asargument", "library/gpu/launch"]
+
+[[counterexample]]
+cycle = 7
+finding = 11
+summary = "The output tree named a freestanding executable inconsistently."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 7
+finding = 12
+summary = "The formatter functions lacked their columns, and writecharacter had no example."
+disposition = "sample"
+covered_by = ["library/standard-interfaces-2"]
+
+[[counterexample]]
+cycle = 7
+finding = 13
+summary = "bpfeb was link only although a big-endian guest could run its tests."
+disposition = "none"
+reason = "The finding concerns the CI and runner description of Chapter 11, not a program."
+
+[[counterexample]]
+cycle = 7
+finding = 14
+summary = "Field-word recognition in documentation was ambiguous."
+disposition = "accepted"
+rule = "Section 2.4: field words count only in lowercase, as the first word of a line, and a backslash makes a line begin with one as text."
+source = "answer.huros"
+program = '''
+documentation
+    Returns the answer.
+    Parameter words in a capitalized line are text.
+    \parameter begins this line as text.
+export function integer answer()
+    return 42
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 16
+summary = "Solaris had no linker row, and LLD support for illumos and Solaris was unrecorded."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 7
+finding = 17
+summary = "The originality argument skipped the nearest conventional mechanisms."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 8
+finding = 5
+summary = "The memory model promised interleavings that weaker atomic orderings do not give."
+disposition = "none"
+reason = "The fix states which behaviours relaxed orderings allow, which no test can force to happen."
+
+[[counterexample]]
+cycle = 8
+finding = 6
+summary = "Type-argument defaults and inference conflicted in type calls."
+disposition = "sample"
+covered_by = ["semantics/allocators-1"]
+
+[[counterexample]]
+cycle = 8
+finding = 7
+summary = "pragma checks allow was undefined."
+disposition = "accepted"
+rule = "Section 3.7: pragma checks allow cancels an enclosing forbid within its scope; the innermost pragma decides."
+source = "allow.huros"
+program = '''
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index)
+    pragma checks allow bounds
+    return values[index]
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 8
+summary = "Configuration conditions named constants before name resolution."
+disposition = "program"
+code = "H0101"
+rule = "Section 6.7: a configuration condition may name only literals, target properties and their variants (H0101, erratum E26)."
+source = "condition.huros"
+program = '''
+constant boolean verbose = true
+
+pragma when verbose
+function report()
+    print("verbose")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 10
+summary = "A statement starting with function was ambiguous."
+disposition = "accepted"
+rule = "Appendix A.3 rule 12: a statement that starts with function declares a nested function."
+source = "nested.huros"
+program = '''
+function main()
+    function greet()
+        print("hello")
+    greet()
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 12
+summary = "The loop variable was described as always a read loan."
+disposition = "sample"
+covered_by = ["library/standard-interfaces-4", "syntax/loops-1"]
+
+[[counterexample]]
+cycle = 8
+finding = 13
+summary = "Two samples lacked output, and an example shadowed order."
+disposition = "none"
+reason = "The finding concerns the completeness of samples, which are all tested with their outputs."
+
+[[counterexample]]
+cycle = 8
+finding = 14
+summary = "Atomics emulated by disabling interrupts were not atomic against non-maskable exceptions."
+disposition = "program"
+code = "H0207"
+rule = "Section 9.11: an emulated atomic width in code that the non-maskable interrupt's handler reaches is error H0207."
+source = "nonmaskable.huros"
+target = "thumbv6m-none-eabi"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 hits = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function nonmaskable()
+    ignore(hits.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) vectors = [hardware.handler(nonmaskable)]
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 15
+summary = "Destroying packed fields that need cleanup required a forbidden loan."
+disposition = "program"
+code = "H0322"
+rule = "Section 4.21.2: a packed field with alignment above 1 whose type needs cleanup is error H0322."
+source = "record.huros"
+program = '''
+import memory
+
+pragma layout packed
+structure record
+    unsignedinteger8 tag
+    memory.box of integer content
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 16
+summary = "A package could be named like a standard module."
+disposition = "program"
+code = "H0206"
+rule = "Section 6.9: a package name equal to a standard library module is error H0206."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "memory"
+version = "1.0.0"
+'''
+program = '''
+function main()
+    print("hello")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 17
+summary = "GPU kernels could not take scalar parameters."
+disposition = "sample"
+covered_by = ["library/gpu/launch", "library/gpu/globalindex"]
+
+[[counterexample]]
+cycle = 8
+finding = 18
+summary = "Foreign threads were assumed to have guard pages."
+disposition = "none"
+reason = "The fix states an assumption about threads that foreign code creates, which a Huros test program cannot create."
+
+[[counterexample]]
+cycle = 8
+finding = 19
+summary = "uninitialized.location conflicted with the rule for writes into locals."
+disposition = "none"
+reason = "The fix states an obligation of unchecked code, which no checker verifies."
+
+[[counterexample]]
+cycle = 9
+finding = 3
+summary = "The unicode module declared a type and a function both named graphemes."
+disposition = "sample"
+covered_by = ["library/unicode/graphemes"]
+
+[[counterexample]]
+cycle = 9
+finding = 4
+summary = "Builtins, prelude members and type properties lacked runnable examples."
+disposition = "sample"
+covered_by = ["library/builtins-1", "library/builtins-4", "library/builtins-6", "library/type-properties-1"]
+
+[[counterexample]]
+cycle = 9
+finding = 5
+summary = "Interior mutability had three definitions."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 9
+finding = 6
+summary = "Fixed lists were missing from the coercion list."
+disposition = "accepted"
+rule = "Sections 4.8 and 4.19: a collections.fixedlist place passed where a view is expected is coerced to a view of its elements."
+source = "fixed.huros"
+program = '''
+import collections
+
+function integer total(view of integer16 values)
+    variable integer sum = 0
+    for value in values
+        sum += integer(value)
+    return sum
+
+function main()
+    constant samples = collections.fixedlist of (integer16, 8) ()
+    print("{total(samples)}")
+'''
+
+[[counterexample]]
+cycle = 9
+finding = 7
+summary = "Patterns had no wildcard, and repeated bindings were unspecified."
+disposition = "program"
+code = "H0205"
+rule = "Section 3.6: a name binds at most once in a pattern (H0205); only _ may repeat."
+source = "pattern.huros"
+program = '''
+function main()
+    constant pair = (1, 2)
+    match pair
+        case (value, value)
+            print("{value}")
+'''
+
+[[counterexample]]
+cycle = 9
+finding = 8
+summary = "The order of deferred statements and region release was unspecified."
+disposition = "sample"
+covered_by = ["syntax/defer-1"]
+
+[[counterexample]]
+cycle = 9
+finding = 9
+summary = "Documentation examples that print could not run on freestanding targets."
+disposition = "none"
+reason = "The finding concerns where huros test runs documentation examples, a toolchain behaviour of milestone 8."
+
+[[counterexample]]
+cycle = 9
+finding = 10
+summary = "Creation and truncation by each open mode were unspecified."
+disposition = "sample"
+covered_by = ["library/filesystem/open", "library/filesystem/write"]
+
+[[counterexample]]
+cycle = 9
+finding = 11
+summary = "One condition used with two mutexes was undefined."
+disposition = "none"
+reason = "The trap needs a second thread to notify the condition between two waits with different mutexes; it is a run-time behaviour of the sync module, tested with that module in milestone 7."
+
+[[counterexample]]
+cycle = 9
+finding = 12
+summary = "Capturing arguments and environment at start-up implied an unaccounted allocation."
+disposition = "sample"
+covered_by = ["library/process/arguments", "library/process/environment"]
+
+[[counterexample]]
+cycle = 9
+finding = 13
+summary = "The table of rejected keyword candidates described the syntax by what it lacks."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 9
+finding = 14
+summary = "The layout was claimed identical across compilers even with enumeration fields."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 9
+finding = 15
+summary = "Two target naming rules contradicted identifiers in the matrix."
+disposition = "none"
+reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+
+[[counterexample]]
+cycle = 9
+finding = 16
+summary = "Vendor folder names were undefined for some selections."
+disposition = "none"
+reason = "The finding concerns the folders that huros fetch --vendor writes, a toolchain behaviour without a program."
+
+[[counterexample]]
+cycle = 9
+finding = 17
+summary = "The core layer was said never to allocate."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 9
+finding = 18
+summary = "Reproducibility across hosts was marked verified."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 10
+finding = 6
+summary = "The editable and consumable interfaces did not match the library's conforming functions."
+disposition = "sample"
+covered_by = ["library/standard-interfaces-4"]
+
+[[counterexample]]
+cycle = 10
+finding = 7
+summary = "Holes and generic arguments of loan type relied on an unstated coercion."
+disposition = "accepted"
+rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a read loan."
+source = "show.huros"
+program = '''
+function show(read string text)
+    print("{text}")
+
+function main()
+    show("hello")
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 8
+summary = "Elements reached through temporaries were not places."
+disposition = "accepted"
+rule = "Section 5.4: an element reached through a temporary is a place for the rest of the statement."
+source = "temporary.huros"
+program = '''
+function array of (integer, 2) pair()
+    return [1, 2]
+
+function main()
+    print("{pair()[1]}")
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 9
+summary = "The bound on kept region storage ignored recursion."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 10
+finding = 10
+summary = "An example in Appendix A.3 named a generic type without its type argument."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 10
+finding = 11
+summary = "The conformance functions of text and the built-in feed functions had no entries."
+disposition = "sample"
+covered_by = ["library/strings/equals", "library/hashing/feed"]
+
+[[counterexample]]
+cycle = 10
+finding = 12
+summary = "target.os and target.hosted were ambiguous for some systems."
+disposition = "sample"
+covered_by = ["library/target/constants"]
+
+[[counterexample]]
+cycle = 11
+finding = 3
+summary = "process.arguments and environment allocated implicitly outside the result region."
+disposition = "sample"
+covered_by = ["library/process/arguments", "library/process/environment"]
+
+[[counterexample]]
+cycle = 11
+finding = 4
+summary = "Direct formatting into a writer was observable when a hole's type had a format written in Huros."
+disposition = "run"
+rule = "Section 2.9.5: when a hole's type has a format written in Huros, the string is built completely before print writes it."
+source = "noisy.huros"
+program = '''
+structure noisy
+    integer value
+
+function format(noisy item, edit formatter output)
+    print("formatting")
+    output.writevalue(item.value)
+
+function main()
+    print("{noisy(value = 5)}")
+'''
+stdout = "formatting\n5\n"
+
+[[counterexample]]
+cycle = 11
+finding = 5
+summary = "Foreign callers of exported functions could pass invalid booleans or discriminants."
+disposition = "none"
+reason = "The fix states an assumption about foreign callers, which a Huros test program cannot be."
+
+[[counterexample]]
+cycle = 11
+finding = 6
+summary = "minimum and maximum were ambiguous for floats."
+disposition = "sample"
+covered_by = ["library/builtins-4"]
+
+[[counterexample]]
+cycle = 11
+finding = 8
+summary = "The printed text of composite and built-in types was undefined."
+disposition = "sample"
+covered_by = ["library/diagnostics/debugprint", "library/type-properties-1", "library/builtins-1"]
+
+[[counterexample]]
+cycle = 11
+finding = 9
+summary = "Imports could not be conditional."
+disposition = "accepted"
+rule = "Sections 3.1 and 3.7: pragma when may precede an import line."
+source = "conditional.huros"
+program = '''
+pragma when target.os == linux
+import filesystem
+
+function main()
+    print("imported")
+'''
+
+[[counterexample]]
+cycle = 11
+finding = 10
+summary = "The naming rule did not produce one Apple simulator identifier."
+disposition = "none"
+reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+
+[[counterexample]]
+cycle = 11
+finding = 11
+summary = "GPU transfers were not ordered against running kernels."
+disposition = "none"
+reason = "The ordering is a run-time behaviour of a GPU device, which no host of the suite provides."
+
+[[counterexample]]
+cycle = 12
+finding = 1
+summary = "Checked stores through registers that make hardware access memory could corrupt memory."
+disposition = "none"
+reason = "The fix states an obligation of the unchecked code that creates a register, which no checker verifies."
+
+[[counterexample]]
+cycle = 12
+finding = 3
+summary = "Atomics emulated by disabling interrupts were unsound once another core runs."
+disposition = "none"
+reason = "The fix states an obligation of the unchecked code that starts another core, which no checker verifies."
+
+[[counterexample]]
+cycle = 12
+finding = 4
+summary = "0 until 100 was typed as a range of integer where a range of unsignedinteger was expected."
+disposition = "accepted"
+rule = "Sections 4.9 and 4.18: a range takes its bounds' type from an expected range of T."
+source = "count.huros"
+program = '''
+function unsignedinteger count(range of unsignedinteger span)
+    variable unsignedinteger total = 0
+    for value in span
+        total += 1
+    return total
+
+function main()
+    print("{count(0 until 100)}")
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 6
+summary = "The check report omitted the overflow check of the worked example."
+disposition = "sample"
+covered_by = ["toolchain/report-checks"]
+
+[[counterexample]]
+cycle = 12
+finding = 7
+summary = "Output blocks mixed standard error into standard output."
+disposition = "none"
+reason = "The finding concerns the kinds of blocks the document shows; the suite compares the two streams separately."
+
+[[counterexample]]
+cycle = 12
+finding = 8
+summary = "Overload selection was undefined for literal first arguments."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6: a literal first argument takes its default type for selection, and a call that reaches no function is H0301."
+source = "show.huros"
+program = '''
+function show(integer8 value)
+    print("{value}")
+
+function show(string value)
+    print(value)
+
+function main()
+    show(5)
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 9
+summary = "Six member signatures lacked where T is type."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 12
+finding = 10
+summary = "foreignfunction was never defined."
+disposition = "sample"
+covered_by = ["semantics/ffi-1"]
+
+[[counterexample]]
+cycle = 12
+finding = 11
+summary = "Storage referred to by compile-time results was not said to be static."
+disposition = "none"
+reason = "Where compile-time storage lives is not observable by a program."
+
+[[counterexample]]
+cycle = 12
+finding = 12
+summary = "Assembly output operands could change flow-fact terms unseen."
+disposition = "none"
+reason = "The fix changes which checks remain after inline assembly, which only the check report shows; it is tested with assembly in milestone 6."
+
+[[counterexample]]
+cycle = 12
+finding = 13
+summary = "The audit hash missed functions that maintain private invariants."
+disposition = "none"
+reason = "The finding concerns the audit report's hash, which the toolchain milestone tests."
+
+[[counterexample]]
+cycle = 12
+finding = 14
+summary = "Asynchronous foreign callers had no obligation."
+disposition = "none"
+reason = "The fix states an obligation of unchecked code, which no checker verifies."
+
+[[counterexample]]
+cycle = 12
+finding = 15
+summary = "Field words inside examples and blank lines in outputs were ambiguous."
+disposition = "accepted"
+rule = "Section 2.4: field words count only at the body's indentation, and example and output fields span their indented lines, blank lines included."
+source = "documented.huros"
+program = '''
+documentation
+    Returns the answer.
+    example
+        print(answer())
+        print("")
+        print(answer())
+    output
+        42
+
+        42
+export function integer answer()
+    return 42
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 16
+summary = "Constants lacked the required documentation."
+disposition = "sample"
+covered_by = ["library/math/constants", "library/target/constants", "library/hashing/constants", "library/memory/constants"]
+
+[[counterexample]]
+cycle = 12
+finding = 17
+summary = "The output of --emit library was unspecified."
+disposition = "none"
+reason = "The finding concerns the artefact that huros compile writes, a toolchain behaviour tested in milestone 8."
+
+[[counterexample]]
+cycle = 12
+finding = 18
+summary = "Examples were run on targets where their functions are unavailable."
+disposition = "none"
+reason = "The finding concerns where huros test runs examples, a toolchain behaviour of milestone 8."
+
+[[counterexample]]
+cycle = 12
+finding = 19
+summary = "The allocation cost omitted the alignment round-up."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 12
+finding = 20
+summary = "Character ranges could yield surrogate code points."
+disposition = "run"
+rule = "Section 4.9: a range of characters skips U+D800 to U+DFFF."
+source = "surrogates.huros"
+program = '''
+function main()
+    constant character low = "\u{D7FF}"
+    constant character high = "\u{E000}"
+    variable unsignedinteger count = 0
+    for value in low to high
+        count += 1
+    print("{count}")
+'''
+stdout = "2\n"
+
+[[counterexample]]
+cycle = 12
+finding = 21
+summary = "The facts of ==, != and match were undefined."
+disposition = "none"
+reason = "The fix changes which checks remain, which only the check report shows; the flow facts are tested with the analyses of milestone 5."
+
+[[counterexample]]
+cycle = 12
+finding = 22
+part = "a"
+summary = "H0004 omitted the multi-line comment that starts inside brackets."
+disposition = "program"
+code = "H0004"
+rule = "Section 2.3 rule 6: a multi-line comment that starts inside brackets is error H0004."
+source = "comment.huros"
+program = '''
+function main()
+    print(
+        comment
+            the argument follows
+        "hello"
+    )
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 22
+part = "b"
+summary = "The escape grammar allowed any number of digits."
+disposition = "program"
+code = "H0017"
+rule = "Section 2.9.4: a \\u escape holds one to six hexadecimal digits (H0017)."
+source = "escape.huros"
+program = '''
+function main()
+    print("\u{1234567}")
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 23
+summary = "Signatures broke inside type-argument lists."
+disposition = "none"
+reason = "The finding concerns how the PDF breaks long lines."
+
+[[counterexample]]
+cycle = 13
+finding = 2
+summary = "Binding a call that returns a loan was read as copying the referent."
+disposition = "accepted"
+rule = "Sections 4.18 and 5.4: an initializer of loan type that is not a named place reached through a loan binds the loan."
+source = "loan.huros"
+program = '''
+structure counter
+    integer value
+
+function read integer valueof(read counter item) from item
+    return read item.value
+
+function main()
+    constant item = counter(value = 3)
+    constant seen = valueof(item)
+    print("{seen}")
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 5
+summary = "Whether interpolation into a writer allocated in the region was a compiler choice."
+disposition = "sample"
+covered_by = ["safety/review-log/c11-f04", "library/io/write"]
+
+[[counterexample]]
+cycle = 13
+finding = 6
+summary = "Invalid failure orderings of compareexchange were undefined."
+disposition = "none"
+reason = "The trap for an invalid ordering is a run-time behaviour of the atomics module, tested with that module in milestone 7."
+
+[[counterexample]]
+cycle = 13
+finding = 7
+summary = "The linker descriptions disagreed for three systems."
+disposition = "none"
+reason = "The finding concerns the CI and runner description of Chapter 11, not a program."
+
+[[counterexample]]
+cycle = 13
+finding = 8
+summary = "A UEFI entry could not return a status."
+disposition = "accepted"
+rule = "Section 6.12: on UEFI targets the entry function may return unsignedinteger."
+source = "application.huros"
+target = "x86_64-unknown-uefi"
+program = '''
+pragma entry
+function unsignedinteger start(pointer of unsignedinteger8 image, pointer of unsignedinteger8 systemtable)
+    return 0
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 9
+summary = "The scope of H0307 was unclear, and an example dropped its outcome."
+disposition = "program"
+code = "H0307"
+rule = "Section 6.3: every bound outcome must be used (H0307)."
+source = "dropped.huros"
+program = '''
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant result = half(4)
+    print("done")
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 10
+summary = "The owning dynamic box was described inconsistently."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 13
+finding = 11
+summary = "criticalsection could not be implemented under R7."
+disposition = "sample"
+covered_by = ["library/hardware/criticalsection"]
+
+[[counterexample]]
+cycle = 13
+finding = 12
+summary = "The word comment in documentation text would start a comment."
+disposition = "accepted"
+rule = "Section 2.3 rule 7 and Appendix A.1: documentation bodies are set aside first, so comment in them is text."
+source = "note.huros"
+program = '''
+documentation
+    Returns one; a comment here is part of the text.
+export function integer one()
+    return 1
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 13
+summary = "Statement 4 of the guarantee omitted validity invariants."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 13
+finding = 14
+summary = "New profiles had undefined defaults."
+disposition = "none"
+reason = "The finding concerns profiles of a package manifest, which the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 13
+finding = 15
+summary = "Replacement linker scripts and start-up code were not audited."
+disposition = "none"
+reason = "The finding concerns the audit report, which the toolchain milestone tests."
+
+[[counterexample]]
+cycle = 13
+finding = 16
+summary = "A glossary entry disagreed with Section 6.5."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 13
+finding = 17
+summary = "T0007 did not cover library preconditions."
+disposition = "sample"
+covered_by = ["semantics/trap-T0007-assert", "safety/review-log/c02-f19"]
+
+[[counterexample]]
+cycle = 13
+finding = 18
+summary = "Lazy regions for foreign threads were an unrecorded tradeoff."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 13
+finding = 19
+summary = "Gaps in the hosted modules and the UTF-8 tradeoff were unstated."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 14
+finding = 2
+summary = "A trap handler could re-enable interrupts."
+disposition = "program"
+code = "H0811"
+rule = "Section 6.13: a trap handler whose calls can reach hardware.enableinterrupts is error H0811."
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    unchecked "the handler re-enables interrupts"
+        hardware.enableinterrupts()
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 14
+finding = 4
+summary = "The glossary's checked program omitted foreign declarations."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 14
+finding = 5
+summary = "The receiver exemption from the edit marker was not stated where the marker is required."
+disposition = "program"
+code = "H0414"
+rule = "Section 3.4.3: an edit argument other than the receiver of a method call needs the edit marker (H0414)."
+source = "marker.huros"
+program = '''
+function increment(edit integer value)
+    value += 1
+
+function main()
+    variable count = 0
+    increment(count)
+    print("{count}")
+'''
+
+[[counterexample]]
+cycle = 14
+finding = 6
+summary = "Two conflict rows described the winning goal's protection."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 14
+finding = 7
+summary = "Recursion of nested functions was unspecified."
+disposition = "program"
+code = "H0201"
+rule = "Section 6.5: a nested function is not in scope in its own body (H0201)."
+source = "nested.huros"
+program = '''
+function main()
+    function countdown(integer value)
+        if value > 0
+            countdown(value - 1)
+    countdown(3)
+'''
+
+[[counterexample]]
+cycle = 14
+finding = 8
+summary = "Pool generations could wrap."
+disposition = "none"
+reason = "Wrapping needs 2^64 reuses of one slot, which no test can perform."
+
+[[counterexample]]
+cycle = 14
+finding = 9
+summary = "A user container holding T behind untyped pointers derived wrong properties."
+disposition = "none"
+reason = "The fix states an obligation of unchecked code, which no checker verifies."
+
+[[counterexample]]
+cycle = 14
+finding = 10
+summary = "unescape was unspecified for invalid escapes and lone surrogates."
+disposition = "sample"
+covered_by = ["library/serialization/unescape"]
+
+[[counterexample]]
+cycle = 14
+finding = 11
+summary = "The audit report had no canonical format."
+disposition = "none"
+reason = "The finding concerns the audit report's bytes, which the toolchain milestone tests."
+
+[[counterexample]]
+cycle = 15
+finding = 1
+summary = "criticalsection declared from body, which dropped the region anchor of a fresh result."
+disposition = "sample"
+covered_by = ["library/hardware/criticalsection"]
+
+[[counterexample]]
+cycle = 15
+finding = 3
+summary = "The hosted library lacked several file, process and socket functions."
+disposition = "sample"
+covered_by = ["library/filesystem/seek", "library/filesystem/setreadonly", "library/process/spawnwith", "library/io/modify", "library/network/shutdown"]
+
+[[counterexample]]
+cycle = 15
+finding = 4
+summary = "\"This specification never leaves behaviour undefined\" overstated the guarantee."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 15
+finding = 5
+summary = "Names and values that are not valid UTF-8 could be used only through foreign code."
+disposition = "sample"
+covered_by = ["library/filesystem/openraw", "library/process/rawarguments"]
+
+[[counterexample]]
+cycle = 15
+finding = 6
+summary = "The other prelude properties and method calls with type arguments were undefined."
+disposition = "accepted"
+rule = "Section 3.4.2: start, bytes and address are properties, written without parentheses."
+source = "properties.huros"
+program = '''
+function main()
+    constant text = "huros"
+    print("{text.bytes.length}")
+'''
+
+[[counterexample]]
+cycle = 15
+finding = 7
+summary = "read place as an argument was not described."
+disposition = "accepted"
+rule = "Section 3.4.3: read place passes a read loan of a named place."
+source = "reading.huros"
+program = '''
+function integer total(read array of (integer, 3) values)
+    return values[0] + values[1] + values[2]
+
+function main()
+    constant values = [1, 2, 3]
+    print("{total(read values)}")
+'''
+
+[[counterexample]]
+cycle = 15
+finding = 8
+summary = "checked and saturating were said to need no check."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 15
+finding = 9
+summary = "Report fields could be ambiguous, and versions were undefined for commit selections."
+disposition = "none"
+reason = "The finding concerns the audit report, which the toolchain milestone tests."
+
+[[counterexample]]
+cycle = 15
+finding = 10
+summary = "Destruction of module-level values at exit was unspecified."
+disposition = "none"
+reason = "The fix states that module-level values are never destroyed, which a program cannot observe."
+
+[[counterexample]]
+cycle = 15
+finding = 11
+summary = "H0412 disagreed with the layout table, and passing packed fields was unspecified."
+disposition = "program"
+code = "H0412"
+rule = "Section 4.21.2: a loan of a field with alignment above 1 of a packed structure is error H0412."
+source = "packed.huros"
+program = '''
+pragma layout packed
+structure header
+    unsignedinteger8 kind
+    unsignedinteger32 length
+
+function inspect(read unsignedinteger32 value)
+    print("{value}")
+
+function main()
+    constant item = header(kind = 1, length = 2)
+    inspect(read item.length)
+'''
+
+[[counterexample]]
+cycle = 15
+finding = 12
+summary = "Examples that read standard input could block."
+disposition = "none"
+reason = "The finding concerns how huros test runs examples, a toolchain behaviour of milestone 8."
+
+[[counterexample]]
+cycle = 16
+finding = 3
+summary = "The limit comparison could wrap around for a huge size."
+disposition = "none"
+reason = "Wrapping needs a request near the size of the address space; the trap for an oversized request is tested as semantics/trap-T0005-region."
+
+[[counterexample]]
+cycle = 16
+finding = 4
+summary = "The content hash and the lockfile were not specified to the byte."
+disposition = "sample"
+covered_by = ["toolchain/content-hash-vector", "toolchain/lockfile-canonical"]
+
+[[counterexample]]
+cycle = 16
+finding = 5
+summary = "Four examples wrote to standard error without showing it."
+disposition = "sample"
+covered_by = ["library/diagnostics/log", "library/diagnostics/debugprint", "library/builtins-1"]
+
+[[counterexample]]
+cycle = 16
+finding = 6
+summary = "binary_size measured a stripped executable with debug information."
+disposition = "none"
+reason = "The finding concerns the benchmark methodology of Section 10.2, not a program."
+
+[[counterexample]]
+cycle = 16
+finding = 7
+summary = "peak_memory_usage relied on an undefined report."
+disposition = "none"
+reason = "The finding concerns the benchmark methodology of Section 10.2, not a program."
+
+[[counterexample]]
+cycle = 16
+finding = 8
+summary = "Randomness sources were missing for several systems."
+disposition = "none"
+reason = "The finding concerns how the random module is implemented on systems that milestone 10 adds."
+
+[[counterexample]]
+cycle = 17
+finding = 1
+summary = "Two fields of a signature were printed without indentation."
+disposition = "none"
+reason = "The finding concerns how the PDF prints signatures."
+
+[[counterexample]]
+cycle = 17
+finding = 2
+summary = "Several positions had no expected type, which made samples ill-typed."
+disposition = "accepted"
+rule = "Section 4.18 rule 2: the fallback of else, parameter defaults and the operand of fail have expected types."
+source = "fallback.huros"
+program = '''
+function unsignedinteger8 scaled(unsignedinteger8 value, unsignedinteger8 factor = 2)
+    return value * factor
+
+function main()
+    constant optional of unsignedinteger8 missing = none
+    constant value = missing else 3
+    print("{scaled(value)}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 3
+summary = "The rules for handler and kernel code needed facts about everything a function reaches."
+disposition = "none"
+reason = "The finding concerns how the compiler computes effect summaries; the rules they decide are tested by the counterexamples of cycles 5, 8 and 14."
+
+[[counterexample]]
+cycle = 17
+finding = 4
+summary = "No construct could call code at a run-time address."
+disposition = "sample"
+covered_by = ["semantics/ffi-2", "library/gpu/loadmodule"]
+
+[[counterexample]]
+cycle = 17
+finding = 5
+summary = "H0307 literally rejected calls of result type never as statements."
+disposition = "accepted"
+rule = "Section 3.3.1: a call whose result type is never may stand as a statement."
+source = "stop.huros"
+program = '''
+function main()
+    print("stopping")
+    trap("stopped on purpose")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 6
+summary = "The originality sentence undercut G5."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 17
+finding = 7
+summary = "Assignment through a loan and rebinding of views look alike."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 17
+finding = 8
+summary = "Cortex-M processors ran Huros code on one core."
+disposition = "none"
+reason = "The finding concerns per-core state on boards with several cores, which no board of the suite has."
+
+[[counterexample]]
+cycle = 17
+finding = 9
+summary = "No coercion produced editdynamic of I."
+disposition = "accepted"
+rule = "Section 4.19: an edit loan of a value whose type satisfies I coerces to editdynamic of I."
+source = "growing.huros"
+program = '''
+interface growable of T
+    function grow(edit T value)
+
+structure counter
+    integer value
+
+function grow(edit counter item)
+    item.value += 1
+
+function enlarge(editdynamic of growable target)
+    pass
+
+function main()
+    variable item = counter(value = 1)
+    enlarge(edit item)
+    print("{item.value}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 10
+summary = "Integer vector division, remainder, negation and shifts were unspecified."
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: integer vector arithmetic outside wrapping or saturating is error H0312."
+source = "lanes.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (integer32, 4) (1)
+    constant sum = lanes + lanes
+    print("{simd.wrappingsum(sum)}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 11
+summary = "Optionals were hashable without a feed."
+disposition = "sample"
+covered_by = ["library/hashing/feed"]
+
+[[counterexample]]
+cycle = 17
+finding = 12
+summary = "WASI behaviour of functions without an interface there was undefined."
+disposition = "none"
+reason = "The finding concerns WebAssembly targets, which milestone 10 adds."
+
+[[counterexample]]
+cycle = 17
+finding = 13
+summary = "The lockfile example omitted three dependencies."
+disposition = "sample"
+covered_by = ["toolchain/lockfile-canonical"]
+
+[[counterexample]]
+cycle = 17
+finding = 14
+summary = "Unpinned linkers were unstated inputs to reproducibility."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 17
+finding = 15
+summary = "No assumption covered the processor's features."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 17
+finding = 16
+summary = "Pragma scopes disagreed with the assumption pragma definition."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 18
+finding = 2
+summary = "Whether bindings move before a guard runs was unstated."
+disposition = "accepted"
+rule = "Section 6.4: a guard sees read loans of the case's bindings; parts move only once it holds."
+source = "guard.huros"
+program = '''
+function main()
+    constant optional of string name = "huros"
+    match name
+        case present(text) if text.length > 3
+            print(text)
+        case present(text)
+            print("short {text}")
+        case none
+            print("none")
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 4
+summary = "documentation inside a comment body was claimed as documentation."
+disposition = "accepted"
+rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing."
+source = "commented.huros"
+program = '''
+comment
+    documentation this line is part of the comment
+function main()
+    print("hello")
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 5
+summary = "The remainder of the signed minimum divided by -1 was unspecified."
+disposition = "run"
+rule = "Section 4.20: the remainder of the signed minimum divided by -1 is 0."
+source = "remainder.huros"
+program = '''
+function integer8 rest(integer8 value, integer8 divisor)
+    return value % divisor
+
+function main()
+    print("{rest(-128, -1)}")
+'''
+stdout = "0\n"
+
+[[counterexample]]
+cycle = 18
+finding = 6
+summary = "Same-named functions whose first parameters can match one argument were undefined."
+disposition = "program"
+code = "H0205"
+rule = "Section 6.6: two functions of one module whose first parameter types unify are error H0205."
+source = "size.huros"
+program = '''
+function unsignedinteger size(view of T values) where T is type
+    return values.length
+
+function unsignedinteger size(view of integer values)
+    return values.length
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 7
+summary = "An unrestricted type parameter passed to a restricted one was not covered."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6: passing an unrestricted type parameter where a restricted one is expected is H0301 at the generic declaration."
+source = "relay.huros"
+program = '''
+function pair(T first, T second) where T is copyable
+    pass
+
+function relay(take U value) where U is type
+    pair(value, value)
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 8
+summary = "The wording let a function with a from clause report a fresh error."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 18
+finding = 9
+summary = "The text of floating-point values was not exact."
+disposition = "sample"
+covered_by = ["library/builtins-4", "library/math/squareroot"]
+
+[[counterexample]]
+cycle = 18
+finding = 10
+summary = "Direct formatting with right or centred alignment conflicted with collecting text in the region."
+disposition = "sample"
+covered_by = ["library/standard-interfaces-2"]
+
+[[counterexample]]
+cycle = 18
+finding = 11
+summary = "optional of foreignfunction of S was missing from two lists."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 18
+finding = 12
+summary = "Interface files were written before effect summaries existed."
+disposition = "none"
+reason = "The finding concerns the order of compiler phases, which a program cannot observe."
+
+[[counterexample]]
+cycle = 18
+finding = 13
+summary = "Not every command takes a source."
+disposition = "none"
+reason = "The finding concerns the documentation of the commands in Section 8.1."
+
+[[counterexample]]
+cycle = 18
+finding = 14
+summary = "Windows batch files run through the command interpreter."
+disposition = "none"
+reason = "The finding concerns process spawning on Windows targets, which milestone 10 adds."
+
+[[counterexample]]
+cycle = 19
+finding = 1
+summary = "Type parameters that occur only in another parameter's function-type bound were never inferred."
+disposition = "sample"
+covered_by = ["library/threads/spawn", "library/testing/expectfailure"]
+
+[[counterexample]]
+cycle = 19
+finding = 2
+summary = "The overloading rule of cycle 18 forbade pairs that the library declares."
+disposition = "accepted"
+rule = "Section 6.6: functions whose first parameter types do not unify may share a name, and a call selects an exact match first."
+source = "describe.huros"
+program = '''
+function string describe(integer value)
+    return "an integer"
+
+function string describe(optional of integer value)
+    return "an optional"
+
+function main()
+    constant optional of integer maybe = none
+    print("{describe(1)} {describe(maybe)}")
+'''
+
+[[counterexample]]
+cycle = 19
+finding = 3
+summary = "The order of destruction and region release was unstated."
+disposition = "sample"
+covered_by = ["syntax/defer-1", "semantics/initialization-1"]
+
+[[counterexample]]
+cycle = 19
+finding = 4
+summary = "Default symbol names were unspecified."
+disposition = "sample"
+covered_by = ["toolchain/walking-skeleton"]
+
+[[counterexample]]
+cycle = 19
+finding = 5
+summary = "Region costs assumed plain thread-local access."
+disposition = "none"
+reason = "The finding concerns the cost of thread-local access on Apple and Android targets, not what a program means."
+
+[[counterexample]]
+cycle = 19
+finding = 6
+summary = "The signature and exit status of main were unspecified."
+disposition = "program"
+code = "H0323"
+rule = "Section 6.3: a main with parameters is error H0323."
+source = "arguments.huros"
+program = '''
+function main(integer count)
+    print("{count}")
+'''
+
+[[counterexample]]
+cycle = 19
+finding = 7
+summary = "The list of unmarked modes was incomplete."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 19
+finding = 8
+summary = "pragma assume was said to assert properties it cannot."
+disposition = "none"
+reason = "The finding concerns the text of the document, not what a program means."
+
+[[counterexample]]
+cycle = 20
+finding = 4
+summary = "BPF has no 8-bit or 16-bit atomics."
+disposition = "program"
+code = "H0207"
+rule = "Section 9.11: an 8-bit atomic is not available on BPF targets (H0207)."
+source = "counter.huros"
+target = "bpfel-unknown-none"
+program = '''
+import atomics
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    constant hits = atomics.atomic of unsignedinteger8 (0)
+    ignore(hits.add(1, atomics.ordering.relaxed))
+    return 0
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 5
+summary = "W0205 fired on parameters, locals and conformance functions."
+disposition = "accepted"
+rule = "Section 2.5: W0205 covers only module-level declarations; parameters, locals and conformance functions never produce it."
+source = "quiet.huros"
+program = '''
+structure point
+    integer x
+
+function format(point value, edit formatter output)
+    output.writevalue(value.x)
+
+function shown(integer print)
+    constant trap = print + 1
+    function view()
+        pass
+    view()
+    printerror("{trap}")
+
+function main()
+    shown(1)
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 6
+summary = "main's result type was both inferred and never inferred."
+disposition = "accepted"
+rule = "Section 6.3: the result type of main is inferred and must be nothing."
+source = "inferred.huros"
+program = '''
+function main()
+    print("nothing")
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 7
+summary = "The report sample showed a check that the example's pragma makes an error."
+disposition = "sample"
+covered_by = ["toolchain/report-checks"]
+
+[[counterexample]]
+cycle = 20
+finding = 8
+summary = "feed listed two of its integer functions."
+disposition = "sample"
+covered_by = ["library/hashing/feed"]
+
+[[counterexample]]
+cycle = 21
+finding = 1
+summary = "The filesystem module both rejected and reported names that are not valid UTF-8 (erratum E1)."
+disposition = "sample"
+covered_by = ["library/filesystem/listdirectory", "library/filesystem/openraw"]
+
+[[counterexample]]
+cycle = 21
+finding = 2
+summary = "The sync introduction stated a false shareability rule (erratum E2)."
+disposition = "sample"
+covered_by = ["library/sync/readlock", "library/sync/reading"]
+
+[[counterexample]]
+cycle = 21
+finding = 3
+summary = "Interrupt functions as values contradicted hardware.handler (erratum E3)."
+disposition = "sample"
+covered_by = ["semantics/hardware-1", "safety/review-log/c05-f09"]
+
+[[counterexample]]
+cycle = 21
+finding = 4
+summary = "The list of unmarked arguments was false for read-mode and copied arguments (erratum E4)."
+disposition = "none"
+reason = "Erratum E4 corrects a sentence; which arguments need markers is unchanged and tested by the counterexamples of H0413 and H0414."
+
+[[counterexample]]
+cycle = 21
+finding = 5
+summary = "The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5)."
+disposition = "none"
+reason = "Erratum E5 fixes the meaning, which the generic checker of milestone 4 implements; its tests are written there, with the specializations they need."
+
+[[counterexample]]
+cycle = 21
+finding = 6
+summary = "Interface files omitted declarations that exported generic and inline bodies reach (erratum E6)."
+disposition = "none"
+reason = "The finding concerns the content of interface files, which no single-file program produces; the toolchain milestone tests it with packages."
+
+[[counterexample]]
+cycle = 21
+finding = 7
+summary = "Dependency resolution was defined circularly (erratum E7)."
+disposition = "none"
+reason = "The finding concerns dependency resolution, which the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 21
+finding = 8
+summary = "A path dependency inside a package fetched from git was undefined (erratum E8)."
+disposition = "none"
+reason = "The finding concerns dependency resolution, which the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 21
+finding = 9
+summary = "How a documentation example of a user package is compiled was undefined (erratum E9)."
+disposition = "none"
+reason = "The finding concerns huros test, which the toolchain milestone tests with packages."
+
+[[counterexample]]
+cycle = 21
+finding = 10
+summary = "Several external claims lacked rows in Appendix B (erratum E10)."
+disposition = "none"
+reason = "The finding concerns the records of external claims in Appendix B, not a program."
+
+[[counterexample]]
+cycle = 21
+finding = 11
+summary = "The _H symbol encoding was unspecified (erratum E11)."
+disposition = "sample"
+covered_by = ["toolchain/walking-skeleton"]
+
+[[counterexample]]
+cycle = 21
+finding = 12
+summary = "A write to a closed pipe raised SIGPIPE (erratum E12)."
+disposition = "none"
+reason = "Observing it needs a reader that closes the pipe while the program writes; the stage 0 driver's integration tests do that, outside the conformance suite."

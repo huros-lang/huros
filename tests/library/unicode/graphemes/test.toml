@@ -5,5 +5,6 @@ origin = "documentation/specification/source/data, module unicode, entry graphem
 section = "9.8"
 source = "example.huros"
 requires = []
+compiler-warnings = []
 stdout = "exact"
 stderr = "empty"

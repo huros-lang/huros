@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "The freestanding entry sample lacked a trap handler."
+origin = "documentation/specification/review-log.md, cycle 1, finding 21"
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0808"
+requires = []
+rule = "Section 6.12: a freestanding program must declare a trap handler with pragma traphandler (H0808)."

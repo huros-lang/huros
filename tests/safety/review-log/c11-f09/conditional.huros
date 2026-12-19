@@ -1,0 +1,5 @@
+pragma when target.os == linux
+import filesystem
+
+function main()
+    print("imported")

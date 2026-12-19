@@ -1,0 +1,12 @@
+import diagnostics
+
+pragma entry
+function never start()
+    print("hello")
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass

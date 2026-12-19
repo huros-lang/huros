@@ -1,0 +1,4 @@
+function main()
+    constant optional of tuple of (integer, string) entry = (1, "one")
+    if constant (number, name) = entry
+        print("{number} {name}")

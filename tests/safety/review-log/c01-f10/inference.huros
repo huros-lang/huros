@@ -1,0 +1,11 @@
+function main()
+    constant unsignedinteger8 small = 200
+    constant total = small + 50
+    constant values = [1, 2, 3]
+    for index in 0 until values.length
+        print("{values[index]}")
+    match small
+        case 0 to 99
+            print("low")
+        else
+            print("{total}")

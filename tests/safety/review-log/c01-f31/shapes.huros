@@ -1,0 +1,17 @@
+import memory
+
+interface shape of T
+    function integer area(T value)
+
+structure square
+    integer side
+
+function integer area(square value)
+    return value.side * value.side
+
+function keep(take memory.box of (dynamic of shape, memory.heapallocator) boxed)
+    ignore(move boxed)
+
+function main()
+    constant boxed = memory.box of square (memory.heap, square(side = 3))
+    keep(move boxed)

@@ -1,0 +1,16 @@
+interface growable of T
+    function grow(edit T value)
+
+structure counter
+    integer value
+
+function grow(edit counter item)
+    item.value += 1
+
+function enlarge(editdynamic of growable target)
+    pass
+
+function main()
+    variable item = counter(value = 1)
+    enlarge(edit item)
+    print("{item.value}")

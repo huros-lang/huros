@@ -5,5 +5,6 @@ origin = "documentation/specification/source/data, module diagnostics, entry deb
 section = "9.19"
 source = "example.huros"
 requires = []
+compiler-warnings = []
 stdout = "exact"
 stderr = "exact"

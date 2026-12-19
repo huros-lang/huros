@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Allocation with an alignment that is not a power of two was unspecified."
+origin = "documentation/specification/review-log.md, cycle 2, finding 19"
+source = "alignment.huros"
+code = "T0007"
+requires = []
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+rule = "Section 9.10: every allocator traps with T0007 for an alignment that is not a power of two."

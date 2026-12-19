@@ -1,0 +1,7 @@
+function main()
+    constant optional of integer found = 4
+    match found
+        case present(value)
+            print("{value}")
+        case none
+            print("none")

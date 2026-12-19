@@ -1,0 +1,3 @@
+function main()
+    print("stopping")
+    trap("stopped on purpose")

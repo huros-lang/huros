@@ -1,0 +1,5 @@
+function main()
+    constant pair = (1, 2)
+    match pair
+        case (value, value)
+            print("{value}")

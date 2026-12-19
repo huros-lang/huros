@@ -1,0 +1,4 @@
+function main()
+    constant float half = 0.5
+    constant int1 = 1
+    print("{half} {int1}")

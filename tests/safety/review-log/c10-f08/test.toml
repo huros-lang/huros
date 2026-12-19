@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Elements reached through temporaries were not places."
+origin = "documentation/specification/review-log.md, cycle 10, finding 8"
+source = "temporary.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.4: an element reached through a temporary is a place for the rest of the statement."

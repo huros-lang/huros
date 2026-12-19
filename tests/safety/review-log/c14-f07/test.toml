@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Recursion of nested functions was unspecified."
+origin = "documentation/specification/review-log.md, cycle 14, finding 7"
+source = "nested.huros"
+command = "check"
+code = "H0201"
+requires = []
+rule = "Section 6.5: a nested function is not in scope in its own body (H0201)."

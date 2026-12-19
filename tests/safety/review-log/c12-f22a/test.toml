@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 2
+title = "H0004 omitted the multi-line comment that starts inside brackets."
+origin = "documentation/specification/review-log.md, cycle 12, finding 22a"
+source = "comment.huros"
+command = "check"
+code = "H0004"
+requires = []
+rule = "Section 2.3 rule 6: a multi-line comment that starts inside brackets is error H0004."

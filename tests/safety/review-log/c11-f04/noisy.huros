@@ -1,0 +1,9 @@
+structure noisy
+    integer value
+
+function format(noisy item, edit formatter output)
+    print("formatting")
+    output.writevalue(item.value)
+
+function main()
+    print("{noisy(value = 5)}")

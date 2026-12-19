@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "The present variant of optionals had no name or pattern."
+origin = "documentation/specification/review-log.md, cycle 2, finding 12"
+source = "present.huros"
+requires = []
+compiler-warnings = []
+rule = "Sections 3.6 and 4.11: an optional matches the patterns present(name) and none."

@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 3)
+    unchecked "the block is released with the layout it was allocated with"
+        constant block = memory.heap.allocate(request)
+        memory.heap.release(block, request)

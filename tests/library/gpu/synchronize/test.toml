@@ -5,5 +5,6 @@ origin = "documentation/specification/source/data, module gpu, entry synchronize
 section = "9.20"
 source = "example.huros"
 requires = ["gpu-host"]
+compiler-warnings = []
 stdout = "any"
 stderr = "any"

@@ -6,3 +6,4 @@ section = "9.20"
 source = "example.huros"
 target = "nvptx64-nvidia-cuda"
 requires = []
+compiler-warnings = []

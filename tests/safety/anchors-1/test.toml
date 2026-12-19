@@ -5,3 +5,4 @@ origin = "documentation/specification/source/chapters/05-safety.md:110"
 section = "5.6"
 source = "sample.huros"
 requires = []
+compiler-warnings = []

@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Anonymous functions passed to function-type bounds were unspecified."
+origin = "documentation/specification/review-log.md, cycle 3, finding 11"
+source = "apply.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.18: an anonymous function passed where a function type is expected takes its parameter types from that type."

@@ -5,5 +5,6 @@ origin = "documentation/specification/source/data, module simd, entry lessthan #
 section = "9.12"
 source = "example.huros"
 requires = []
+compiler-warnings = []
 stdout = "exact"
 stderr = "empty"

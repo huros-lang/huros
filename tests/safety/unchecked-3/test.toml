@@ -6,3 +6,4 @@ section = "5.11"
 source = "sample.huros"
 target = "thumbv7em-none-eabihf"
 requires = []
+compiler-warnings = []

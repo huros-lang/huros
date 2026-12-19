@@ -69,8 +69,9 @@ const BUILTINS: &[&str] = &[
 
 /**
     The members of sequences, pointers, views and foreign function values, properties
-    included (Sections 4.4, 5.11 and 9.2). Member syntax calls them as ordinary functions
-    (Section 3.4.2).
+    included (Sections 5.11 and 9.2). Member syntax reaches them through the module that
+    declares the receiver's type before any name in scope (Section 3.4.2), so declaring one
+    in a module changes only plain calls, and produces no W0205 (erratum E23).
 */
 const MEMBERS: &[&str] = &[
     "length",
@@ -97,7 +98,7 @@ const MEMBERS: &[&str] = &[
     "fromparts",
 ];
 
-/// The three functions of `formatter` (Section 9.4).
+/// The three functions of `formatter`, members of that type like those above (Section 9.4).
 const FORMATTER_FUNCTIONS: &[&str] = &["write", "writecharacter", "writevalue"];
 
 /// The variants of `order`, written as bare names, which act as the prelude's constants (erratum E23).
@@ -134,14 +135,13 @@ const TARGET_MODULE: &str = "target";
 
 /// Whether a module-level declaration of this name hides a prelude name (W0205, erratum E23).
 pub fn is_hidden_by_declaration(name: &str) -> bool {
-    [TYPES, BUILTINS, MEMBERS, FORMATTER_FUNCTIONS, CONSTANTS].iter().any(|names| names.contains(&name))
+    [TYPES, BUILTINS, CONSTANTS].iter().any(|names| names.contains(&name))
 }
 
 /// Whether name lookup reaches this name in the prelude or as the target module (Section 6.9).
 pub fn is_in_scope(name: &str) -> bool {
     is_hidden_by_declaration(name)
-        || INTERFACE_MEMBERS.contains(&name)
-        || PATTERN_VARIANTS.contains(&name)
+        || [MEMBERS, FORMATTER_FUNCTIONS, INTERFACE_MEMBERS, PATTERN_VARIANTS].iter().any(|names| names.contains(&name))
         || name == TARGET_MODULE
 }
 
@@ -158,15 +158,15 @@ mod tests {
     }
 
     #[test]
-    fn functions_types_members_and_constants_are_hidden_by_a_declaration() {
-        for name in ["print", "trap", "view", "printable", "length", "store", "write", "less"] {
+    fn builtins_types_and_constants_are_hidden_by_a_declaration() {
+        for name in ["print", "trap", "checked", "view", "printable", "order", "less"] {
             assert!(is_hidden_by_declaration(name), "{name}");
         }
     }
 
     #[test]
-    fn the_target_module_and_pattern_variants_hide_nothing() {
-        for name in ["target", "present", "success", "failure"] {
+    fn members_the_target_module_and_pattern_variants_hide_nothing() {
+        for name in ["start", "length", "first", "store", "write", "target", "present", "success", "failure"] {
             assert!(is_in_scope(name), "{name}");
             assert!(!is_hidden_by_declaration(name), "{name}");
         }

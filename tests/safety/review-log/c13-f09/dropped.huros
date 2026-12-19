@@ -1,0 +1,8 @@
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant result = half(4)
+    print("done")

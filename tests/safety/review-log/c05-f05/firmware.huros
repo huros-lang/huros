@@ -1,0 +1,15 @@
+import diagnostics
+
+pragma entry
+function never start()
+    while true
+        pass
+
+function spin(integer depth)
+    spin(depth + 1)
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    spin(0)
+    while true
+        pass

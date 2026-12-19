@@ -1,0 +1,4 @@
+documentation
+    Returns one; a comment here is part of the text.
+export function integer one()
+    return 1

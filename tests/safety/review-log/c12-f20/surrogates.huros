@@ -1,0 +1,7 @@
+function main()
+    constant character low = "\u{D7FF}"
+    constant character high = "\u{E000}"
+    variable unsignedinteger count = 0
+    for value in low to high
+        count += 1
+    print("{count}")

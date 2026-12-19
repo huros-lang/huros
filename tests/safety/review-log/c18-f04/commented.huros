@@ -1,0 +1,4 @@
+comment
+    documentation this line is part of the comment
+function main()
+    print("hello")

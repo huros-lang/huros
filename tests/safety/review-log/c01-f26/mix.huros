@@ -1,0 +1,2 @@
+function integer mix(integer a, integer b)
+    return ~a + b

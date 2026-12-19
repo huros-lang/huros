@@ -1,0 +1,8 @@
+import math
+
+pragma inline always
+function integer twice(integer value)
+    return value * 2
+
+function main()
+    print("{twice(math.absolute(-2))}")

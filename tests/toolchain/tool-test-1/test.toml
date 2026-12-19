@@ -5,3 +5,4 @@ origin = "documentation/specification/source/chapters/08-toolchain.md:107"
 section = "8.4"
 source = "sample.huros"
 requires = []
+compiler-warnings = []

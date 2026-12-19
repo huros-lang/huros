@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "H0412 disagreed with the layout table, and passing packed fields was unspecified."
+origin = "documentation/specification/review-log.md, cycle 15, finding 11"
+source = "packed.huros"
+command = "check"
+code = "H0412"
+requires = []
+rule = "Section 4.21.2: a loan of a field with alignment above 1 of a packed structure is error H0412."

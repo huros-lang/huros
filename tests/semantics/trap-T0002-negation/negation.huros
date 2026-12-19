@@ -1,0 +1,5 @@
+function integer8 flip(integer8 value)
+    return -value
+
+function main()
+    print("{flip(-128)}")

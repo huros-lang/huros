@@ -1,0 +1,4 @@
+function main()
+    constant __1 = 1
+    constant _cache = 2
+    print("{__1 + _cache}")

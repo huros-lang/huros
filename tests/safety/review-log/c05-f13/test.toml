@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Binding conditions on places had no stated binding mode."
+origin = "documentation/specification/review-log.md, cycle 5, finding 13"
+source = "binding.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place."

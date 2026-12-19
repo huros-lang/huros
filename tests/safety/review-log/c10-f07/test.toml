@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Holes and generic arguments of loan type relied on an unstated coercion."
+origin = "documentation/specification/review-log.md, cycle 10, finding 7"
+source = "show.huros"
+requires = []
+compiler-warnings = []
+rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a read loan."

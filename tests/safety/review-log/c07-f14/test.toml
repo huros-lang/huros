@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Field-word recognition in documentation was ambiguous."
+origin = "documentation/specification/review-log.md, cycle 7, finding 14"
+source = "answer.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 2.4: field words count only in lowercase, as the first word of a line, and a backslash makes a line begin with one as text."

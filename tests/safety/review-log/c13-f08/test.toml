@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "A UEFI entry could not return a status."
+origin = "documentation/specification/review-log.md, cycle 13, finding 8"
+source = "application.huros"
+target = "x86_64-unknown-uefi"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12: on UEFI targets the entry function may return unsignedinteger."

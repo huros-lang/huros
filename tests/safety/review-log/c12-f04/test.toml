@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "0 until 100 was typed as a range of integer where a range of unsignedinteger was expected."
+origin = "documentation/specification/review-log.md, cycle 12, finding 4"
+source = "count.huros"
+requires = []
+compiler-warnings = []
+rule = "Sections 4.9 and 4.18: a range takes its bounds' type from an expected range of T."

@@ -14,8 +14,9 @@ The cases come from four places (decision 0008):
 - the library examples of Chapter 9, built into programs by tools/generators.py exactly as
   the PDF build validates them;
 - the toolchain test vectors of Sections 8.5, 8.9, 8.11 and 8.12;
-- tests/curated.toml: the walking skeleton, the trap tests, and the counterexamples of the
-  specification's review log, which the log describes only in prose.
+- tests/curated.toml: the walking skeleton, the trap tests, and a disposition for every
+  finding of the specification's review log, whose programs the log describes only in prose;
+  the generator reads the findings tables of the log and fails unless each has one.
 
 The generator owns the directories lexical, syntax, types, safety, semantics, library and
 toolchain of tests/, and rewrites them completely. tests/targets and the files directly in
@@ -42,6 +43,7 @@ SPECIFICATION = REPOSITORY / "documentation" / "specification"
 TOOLS = SPECIFICATION / "tools"
 CHAPTERS = SPECIFICATION / "source" / "chapters"
 CURATED = TESTS / "curated.toml"
+REVIEW_LOG = SPECIFICATION / "review-log.md"
 
 sys.path.insert(0, str(TOOLS))
 import build  # noqa: E402  (the specification's own build script)
@@ -90,6 +92,7 @@ class TestCase:
     stderr_mode: str = "any"
     stderr_pattern: str = ""
     diagnostic: str | None = None
+    compiler_warnings: list[str] = field(default_factory=list)
     extra: dict[str, str] = field(default_factory=dict)
 
     def directory(self) -> str:
@@ -293,7 +296,8 @@ def chapter_cases(blocks: list[Block], catalog: dict) -> list[TestCase]:
             case.kind = "trap" if trap else "run"
             case.stdout = output.code if output else ""
             case.stderr = error.code if error else ""
-            case.stderr_mode = "exact" if error else "empty"
+            # Erratum E22: a Standard error block shows a trap report without its backtrace.
+            case.stderr_mode = ("prefix" if trap else "exact") if error else "empty"
             case.source = trap.group(1) if trap else (previous_file or "sample.huros")
         else:
             if output or error:
@@ -488,6 +492,7 @@ def curated_base(entry: dict) -> TestCase:
         milestone=entry["milestone"],
         title=entry["title"],
         origin=entry["origin"],
+        section=entry["section"],
     )
 
 
@@ -516,68 +521,137 @@ def counterexample_identifier(entry: dict) -> str:
     return f"c{entry['cycle']:02d}-f{entry['finding']:02d}{entry.get('part', '')}"
 
 
-def counterexample_cases(curated: dict, catalog: dict, identifiers: set[str]) -> tuple[list[TestCase], str]:
+REVIEW_ROW = re.compile(r"^\| ([0-9]+) \| ")
+CYCLE_HEADING = re.compile(r"^## Cycle ([0-9]+)$")
+LEXICAL_OR_SYNTAX = re.compile(r"^H0[01][0-9]{2}$")
+
+
+def review_log_findings() -> set[tuple[int, int]]:
+    """The cycle and number of every finding in the findings tables of the review log."""
+    findings: set[tuple[int, int]] = set()
+    cycle = None
+    for line in REVIEW_LOG.read_text(encoding="utf-8").splitlines():
+        heading = CYCLE_HEADING.match(line)
+        if heading:
+            cycle = int(heading.group(1))
+        elif line.startswith("## "):
+            cycle = None
+        elif cycle is not None and (row := REVIEW_ROW.match(line)):
+            findings.add((cycle, int(row.group(1))))
+    if not findings:
+        raise GenerationError(f"{REVIEW_LOG} has no findings tables")
+    return findings
+
+
+def check_program(identifier: str, program: str, code: str = "") -> object | None:
+    """
+    Parses a counterexample program with the reference validator. A program rejected with a
+    lexical or syntax code may be rejected by the validator, but only with that code.
+    """
+    try:
+        return parse_source(program)
+    except HurosSyntaxError as error:
+        if LEXICAL_OR_SYNTAX.match(code) and error.code == code:
+            return None
+        raise GenerationError(f"counterexample {identifier} does not parse: {error}") from error
+
+
+def counterexample_case(entry: dict, identifier: str, location: str, catalog: dict) -> TestCase:
+    """The test case of a counterexample with a program: rejected, accepted, run or trapping."""
+    disposition = entry["disposition"]
+    program = entry["program"].lstrip("\n")
+    parser = check_program(identifier, program, entry.get("code", ""))
+    uses_library = parser is not None and bool(library_modules_used(parser, catalog))
+    case = TestCase(
+        identifier=f"review-log/{identifier}",
+        category="safety",
+        kind={"program": "reject-code", "accepted": "check", "run": "run", "trap": "trap"}[disposition],
+        milestone=0,
+        title=entry["summary"],
+        origin=f"documentation/specification/review-log.md, {location}",
+        target=entry.get("target", ""),
+        requires=list(entry.get("requires", [])),
+        compiler_warnings=list(entry.get("compiler-warnings", [])),
+        extra={"rule": entry["rule"]},
+    )
+    if disposition == "program":
+        case.code = entry["code"]
+        case.command = entry.get("command", "check")
+        case.milestone = reject_milestone(case.code, uses_library)
+    else:
+        case.milestone = program_milestone(case.kind, "safety", uses_library)
+    if disposition == "run":
+        case.stdout = entry["stdout"]
+        case.stderr = ""
+        case.stderr_mode = "empty"
+    elif disposition == "trap":
+        case.stdout = None
+        case.stderr_mode = "pattern"
+        case.stderr_pattern = f"^trap {entry['code']} "
+        case.code = entry["code"]
+    if "manifest" in entry:
+        case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
+        case.files[f"package/{entry['source']}"] = program
+        case.source = "package"
+        case.extra["file"] = Path(entry["source"]).name
+        case.milestone = max(case.milestone, 8)
+    else:
+        case.source = entry["source"]
+        case.files[case.source] = program
+    if case.target:
+        case.milestone = NON_HOST_MILESTONE
+    return case
+
+
+def counterexample_cases(curated: dict, catalog: dict, directories: set[str]) -> tuple[list[TestCase], str]:
     cases: list[TestCase] = []
     rows = []
     seen: set[str] = set()
-    for entry in sorted(curated["counterexample"], key=lambda item: (item["cycle"], item["finding"], item.get("part", ""))):
+    findings = review_log_findings()
+    entries = sorted(curated["counterexample"], key=lambda item: (item["cycle"], item["finding"], item.get("part", "")))
+    for entry in entries:
         identifier = counterexample_identifier(entry)
         if identifier in seen:
             raise GenerationError(f"counterexample {identifier} is listed twice")
         seen.add(identifier)
+        if (entry["cycle"], entry["finding"]) not in findings:
+            raise GenerationError(f"counterexample {identifier} names a finding that the review log does not have")
         disposition = entry["disposition"]
         location = f"cycle {entry['cycle']}, finding {entry['finding']}{entry.get('part', '')}"
         if disposition == "sample":
             for covered in entry["covered_by"]:
-                if covered not in identifiers:
+                if covered not in directories and not covered.startswith("safety/review-log/"):
                     raise GenerationError(f"counterexample {identifier} names {covered}, which no generated case has")
-            rows.append((location, entry["summary"], "worked example of Section 5.12", ", ".join(f"`safety/{covered}`" for covered in entry["covered_by"])))
+            rows.append((location, entry["summary"], "covered", ", ".join(f"`{covered}`" for covered in entry["covered_by"])))
             continue
         if disposition == "none":
             rows.append((location, entry["summary"], "no program", entry["reason"]))
             continue
-        if disposition != "program":
+        if disposition not in ("program", "accepted", "run", "trap"):
             raise GenerationError(f"counterexample {identifier} has an unknown disposition {disposition}")
-        program = entry["program"].lstrip("\n")
-        try:
-            parser = parse_source(program)
-        except HurosSyntaxError as error:
-            raise GenerationError(f"counterexample {identifier} does not parse: {error}") from error
-        uses_library = bool(library_modules_used(parser, catalog))
-        case = TestCase(
-            identifier=f"review-log/{identifier}",
-            category="safety",
-            kind="reject-code",
-            milestone=reject_milestone(entry["code"], uses_library),
-            title=entry["summary"],
-            origin=f"documentation/specification/review-log.md, {location}",
-            code=entry["code"],
-            target=entry.get("target", ""),
-            command=entry.get("command", "check"),
-            requires=list(entry.get("requires", [])),
-            extra={"rule": entry["rule"]},
-        )
-        if "manifest" in entry:
-            case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
-            case.files[f"package/{entry['source']}"] = program
-            case.source = "package"
-            case.extra["file"] = Path(entry["source"]).name
-            case.milestone = max(case.milestone, 8)
-        else:
-            case.source = entry["source"]
-            case.files[case.source] = program
-        if case.target:
-            case.milestone = NON_HOST_MILESTONE
+        case = counterexample_case(entry, identifier, location, catalog)
         cases.append(case)
-        rows.append((location, entry["summary"], f"program, {entry['code']}", f"`safety/{case.identifier}`"))
+        outcome = {"program": f"rejected, {entry.get('code', '')}", "accepted": "accepted", "run": "runs",
+                   "trap": f"traps, {entry.get('code', '')}"}[disposition]
+        rows.append((location, entry["summary"], outcome, f"`{case.directory()}`"))
+    review_cases = {case.directory() for case in cases}
+    for entry in entries:
+        for covered in entry.get("covered_by", []):
+            if covered.startswith("safety/review-log/") and covered not in review_cases:
+                raise GenerationError(f"counterexample {counterexample_identifier(entry)} names {covered}, which no case has")
+    unaccounted = sorted(findings - {(entry["cycle"], entry["finding"]) for entry in entries})
+    if unaccounted:
+        listed = ", ".join(f"cycle {cycle} finding {finding}" for cycle, finding in unaccounted)
+        raise GenerationError(f"review-log findings without a disposition in tests/curated.toml: {listed}")
     lines = [
-        "# Counterexamples of the specification's review log",
+        "# Dispositions of the specification's review log",
         "",
         "Generated by `tests/generate.py` from `tests/curated.toml`. Each row is a finding of",
-        "`documentation/specification/review-log.md` whose text describes a program that the",
-        "specification under review accepted or mishandled, with the test that covers it.",
+        "`documentation/specification/review-log.md`, with the test that shows its program, the",
+        "generated cases that cover it, or the reason no program shows it. The generator fails",
+        "unless every finding of the log has a row.",
         "",
-        "| Finding | Program described | Disposition | Test or reason |",
+        "| Finding | Summary | Disposition | Test, coverage or reason |",
         "|---|---|---|---|",
     ]
     lines.extend(f"| {location} | {summary} | {disposition} | {test} |" for location, summary, disposition, test in rows)
@@ -621,6 +695,8 @@ def test_toml(case: TestCase) -> str:
     ]
     fields.extend((key, value) for key, value in optional if value)
     fields.append(("requires", case.requires))
+    if case.kind in ("check", "run", "trap"):
+        fields.append(("compiler-warnings", case.compiler_warnings))
     if case.kind in ("run", "trap"):
         fields.append(("stdout", "exact" if case.stdout is not None else "any"))
         fields.append(("stderr", case.stderr_mode))
@@ -654,7 +730,7 @@ def write_case(case: TestCase, root: Path) -> None:
         path.write_text(content, encoding="utf-8", newline="\n")
     expected = {"expected.stdout": case.stdout, "expected.stderr": case.stderr, "expected.diagnostic": case.diagnostic}
     for name, content in expected.items():
-        if content is not None and (name != "expected.stderr" or case.stderr_mode == "exact"):
+        if content is not None and (name != "expected.stderr" or case.stderr_mode in ("exact", "prefix")):
             (directory / name).write_text(content, encoding="utf-8", newline="\n")
 
 
@@ -674,8 +750,8 @@ def generate(root: Path) -> dict[str, int]:
             cases.append(curated_program_case(entry))
     cases.append(lockfile_case(blocks))
     cases.append(manifest_case(blocks))
-    identifiers = {case.identifier for case in cases if case.category == "safety"}
-    counterexamples, coverage = counterexample_cases(curated, catalog, identifiers)
+    directories = {case.directory() for case in cases}
+    counterexamples, coverage = counterexample_cases(curated, catalog, directories)
     cases.extend(counterexamples)
     for case in cases:
         write_case(case, root)

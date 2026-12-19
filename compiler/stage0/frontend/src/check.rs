@@ -317,10 +317,10 @@ mod tests {
 
     #[test]
     fn warns_where_a_declaration_hides_a_prelude_name() {
-        for name in ["trap", "view", "length", "store", "write", "less"] {
+        for name in ["trap", "checked", "view", "printable", "less"] {
             assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), ["W0205"], "{name}");
         }
-        for name in ["format", "add", "remainder", "target", "present", "greet"] {
+        for name in ["format", "add", "remainder", "start", "store", "write", "target", "present", "greet"] {
             assert_eq!(warning_codes(&format!("function {name}()\n    pass\n")), Vec::<&str>::new(), "{name}");
         }
     }

@@ -1,0 +1,9 @@
+function main()
+    constant optional of string name = "huros"
+    match name
+        case present(text) if text.length > 3
+            print(text)
+        case present(text)
+            print("short {text}")
+        case none
+            print("none")

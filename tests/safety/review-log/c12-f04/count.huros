@@ -1,0 +1,8 @@
+function unsignedinteger count(range of unsignedinteger span)
+    variable unsignedinteger total = 0
+    for value in span
+        total += 1
+    return total
+
+function main()
+    print("{count(0 until 100)}")

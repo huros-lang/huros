@@ -1,0 +1,3 @@
+structure node
+    integer value
+    node next

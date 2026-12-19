@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Character ranges could yield surrogate code points."
+origin = "documentation/specification/review-log.md, cycle 12, finding 20"
+source = "surrogates.huros"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.9: a range of characters skips U+D800 to U+DFFF."

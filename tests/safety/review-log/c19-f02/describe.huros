@@ -1,0 +1,9 @@
+function string describe(integer value)
+    return "an integer"
+
+function string describe(optional of integer value)
+    return "an optional"
+
+function main()
+    constant optional of integer maybe = none
+    print("{describe(1)} {describe(maybe)}")

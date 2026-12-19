@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "A type parameter fixed only by literals was left undetermined."
+origin = "documentation/specification/review-log.md, cycle 2, finding 5"
+source = "literals.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.18 rule 7: a type parameter that only literals determine takes the default type of those literals."

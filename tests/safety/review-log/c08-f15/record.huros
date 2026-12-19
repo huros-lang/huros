@@ -1,0 +1,6 @@
+import memory
+
+pragma layout packed
+structure record
+    unsignedinteger8 tag
+    memory.box of integer content

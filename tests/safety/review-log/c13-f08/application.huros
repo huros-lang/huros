@@ -1,0 +1,3 @@
+pragma entry
+function unsignedinteger start(pointer of unsignedinteger8 image, pointer of unsignedinteger8 systemtable)
+    return 0

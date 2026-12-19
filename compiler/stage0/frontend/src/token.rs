@@ -374,6 +374,16 @@ mod tests {
     }
 
     #[test]
+    fn widths_at_the_edges_of_their_ranges() {
+        assert_eq!(classify_word("integer2"), TokenKind::Type(ReservedType::Sized { signed: true, width: 2 }));
+        assert_eq!(classify_word("uint128"), TokenKind::Type(ReservedType::Sized { signed: false, width: 128 }));
+        for word in ["integer129", "uint129", "unsignedinteger129", "int256"] {
+            assert_eq!(classify_word(word), TokenKind::Identifier(word.to_string()), "{word}");
+            assert!(has_invalid_sized_type_form(word), "{word}");
+        }
+    }
+
+    #[test]
     fn invalid_widths_are_identifiers() {
         for word in ["integer200", "int1", "uint256", "int08", "integer1", "unsignedinteger0", "Match", "READ", "_"] {
             assert_eq!(classify_word(word), TokenKind::Identifier(word.to_string()), "{word}");

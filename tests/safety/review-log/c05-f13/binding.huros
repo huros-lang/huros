@@ -1,0 +1,6 @@
+function main()
+    constant optional of string name = "huros"
+    if constant text = name
+        print(text)
+    if constant again = name
+        print(again)

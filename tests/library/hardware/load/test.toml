@@ -6,5 +6,6 @@ section = "9.17"
 source = "example.huros"
 target = "thumbv7em-none-eabihf"
 requires = []
+compiler-warnings = []
 stdout = "exact"
 stderr = "empty"

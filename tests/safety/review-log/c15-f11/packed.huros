@@ -1,0 +1,11 @@
+pragma layout packed
+structure header
+    unsignedinteger8 kind
+    unsignedinteger32 length
+
+function inspect(read unsignedinteger32 value)
+    print("{value}")
+
+function main()
+    constant item = header(kind = 1, length = 2)
+    inspect(read item.length)

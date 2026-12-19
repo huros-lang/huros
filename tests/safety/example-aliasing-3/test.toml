@@ -5,5 +5,6 @@ origin = "documentation/specification/source/chapters/05-safety.md:1318"
 section = "5.12.18"
 source = "exchange.huros"
 requires = []
+compiler-warnings = []
 stdout = "exact"
 stderr = "empty"

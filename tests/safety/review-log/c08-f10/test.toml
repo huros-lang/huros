@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "A statement starting with function was ambiguous."
+origin = "documentation/specification/review-log.md, cycle 8, finding 10"
+source = "nested.huros"
+requires = []
+compiler-warnings = []
+rule = "Appendix A.3 rule 12: a statement that starts with function declares a nested function."

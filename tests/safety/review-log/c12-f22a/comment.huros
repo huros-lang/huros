@@ -1,0 +1,6 @@
+function main()
+    print(
+        comment
+            the argument follows
+        "hello"
+    )

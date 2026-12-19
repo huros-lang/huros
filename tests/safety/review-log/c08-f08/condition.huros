@@ -1,0 +1,5 @@
+constant boolean verbose = true
+
+pragma when verbose
+function report()
+    print("verbose")

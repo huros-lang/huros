@@ -1,0 +1,5 @@
+function integer8 rest(integer8 value, integer8 divisor)
+    return value % divisor
+
+function main()
+    print("{rest(-128, -1)}")

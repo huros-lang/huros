@@ -1,0 +1,15 @@
+structure point
+    integer x
+
+function format(point value, edit formatter output)
+    output.writevalue(value.x)
+
+function shown(integer print)
+    constant trap = print + 1
+    function view()
+        pass
+    view()
+    printerror("{trap}")
+
+function main()
+    shown(1)

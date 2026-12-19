@@ -1,0 +1,7 @@
+function T larger(T first, T second) where T is ordered and copyable
+    if first > second
+        return first
+    return second
+
+function main()
+    print("{larger(3, 4)}")

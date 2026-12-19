@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 7
+title = "Owning dynamic values were unspecified."
+origin = "documentation/specification/review-log.md, cycle 1, finding 31"
+source = "shapes.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box."

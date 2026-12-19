@@ -1,0 +1,6 @@
+function integer total(read array of (integer, 3) values)
+    return values[0] + values[1] + values[2]
+
+function main()
+    constant values = [1, 2, 3]
+    print("{total(read values)}")

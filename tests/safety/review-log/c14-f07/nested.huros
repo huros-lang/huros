@@ -1,0 +1,5 @@
+function main()
+    function countdown(integer value)
+        if value > 0
+            countdown(value - 1)
+    countdown(3)

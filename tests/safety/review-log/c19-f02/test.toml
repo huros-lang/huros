@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "The overloading rule of cycle 18 forbade pairs that the library declares."
+origin = "documentation/specification/review-log.md, cycle 19, finding 2"
+source = "describe.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.6: functions whose first parameter types do not unify may share a name, and a call selects an exact match first."

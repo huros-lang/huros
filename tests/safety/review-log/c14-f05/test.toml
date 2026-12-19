@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "The receiver exemption from the edit marker was not stated where the marker is required."
+origin = "documentation/specification/review-log.md, cycle 14, finding 5"
+source = "marker.huros"
+command = "check"
+code = "H0414"
+requires = []
+rule = "Section 3.4.3: an edit argument other than the receiver of a method call needs the edit marker (H0414)."

@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "range of T was undefined, and the prelude lists disagreed."
+origin = "documentation/specification/review-log.md, cycle 2, finding 15"
+source = "ranges.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.9: range of T is a prelude type whose values a for loop visits."

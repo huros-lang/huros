@@ -1,0 +1,4 @@
+pragma entry
+function never start()
+    while true
+        pass

@@ -2,6 +2,7 @@ kind = "toolchain"
 milestone = 8
 title = "The content hash of the package of Section 8.11"
 origin = "Section 8.11, the content-hash test vector"
+section = "8.11"
 source = "package"
 requires = []
 content-hash = "sha256:8f46a10da0417f288605f7d9b22dd26adb55fe21d0f121adac2dcb060bbcb44f"

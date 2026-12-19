@@ -5,3 +5,4 @@ origin = "documentation/specification/source/chapters/03-syntax.md:252"
 section = "3.3.3"
 source = "sample.huros"
 requires = []
+compiler-warnings = []

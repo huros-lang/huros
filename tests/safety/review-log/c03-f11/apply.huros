@@ -1,0 +1,5 @@
+function integer apply(F action, integer value) where F is function integer (integer)
+    return action(value)
+
+function main()
+    print("{apply(function(value) value * 2, 21)}")

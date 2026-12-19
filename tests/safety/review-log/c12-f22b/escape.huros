@@ -1,0 +1,2 @@
+function main()
+    print("\u{1234567}")

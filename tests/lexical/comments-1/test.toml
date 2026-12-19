@@ -5,3 +5,4 @@ origin = "documentation/specification/source/chapters/02-lexical.md:61"
 section = "2.3"
 source = "sample.huros"
 requires = []
+compiler-warnings = []

@@ -1,0 +1,7 @@
+function increment(edit integer value)
+    value += 1
+
+function main()
+    variable count = 0
+    increment(count)
+    print("{count}")

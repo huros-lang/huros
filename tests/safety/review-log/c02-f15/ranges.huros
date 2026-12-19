@@ -1,0 +1,8 @@
+function integer total(range of integer span)
+    variable integer sum = 0
+    for value in span
+        sum += value
+    return sum
+
+function main()
+    print("{total(1 to 4)}")

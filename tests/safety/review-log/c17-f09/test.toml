@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "No coercion produced editdynamic of I."
+origin = "documentation/specification/review-log.md, cycle 17, finding 9"
+source = "growing.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.19: an edit loan of a value whose type satisfies I coerces to editdynamic of I."

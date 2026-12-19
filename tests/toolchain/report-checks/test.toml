@@ -2,6 +2,7 @@ kind = "toolchain"
 milestone = 8
 title = "The residual check report of a package named example"
 origin = "Section 8.5, the output of huros check --report checks"
+section = "8.5"
 source = "package"
 requires = []
 stdout = "exact"

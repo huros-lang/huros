@@ -1,0 +1,8 @@
+function integer noted(integer value)
+    print("{value}")
+    return value
+
+function main()
+    print("{noted(1)} {noted(2)}")
+    constant values = [noted(3), noted(4)]
+    print("{values[0] + values[1]}")

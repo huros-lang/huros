@@ -1,0 +1,12 @@
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant result = half(4)
+    match result
+        case success(value)
+            print("{value}")
+        case failure(message)
+            print(message)

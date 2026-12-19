@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Alias widths outside the range were unspecified, and float was missing from the alias table."
+origin = "documentation/specification/review-log.md, cycle 1, finding 27"
+source = "widths.huros"
+requires = []
+compiler-warnings = ["W0102 in widths.huros at line 3, column 14"]
+rule = "Sections 2.7 and 2.8, as cycle 3, finding 23 left them: float is an alias of float64, and int1 is an ordinary identifier with warning W0102."

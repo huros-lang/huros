@@ -5,3 +5,4 @@ origin = "documentation/specification/source/chapters/06-semantics.md:327"
 section = "6.11"
 source = "sample.huros"
 requires = []
+compiler-warnings = []
