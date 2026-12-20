@@ -51,11 +51,14 @@ fn dispatch(arguments: &Arguments) -> Result<Status, WriteFailure> {
         print_error(&format!("huros: no command given; the commands are {}", COMMANDS.join(", ")))?;
         return Ok(Status::InvalidCommandLine);
     };
-    if !IMPLEMENTED_COMMANDS.contains(&command) {
-        print_error(&Limitation::new(DRIVER, format!("the command {command}"), None).render(None))?;
-        return Ok(Status::InternalError);
-    }
-    let Err(stop) = pipeline::run(arguments) else {
+    let outcome = pipeline::validate(command, arguments).and_then(|plan| {
+        if IMPLEMENTED_COMMANDS.contains(&command) {
+            pipeline::run(arguments, plan)
+        } else {
+            Err(Stop::NotImplemented(Limitation::new(DRIVER, format!("the command {command}"), None).render(None)))
+        }
+    });
+    let Err(stop) = outcome else {
         return Ok(Status::Success);
     };
     match &stop {

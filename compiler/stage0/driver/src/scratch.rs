@@ -1,9 +1,11 @@
 /*!
     A private directory in the system's temporary folder for the files of one build that
     the build folder of Section 8.2 has no place for: the runtime support library's IR and
-    object (decision 0007). It is removed when dropped.
+    object (decision 0007). A build that succeeds removes it with `remove`, which returns a
+    failure; one that stops earlier removes it when it is dropped.
 */
 
+use crate::output::print_error;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -17,6 +19,8 @@ const CREATION_ATTEMPTS: u32 = 64;
 #[derive(Debug)]
 pub struct ScratchDirectory {
     path: PathBuf,
+    /// Whether the directory is still to be removed, by `remove` or when it is dropped.
+    present: bool,
 }
 
 impl ScratchDirectory {
@@ -26,7 +30,7 @@ impl ScratchDirectory {
         for attempt in 0..CREATION_ATTEMPTS {
             let path = parent.join(format!("huros-stage0-{process}-{attempt}"));
             match fs::create_dir(&path) {
-                Ok(()) => return Ok(Self { path }),
+                Ok(()) => return Ok(Self { path, present: true }),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(error) => return Err(error),
             }
@@ -40,12 +44,28 @@ impl ScratchDirectory {
     pub fn path(&self) -> &Path {
         &self.path
     }
+
+    /// Removes the directory and every file in it.
+    pub fn remove(mut self) -> io::Result<()> {
+        self.present = false;
+        fs::remove_dir_all(&self.path)
+    }
 }
 
 impl Drop for ScratchDirectory {
+    /**
+        Removes the directory of a build that stopped before `remove`, whose own failure is
+        reported as its exit status. A failure to remove it is reported on standard error,
+        and a failure to write that report is ignored: standard error is then the channel
+        that failed, and the build's exit status still stands (decision 0012).
+    */
     fn drop(&mut self) {
+        if !self.present {
+            return;
+        }
         if let Err(error) = fs::remove_dir_all(&self.path) {
-            eprintln!("huros: cannot remove the temporary directory {}: {error}", self.path.display());
+            let _ =
+                print_error(&format!("huros: cannot remove the temporary directory {}: {error}", self.path.display()));
         }
     }
 }
@@ -64,5 +84,30 @@ mod tests {
         assert_ne!(second.path(), path);
         drop(scratch);
         assert!(!path.exists());
+        second.remove().expect("an empty directory can be removed");
+    }
+
+    /// Puts a file where the directory was, so that removing it fails.
+    fn unremovable() -> (ScratchDirectory, PathBuf) {
+        let scratch = ScratchDirectory::create().expect("the temporary folder is writable");
+        let path = scratch.path().to_path_buf();
+        fs::remove_dir(&path).expect("the new directory is empty");
+        fs::write(&path, b"not a directory").expect("the temporary folder is writable");
+        (scratch, path)
+    }
+
+    #[test]
+    fn a_failure_to_remove_is_returned() {
+        let (scratch, path) = unremovable();
+        assert!(scratch.remove().is_err());
+        fs::remove_file(&path).expect("the file can be removed");
+    }
+
+    /// Dropping writes a report through `print_error`, which returns a failure instead of panicking.
+    #[test]
+    fn a_failure_to_remove_on_drop_does_not_panic() {
+        let (scratch, path) = unremovable();
+        drop(scratch);
+        fs::remove_file(&path).expect("the file can be removed");
     }
 }

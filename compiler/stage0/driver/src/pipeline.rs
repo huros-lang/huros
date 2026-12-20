@@ -1,16 +1,16 @@
 /*!
     The phases of `huros compile` and `huros check` (Sections 7.1 to 7.5, 8.2 and 8.5).
-    The command line is validated in full, the source file read included, before anything
-    is refused or checked, so that an invalid command line is exit status 2 whatever else it
-    asks for (decision 0012).
+    Every command's command line is validated in full, the source file read included,
+    before anything is refused or checked, so that an invalid command line is exit status 2
+    whatever else it asks for (decision 0012).
 */
 
-use crate::arguments::{Arguments, Color, EmitKind};
+use crate::arguments::{Arguments, Color, EmitKind, Operands, operands};
 use crate::output::{WriteFailure, print_error};
 use crate::scratch::ScratchDirectory;
 use backend::emit::{ModuleInput, emit};
 use backend::symbol::PackageIdentity;
-use backend::target::{Lookup, Target, host_identifier, lookup};
+use backend::target::{Lookup, Target, executable_extension, host_identifier, lookup};
 use backend::tools::{OutputKind, ToolError, Tools};
 use base::diagnostic::{Diagnostic, Failure, Limitation, Severity};
 use base::source::{SourceFile, Span};
@@ -88,12 +88,32 @@ const MANIFEST: &str = "huros.toml";
 const ASSEMBLY_EXTENSION: &str = "s";
 const LLVM_EXTENSION: &str = "ll";
 
-/// A target that the command line names, found in the matrix of Section 8.10.
+/// A target that the command line names, or the host, found in the matrix of Section 8.10.
 #[derive(Debug)]
-enum Requested {
+enum Requested<'a> {
     Implemented(&'static Target),
-    /// A target, or a host, that stage 0 does not implement yet: what to refuse.
-    NotImplemented(String),
+    /// A target of the matrix that stage 0 does not implement yet.
+    NotImplemented(&'a str),
+    /// A host outside the matrix, for which nothing can be built.
+    UnknownHost,
+}
+
+impl Requested<'_> {
+    fn identifier(&self) -> Option<&str> {
+        match self {
+            Requested::Implemented(target) => Some(target.identifier),
+            Requested::NotImplemented(identifier) => Some(identifier),
+            Requested::UnknownHost => None,
+        }
+    }
+}
+
+/// What a valid command line names: its targets, its source when the command takes one, and its profile.
+#[derive(Debug)]
+pub struct Plan<'a> {
+    requested: Vec<Requested<'a>>,
+    source: Option<Source<'a>>,
+    profile: &'a str,
 }
 
 /// The source that the command line names.
@@ -155,30 +175,55 @@ impl Reporter {
     }
 }
 
-pub fn run(arguments: &Arguments) -> Result<(), Stop> {
+/// The kinds of output of `huros compile`: those of `--emit`, or an executable (Section 8.2).
+fn emitted(arguments: &Arguments) -> Vec<EmitKind> {
+    if arguments.emit.is_empty() { vec![EmitKind::Executable] } else { arguments.emit.clone() }
+}
+
+/**
+    Validates what the command line names, for every command (decision 0012): the targets,
+    the source of a command that takes one, the profile of a single-file program, and the
+    names of the executables that `huros compile` and `huros run` would write (erratum E21).
+*/
+pub fn validate<'a>(command: &str, arguments: &'a Arguments) -> Result<Plan<'a>, Stop> {
+    let requested = requested_targets(arguments)?;
+    let source = match operands(command) {
+        Some(Operands::Source) => Some(source(arguments.source.as_deref())?),
+        _ => None,
+    };
+    let profile = profile(arguments, source.as_ref())?;
+    let builds_executable = match command {
+        "compile" => emitted(arguments).contains(&EmitKind::Executable),
+        "run" => true,
+        _ => false,
+    };
+    if let (true, Some(source)) = (builds_executable, &source) {
+        check_executable_names(&requested, source)?;
+    }
+    Ok(Plan { requested, source, profile })
+}
+
+/// Runs `huros compile` or `huros check` on a validated command line.
+pub fn run(arguments: &Arguments, plan: Plan<'_>) -> Result<(), Stop> {
     let compiling = match arguments.command.as_deref() {
         Some("compile") => true,
         Some("check") => false,
         other => unreachable!("main dispatches only implemented commands, not {other:?}"),
     };
-    let requested = requested_targets(arguments)?;
-    let source = source(arguments.source.as_deref())?;
-    let profile = profile(arguments)?;
-    let emit = if arguments.emit.is_empty() { vec![EmitKind::Executable] } else { arguments.emit.clone() };
-    if compiling && emit.contains(&EmitKind::Executable) {
-        check_executable_names(&requested, &source)?;
-    }
+    let Plan { requested, source, profile } = plan;
+    let source = source.expect("compile and check take a source");
     refuse_what_is_not_implemented(arguments, &requested, &source)?;
     let targets: Vec<&'static Target> = requested
         .iter()
         .filter_map(|target| match target {
             Requested::Implemented(target) => Some(*target),
-            Requested::NotImplemented(_) => None,
+            Requested::NotImplemented(_) | Requested::UnknownHost => None,
         })
         .collect();
     let Source::File(source) = source else {
         unreachable!("a package is refused before anything is checked");
     };
+    let emit = emitted(arguments);
     let reporter = Reporter { quiet: arguments.global.quiet };
     let file = decode(source.name, source.bytes, &reporter)?;
     let checked = front(&file, source.stem, &reporter)?;
@@ -190,13 +235,14 @@ pub fn run(arguments: &Arguments) -> Result<(), Stop> {
 }
 
 /// The targets of the command line, or the host; an identifier outside the matrix is exit status 2.
-fn requested_targets(arguments: &Arguments) -> Result<Vec<Requested>, Stop> {
+fn requested_targets(arguments: &Arguments) -> Result<Vec<Requested<'_>>, Stop> {
     if arguments.targets.is_empty() {
-        return Ok(vec![match host_identifier().map(lookup) {
-            Some(Lookup::Implemented(target)) => Requested::Implemented(target),
-            Some(_) | None => {
-                Requested::NotImplemented("compiling on a machine that is not an implemented target".to_string())
-            }
+        return Ok(vec![match host_identifier() {
+            Some(identifier) => match lookup(identifier) {
+                Lookup::Implemented(target) => Requested::Implemented(target),
+                Lookup::NotImplemented | Lookup::Unknown => Requested::NotImplemented(identifier),
+            },
+            None => Requested::UnknownHost,
         }]);
     }
     arguments
@@ -204,7 +250,7 @@ fn requested_targets(arguments: &Arguments) -> Result<Vec<Requested>, Stop> {
         .iter()
         .map(|identifier| match lookup(identifier) {
             Lookup::Implemented(target) => Ok(Requested::Implemented(target)),
-            Lookup::NotImplemented => Ok(Requested::NotImplemented(format!("the target {identifier}"))),
+            Lookup::NotImplemented => Ok(Requested::NotImplemented(identifier)),
             Lookup::Unknown => Err(Stop::Usage(format!("{identifier} is not a target identifier of Section 8.10"))),
         })
         .collect()
@@ -240,9 +286,14 @@ fn source(source: Option<&Path>) -> Result<Source<'_>, Stop> {
     Ok(Source::File(SourcePath { bytes, name, stem, source_root }))
 }
 
-fn profile(arguments: &Arguments) -> Result<&str, Stop> {
+/**
+    The build profile. A single-file program can use only the built-in profiles; a package
+    can also define its own in its manifest, which stage 0 does not read yet, so its profile
+    is not judged here (packages are refused before it is used).
+*/
+fn profile<'a>(arguments: &'a Arguments, source: Option<&Source<'_>>) -> Result<&'a str, Stop> {
     let profile = arguments.profile.as_deref().unwrap_or(DEFAULT_PROFILE);
-    if !BUILT_IN_PROFILES.contains(&profile) {
+    if matches!(source, Some(Source::File(_))) && !BUILT_IN_PROFILES.contains(&profile) {
         return Err(Stop::Usage(format!(
             "{profile} is not a built-in profile; a single-file program can use {}",
             BUILT_IN_PROFILES.join(", ")
@@ -251,16 +302,17 @@ fn profile(arguments: &Arguments) -> Result<&str, Stop> {
     Ok(profile)
 }
 
-/// Erratum E21: no executable may take the name of a folder of its build directory.
-fn check_executable_names(requested: &[Requested], source: &Source<'_>) -> Result<(), Stop> {
+/**
+    Erratum E21: no executable may take the name of a folder of its build directory, for any
+    target of the matrix that the command line names. For a package, E21 makes it H1003 at
+    `package.name`, which milestone 8 reports when it reads manifests.
+*/
+fn check_executable_names(requested: &[Requested<'_>], source: &Source<'_>) -> Result<(), Stop> {
     let Source::File(source) = source else {
         return Ok(());
     };
-    for target in requested {
-        let Requested::Implemented(target) = target else {
-            continue;
-        };
-        let executable = format!("{}{}", source.stem, target.executable_extension);
+    for identifier in requested.iter().filter_map(Requested::identifier) {
+        let executable = format!("{}{}", source.stem, executable_extension(identifier));
         if BUILD_FOLDERS.contains(&executable.as_str()) {
             return Err(Stop::Usage(format!(
                 "the executable of {} would be named {executable}, like a folder of the build (erratum E21)",
@@ -274,7 +326,7 @@ fn check_executable_names(requested: &[Requested], source: &Source<'_>) -> Resul
 /// The refusals of decisions 0010 and 0011, made once the command line is known to be valid.
 fn refuse_what_is_not_implemented(
     arguments: &Arguments,
-    requested: &[Requested],
+    requested: &[Requested<'_>],
     source: &Source<'_>,
 ) -> Result<(), Stop> {
     if arguments.global.color == Color::Always {
@@ -299,8 +351,10 @@ fn refuse_what_is_not_implemented(
         return Err(not_implemented("compiling a package"));
     }
     for target in requested {
-        if let Requested::NotImplemented(construct) = target {
-            return Err(not_implemented(construct));
+        match target {
+            Requested::Implemented(_) => {}
+            Requested::NotImplemented(identifier) => return Err(not_implemented(&format!("the target {identifier}"))),
+            Requested::UnknownHost => return Err(not_implemented("compiling on a machine outside the matrix")),
         }
     }
     Ok(())
@@ -366,11 +420,12 @@ fn compile(
         tools.compile(target, &ir, &object, OutputKind::Object)?;
         if build.emit.contains(&EmitKind::Executable) {
             let runtime = build_runtime(&tools, target, scratch.path())?;
-            let executable = directory.join(format!("{stem}{}", target.executable_extension));
+            let executable = directory.join(format!("{stem}{}", executable_extension(target.identifier)));
             tools.link(target, &[object, runtime], &executable)?;
         }
     }
-    Ok(())
+    let scratch_path = scratch.path().to_path_buf();
+    scratch.remove().map_err(|error| file_error("remove the temporary directory", &scratch_path, &error))
 }
 
 fn scratch_directory() -> Result<ScratchDirectory, Stop> {

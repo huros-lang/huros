@@ -146,8 +146,6 @@ pub struct Target {
     /// The data layout of LLVM 23.1.7 for the triple (decision 0004).
     pub data_layout: &'static str,
     pub linker: Linker,
-    /// The conventional extension of the target's executables, empty on Linux (Section 8.2).
-    pub executable_extension: &'static str,
     /// The extension of object files, which `modules` holds (erratum E28).
     pub object_extension: &'static str,
     /// The runtime support library in LLVM IR (decision 0007).
@@ -169,11 +167,34 @@ pub const IMPLEMENTED_TARGETS: [Target; 1] = [Target {
         start_objects: ["crt1.o", "crti.o"],
         end_object: "crtn.o",
     },
-    executable_extension: "",
     object_extension: ".o",
     runtime: LINUX_RUNTIME,
     library_directories: &["/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"],
 }];
+
+/**
+    The conventional extension of a target's executables (Section 8.2): .wasm on WebAssembly,
+    .ptx for nvptx64-nvidia-cuda, .efi on UEFI, .exe on Windows, which the matrix of Chapter
+    11 takes to include x86_64-pc-cygwin, .elf on the freestanding targets, whose system
+    component is none, and nothing on every other target.
+*/
+pub fn executable_extension(identifier: &str) -> &'static str {
+    let components: Vec<&str> = identifier.split('-').collect();
+    let architecture = components.first().copied().unwrap_or("");
+    if architecture.starts_with("wasm") {
+        ".wasm"
+    } else if architecture.starts_with("nvptx") {
+        ".ptx"
+    } else if components.contains(&"uefi") {
+        ".efi"
+    } else if components.contains(&"windows") || components.contains(&"cygwin") {
+        ".exe"
+    } else if components.contains(&"none") {
+        ".elf"
+    } else {
+        ""
+    }
+}
 
 /// What `--target` means for stage 0.
 #[derive(Debug, PartialEq, Eq)]
@@ -225,6 +246,28 @@ mod tests {
     fn every_implemented_target_is_in_the_matrix() {
         for target in &IMPLEMENTED_TARGETS {
             assert!(ACCEPTED_TARGETS.contains(&target.identifier), "{}", target.identifier);
+        }
+    }
+
+    #[test]
+    fn executables_have_the_extensions_of_section_8_2() {
+        for (identifier, extension) in [
+            ("x86_64-unknown-linux-gnu", ""),
+            ("aarch64-apple-darwin", ""),
+            ("aarch64-linux-android", ""),
+            ("x86_64-pc-windows-msvc", ".exe"),
+            ("aarch64-pc-windows-gnullvm", ".exe"),
+            ("x86_64-pc-cygwin", ".exe"),
+            ("wasm32-wasip1", ".wasm"),
+            ("wasm32v1-none", ".wasm"),
+            ("x86_64-unknown-uefi", ".efi"),
+            ("thumbv7em-none-eabihf", ".elf"),
+            ("riscv32imac-unknown-none-elf", ".elf"),
+            ("bpfel-unknown-none", ".elf"),
+            ("nvptx64-nvidia-cuda", ".ptx"),
+        ] {
+            assert!(ACCEPTED_TARGETS.contains(&identifier), "{identifier}");
+            assert_eq!(executable_extension(identifier), extension, "{identifier}");
         }
     }
 

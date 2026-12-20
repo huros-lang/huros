@@ -78,7 +78,7 @@ impl Parser {
         }
         match &self.current().kind {
             TokenKind::Keyword(Keyword::Function) => Ok(Item::Function(self.function_declaration(exported)?)),
-            TokenKind::Documentation(_) => Err(self.refuse("documentation")),
+            TokenKind::Documentation => Err(self.refuse("documentation")),
             TokenKind::Keyword(keyword) => Err(self.refuse(match keyword {
                 Keyword::Pragma => "a pragma line",
                 Keyword::Import | Keyword::From => "an import line",
@@ -155,7 +155,7 @@ impl Parser {
                     _ => "this statement",
                 }));
             }
-            TokenKind::Documentation(_) => return Err(self.refuse("documentation")),
+            TokenKind::Documentation => return Err(self.refuse("documentation")),
             _ => {
                 let expression = self.expression()?;
                 if let TokenKind::Symbol(symbol) = self.current().kind

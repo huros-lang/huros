@@ -11,7 +11,7 @@
 */
 
 use crate::NESTING_LIMIT;
-use crate::token::{Hole, Keyword, StringPart, Symbol, Token, TokenKind, classify_word};
+use crate::token::{Keyword, StringPart, Symbol, Token, TokenKind, classify_word};
 use base::diagnostic::{Diagnostic, Failure, Limitation};
 use base::source::{SourceFile, Span};
 use std::ops::RangeInclusive;
@@ -175,7 +175,7 @@ impl Joiner<'_> {
                 }
             }
             LineEnd::Documentation { word, text } => {
-                return self.documentation(word, text, tokens.is_empty(), indent, start);
+                return self.documentation(word, &text, tokens.is_empty(), indent, start);
             }
             LineEnd::Nothing => {}
         }
@@ -208,11 +208,15 @@ impl Joiner<'_> {
         Ok(true)
     }
 
-    /// A documentation line or block becomes one logical line of one token (Section 2.4).
+    /**
+        A documentation line or block becomes one logical line of one token (Section 2.4).
+        `text` is what follows the word on its line: a single-line form when it is not empty,
+        and otherwise a block, whose indented body must not be empty.
+    */
     fn documentation(
         &mut self,
         word: Span,
-        text: String,
+        text: &str,
         alone: bool,
         indent: usize,
         start: usize,
@@ -223,26 +227,14 @@ impl Joiner<'_> {
         if self.pending.is_some() {
             return Err(reject("H0020", word, "documentation cannot appear inside brackets or a continued line"));
         }
-        let body = if text.is_empty() {
+        if text.is_empty() {
             let (next, body_lines) = indented_body(self.text, self.lines, self.next, indent);
             if body_lines == 0 {
                 return Err(reject("H0004", word, "a documentation block must contain text"));
             }
-            let body = self.lines[self.next..next]
-                .iter()
-                .map(|line| &self.text[line.start..line.end])
-                .collect::<Vec<_>>()
-                .join("\n");
             self.next = next;
-            body
-        } else {
-            text
-        };
-        self.logical.push(LogicalLine {
-            indent,
-            start,
-            tokens: vec![Token::new(TokenKind::Documentation(body), word)],
-        });
+        }
+        self.logical.push(LogicalLine { indent, start, tokens: vec![Token::new(TokenKind::Documentation, word)] });
         Ok(())
     }
 
@@ -251,6 +243,16 @@ impl Joiner<'_> {
         inside brackets and after an operator (Section 2.2.1).
     */
     fn join(&mut self, tokens: Vec<Token>, indent: usize, start: usize) -> Result<(), Failure> {
+        /*
+            The physical line continues the logical line when its own last token is a
+            continuing operator and the physical line has at least one token before it.
+        */
+        let continued_by_operator = tokens.len() > 1
+            && tokens.last().is_some_and(|last| match &last.kind {
+                TokenKind::Symbol(symbol) => symbol.continues_line(),
+                TokenKind::Keyword(keyword) => keyword.continues_line(),
+                _ => false,
+            });
         for token in &tokens {
             if token.is_symbol(Symbol::OpenParenthesis) || token.is_symbol(Symbol::OpenBracket) {
                 self.bracket_depth += 1;
@@ -276,12 +278,6 @@ impl Joiner<'_> {
             }
         };
         self.continued_by_bracket = self.bracket_depth > 0;
-        let continued_by_operator = current.tokens.len() > 1
-            && current.tokens.last().is_some_and(|last| match &last.kind {
-                TokenKind::Symbol(symbol) => symbol.continues_line(),
-                TokenKind::Keyword(keyword) => keyword.continues_line(),
-                _ => false,
-            });
         if self.continued_by_bracket || continued_by_operator {
             self.pending = Some(current);
         } else {
@@ -444,12 +440,13 @@ impl<'a> LineScanner<'a> {
     }
 
     /**
-        The tokens of an interpolation hole, up to its closing brace, which is consumed.
-        The expression of a hole is code (Section 2.9.5), so the characters between its
-        tokens follow Section 2.1 as on any line, and `comment` and `documentation` begin
-        nothing inside a string literal (Section 2.3, rule 1).
+        Checks the tokens of an interpolation hole, up to its closing brace, which is
+        consumed, and returns whether the hole has an expression before its format
+        specification. The expression of a hole is code (Section 2.9.5), so the characters
+        between its tokens follow Section 2.1 as on any line, and `comment` and
+        `documentation` begin nothing inside a string literal (Section 2.3, rule 1).
     */
-    fn scan_hole(&mut self) -> Result<(Vec<Token>, Vec<Token>), Failure> {
+    fn scan_hole(&mut self) -> Result<bool, Failure> {
         let mut tokens: Vec<Token> = Vec::new();
         let mut format_at: Option<usize> = None;
         let mut depth: usize = 0;
@@ -461,15 +458,11 @@ impl<'a> LineScanner<'a> {
             match character {
                 ' ' => self.position += 1,
                 '}' if depth == 0 => {
-                    let format = match format_at {
-                        Some(index) => tokens.split_off(index),
-                        None => Vec::new(),
-                    };
-                    if format_at.is_some() && format.is_empty() {
+                    if format_at == Some(tokens.len()) {
                         return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
                     }
                     self.position += 1;
-                    return Ok((tokens, format));
+                    return Ok(format_at.unwrap_or(tokens.len()) > 0);
                 }
                 'A'..='Z' | 'a'..='z' | '_' => {
                     let word = self.take_word();
@@ -573,7 +566,8 @@ impl<'a> LineScanner<'a> {
                 '\\' => text.push(self.scan_escape()?),
                 '{' => {
                     parts.push(StringPart::Text(std::mem::take(&mut text)));
-                    parts.push(StringPart::Hole(self.hole()?));
+                    self.hole()?;
+                    parts.push(StringPart::Hole);
                 }
                 '}' => {
                     return Err(self.error("H0015", 1, "a closing brace in a string must be written as \\}"));
@@ -598,8 +592,8 @@ impl<'a> LineScanner<'a> {
         Ok(Token::new(TokenKind::String(parts), Span::new(start, self.position)))
     }
 
-    /// An interpolation hole, starting at its opening brace (Section 2.9.5).
-    fn hole(&mut self) -> Result<Hole, Failure> {
+    /// Checks an interpolation hole, starting at its opening brace (Section 2.9.5).
+    fn hole(&mut self) -> Result<(), Failure> {
         let hole_start = self.position;
         if self.hole_depth == NESTING_LIMIT {
             return Err(Limitation::new(
@@ -613,12 +607,10 @@ impl<'a> LineScanner<'a> {
         self.hole_depth += 1;
         let scanned = self.scan_hole();
         self.hole_depth -= 1;
-        let (tokens, format) = scanned?;
-        let span = Span::new(hole_start, self.position);
-        if tokens.is_empty() {
-            return Err(reject("H0018", span, "interpolation hole has no expression"));
+        if !scanned? {
+            return Err(reject("H0018", Span::new(hole_start, self.position), "interpolation hole has no expression"));
         }
-        Ok(Hole { tokens, format, span })
+        Ok(())
     }
 
     /**
@@ -904,12 +896,7 @@ mod tests {
     fn strings_decode_escapes_and_holes() {
         let kinds = kinds("\"a\\tb\\u{48}\\x41 {count as hex width 8} \\{\"\n");
         let TokenKind::String(parts) = &kinds[0] else { panic!("a string literal") };
-        assert_eq!(parts.len(), 3);
-        assert_eq!(parts[0], StringPart::Text("a\tbHA ".into()));
-        let StringPart::Hole(hole) = &parts[1] else { panic!("a hole") };
-        assert_eq!(hole.tokens.len(), 1);
-        assert_eq!(hole.format.len(), 3);
-        assert_eq!(parts[2], StringPart::Text(" {".into()));
+        assert_eq!(parts, &[StringPart::Text("a\tbHA ".into()), StringPart::Hole, StringPart::Text(" {".into())]);
     }
 
     #[test]
@@ -962,6 +949,51 @@ mod tests {
         assert_eq!(error_code("comment\n\tindented with a tab\n"), "H0004");
         assert_eq!(error_code("function main()\n    comment\n    \ttext\n    pass\n"), "H0004");
         assert!(kinds("comment\n    text\twith a tab\nfunction main()\n    pass\n").contains(&identifier("main")));
+    }
+
+    /// The positions of erratum E29, for every lexical code that stage 0 reports.
+    #[test]
+    fn lexical_errors_are_reported_where_erratum_e29_states() {
+        for (text, code, position) in [
+            ("function main()\r    pass\n", "H0001", (1, 16)),
+            ("function main()\n\tpass\n", "H0002", (2, 1)),
+            ("function main()\n      pass\n", "H0003", (2, 7)),
+            ("comment\nfunction main()\n    pass\n", "H0004", (1, 1)),
+            ("function main() comment\n    pass\n", "H0004", (1, 17)),
+            ("documentation\nfunction main()\n    pass\n", "H0004", (1, 1)),
+            ("function main()\n    if true\n        pass\n  pass\n", "H0005", (4, 3)),
+            ("function main()\n    print(\"{012}\")\n", "H0010", (2, 13)),
+            ("function main()\n    print(\"{12ab}\")\n", "H0010", (2, 13)),
+            ("function main()\n    print(\"a\") $\n", "H0011", (2, 16)),
+            ("function main()\n    print(\"{a\n", "H0013", (2, 14)),
+            ("function main()\n    print(\"abc\n", "H0014", (2, 11)),
+            ("function main()\n    print(\"a}b\")\n", "H0015", (2, 13)),
+            ("function main()\n    print(\"a\u{1}b\")\n", "H0016", (2, 13)),
+            ("function main()\n    print(\"a\\qb\")\n", "H0017", (2, 13)),
+            ("function main()\n    print(\"a{}b\")\n", "H0018", (2, 13)),
+            ("function main()\n    print(\"{1 as}\")\n", "H0019", (2, 17)),
+            ("function main() documentation text\n    pass\n", "H0020", (1, 17)),
+            ("function main())\n    pass\n", "H0021", (1, 16)),
+            ("function main()\n    constant x = 1 +\n    2\n", "H0022", (3, 5)),
+            ("function main()\n    print(\"a\",\n", "H0023", (2, 5)),
+        ] {
+            assert_eq!((error_code(text), error_position(text)), (code, position), "{text:?}");
+        }
+    }
+
+    /**
+        Section 2.2.1 continues a logical line only when the physical line holds a token
+        before its final operator, so a line that holds only an operator ends its logical
+        line, and the next line starts a new one instead of being checked as a continuation.
+    */
+    #[test]
+    fn an_operator_alone_on_its_physical_line_does_not_continue() {
+        let kinds = kinds("function main()\n    print(\"a\") +\n        +\n    pass\n");
+        let plus = TokenKind::Symbol(Symbol::Plus);
+        let second = kinds.iter().rposition(|kind| *kind == plus).expect("the second +");
+        assert_eq!(kinds[second - 1], plus);
+        assert_eq!(kinds[second + 1], TokenKind::Newline);
+        assert_eq!(kinds[second + 2], TokenKind::Keyword(Keyword::Pass));
     }
 
     #[test]
@@ -1024,9 +1056,8 @@ mod tests {
     fn documentation_becomes_one_token() {
         let text = "documentation\n    Returns the greeting.\n    parameter name the person\nexport function string greet(string name)\n    return name\n";
         let kinds = kinds(text);
-        let TokenKind::Documentation(body) = &kinds[0] else { panic!("documentation first") };
-        assert_eq!(body, "    Returns the greeting.\n    parameter name the person");
-        assert_eq!(kinds[1], TokenKind::Newline);
+        assert_eq!(kinds[..2], [TokenKind::Documentation, TokenKind::Newline]);
+        assert_eq!(kinds[2], TokenKind::Keyword(Keyword::Export));
     }
 
     #[test]

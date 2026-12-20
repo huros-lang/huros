@@ -145,22 +145,15 @@ impl fmt::Display for ReservedType {
     }
 }
 
-/// One segment of a string literal: literal text, or an interpolation hole.
+/**
+    One segment of a string literal: literal text, or an interpolation hole (Section 2.9.5),
+    whose lexical rules the lexer checks. The parser refuses interpolation until milestone 3
+    (decision 0010), so the lexer keeps nothing of a hole but its place.
+*/
 #[derive(Clone, Debug, PartialEq)]
 pub enum StringPart {
     Text(String),
-    Hole(Hole),
-}
-
-/**
-    An interpolation hole (Section 2.9.5): the tokens of its expression and of its format
-    specification, which follows `as`.
-*/
-#[derive(Clone, Debug, PartialEq)]
-pub struct Hole {
-    pub tokens: Vec<Token>,
-    pub format: Vec<Token>,
-    pub span: Span,
+    Hole,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -174,8 +167,12 @@ pub enum TokenKind {
     Float(String),
     String(Vec<StringPart>),
     Symbol(Symbol),
-    /// The text of a documentation line or block (Section 2.4).
-    Documentation(String),
+    /**
+        A documentation line or block (Section 2.4), whose extent the lexer checks. The
+        parser refuses documentation until milestone 4 (decision 0011), so its text is not
+        kept.
+    */
+    Documentation,
     Newline,
     Indent,
     Dedent,
@@ -206,7 +203,7 @@ impl Token {
             TokenKind::Integer(text) | TokenKind::Float(text) => format!("'{text}'"),
             TokenKind::String(_) => "string literal".to_string(),
             TokenKind::Symbol(symbol) => format!("'{symbol}'"),
-            TokenKind::Documentation(_) => "documentation".to_string(),
+            TokenKind::Documentation => "documentation".to_string(),
             TokenKind::Newline => "end of line".to_string(),
             TokenKind::Indent => "indented block".to_string(),
             TokenKind::Dedent => "end of block".to_string(),

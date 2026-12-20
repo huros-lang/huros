@@ -180,6 +180,19 @@ mod tests {
         assert!(usage(Some("run")).ends_with("The stage 0 compiler does not implement this command yet."));
     }
 
+    /// The usage of each command lists exactly the options that its grammar accepts.
+    #[test]
+    fn every_usage_lists_the_options_of_its_command() {
+        for usage in &USAGES {
+            let listed: Vec<&str> = usage
+                .options
+                .iter()
+                .map(|(option, _)| option.split(' ').next().expect("an option has a name"))
+                .collect();
+            assert_eq!(listed, crate::arguments::option_names(usage.command), "{}", usage.command);
+        }
+    }
+
     #[test]
     fn without_a_command_every_command_is_listed() {
         let general = usage(None);

@@ -28,16 +28,16 @@ impl Severity {
     }
 }
 
-/// Markers under one source line: one or more spans on that line and the text after them.
+/// Markers under one source line: a span on that line and the text after it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Label {
-    pub spans: Vec<Span>,
+    pub span: Span,
     pub text: String,
 }
 
 impl Label {
     pub fn new(span: Span, text: impl Into<String>) -> Self {
-        Self { spans: vec![span], text: text.into() }
+        Self { span, text: text.into() }
     }
 }
 
@@ -72,6 +72,12 @@ impl Diagnostic {
     #[must_use]
     pub fn with_label(mut self, label: Label) -> Self {
         self.labels.push(label);
+        self
+    }
+
+    #[must_use]
+    pub fn with_why(mut self, why: impl Into<String>) -> Self {
+        self.why = Some(why.into());
         self
     }
 
@@ -119,30 +125,20 @@ impl Diagnostic {
 
 /**
     A labelled source line: the line number right-aligned in four characters, " | " and
-    the source line, then a marker line with one caret per Unicode scalar value of each
-    span and the label text after the last span (erratum E14). A span that continues past
-    the end of its first line is marked to the end of that line.
+    the source line, then a marker line with one caret per Unicode scalar value of the span
+    and the label text after it (erratum E14). A span that continues past the end of its
+    first line is marked to the end of that line.
 */
 fn render_label(label: &Label, file: &SourceFile) -> String {
-    let first = label.spans.iter().map(|span| span.start).min().unwrap_or(0);
-    let line = file.position(first).line;
+    let line = file.position(label.span.start).line;
     let source = file.line_text(line);
     let line_start = file.line_start(line).unwrap_or(0);
-    let mut markers = String::new();
-    let mut spans = label.spans.clone();
-    spans.sort();
-    let mut cursor = 0;
-    for span in spans {
-        let start = span.start.saturating_sub(line_start).min(source.len());
-        let end = span.end.saturating_sub(line_start).clamp(start, source.len());
-        let before = source[..start].chars().count();
-        let width = source[start..end].chars().count().max(1);
-        markers.push_str(&" ".repeat(before.saturating_sub(cursor)));
-        markers.push_str(&"^".repeat(width));
-        cursor = before + width;
-    }
+    let start = label.span.start.saturating_sub(line_start).min(source.len());
+    let end = label.span.end.saturating_sub(line_start).clamp(start, source.len());
+    let before = " ".repeat(source[..start].chars().count());
+    let markers = "^".repeat(source[start..end].chars().count().max(1));
     let gutter = " ".repeat(LINE_NUMBER_WIDTH);
-    format!("{line:>LINE_NUMBER_WIDTH$} | {source}\n{gutter} | {markers} {}", label.text)
+    format!("{line:>LINE_NUMBER_WIDTH$} | {source}\n{gutter} | {before}{markers} {}", label.text)
 }
 
 /**
@@ -228,7 +224,7 @@ function main()
     #[test]
     fn renders_the_iterator_example_of_section_5_12() {
         let file = SourceFile::new("scores.huros", SCORES);
-        let mut diagnostic =
+        let diagnostic =
             Diagnostic::error("H0402", span_of(&file, 10, 13, 6), "cannot edit scores while it is held for reading")
                 .with_label(Label::new(
                     span_of(&file, 8, 18, 6),
@@ -238,8 +234,8 @@ function main()
                     span_of(&file, 10, 13, 6),
                     "edit needed here: append takes its first parameter in edit mode",
                 ))
+                .with_why("appending may move the elements of scores, and score refers to one of them")
                 .with_help("collect the new values in another list and append them after the loop");
-        diagnostic.why = Some("appending may move the elements of scores, and score refers to one of them".into());
         let expected = "error H0402 in scores.huros at line 10, column 13
   cannot edit scores while it is held for reading
 
@@ -250,23 +246,6 @@ function main()
 
   why: appending may move the elements of scores, and score refers to one of them
   help: collect the new values in another list and append them after the loop";
-        assert_eq!(diagnostic.render(&file), expected);
-    }
-
-    #[test]
-    fn renders_two_spans_on_one_line() {
-        let file = SourceFile::new("exchange.huros", "x\n\n\n\n\n\n    exchange(edit values[i], edit values[j])\n");
-        let diagnostic =
-            Diagnostic::error("H0404", span_of(&file, 7, 30, 14), "values[i] and values[j] may be the same element")
-                .with_label(Label {
-                    spans: vec![span_of(&file, 7, 14, 14), span_of(&file, 7, 30, 14)],
-                    text: "both passed for editing to one call".into(),
-                });
-        let expected = "error H0404 in exchange.huros at line 7, column 30
-  values[i] and values[j] may be the same element
-
-   7 |     exchange(edit values[i], edit values[j])
-     |              ^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^ both passed for editing to one call";
         assert_eq!(diagnostic.render(&file), expected);
     }
 

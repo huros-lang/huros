@@ -1,20 +1,21 @@
 /*!
-    The command line of Section 8.1: one command, its source, and options. Arguments are
+    The command line of Section 8.1: one command, its operands, and options. Arguments are
     read as the system gives them, so that a path that is not valid UTF-8 can still name a
-    source or an output directory; every other argument must be text (decision 0012).
+    source or an output directory; every other argument must be text. The grammar of every
+    command of Sections 8.1 to 8.7 is checked, for the commands that stage 0 does not
+    implement as well, so that an invalid command line is exit status 2 before anything is
+    refused (decision 0012).
 */
 
 use std::ffi::OsString;
+use std::iter::Peekable;
 use std::path::PathBuf;
 
 /// The commands of Section 8.1.
 pub const COMMANDS: [&str; 11] =
     ["new", "compile", "run", "test", "check", "format", "document", "fetch", "targets", "clean", "languageserver"];
 
-/**
-    The commands that stage 0 implements so far; the others are refused (decision 0010),
-    so their own options are not read.
-*/
+/// The commands that stage 0 implements so far; the others are refused (decision 0010).
 pub const IMPLEMENTED_COMMANDS: [&str; 2] = ["compile", "check"];
 
 /// After this word, the arguments of `huros run` belong to the program (Section 8.3).
@@ -57,7 +58,7 @@ pub enum Color {
 
 /**
     The options of every command (Section 8.1) that change what stage 0 does. `--jobs` and
-    `--offline` are validated and change nothing: stage 0 runs one job, which no maximum
+    `--offline` are checked and change nothing: stage 0 runs one job, which no maximum
     forbids, and never uses the network (decision 0012).
 */
 #[derive(Debug, PartialEq, Eq)]
@@ -67,7 +68,10 @@ pub struct Global {
     pub locked: bool,
 }
 
-/// The parsed command line.
+/**
+    The parsed command line: what stage 0 uses of it. The options of the commands that stage
+    0 does not implement are checked and not kept.
+*/
 #[derive(Debug, PartialEq, Eq)]
 pub struct Arguments {
     pub command: Option<String>,
@@ -88,14 +92,132 @@ pub struct Arguments {
 pub struct UsageError(pub String);
 
 const REPORTS: [&str; 4] = ["checks", "unchecked", "layout", "timings"];
+const DOCUMENTATION_SETTINGS: [&str; 2] = ["on", "off"];
 
-/// The options each implemented command accepts besides the options of every command.
-fn command_options(command: &str) -> &'static [&'static str] {
-    match command {
-        "compile" => &["--output", "--target", "--profile", "--emit", "--report", "--cpu"],
-        "check" => &["--report", "--target"],
-        _ => &[],
-    }
+/// How an option takes its argument.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Takes {
+    /// No argument: the option is a flag.
+    Nothing,
+    /// The next word.
+    Word,
+    /// The next word when there is one and it is not an option, as for `--update` (Section 8.7).
+    OptionalWord,
+}
+
+/// An option of a command (Sections 8.1 to 8.7).
+#[derive(Debug)]
+struct OptionSyntax {
+    name: &'static str,
+    takes: Takes,
+    /// Whether the option's table says that it may be repeated; any other is given once.
+    repeatable: bool,
+}
+
+const fn option(name: &'static str, takes: Takes, repeatable: bool) -> OptionSyntax {
+    OptionSyntax { name, takes, repeatable }
+}
+
+/// What a command takes besides options (Section 8.1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Operands {
+    Nothing,
+    /// At most one source: a `.huros` file or a directory with a manifest.
+    Source,
+    /// Exactly one name, of the package to create.
+    Name,
+    /// Any number of files and directories.
+    Paths,
+}
+
+/// The operands and options of one command.
+#[derive(Debug)]
+struct CommandSyntax {
+    name: &'static str,
+    operands: Operands,
+    options: &'static [OptionSyntax],
+}
+
+/// The options of every command (Section 8.1).
+const GLOBAL_OPTIONS: [OptionSyntax; 7] = [
+    option("--help", Takes::Nothing, false),
+    option("--version", Takes::Nothing, false),
+    option("--jobs", Takes::Word, false),
+    option("--offline", Takes::Nothing, false),
+    option("--locked", Takes::Nothing, false),
+    option("--color", Takes::Word, false),
+    option("--quiet", Takes::Nothing, false),
+];
+
+/// The operands and options of each command, from its section of Chapter 8.
+const COMMAND_SYNTAX: [CommandSyntax; 11] = [
+    CommandSyntax { name: "new", operands: Operands::Name, options: &[option("--library", Takes::Nothing, false)] },
+    CommandSyntax {
+        name: "compile",
+        operands: Operands::Source,
+        options: &[
+            option("--output", Takes::Word, false),
+            option("--target", Takes::Word, true),
+            option("--profile", Takes::Word, false),
+            option("--emit", Takes::Word, true),
+            option("--report", Takes::Word, true),
+            option("--cpu", Takes::Word, false),
+        ],
+    },
+    CommandSyntax {
+        name: "run",
+        operands: Operands::Source,
+        options: &[
+            option("--output", Takes::Word, false),
+            option("--profile", Takes::Word, false),
+            option("--report", Takes::Word, true),
+            option("--cpu", Takes::Word, false),
+        ],
+    },
+    CommandSyntax {
+        name: "test",
+        operands: Operands::Source,
+        options: &[
+            option("--filter", Takes::Word, false),
+            option("--target", Takes::Word, false),
+            option("--profile", Takes::Word, false),
+            option("--documentation", Takes::Word, false),
+        ],
+    },
+    CommandSyntax {
+        name: "check",
+        operands: Operands::Source,
+        options: &[option("--report", Takes::Word, true), option("--target", Takes::Word, true)],
+    },
+    CommandSyntax {
+        name: "format",
+        operands: Operands::Paths,
+        options: &[option("--check", Takes::Nothing, false), option("--canonical", Takes::Nothing, false)],
+    },
+    CommandSyntax { name: "document", operands: Operands::Source, options: &[option("--output", Takes::Word, false)] },
+    CommandSyntax {
+        name: "fetch",
+        operands: Operands::Nothing,
+        options: &[option("--vendor", Takes::Nothing, false), option("--update", Takes::OptionalWord, false)],
+    },
+    CommandSyntax { name: "targets", operands: Operands::Nothing, options: &[] },
+    CommandSyntax { name: "clean", operands: Operands::Source, options: &[] },
+    CommandSyntax { name: "languageserver", operands: Operands::Nothing, options: &[] },
+];
+
+fn command_syntax(command: &str) -> Option<&'static CommandSyntax> {
+    COMMAND_SYNTAX.iter().find(|syntax| syntax.name == command)
+}
+
+/// What a command of Section 8.1 takes besides options; `None` for a word that is not a command.
+pub fn operands(command: &str) -> Option<Operands> {
+    command_syntax(command).map(|syntax| syntax.operands)
+}
+
+/// The names of the options of a command, for the help module's test of its usages.
+#[cfg(test)]
+pub(crate) fn option_names(command: &str) -> Vec<&'static str> {
+    command_syntax(command).map_or_default(|syntax| syntax.options.iter().map(|option| option.name).collect())
 }
 
 fn is_option(word: &OsString) -> bool {
@@ -107,127 +229,165 @@ fn text(word: OsString, what: &str) -> Result<String, UsageError> {
     word.into_string().map_err(|word| UsageError(format!("{what} {} is not valid UTF-8", word.to_string_lossy())))
 }
 
-/// The next word, which an option needs as its argument.
-fn option_argument(option: &str, words: &mut impl Iterator<Item = OsString>) -> Result<OsString, UsageError> {
-    words.next().ok_or_else(|| UsageError(format!("the option {option} needs an argument")))
+/// The state of parsing one command line.
+struct Parser {
+    arguments: Arguments,
+    syntax: Option<&'static CommandSyntax>,
+    /// The options given so far that may not be repeated.
+    given: Vec<&'static str>,
+    /// Whether the name that `huros new` needs has been given.
+    named: bool,
 }
 
 impl Arguments {
     pub fn parse(words: impl IntoIterator<Item = OsString>) -> Result<Arguments, UsageError> {
-        let mut arguments = Arguments {
-            command: None,
-            source: None,
-            output: None,
-            targets: Vec::new(),
-            profile: None,
-            emit: Vec::new(),
-            reports: Vec::new(),
-            cpu: None,
-            global: Global { color: Color::Auto, quiet: false, locked: false },
-            help: false,
-            version: false,
+        let mut parser = Parser {
+            arguments: Arguments {
+                command: None,
+                source: None,
+                output: None,
+                targets: Vec::new(),
+                profile: None,
+                emit: Vec::new(),
+                reports: Vec::new(),
+                cpu: None,
+                global: Global { color: Color::Auto, quiet: false, locked: false },
+                help: false,
+                version: false,
+            },
+            syntax: None,
+            given: Vec::new(),
+            named: false,
         };
-        let mut words = words.into_iter();
+        let mut words = words.into_iter().peekable();
         while let Some(word) = words.next() {
-            if is_option(&word) {
-                arguments.option(&text(word, "the option")?, &mut words)?;
-            } else if !arguments.positional(word, &mut words)? {
+            if word == PROGRAM_ARGUMENTS && parser.syntax.is_some_and(|syntax| syntax.name == "run") {
                 break;
             }
+            if is_option(&word) {
+                parser.option(&text(word, "the option")?, &mut words)?;
+            } else {
+                parser.operand(word)?;
+            }
         }
-        Ok(arguments)
+        parser.finish()
     }
+}
 
-    /**
-        Reads a word that is not an option: the command, then the source. After a command
-        that stage 0 does not implement, the rest of the line is only searched for `--help`,
-        and false is returned.
-    */
-    fn positional(&mut self, word: OsString, rest: &mut impl Iterator<Item = OsString>) -> Result<bool, UsageError> {
-        if self.command.is_some() {
-            if self.source.is_some() {
+impl Parser {
+    /// Reads the command, then the operands that the command takes.
+    fn operand(&mut self, word: OsString) -> Result<(), UsageError> {
+        let Some(syntax) = self.syntax else {
+            let command = text(word, "the command")?;
+            let syntax = command_syntax(&command).ok_or_else(|| {
+                UsageError(format!("unknown command {command}; the commands are {}", COMMANDS.join(", ")))
+            })?;
+            self.syntax = Some(syntax);
+            self.arguments.command = Some(command);
+            return Ok(());
+        };
+        match syntax.operands {
+            Operands::Source if self.arguments.source.is_none() => self.arguments.source = Some(PathBuf::from(word)),
+            Operands::Name if !self.named => {
+                text(word, "the package name")?;
+                self.named = true;
+            }
+            Operands::Paths => {}
+            Operands::Nothing | Operands::Source | Operands::Name => {
                 return Err(UsageError(format!("unexpected argument {}", word.to_string_lossy())));
             }
-            self.source = Some(PathBuf::from(word));
-            return Ok(true);
         }
-        let command = text(word, "the command")?;
-        if !COMMANDS.contains(&command.as_str()) {
-            return Err(UsageError(format!("unknown command {command}; the commands are {}", COMMANDS.join(", "))));
-        }
-        let implemented = IMPLEMENTED_COMMANDS.contains(&command.as_str());
-        self.command = Some(command);
-        if !implemented {
-            self.help |= rest.take_while(|word| word != PROGRAM_ARGUMENTS).any(|word| word == "--help");
-        }
-        Ok(implemented)
+        Ok(())
     }
 
-    /// Reads an option of every command, or an option of the command given.
-    fn option(&mut self, option: &str, words: &mut impl Iterator<Item = OsString>) -> Result<(), UsageError> {
-        match option {
-            "--help" => self.help = true,
-            "--version" => self.version = true,
-            "--offline" => {}
-            "--locked" => self.global.locked = true,
-            "--quiet" => self.global.quiet = true,
-            "--jobs" => {
-                let jobs = text(option_argument(option, words)?, "the value of --jobs")?;
-                if !jobs.parse::<usize>().is_ok_and(|jobs| jobs > 0) {
-                    return Err(UsageError(format!("--jobs needs a positive number, not {jobs}")));
-                }
+    /// Reads an option of every command, or an option of the command given, with its argument.
+    fn option(&mut self, name: &str, words: &mut Peekable<impl Iterator<Item = OsString>>) -> Result<(), UsageError> {
+        let own = self.syntax.map_or(&[][..], |syntax| syntax.options);
+        let Some(syntax) = GLOBAL_OPTIONS.iter().chain(own).find(|syntax| syntax.name == name) else {
+            let command = self.syntax.map_or("line", |syntax| syntax.name);
+            return Err(UsageError(format!("unknown option {name} for the command {command}")));
+        };
+        if !syntax.repeatable {
+            if self.given.contains(&syntax.name) {
+                return Err(UsageError(format!("the option {name} may be given only once")));
+            }
+            self.given.push(syntax.name);
+        }
+        let argument = match syntax.takes {
+            Takes::Nothing => None,
+            Takes::Word => {
+                Some(words.next().ok_or_else(|| UsageError(format!("the option {name} needs an argument")))?)
+            }
+            Takes::OptionalWord => words.next_if(|word| !is_option(word)),
+        };
+        match argument {
+            None => {
+                self.flag(syntax.name);
+                Ok(())
+            }
+            Some(argument) if syntax.name == "--output" => {
+                self.arguments.output = Some(PathBuf::from(argument));
+                Ok(())
+            }
+            Some(argument) => self.value(syntax.name, text(argument, &format!("the value of {name}"))?),
+        }
+    }
+
+    /// Records an option without an argument.
+    fn flag(&mut self, name: &str) {
+        match name {
+            "--help" => self.arguments.help = true,
+            "--version" => self.arguments.version = true,
+            "--locked" => self.arguments.global.locked = true,
+            "--quiet" => self.arguments.global.quiet = true,
+            _ => {}
+        }
+    }
+
+    /// Checks the text argument of an option and records what stage 0 uses.
+    fn value(&mut self, name: &str, value: String) -> Result<(), UsageError> {
+        match name {
+            "--jobs" if !value.parse::<usize>().is_ok_and(|jobs| jobs > 0) => {
+                return Err(UsageError(format!("--jobs needs a positive number, not {value}")));
             }
             "--color" => {
-                self.global.color = match text(option_argument(option, words)?, "the value of --color")?.as_str() {
+                self.arguments.global.color = match value.as_str() {
                     "auto" => Color::Auto,
                     "always" => Color::Always,
                     "never" => Color::Never,
                     other => return Err(UsageError(format!("--color takes auto, always or never, not {other}"))),
                 };
             }
-            _ => {
-                let command = self.command.as_deref().unwrap_or("");
-                if !command_options(command).contains(&option) {
-                    return Err(UsageError(format!(
-                        "unknown option {option} for the command {}",
-                        if command.is_empty() { "line" } else { command }
-                    )));
-                }
-                let argument = option_argument(option, words)?;
-                self.command_option(option, argument)?;
+            "--emit" => {
+                let kind = EmitKind::parse(&value).ok_or_else(|| {
+                    UsageError(format!(
+                        "--emit takes executable, library, object, assembly, llvm or interface, not {value}"
+                    ))
+                })?;
+                self.arguments.emit.push(kind);
             }
+            "--report" if !REPORTS.contains(&value.as_str()) => {
+                return Err(UsageError(format!("--report takes {}, not {value}", REPORTS.join(", "))));
+            }
+            "--report" => self.arguments.reports.push(value),
+            "--documentation" if !DOCUMENTATION_SETTINGS.contains(&value.as_str()) => {
+                return Err(UsageError(format!("--documentation takes on or off, not {value}")));
+            }
+            "--target" => self.arguments.targets.push(value),
+            "--profile" => self.arguments.profile = Some(value),
+            "--cpu" => self.arguments.cpu = Some(value),
+            _ => {}
         }
         Ok(())
     }
 
-    /// Reads an option that `command_options` lists for the command, with its argument.
-    fn command_option(&mut self, option: &str, argument: OsString) -> Result<(), UsageError> {
-        if option == "--output" {
-            self.output = Some(PathBuf::from(argument));
-            return Ok(());
+    /// The operands that a command must have: the name of `huros new`, unless only help or the version is asked for.
+    fn finish(self) -> Result<Arguments, UsageError> {
+        let wants_name = self.syntax.is_some_and(|syntax| syntax.operands == Operands::Name);
+        if wants_name && !self.named && !self.arguments.help && !self.arguments.version {
+            return Err(UsageError("huros new needs the name of the package to create".to_string()));
         }
-        let argument = text(argument, &format!("the value of {option}"))?;
-        match option {
-            "--target" => self.targets.push(argument),
-            "--profile" => self.profile = Some(argument),
-            "--cpu" => self.cpu = Some(argument),
-            "--emit" => {
-                let kind = EmitKind::parse(&argument).ok_or_else(|| {
-                    UsageError(format!(
-                        "--emit takes executable, library, object, assembly, llvm or interface, not {argument}"
-                    ))
-                })?;
-                self.emit.push(kind);
-            }
-            "--report" => {
-                if !REPORTS.contains(&argument.as_str()) {
-                    return Err(UsageError(format!("--report takes {}, not {argument}", REPORTS.join(", "))));
-                }
-                self.reports.push(argument);
-            }
-            _ => unreachable!("command_options lists only the options handled here"),
-        }
-        Ok(())
+        Ok(self.arguments)
     }
 }
 
@@ -246,18 +406,59 @@ mod tests {
     }
 
     #[test]
-    fn parses_the_examples_of_section_8_2() {
-        let arguments = parse("compile source/main.huros --output build").expect("valid");
+    fn the_syntax_covers_every_command() {
+        let names: Vec<&str> = COMMAND_SYNTAX.iter().map(|syntax| syntax.name).collect();
+        assert_eq!(names, COMMANDS);
+    }
+
+    /// Every command line of Chapter 8, without the word huros.
+    #[test]
+    fn parses_every_command_line_of_chapter_8() {
+        for line in [
+            "check --report checks",
+            "check --target aarch64-unknown-none --report unchecked --report layout",
+            "clean",
+            "compile",
+            "compile --report checks --report unchecked",
+            "compile --target aarch64-unknown-linux-musl --profile release",
+            "compile --target thumbv7em-none-eabihf --profile small --emit executable --emit assembly",
+            "compile source/main.huros --output build",
+            "document",
+            "document --output site/reference",
+            "fetch",
+            "fetch --update textformat",
+            "fetch --vendor",
+            "format",
+            "format --canonical",
+            "format source/net --check",
+            "languageserver",
+            "new greeter",
+            "new textformat --library",
+            "run -- --port 8080",
+            "run --profile release examples/server.huros -- --verbose",
+            "targets",
+            "test",
+            "test --filter parsesnumbers --documentation off",
+            "test --target thumbv7em-none-eabihf --profile small",
+        ] {
+            assert!(parse(line).is_ok(), "{line}");
+        }
+    }
+
+    #[test]
+    fn keeps_what_stage_0_uses() {
+        let arguments = parse("compile source/main.huros --output build --target thumbv7em-none-eabihf --emit object")
+            .expect("valid");
         assert_eq!(arguments.command.as_deref(), Some("compile"));
         assert_eq!(arguments.source, Some(PathBuf::from("source/main.huros")));
         assert_eq!(arguments.output, Some(PathBuf::from("build")));
-        let arguments =
-            parse("compile --target thumbv7em-none-eabihf --profile small --emit executable --emit assembly")
-                .expect("valid");
         assert_eq!(arguments.targets, ["thumbv7em-none-eabihf"]);
-        assert_eq!(arguments.emit, [EmitKind::Executable, EmitKind::Assembly]);
-        let arguments = parse("compile --report checks --report unchecked").expect("valid");
-        assert_eq!(arguments.reports, ["checks", "unchecked"]);
+        assert_eq!(arguments.emit, [EmitKind::Object]);
+        let arguments = parse("--quiet run --profile release server.huros -- --port 8080").expect("valid");
+        assert_eq!(arguments.command.as_deref(), Some("run"));
+        assert_eq!(arguments.profile.as_deref(), Some("release"));
+        assert!(arguments.global.quiet);
+        assert!(!arguments.help);
     }
 
     #[test]
@@ -269,19 +470,26 @@ mod tests {
     }
 
     #[test]
-    fn stops_at_a_command_that_stage_0_does_not_implement() {
-        let arguments = parse("--quiet run --profile release -- --port 8080").expect("valid");
-        assert_eq!(arguments.command.as_deref(), Some("run"));
-        assert!(arguments.global.quiet);
-        assert_eq!(arguments.profile, None);
-        assert!(!arguments.help);
+    fn the_arguments_of_the_program_are_not_options() {
+        assert!(parse("run --profile release --help").expect("valid").help);
+        assert!(!parse("run -- --help").expect("valid").help);
+        assert!(parse("run -- --jobs 0 --unknown").is_ok());
+        assert!(parse("check --help").expect("valid").help);
     }
 
     #[test]
-    fn finds_help_after_a_command_that_stage_0_does_not_implement() {
-        assert!(parse("run --profile release --help").expect("valid").help);
-        assert!(!parse("run -- --help").expect("valid").help);
-        assert!(parse("check --help").expect("valid").help);
+    fn update_takes_a_name_only_when_one_follows() {
+        assert!(parse("fetch --update").is_ok());
+        assert!(parse("fetch --update --vendor").is_ok());
+        assert!(parse("fetch --update textformat --vendor").is_ok());
+        assert!(parse("fetch --update textformat extra").is_err());
+    }
+
+    #[test]
+    fn new_needs_its_name_unless_help_is_asked_for() {
+        assert!(parse("new").is_err());
+        assert!(parse("new one two").is_err());
+        assert!(parse("new --help").is_ok());
     }
 
     #[test]
@@ -290,6 +498,7 @@ mod tests {
             .expect("paths may hold any bytes");
         assert_eq!(arguments.source, Some(PathBuf::from(invalid_word())));
         assert_eq!(arguments.output, Some(PathBuf::from(invalid_word())));
+        assert!(Arguments::parse(["format".into(), invalid_word(), invalid_word()]).is_ok());
     }
 
     #[test]
@@ -300,13 +509,15 @@ mod tests {
             vec!["compile".into(), "--profile".into(), invalid_word()],
             vec!["check".into(), "--color".into(), invalid_word()],
             vec!["check".into(), OsString::from_vec(b"--\xFF".to_vec())],
+            vec!["new".into(), invalid_word()],
+            vec!["test".into(), "--filter".into(), invalid_word()],
         ] {
             assert!(Arguments::parse(words.clone()).is_err(), "{words:?}");
         }
     }
 
     #[test]
-    fn rejects_invalid_command_lines() {
+    fn rejects_invalid_command_lines_of_every_command() {
         for text in [
             "build",
             "compile --output",
@@ -317,6 +528,23 @@ mod tests {
             "compile --jobs 0",
             "compile --jobs many",
             "compile --color blue",
+            "compile --profile debug --profile release",
+            "check --quiet --quiet",
+            "--target x86_64-unknown-linux-gnu compile",
+            "run --jobs 0",
+            "run --target x86_64-unknown-linux-gnu",
+            "run one.huros two.huros",
+            "test --documentation maybe",
+            "test --target a --target b",
+            "fetch --color blue",
+            "fetch extra",
+            "format --output build",
+            "document --target thumbv7em-none-eabihf",
+            "new greeter --vendor",
+            "targets --check",
+            "clean one.huros two.huros",
+            "languageserver --report checks",
+            "check -- hello.huros",
         ] {
             assert!(parse(text).is_err(), "{text}");
         }

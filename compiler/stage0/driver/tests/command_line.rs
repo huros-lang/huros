@@ -398,6 +398,44 @@ fn an_invalid_command_line_comes_before_any_refusal() {
     }
 }
 
+/// Commands that stage 0 does not implement are refused only after their command line is checked.
+#[test]
+fn commands_that_stage_0_does_not_implement_are_validated_first() {
+    let work = Work::new("unimplemented");
+    work.write("hello.huros", HELLO.as_bytes());
+    work.write("modules.huros", HELLO.as_bytes());
+    for arguments in [
+        &["run", "--jobs", "0"][..],
+        &["fetch", "--color", "blue"],
+        &["test", "hello.huros", "--target", "bogus"],
+        &["test", "hello.huros", "--documentation", "maybe"],
+        &["run", "missing.huros"],
+        &["run", "modules.huros"],
+        &["new"],
+        &["format", "--output", "build"],
+    ] {
+        assert_status(&work.huros(arguments), 2);
+    }
+    for arguments in
+        [&["run", "hello.huros", "--", "--jobs", "0"][..], &["test", "hello.huros"], &["fetch", "--update"]]
+    {
+        let output = work.huros(arguments);
+        assert_status(&output, 4);
+        assert!(first_line(&output.stderr).contains("is not implemented yet"), "{arguments:?}");
+    }
+}
+
+/// Erratum E21 holds for every target of the matrix, also those that stage 0 does not implement.
+#[test]
+fn an_executable_named_like_a_build_folder_is_refused_for_every_target() {
+    let work = Work::new("everytarget");
+    work.write("modules.huros", HELLO.as_bytes());
+    assert_status(&work.huros(&["compile", "modules.huros", "--target", "aarch64-unknown-linux-gnu"]), 2);
+    let output = work.huros(&["compile", "modules.huros", "--target", "x86_64-pc-windows-msvc"]);
+    assert_status(&output, 4);
+    assert!(first_line(&output.stderr).contains("the target x86_64-pc-windows-msvc"), "{}", text(&output.stderr));
+}
+
 #[test]
 fn diagnostics_appear_in_the_order_of_their_positions() {
     let work = Work::new("order");

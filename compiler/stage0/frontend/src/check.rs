@@ -143,6 +143,7 @@ fn check_cycles(module: &Module, functions: &[Function]) -> Result<(), Failure> 
                 function.name.span,
                 format!("{name} is part of a cycle of calls, so its result type must be stated"),
             )
+            .with_why(format!("an omitted result type is inferred from the function's returns, so that of {name} would depend on itself"))
             .with_help(format!("state the result type, as in function nothing {name}()"))
             .into());
         }
@@ -290,13 +291,6 @@ mod tests {
         check(&module, "test")
     }
 
-    fn error_code(text: &str) -> &'static str {
-        match check_text(text) {
-            Err(Failure::Rejected(diagnostics)) => diagnostics[0].code,
-            other => panic!("{text:?} gave {other:?}"),
-        }
-    }
-
     fn warning_codes(text: &str) -> Vec<&'static str> {
         check_text(text).expect("accepted").warnings.iter().map(|warning| warning.code).collect()
     }
@@ -356,21 +350,41 @@ mod tests {
         );
     }
 
+    /// Each code at the position that erratum E30, or E20 for H0307, states.
     #[test]
-    fn reports_rule_violations() {
+    fn reports_rule_violations_where_the_errata_state() {
         let cases = [
-            ("function main()\n    greet()\n", "H0201"),
-            ("function main()\n    input(\"x\")\n", "H0201"),
-            ("function f()\n    pass\nfunction f()\n    pass\n", "H0205"),
-            ("function f()\n    pass\nfunction main()\n    f(\"x\")\n", "H0301"),
-            ("function main()\n    print()\n", "H0301"),
-            ("function main()\n    print(\"a\", \"b\")\n", "H0301"),
-            ("function f()\n    pass\nfunction main()\n    f\n", "H0307"),
-            ("function main()\n    \"text\"\n", "H0307"),
-            ("function f()\n", "H0325"),
+            ("function main()\n    greet()\n", "H0201", (2, 5)),
+            ("function main()\n    input(\"x\")\n", "H0201", (2, 5)),
+            ("function f()\n    pass\nfunction f()\n    pass\n", "H0205", (3, 10)),
+            ("function f()\n    pass\nfunction main()\n    f(\"x\")\n", "H0301", (4, 7)),
+            ("function main()\n    print()\n", "H0301", (2, 5)),
+            ("function main()\n    print(\"a\", \"b\")\n", "H0301", (2, 16)),
+            ("function f()\n    pass\nfunction main()\n    f\n", "H0307", (4, 5)),
+            ("function main()\n    \"text\"\n", "H0307", (2, 5)),
+            ("function f()\n", "H0325", (1, 10)),
         ];
-        for (text, code) in cases {
-            assert_eq!(error_code(text), code, "{text:?}");
+        for (text, code, (line, column)) in cases {
+            let file = SourceFile::new("test.huros", text);
+            match check_text(text) {
+                Err(Failure::Rejected(diagnostics)) => {
+                    let position = file.position(diagnostics[0].span.start);
+                    assert_eq!((diagnostics[0].code, position.line, position.column), (code, line, column), "{text:?}");
+                }
+                other => panic!("{text:?} gave {other:?}"),
+            }
+        }
+    }
+
+    /// Warnings at the name of the declaration (errata E19 and E30).
+    #[test]
+    fn warns_at_the_name_of_the_declaration() {
+        for (name, code) in [("trap", "W0205"), ("Match", "W0101"), ("int1", "W0102")] {
+            let text = format!("function main()\n    pass\n\nfunction {name}()\n    pass\n");
+            let file = SourceFile::new("test.huros", &text);
+            let warnings = check_text(&text).expect("accepted").warnings;
+            let position = file.position(warnings[0].span.start);
+            assert_eq!((warnings[0].code, position.line, position.column), (code, 4, 10), "{name}");
         }
     }
 
