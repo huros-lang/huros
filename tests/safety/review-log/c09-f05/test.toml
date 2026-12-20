@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Interior mutability had three definitions."
+origin = "documentation/specification/review-log.md, cycle 9, finding 5"
+section = "5.6"
+source = "owner.huros"
+command = "check"
+code = "H0314"
+requires = []
+rule = "Section 5.6: a shared owner, memory.shared, has interior mutability, since its reference count changes when it is cloned through a read loan, so a module-level constant may not hold one (H0314, Section 3.2.6)."

@@ -1,0 +1,6 @@
+import memory
+
+constant counter = memory.cell of integer (0)
+
+function main()
+    pass

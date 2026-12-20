@@ -10,7 +10,9 @@ folder, so they need no Huros compiler.
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -262,7 +264,7 @@ class CuratedInputTests(unittest.TestCase):
             "source/main.huros": b'function main()\n    print("hello")\n',
         }
         self.assertEqual(
-            generate.content_hash(files),
+            run.content_hash(files),
             "sha256:8f46a10da0417f288605f7d9b22dd26adb55fe21d0f121adac2dcb060bbcb44f",
         )
 
@@ -378,6 +380,128 @@ class GeneratedSuiteTests(unittest.TestCase):
                     self.assertIn(procedure, {**run.PROCEDURES, **run.GENERATOR_PROCEDURES})
 
 
+FETCH_STAND_IN = """
+    import hashlib, struct, subprocess, tempfile, tomllib
+
+    def git(*arguments):
+        return subprocess.run(["git", *arguments], capture_output=True, check=True, text=True).stdout
+
+    def version(text):
+        numbers = [int(part) for part in text.split(".")]
+        return tuple(numbers + [0] * (3 - len(numbers)))
+
+    def line(numbers):
+        return ".".join(str(number) for number in (numbers[:1] if numbers[0] else numbers[:2]))
+
+    def releases(url):
+        found = {}
+        for listed in git("ls-remote", "--tags", url).splitlines():
+            commit, reference = listed.split("\\t")
+            found[version(reference.removeprefix("refs/tags/v"))] = commit
+        return found
+
+    checkouts = {}
+
+    def checkout(url, commit):
+        if (url, commit) not in checkouts:
+            folder = tempfile.mkdtemp()
+            git("clone", "--quiet", url, folder)
+            git("-C", folder, "checkout", "--quiet", commit)
+            checkouts[(url, commit)] = folder
+        return checkouts[(url, commit)]
+
+    def content(folder, directory):
+        digest = hashlib.sha256()
+        prefix = directory + "/" if directory else ""
+        listed = git("-C", folder, "ls-files", "-z").split("\\0")
+        for path in sorted((item for item in listed if item and item.startswith(prefix)), key=str.encode):
+            data = open(os.path.join(folder, path), "rb").read()
+            relative = path[len(prefix):].encode()
+            digest.update(relative + b"\\0" + struct.pack("<Q", len(data)) + data)
+        return "sha256:" + digest.hexdigest()
+
+    def manifest(folder, directory):
+        with open(os.path.join(folder, directory, "huros.toml"), "rb") as stream:
+            return tomllib.load(stream)
+
+    # Erratum E7: the least fixed point of the requests, which keep counting once made.
+    minimums, entries, pending = {}, {}, [("", tomllib.load(open("huros.toml", "rb")))]
+    while pending:
+        url, read = pending.pop()
+        for request in read.get("dependencies", {}).values():
+            if "git" not in request:
+                continue
+            key = (request["git"], request.get("directory", ""))
+            requested = (version(request["version"]), request["version"])
+            minimums[key] = max(minimums.get(key, requested), requested)
+        for (url, directory), (minimum, requested) in list(minimums.items()):
+            chosen = min(number for number in releases(url) if number >= minimum and line(number) == line(minimum))
+            commit = releases(url)[chosen]
+            if entries.get((url, directory), {}).get("commit") == commit:
+                continue
+            folder = checkout(url, commit)
+            found = manifest(folder, directory)
+            entries[(url, directory)] = {
+                "name": found["package"]["name"], "source": "git+" + url, "directory": directory,
+                "line": line(version(found["package"]["version"])), "requested": requested,
+                "selected": ".".join(map(str, chosen)), "commit": commit, "content": content(folder, directory),
+            }
+            pending.append((url, found))
+            # Erratum E8: a path dependency names a directory of the same repository at the same commit.
+            for dependency in found.get("dependencies", {}).values():
+                if "path" not in dependency:
+                    continue
+                inner = os.path.normpath(os.path.join(directory, dependency["path"]))
+                if inner.startswith(".."):
+                    sys.stderr.write("error H1003 in huros.toml at line 6, column 10\\n")
+                    sys.exit(3)
+                inner_manifest = manifest(folder, inner)
+                entries[(url, inner)] = {
+                    "name": inner_manifest["package"]["name"], "source": "git+" + url, "directory": inner,
+                    "line": line(version(inner_manifest["package"]["version"])), "commit": commit,
+                    "content": content(folder, inner),
+                }
+    order = sorted(entries.values(), key=lambda entry: (entry["source"].encode(), bool(entry["directory"]), entry["directory"].encode(), entry["line"].encode()))
+    text = "# Written by huros fetch. Edit the manifest instead of this file.\\nversion = 1\\n"
+    for entry in order:
+        text += "\\n[[package]]\\n"
+        for field in ("name", "source", "directory", "line", "requested", "selected", "commit", "content"):
+            if entry.get(field):
+                text += f'{field} = "{entry[field]}"\\n'
+    open("huros.lock", "w").write(text)
+"""
+
+AUDIT_STAND_IN = """
+    import hashlib, re, struct, tomllib
+
+    manifest = tomllib.load(open("huros.toml", "rb"))
+    (name, dependency), = manifest["dependencies"].items()
+    root = os.path.normpath(dependency["path"])
+    files = {}
+    for folder, _, names in os.walk(root):
+        for file in names:
+            path = os.path.join(folder, file)
+            files[os.path.relpath(path, root).replace(os.sep, "/")] = open(path, "rb").read()
+    digest = hashlib.sha256()
+    for path in sorted(files, key=str.encode):
+        digest.update(path.encode() + b"\\0" + struct.pack("<Q", len(files[path])) + files[path])
+    lines = []
+    for path in sorted(files):
+        for number, text in enumerate(files[path].decode().split("\\n"), 1):
+            found = re.match(r' *unchecked "(.*)"$', text)
+            if found:
+                lines.append("\\t".join([name, "1.0.0", path, str(number), "unchecked block", "sha256:" + digest.hexdigest(), found.group(1)]))
+    if sys.argv[1:4] == ["check", "--report", "unchecked"]:
+        print("\\n".join(lines))
+        sys.exit(0)
+    assert sys.argv[1] == "compile", sys.argv
+    audit = "sha256:" + hashlib.sha256("".join(line + "\\n" for line in lines).encode()).hexdigest()
+    if dependency.get("audit", audit) != audit and not os.environ.get("IGNORE_AUDIT"):
+        sys.stderr.write("error H0807 in huros.toml at line 6, column 9\\n")
+        sys.exit(3)
+"""
+
+
 class StandInCompilerTests(unittest.TestCase):
     """The runner's procedures against a stand-in compiler."""
 
@@ -485,6 +609,46 @@ class StandInCompilerTests(unittest.TestCase):
             """)
         with self.assertRaises(run.CaseFailure):
             run.run_case(str(with_empty_line), case, "x86_64-unknown-linux-gnu", None)
+
+    def test_the_fetch_procedure_compares_the_lockfile_byte_for_byte(self):
+        """A stand-in that resolves as errata E7 and E8 state writes exactly the expected lockfiles."""
+        compiler = write_stand_in(self.root, FETCH_STAND_IN)
+        for case in ("fetch-selection-keeps-requests", "fetch-path-dependency-in-repository"):
+            with self.subTest(case=case):
+                run.run_case(str(compiler), TESTS / "toolchain" / case, "x86_64-unknown-linux-gnu", None)
+
+    def test_the_fetch_procedure_refuses_another_selection(self):
+        """Expecting gamma 1.0.0, which the rule that erratum E7 rules out selects, fails against a resolver of E7."""
+        case = self.root / "selection"
+        shutil.copytree(TESTS / "toolchain" / "fetch-selection-keeps-requests", case)
+        lock = case / "expected.lock"
+        text = lock.read_text(encoding="utf-8")
+        forgetting = text.replace(
+            'requested = "1.2"\nselected = "1.2.0"\ncommit = "{commit:gamma@1.2.0}"\ncontent = "{content:gamma@1.2.0}"',
+            'requested = "1.0"\nselected = "1.0.0"\ncommit = "{commit:gamma@1.0.0}"\ncontent = "{content:gamma@1.0.0}"',
+        )
+        self.assertNotEqual(forgetting, text)
+        lock.write_text(forgetting, encoding="utf-8")
+        with self.assertRaises(run.CaseFailure):
+            run.run_case(str(write_stand_in(self.root, FETCH_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+
+    def test_the_fetch_procedure_checks_the_status_and_the_first_error(self):
+        compiler = write_stand_in(self.root, FETCH_STAND_IN)
+        run.run_case(str(compiler), TESTS / "toolchain" / "fetch-path-dependency-outside-repository", "x86_64-unknown-linux-gnu", None)
+        accepting = write_stand_in(self.root, "open('huros.lock', 'w').write('version = 1\\n')\n")
+        with self.assertRaises(run.CaseFailure):
+            run.run_case(str(accepting), TESTS / "toolchain" / "fetch-path-dependency-outside-repository", "x86_64-unknown-linux-gnu", None)
+
+    def test_the_audit_procedure_needs_h0807_after_the_dependency_changes(self):
+        case = TESTS / "toolchain" / "audit-covers-the-whole-package"
+        run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+        with mock.patch.dict(os.environ, {"IGNORE_AUDIT": "1"}):
+            with self.assertRaises(run.CaseFailure):
+                run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+        unescaped = AUDIT_STAND_IN.replace("found.group(1)]", "found.group(1).replace('\\\\t', '\\t')]")
+        self.assertNotEqual(unescaped, AUDIT_STAND_IN)
+        with self.assertRaises(run.CaseFailure):
+            run.run_case(str(write_stand_in(self.root, unescaped)), case, "x86_64-unknown-linux-gnu", None)
 
     def test_an_unknown_procedure_fails(self):
         directory = self.case_directory({"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "unknown"},

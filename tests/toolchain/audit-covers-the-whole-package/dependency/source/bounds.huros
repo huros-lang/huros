@@ -1,0 +1,2 @@
+export function boolean hasfirst(view of integer values)
+    return values.length > 0

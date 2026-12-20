@@ -23,10 +23,12 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import difflib
+import hashlib
 import os
 import re
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -39,30 +41,45 @@ TESTS = Path(__file__).resolve().parent
 CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 COMPILE_TIMEOUT_SECONDS = 300
 RUN_TIMEOUT_SECONDS = 60
-EXPECTED_FILES = ("test.toml", "expected.stdout", "expected.stderr", "expected.diagnostic")
+EXPECTED_FILES = ("test.toml", "expected.stdout", "expected.stderr", "expected.diagnostic", "expected.lock")
 OUTPUT_FOLDER = "compiled"
 DEFAULT_PROFILE = "debug"
 DIAGNOSTIC_HEADER = re.compile(r"^(?:error|warning) [HW][0-9]{4} in .+ at line [0-9]+, column [0-9]+$")
 DIAGNOSTIC_DETAIL_INDENT = " "
 DEPENDENCY_FAILURE_STATUS = 3
+MANIFEST = "huros.toml"
+LOCKFILE = "huros.lock"
+# The directories directly in a package's directory that its content hash leaves out (Section 8.11).
+UNHASHED_DIRECTORIES = ("compiled", "vendor")
+PLACEHOLDER = re.compile(r"\{(repository|commit|content):([a-z][a-z0-9]*)(?:@([0-9]+\.[0-9]+\.[0-9]+)(?:/([^{}\s]+))?)?\}")
 """
-Procedures that the generator performs on the case's data when it writes the case, so the
-runner reports the case as skipped with this reason (decision 0008).
+The placeholders of fetch cases (decision 0008): {repository:NAME}, the file address of the
+case's git repository NAME; {commit:NAME@RELEASE}, the commit of a release of it; and
+{content:NAME@RELEASE} or {content:NAME@RELEASE/DIRECTORY}, the content hash of the package at
+the root of that release or in that directory.
 """
+# A line of the unchecked report: package, version, file, line, kind of item, content hash and reason (Section 8.5).
+UNCHECKED_REPORT_FIELDS = 7
 GENERATOR_PROCEDURES = {
     "lockfile-canonical": "the generator checks the canonical order of the lockfile; the lockfile writer's tests compare their output with it",
 }
 """
-The settings of the git commands of the content-hash procedure, which make its commits
-whatever the user's git configuration says: the content hash covers the files alone
-(Section 8.11), so neither the identity nor the time changes the result.
+Procedures that the generator performs on the case's data when it writes the case, so the
+runner reports the case as skipped with this reason (decision 0008).
 """
 GIT_SETTINGS = [
     "-c", "user.name=Huros conformance suite",
     "-c", "user.email=suite@huros.invalid",
     "-c", "commit.gpgsign=false",
+    "-c", "tag.gpgsign=false",
     "-c", "core.autocrlf=false",
+    "-c", "init.defaultBranch=main",
 ]
+"""
+The settings of the git commands of the content-hash and fetch procedures, which make their
+commits and tags whatever the user's git configuration says: the content hash covers the
+files alone (Section 8.11), so neither the identity nor the time changes the result.
+"""
 
 
 @dataclass
@@ -246,11 +263,16 @@ def check_rejected(compiler: str, case: dict, directory: Path, work: Path) -> No
     expect_first_error(stderr, case["code"], case.get("file", Path(case["source"]).name))
 
 
-def expect_first_error(stderr: str, code: str, file: str) -> None:
-    pattern = re.compile(rf"^error {code} in {re.escape(file)} at line [0-9]+, column [0-9]+$")
+def expect_first_error(stderr: str, code: str, file: str | None) -> None:
+    """
+    The first error of standard error has the code, and is in the file when one is given. A
+    file in the cache, such as a dependency's manifest, has no name that the specification fixes.
+    """
+    where = ".+" if file is None else re.escape(file)
+    pattern = re.compile(rf"^error {code} in {where} at line [0-9]+, column [0-9]+$")
     first_error = next((line for line in stderr.split("\n") if line.startswith("error ")), "")
     if not pattern.match(first_error):
-        raise CaseFailure(f"the first error is not {code} in {file}", stderr)
+        raise CaseFailure(f"the first error is not {code}" + ("" if file is None else f" in {file}"), stderr)
 
 
 def expect_status(result: subprocess.CompletedProcess, what: str, status: int) -> None:
@@ -291,11 +313,11 @@ def procedure_content_hash(compiler: str, case: dict, directory: Path, package: 
     git(["add", "--all"], package)
     git(["commit", "--quiet", "--message", "The package of the content-hash vector"], package)
     commit = git(["rev-parse", "HEAD"], package)
-    with (package / "huros.toml").open("rb") as stream:
+    with (package / MANIFEST).open("rb") as stream:
         name = tomllib.load(stream)["package"]["name"]
     consumer = package.parent / "consumer"
     (consumer / "source").mkdir(parents=True)
-    (consumer / "huros.toml").write_text(
+    (consumer / MANIFEST).write_text(
         f'[package]\nname = "consumer"\nversion = "1.0.0"\n\n[dependencies]\n'
         f'{name} = {{ git = "{package.resolve().as_uri()}", commit = "{commit}" }}\n',
         encoding="utf-8",
@@ -304,13 +326,175 @@ def procedure_content_hash(compiler: str, case: dict, directory: Path, package: 
     result = execute([compiler, "fetch", "--color", "never"], consumer, COMPILE_TIMEOUT_SECONDS, environment)
     expect_status(result, "huros fetch", 0)
     try:
-        with (consumer / "huros.lock").open("rb") as stream:
+        with (consumer / LOCKFILE).open("rb") as stream:
             entries = tomllib.load(stream).get("package", [])
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
     recorded = [entry.get("content") for entry in entries if entry.get("name") == name]
     if recorded != [case["content-hash"]]:
         raise CaseFailure(f"the lockfile records the content hashes {recorded} for {name}, expected {case['content-hash']}")
+
+
+def content_hash(files: dict[str, bytes]) -> str:
+    """The content hash of Section 8.11 of files named by their paths relative to the package's directory."""
+    digest = hashlib.sha256()
+    for path in sorted(files, key=lambda name: name.encode("utf-8")):
+        content = files[path]
+        digest.update(path.encode("utf-8") + b"\x00" + struct.pack("<Q", len(content)) + content)
+    return "sha256:" + digest.hexdigest()
+
+
+def package_files(directory: Path) -> dict[str, bytes]:
+    """
+    The files of a package on disk that its content hash covers (Section 8.11): the regular
+    files below its directory, outside every .git directory and outside the compiled and
+    vendor directories directly in it.
+    """
+    files = {}
+    for path in directory.rglob("*"):
+        parts = path.relative_to(directory).parts
+        if ".git" in parts or (len(parts) > 1 and parts[0] in UNHASHED_DIRECTORIES) or not path.is_file():
+            continue
+        files["/".join(parts)] = path.read_bytes()
+    return files
+
+
+def release_order(release: Path) -> tuple[int, ...]:
+    return tuple(int(part) for part in release.name.split("."))
+
+
+def substitute(text: str, work: Path, commits: dict[str, str], contents: dict[str, str]) -> str:
+    """Replaces the placeholders of a fetch case with the values of its repositories under work."""
+
+    def value(match: re.Match) -> str:
+        kind, name, release, directory = match.groups()
+        if kind == "repository":
+            return (work / "git" / name).as_uri()
+        key = f"{name}@{release}" + (f"/{directory}" if directory else "")
+        known = commits if kind == "commit" else contents
+        if key not in known:
+            raise CaseFailure(f"the case names the {kind} of {key}, which its repositories do not hold")
+        return known[key]
+
+    return PLACEHOLDER.sub(value, text)
+
+
+def replace_working_tree(release: Path, repository: Path, work: Path) -> None:
+    """Replaces the files of a repository's working tree with those of a release, with the placeholders of its manifests replaced."""
+    for entry in repository.iterdir():
+        if entry.name == ".git":
+            continue
+        if entry.is_dir():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+    for path in release.rglob("*"):
+        if not path.is_file():
+            continue
+        destination = repository / path.relative_to(release)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if path.name == MANIFEST:
+            destination.write_text(substitute(read_text(path), work, {}, {}), encoding="utf-8", newline="\n")
+        else:
+            shutil.copyfile(path, destination)
+
+
+def build_repositories(work: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """
+    Commits each release of repositories/NAME/RELEASE to a new git repository git/NAME, in the
+    order of the versions, and tags it vRELEASE (Section 8.11). Returns the commit of each
+    release and the content hash of each package of each release, keyed as the placeholders
+    name them.
+    """
+    commits: dict[str, str] = {}
+    contents: dict[str, str] = {}
+    for releases in sorted((work / "repositories").iterdir()):
+        repository = work / "git" / releases.name
+        repository.mkdir(parents=True)
+        git(["init", "--quiet"], repository)
+        for release in sorted(releases.iterdir(), key=release_order):
+            key = f"{releases.name}@{release.name}"
+            replace_working_tree(release, repository, work)
+            git(["add", "--all"], repository)
+            git(["commit", "--quiet", "--message", f"Release {release.name}"], repository)
+            git(["tag", f"v{release.name}"], repository)
+            commits[key] = git(["rev-parse", "HEAD"], repository)
+            for manifest in release.rglob(MANIFEST):
+                folder = manifest.parent.relative_to(release).as_posix()
+                package = key if folder == "." else f"{key}/{folder}"
+                contents[package] = content_hash(package_files(repository / folder))
+    return commits, contents
+
+
+def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    The releases of the case's repositories are committed to local git repositories, and
+    huros fetch resolves the package's dependencies (Sections 8.11 and 8.12). It exits with
+    the case's fetch-status; then its first error has the case's code, or, for a case without
+    a code, the lockfile it writes is expected.lock byte for byte.
+    """
+    work = package.parent
+    commits, contents = build_repositories(work)
+    for manifest in package.rglob(MANIFEST):
+        manifest.write_text(substitute(read_text(manifest), work, commits, contents), encoding="utf-8", newline="\n")
+    result = execute([compiler, "fetch", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros fetch", case["fetch-status"])
+    if "code" in case:
+        expect_first_error(decode(result.stderr, "compiler standard error"), case["code"], None)
+        return
+    expected = substitute(read_text(directory / "expected.lock"), work, commits, contents)
+    try:
+        written = (package / LOCKFILE).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
+    if written != expected:
+        raise CaseFailure("the lockfile is not expected.lock", text_diff(expected, written, LOCKFILE))
+
+
+def check_unchecked_lines(lines: list[str], expected: list[str], content: str) -> None:
+    """
+    The unchecked report's lines of one package, in order: each has the seven fields of
+    Section 8.5, the file, line and reason of its expected entry, which separates them by
+    tabs, and the content hash of the whole package. The version and the kind of item are
+    not compared: Section 8.5 gives no version for a path dependency and no spelling for kinds.
+    """
+    if len(lines) != len(expected):
+        raise CaseFailure(f"the unchecked report has {len(lines)} lines of the dependency, expected {len(expected)}", "\n".join(lines))
+    for line, entry in zip(lines, expected):
+        fields = line.split("\t")
+        if len(fields) != UNCHECKED_REPORT_FIELDS:
+            raise CaseFailure(f"a line of the unchecked report has {len(fields)} fields, Section 8.5 gives {UNCHECKED_REPORT_FIELDS}", line)
+        file, number, reason = entry.split("\t", 2)
+        if (fields[2], fields[3], fields[5], fields[6]) != (file, number, content, reason):
+            raise CaseFailure(
+                "a line of the unchecked report differs from the case",
+                f"expected file {file!r}, line {number}, content {content} and reason {reason!r}\nactual line {line!r}",
+            )
+
+
+def procedure_audit(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros check --report unchecked lists the items of the dependency in the folder dependency
+    as the case's unchecked-lines give them (Sections 5.11 and 8.5). The audit value of those
+    lines, appended to the last table of the package's manifest, [dependencies.NAME], lets
+    huros compile build the package; once the files of change replace the dependency's, the
+    build stops with H0807 and the case's audit-status.
+    """
+    dependency = package.parent / "dependency"
+    report = execute([compiler, "check", "--report", "unchecked", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(report, "huros check --report unchecked", 0)
+    stdout = decode(report.stdout, "standard output")
+    lines = [line for line in stdout.split("\n") if line.split("\t", 1)[0] == case["dependency"]]
+    check_unchecked_lines(lines, case["unchecked-lines"], content_hash(package_files(dependency)))
+    audit = "sha256:" + hashlib.sha256("".join(f"{line}\n" for line in lines).encode("utf-8")).hexdigest()
+    with (package / MANIFEST).open("a", encoding="utf-8", newline="\n") as manifest:
+        manifest.write(f'audit = "{audit}"\n')
+    built = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(built, "huros compile with the audit value of the report", 0)
+    shutil.copytree(package.parent / "change", dependency, dirs_exist_ok=True)
+    changed = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(changed, "huros compile after the dependency changed", case["audit-status"])
+    expect_first_error(decode(changed.stderr, "compiler standard error"), "H0807", None)
 
 
 def procedure_test_passes(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -333,6 +517,8 @@ PROCEDURES = {
     "content-hash": procedure_content_hash,
     "test-passes": procedure_test_passes,
     "package-run": procedure_package_run,
+    "fetch": procedure_fetch,
+    "audit": procedure_audit,
 }
 
 

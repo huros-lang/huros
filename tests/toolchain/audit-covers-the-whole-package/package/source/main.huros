@@ -1,0 +1,5 @@
+from guarded.library import printfirst
+
+function main()
+    constant numbers = [7, 8]
+    printfirst(numbers)

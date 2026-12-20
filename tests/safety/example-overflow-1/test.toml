@@ -4,6 +4,7 @@ title = "An overflow at run time"
 origin = "documentation/specification/source/chapters/05-safety.md:1602"
 section = "5.12.25"
 source = "level.huros"
+code = "T0002"
 requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"

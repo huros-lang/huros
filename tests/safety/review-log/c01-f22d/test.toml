@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A shuffle index outside the two vectors had no code."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22d"
+section = "9.12"
+source = "shuffle.huros"
+command = "check"
+code = "H0315"
+requires = []
+rule = "Section 9.12, simd.shuffle: the indices are a compile-time constant, and an index of 2N or more is error H0315."

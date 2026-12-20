@@ -14,7 +14,7 @@ Section 10.1 places in `tests/` "the conformance suite: accepted programs with t
 
 - the chapters' code samples, found with the fence pattern of `tools/build.py` after `tools/build.py` has expanded the generated sections, so that each case records the section number the PDF prints;
 - the library examples of Chapter 9, built into programs by `example_program` of `tools/generators.py`, the same function the PDF build validates them with;
-- the toolchain vectors of Chapter 8: the content-hash test vector of Section 8.11, whose files the generator builds from their description and whose hash it recomputes before writing the case; the canonical lockfile of Section 8.12, whose order it checks; the manifest of Section 8.9; and the residual check report of Section 8.5;
+- the toolchain vectors of Chapter 8: the content-hash test vector of Section 8.11, whose files the generator builds from their description and whose hash it recomputes, with the runner's implementation of Section 8.11, before writing the case; the canonical lockfile of Section 8.12, whose order it checks; the manifest of Section 8.9; and the residual check report of Section 8.5;
 - the freestanding harness of Section 9.5, which the PDF renders from `FREESTANDING_HARNESS` of `tools/generators.py`, as a check case of its own for the reference board's target;
 - `tests/curated.toml`, for programs that the specification describes without writing them out: the walking skeleton, one trap test for every trap code of Section 6.13, the packages of the toolchain cases, and a disposition for every finding of the specification's review log, whose programs the log describes in prose only. Every curated program must parse with the reference grammar validator, except that a program expected to fail with a lexical or syntax code may fail there with that same code. The validator's own divergences from the PDF are listed in decision 0013.
 
@@ -50,7 +50,7 @@ A sample followed by an Output block becomes a run case whose standard output mu
 
 ### Layout
 
-The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `library` and `toolchain`, and rewrites them completely. `tests/targets` and the files directly in `tests/` are written by hand. Each case is a directory holding `test.toml`, its source files, and `expected.stdout`, `expected.stderr` or `expected.diagnostic` where an exact text is expected. `test.toml` gives:
+The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `library` and `toolchain`, and rewrites them completely. `tests/targets` and the files directly in `tests/` are written by hand. Each case is a directory holding `test.toml`, its source files, and `expected.stdout`, `expected.stderr`, `expected.diagnostic` or `expected.lock` where an exact text is expected. `test.toml` gives:
 
 | Field | Meaning |
 |---|---|
@@ -62,7 +62,7 @@ The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `l
 | `target` | the target identifier given with `--target`, when not the host |
 | `requires` | the capabilities that the case needs, as described above |
 | `command` | for `reject-code`: `check`, or `compile` for errors found after code generation |
-| `code` | the expected diagnostic code of a `reject-code` case, or the trap code of a trap case |
+| `code` | the expected diagnostic code of a `reject-code` case, the trap code of a trap case, or the code of the first error of a `fetch` case that fails |
 | `rule` | for a review-log case, the rule of the specification or errata that decides it, with its section |
 | `file` | for a `reject-code` case of a package, the file that the diagnostic names |
 | `compiler-warnings` | for `check`, `run` and `trap` cases, the headers of the warnings that the compiler must print, without the word `warning`; the compiler must print nothing else |
@@ -71,6 +71,8 @@ The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `l
 | `stderr-pattern` | the regular expression of the `pattern` mode |
 | `procedure` | for `toolchain` cases, the procedure below that checks the case |
 | `content-hash`, `profile` | for the `content-hash` procedure, the content hash it expects; for `package-run`, the profile given with `--profile` |
+| `fetch-status` | for the `fetch` procedure, the exit status of `huros fetch` |
+| `dependency`, `unchecked-lines`, `audit-status` | for the `audit` procedure: the name of the dependency; for each item of its unchecked report, in order, its file, line and reason as the report writes them, separated by tabs; and the exit status that H0807 gives (erratum E32) |
 
 A `reject` case passes when `huros` exits with status 1 and its standard error equals `expected.diagnostic`, the text of the Compiler diagnostic block, whose last line ends with its line feed; the generator checks that each block ends with exactly one. A `reject-code` case passes when `huros` exits with status 1 and its first error line is `error CODE in FILE at line L, column C`; the specification names only the code for these programs. A `check` case passes when `huros check` exits with status 0 and prints exactly the warnings listed, in order, and nothing else: every line of its standard error is a header of Section 8.13, a line indented under one, or empty, and the headers are exactly the warnings listed. A `run` case is compiled into the default output folder of Section 8.2, under the same rule for the compiler's standard error, and passes when the program exits with status 0 and its streams match. A trap case passes when the program ends with the abort signal of Section 6.13 and its standard error matches.
 
@@ -81,9 +83,13 @@ A `toolchain` case holds one package or more under its directory, the one to wor
 | `report-checks` | `huros check --report checks`: the package is accepted as a `check` case is, and standard output equals `expected.stdout` (Section 8.5) |
 | `manifest-reads` | `huros check --offline` on the annotated manifest of Section 8.9: every field is read, and with an empty cache the dependencies cannot be fetched, so `huros` exits with status 3 and its first error is `H1006` in `huros.toml` |
 | `content-hash` | the package is committed to a new local git repository, and a second package that depends on it at that commit through its `file:` address runs `huros fetch`: the command exits with status 0, and the lockfile records exactly the content hash that the case gives for the package (Sections 8.11 and 8.12) |
+| `fetch` | each release of the case's repositories, `repositories/NAME/RELEASE`, is committed in version order to a new local git repository and tagged `vRELEASE`, and `huros fetch` runs: it exits with `fetch-status`, and then either its first error has the case's `code` or, without a code, the lockfile it writes equals `expected.lock` byte for byte (Sections 8.11 and 8.12, errata E7, E8 and E32) |
+| `audit` | `huros check --report unchecked` lists the items of the dependency in `dependency` as `unchecked-lines` gives them, each with the content hash of the whole dependency (Sections 5.11 and 8.5); the audit value of those lines, appended to the last table of the package's manifest, `[dependencies.NAME]`, lets `huros compile` build the package; once the files of `change` replace the dependency's, `huros compile` exits with `audit-status` and its first error is H0807. The version and the kind of item of a line are not compared: Section 8.5 gives no version for a path dependency and no spelling for kinds |
 | `test-passes` | `huros test`: it exits with status 0, so every test and documentation example passes (Section 8.4) |
 | `package-run` | `huros run`, with `--profile` when the case names a profile: it exits with status 0, and standard output equals `expected.stdout` |
 | `lockfile-canonical` | nothing at run time: the generator checks that the lockfile of Section 8.12 is in the canonical order before it writes the case, and the runner reports the case as skipped with that reason; the unit tests of the lockfile writer compare their output with the file |
+
+A `fetch` case writes its repositories' addresses and the values that git gives them as placeholders, which the runner replaces: `{repository:NAME}`, the `file:` address of the repository NAME; `{commit:NAME@RELEASE}`, the commit of a release; and `{content:NAME@RELEASE}` or `{content:NAME@RELEASE/DIRECTORY}`, the content hash of Section 8.11 of the package at the root of a release or in a directory of it, which the runner computes from the files it commits. Placeholders stand only in manifests, where those of a release name repositories only, and in `expected.lock`; the generator checks that every one names a repository, release or package of the case and that every manifest of a release states that release as its version. An error that a fetch case expects is pinned by its code alone, since a dependency's files lie in the cache, whose paths the specification does not fix.
 
 ### Scope
 
@@ -108,7 +114,7 @@ Milestone 5 therefore provides the declarations of the library functions and typ
 
 `python3 tests/run.py --compiler PATH --milestone N` runs every case of milestone N and below, in parallel, and exits with status 1 when any fails. A case in scope whose target or capability the target configuration in `tests/targets/` does not provide is reported as skipped, with the reason, and never as passed. Programs run with standard input empty and at its end, as Section 8.4 requires of tests.
 
-`tests/test_scripts.py` tests the two scripts: the trap report templates and their patterns, the TOML they write, the reading of the review log, the requirements, the declaration warnings, the paths and overrides of curated entries, the checks of standard error, the selection of cases, and the runner's procedures against a stand-in compiler, the comparison of rejected diagnostics and the content-hash procedure included. The CI runs it with the specification job.
+`tests/test_scripts.py` tests the two scripts: the trap report templates and their patterns, the TOML they write, the reading of the review log, the requirements, the declaration warnings, the paths and overrides of curated entries, the checks of standard error, the selection of cases, and the runner's procedures against a stand-in compiler, the comparison of rejected diagnostics and the content-hash, fetch and audit procedures included. The stand-in of the fetch procedure resolves dependencies as errata E7 and E8 state, independently of the generator, so the expected lockfiles are checked against a second reading of the rules. The CI runs it with the specification job.
 
 ## Consequences
 

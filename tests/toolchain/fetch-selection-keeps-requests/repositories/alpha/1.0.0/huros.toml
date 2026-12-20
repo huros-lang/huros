@@ -1,0 +1,7 @@
+[package]
+name = "alpha"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+beta = { git = "{repository:beta}", version = "1.1" }

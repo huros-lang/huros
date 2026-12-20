@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 8
+title = "A dependency's audit value covers every file of the dependency, so a change to checked code in another module is H0807"
+origin = "Sections 5.11, 8.5 and 8.9 and erratum E32; review log cycle 5, finding 15, cycle 12, finding 13, cycle 14, finding 11, and cycle 15, finding 9"
+section = "8.5"
+source = "package"
+requires = []
+audit-status = 3
+dependency = "guarded"
+procedure = "audit"
+unchecked-lines = ["source/library.huros\t5\thasfirst holds:\\tindex 0 is less than values.length"]

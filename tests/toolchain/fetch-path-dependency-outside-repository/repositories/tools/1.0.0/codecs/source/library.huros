@@ -1,0 +1,4 @@
+from shared.library import sharedvalue
+
+export function integer codecvalue()
+    return sharedvalue() + 1

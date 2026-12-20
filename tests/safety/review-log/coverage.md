@@ -30,7 +30,11 @@ unless every finding of the log has a row.
 | cycle 1, finding 19 | float128 hardware and 32-bit portability were overstated. | no program | The finding concerns statements about hardware, not what a program means. |
 | cycle 1, finding 20 | The index had wrong labels and junk entries. | no program | The finding concerns the index of the PDF. |
 | cycle 1, finding 21 | The freestanding entry sample lacked a trap handler. | rejected, H0808 | `safety/review-log/c01-f21` |
-| cycle 1, finding 22 | The diagnostic code scheme was inconsistent and a code was reused. | no program | The finding concerns the numbering of the diagnostic catalogue and the names of report kinds, not a program. |
+| cycle 1, finding 22a | A thread handle destroyed without wait or detach had no defined behaviour. | runs | `safety/review-log/c01-f22a` |
+| cycle 1, finding 22b | A feature name that the target does not define had no code. | rejected, H0313 | `safety/review-log/c01-f22b` |
+| cycle 1, finding 22c | A module-level constant with interior mutability had no code. | rejected, H0314 | `safety/review-log/c01-f22c` |
+| cycle 1, finding 22d | A shuffle index outside the two vectors had no code. | rejected, H0315 | `safety/review-log/c01-f22d` |
+| cycle 1, finding 22e | The code scheme was described inconsistently, a code was reused, and the check kinds did not match the checks. | no program | The rest of the resolution concerns the description of codes in Section 1.2, the numbering of the diagnostic catalogue, and the name of a kind in the checks report of Section 8.5, a report of the toolchain, not what a program means. |
 | cycle 1, finding 23 | Using a call's value as an outcome was not listed as handling. | accepted | `safety/review-log/c01-f23` |
 | cycle 1, finding 24 | The vendor rule of target identifiers did not cover WASI. | no program | The finding concerns the spelling of target identifiers in Section 8.10, not a program. |
 | cycle 1, finding 25 | bpfel was counted as a natively tested target. | no program | The finding concerns the CI chapter's counts, not a program. |
@@ -59,13 +63,13 @@ unless every finding of the log has a row.
 | cycle 2, finding 14 | Header-only type entries did not parse as printed. | no program | The finding concerns how type entries of the reference are printed, not a program. |
 | cycle 2, finding 15 | range of T was undefined, and the prelude lists disagreed. | accepted | `safety/review-log/c02-f15` |
 | cycle 2, finding 16 | There were two rules for calling unchecked functions. | rejected, H0801 | `safety/review-log/c02-f16` |
-| cycle 2, finding 17 | Atomics on every target were stated as fact. | no program | The finding concerns a claim about target hardware, recorded in Appendix B, not a program. |
+| cycle 2, finding 17 | Atomics on every target were stated as fact. | covered | `safety/review-log/c20-f04` |
 | cycle 2, finding 18 | Checked reinterpretation could forge private invariants, and registers could load invalid enumerations. | covered | `library/memory/reinterpret`, `safety/review-log/c03-f04` |
 | cycle 2, finding 19 | Allocation with an alignment that is not a power of two was unspecified. | traps, T0007 | `safety/review-log/c02-f19` |
 | cycle 2, finding 20 | The variants of an enumeration in the reference were elided. | no program | The finding concerns how a library entry was printed; the module's examples are tested in tests/library. |
 | cycle 2, finding 21 | Functions documented together had no example that exercised them. | no program | The finding concerns the examples of the reference, which are all tested in tests/library. |
 | cycle 2, finding 22 | Underscore-only identifiers were rejected. | accepted | `safety/review-log/c02-f22` |
-| cycle 2, finding 23 | Assembly operands were an unlisted exception to written modes. | no program | The finding concerns the text of the document, not what a program means. |
+| cycle 2, finding 23 | Assembly operands were an unlisted exception to written modes. | covered | `semantics/hardware-3` |
 | cycle 2, finding 24 | Test runners for other targets were undefined. | no program | The finding concerns the runners table of the manifest and the default runners that support packages record, toolchain configuration that changes no program's meaning. |
 | cycle 2, finding 25 | The runtime support library seemed to contradict G1. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 3, finding 1 | A loan of a local could be stored in a module-level mutex through its guard. | rejected, H0417 | `safety/review-log/c03-f01` |
@@ -101,7 +105,7 @@ unless every finding of the log has a row.
 | cycle 4, finding 6 | Bare-metal programs had no start-up code, linker script or vector table. | covered | `library/hardware/create`, `semantics/hardware-1` |
 | cycle 4, finding 7 | Target assumptions were missing from Appendix B. | no program | The finding concerns the records of Appendix B. |
 | cycle 4, finding 8 | An evaluative superlative. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 4, finding 9 | Git addresses were limited to three forms. | no program | The finding concerns the forms of git address that a manifest accepts, a toolchain behaviour that changes no program's meaning. |
+| cycle 4, finding 9 | Git addresses were limited to three forms. | covered | `toolchain/content-hash-vector`, `toolchain/fetch-selection-keeps-requests` |
 | cycle 4, finding 10 | print on freestanding targets was unspecified. | rejected, H0207 | `safety/review-log/c04-f10` |
 | cycle 4, finding 11 | Length was a property for sequences and a function for collections. | covered | `library/collections/length`, `library/strings/length` |
 | cycle 4, finding 12a | Several rules had no code: a parameter with a default before one without. | rejected, H0324 | `safety/review-log/c04-f12a` |
@@ -112,7 +116,7 @@ unless every finding of the log has a row.
 | cycle 4, finding 14 | A GPU target's status depended on a plan without being marked assumed. | no program | The finding concerns the CI chapter. |
 | cycle 4, finding 15 | The environment omission rule was contradicted by examples. | no program | The finding concerns the spelling of target identifiers in Section 8.10, not a program. |
 | cycle 4, finding 16 | The arena's interior mutability was not stated. | covered | `library/memory/reset`, `library/memory/remaining` |
-| cycle 4, finding 17 | Kernel traps, kernel trap handlers and PTX output were unspecified. | no program | The behaviours run on a GPU or in a kernel, which no host of the suite provides. |
+| cycle 4, finding 17 | Kernel traps, kernel trap handlers and PTX output were unspecified. | no program | The resolution specifies traps in kernels and in kernel trap handlers, which run on a GPU or in an operating system kernel that no host of the suite provides, and the PTX file that huros compile writes, an output of the toolchain. |
 | cycle 4, finding 18 | Reporting a stack overflow needs stack space that was not specified. | covered | `semantics/trap-T0006-stack` |
 | cycle 4, finding 19 | Enumeration layout could differ between compilers. | no program | The fix declares the layout implementation-defined, which no portable program can observe. |
 | cycle 4, finding 20 | Generic code could assume that equals and compare agree. | no program | The fix states what generic code may not assume, which no checker verifies. |
@@ -128,10 +132,10 @@ unless every finding of the log has a row.
 | cycle 5, finding 9 | An interrupt function could be used as a value outside hardware.handler. | rejected, H0810 | `safety/review-log/c05-f09` |
 | cycle 5, finding 10 | BPF programs had no rules for recursion. | rejected, H0812 | `safety/review-log/c05-f10` |
 | cycle 5, finding 11 | The traceability row and glossary listed only two assumption pragmas. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 5, finding 12 | The version selection rule did not match the lockfile example. | no program | The finding concerns dependency resolution, which erratum E7 replaces; it selects package versions and changes no program's meaning. |
+| cycle 5, finding 12 | The version selection rule did not match the lockfile example. | covered | `toolchain/fetch-selection-keeps-requests` |
 | cycle 5, finding 13 | Binding conditions on places had no stated binding mode. | accepted | `safety/review-log/c05-f13` |
 | cycle 5, finding 14 | Three library statements contradicted other sections. | covered | `library/hashing/feed`, `library/strings/equals`, `library/network/parseaddress` |
-| cycle 5, finding 15 | The audit hash did not cover the checked code that unchecked reasons rely on. | no program | The finding concerns what the audit hash covers, a report of the toolchain, not what a program means. |
+| cycle 5, finding 15 | The audit hash did not cover the checked code that unchecked reasons rely on. | covered | `toolchain/audit-covers-the-whole-package` |
 | cycle 5, finding 16 | The owner of a value created in a loop condition was unspecified. | covered | `safety/example-region-3`, `safety/result-regions-1` |
 | cycle 5, finding 17 | A date for the Arm64 runner images could not be confirmed. | no program | The finding concerns the CI chapter. |
 | cycle 5, finding 18 | Debug information for some Windows targets was unspecified. | no program | The finding concerns the debug information that the compiler writes for some Windows targets, not what a program means. |
@@ -192,7 +196,7 @@ unless every finding of the log has a row.
 | cycle 9, finding 2 | A text place could be coerced to an editview of its bytes. | rejected, H0301 | `safety/review-log/c09-f02` |
 | cycle 9, finding 3 | The unicode module declared a type and a function both named graphemes. | covered | `library/unicode/graphemes` |
 | cycle 9, finding 4 | Builtins, prelude members and type properties lacked runnable examples. | covered | `library/builtins-1`, `library/builtins-4`, `library/builtins-6`, `library/type-properties-1` |
-| cycle 9, finding 5 | Interior mutability had three definitions. | no program | The finding concerns the text of the document, not what a program means. |
+| cycle 9, finding 5 | Interior mutability had three definitions. | rejected, H0314 | `safety/review-log/c09-f05` |
 | cycle 9, finding 6 | Fixed lists were missing from the coercion list. | accepted | `safety/review-log/c09-f06` |
 | cycle 9, finding 7 | Patterns had no wildcard, and repeated bindings were unspecified. | rejected, H0205 | `safety/review-log/c09-f07` |
 | cycle 9, finding 8 | The order of deferred statements and region release was unspecified. | covered | `syntax/defer-1` |
@@ -240,10 +244,10 @@ unless every finding of the log has a row.
 | cycle 12, finding 8 | Overload selection was undefined for literal first arguments. | rejected, H0301 | `safety/review-log/c12-f08` |
 | cycle 12, finding 9 | Six member signatures lacked where T is type. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 12, finding 10 | foreignfunction was never defined. | covered | `semantics/ffi-1` |
-| cycle 12, finding 11 | Storage referred to by compile-time results was not said to be static. | no program | Where compile-time storage lives is not observable by a program. |
+| cycle 12, finding 11 | Storage referred to by compile-time results was not said to be static. | runs | `safety/review-log/c12-f11` |
 | cycle 12, finding 12a | Assembly output operands could change flow-fact terms unseen. | rejected, H0701 | `safety/review-log/c12-f12a` |
 | cycle 12, finding 12b | Assembly output operands remove the facts of the locals they name and of no other. | accepted | `safety/review-log/c12-f12b` |
-| cycle 12, finding 13 | The audit hash missed functions that maintain private invariants. | no program | The finding concerns what the audit hash covers, a report of the toolchain, not what a program means. |
+| cycle 12, finding 13 | The audit hash missed functions that maintain private invariants. | covered | `toolchain/audit-covers-the-whole-package` |
 | cycle 12, finding 14 | Asynchronous foreign callers had no obligation. | no program | The fix states an obligation of unchecked code, which no checker verifies. |
 | cycle 12, finding 15 | Field words inside examples and blank lines in outputs were ambiguous. | accepted | `safety/review-log/c12-f15` |
 | cycle 12, finding 16 | Constants lacked the required documentation. | covered | `library/math/constants`, `library/target/constants`, `library/hashing/constants`, `library/memory/constants` |
@@ -268,12 +272,12 @@ unless every finding of the log has a row.
 | cycle 13, finding 7 | The linker descriptions disagreed for three systems. | no program | The finding concerns the CI and runner description of Chapter 11, not a program. |
 | cycle 13, finding 8 | A UEFI entry could not return a status. | accepted | `safety/review-log/c13-f08` |
 | cycle 13, finding 9 | The scope of H0307 was unclear, and an example dropped its outcome. | rejected, H0307 | `safety/review-log/c13-f09` |
-| cycle 13, finding 10 | The owning dynamic box was described inconsistently. | no program | The finding concerns the text of the document, not what a program means. |
+| cycle 13, finding 10 | The owning dynamic box was described inconsistently. | covered | `safety/review-log/c01-f31` |
 | cycle 13, finding 11 | criticalsection could not be implemented under R7. | covered | `library/hardware/criticalsection` |
 | cycle 13, finding 12 | The word comment in documentation text would start a comment. | accepted | `safety/review-log/c13-f12` |
 | cycle 13, finding 13 | Statement 4 of the guarantee omitted validity invariants. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 13, finding 14 | New profiles had undefined defaults. | covered | `toolchain/profile-defaults` |
-| cycle 13, finding 15 | Replacement linker scripts and start-up code were not audited. | no program | The finding concerns the audit report, a report of the toolchain, not what a program means. |
+| cycle 13, finding 15 | Replacement linker scripts and start-up code were not audited. | no program | The resolution lists replaced linker scripts and start-up code in the unchecked report, a report of the toolchain whose lines for them have no line number or reason that Section 8.5 defines, and covers them by assumption A1, which no test can check. |
 | cycle 13, finding 16 | A glossary entry disagreed with Section 6.5. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 13, finding 17 | T0007 did not cover library preconditions. | covered | `semantics/trap-T0007-assert`, `safety/review-log/c02-f19` |
 | cycle 13, finding 18 | Lazy regions for foreign threads were an unrecorded tradeoff. | no program | The finding concerns the text of the document, not what a program means. |
@@ -288,7 +292,7 @@ unless every finding of the log has a row.
 | cycle 14, finding 8 | Pool generations could wrap. | no program | Wrapping needs 2^64 reuses of one slot, which no test can perform. |
 | cycle 14, finding 9 | A user container holding T behind untyped pointers derived wrong properties. | no program | The fix states an obligation of unchecked code, which no checker verifies. |
 | cycle 14, finding 10 | unescape was unspecified for invalid escapes and lone surrogates. | covered | `library/serialization/unescape` |
-| cycle 14, finding 11 | The audit report had no canonical format. | no program | The finding concerns the bytes of the audit report, a report of the toolchain, not what a program means. |
+| cycle 14, finding 11 | The audit report had no canonical format. | covered | `toolchain/audit-covers-the-whole-package` |
 | cycle 15, finding 1 | criticalsection declared from body, which dropped the region anchor of a fresh result. | covered | `library/hardware/criticalsection` |
 | cycle 15, finding 2 | The facts of and could survive a later operand that changes a term. | covered | `safety/example-condition-order-1` |
 | cycle 15, finding 3 | The hosted library lacked several file, process and socket functions. | covered | `library/filesystem/seek`, `library/filesystem/setreadonly`, `library/process/spawnwith`, `library/io/modify`, `library/network/shutdown` |
@@ -297,7 +301,7 @@ unless every finding of the log has a row.
 | cycle 15, finding 6 | The other prelude properties and method calls with type arguments were undefined. | accepted | `safety/review-log/c15-f06` |
 | cycle 15, finding 7 | read place as an argument was not described. | accepted | `safety/review-log/c15-f07` |
 | cycle 15, finding 8 | checked and saturating were said to need no check. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 15, finding 9 | Report fields could be ambiguous, and versions were undefined for commit selections. | no program | The finding concerns the fields and the hash of the audit report, a report of the toolchain, not what a program means. |
+| cycle 15, finding 9 | Report fields could be ambiguous, and versions were undefined for commit selections. | covered | `toolchain/audit-covers-the-whole-package` |
 | cycle 15, finding 10 | Destruction of module-level values at exit was unspecified. | runs | `safety/review-log/c15-f10` |
 | cycle 15, finding 11 | H0412 disagreed with the layout table, and passing packed fields was unspecified. | rejected, H0412 | `safety/review-log/c15-f11` |
 | cycle 15, finding 12 | Examples that read standard input could block. | covered | `library/io/readinto` |
@@ -324,7 +328,7 @@ unless every finding of the log has a row.
 | cycle 17, finding 13 | The lockfile example omitted three dependencies. | covered | `toolchain/lockfile-canonical` |
 | cycle 17, finding 14 | Unpinned linkers were unstated inputs to reproducibility. | no program | The finding concerns the records of external claims in Appendix B, not a program. |
 | cycle 17, finding 15 | No assumption covered the processor's features. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 17, finding 16 | Pragma scopes disagreed with the assumption pragma definition. | no program | The finding concerns the text of the document, not what a program means. |
+| cycle 17, finding 16 | Pragma scopes disagreed with the assumption pragma definition. | rejected, H0101 | `safety/review-log/c17-f16` |
 | cycle 18, finding 1 | A guarded case counted toward exhaustiveness. | rejected, H0305 | `safety/review-log/c18-f01` |
 | cycle 18, finding 2 | Whether bindings move before a guard runs was unstated. | accepted | `safety/review-log/c18-f02` |
 | cycle 18, finding 3 | A continue in a repeat loop could skip the initialization of a name its condition uses. | rejected, H0501 | `safety/review-log/c18-f03` |
@@ -335,8 +339,8 @@ unless every finding of the log has a row.
 | cycle 18, finding 8 | The wording let a function with a from clause report a fresh error. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 18, finding 9 | The text of floating-point values was not exact. | covered | `library/builtins-4`, `library/math/squareroot` |
 | cycle 18, finding 10 | Direct formatting with right or centred alignment conflicted with collecting text in the region. | covered | `library/standard-interfaces-2` |
-| cycle 18, finding 11 | optional of foreignfunction of S was missing from two lists. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 18, finding 12 | Interface files were written before effect summaries existed. | no program | The finding concerns the order of compiler phases, which a program cannot observe. |
+| cycle 18, finding 11 | optional of foreignfunction of S was missing from two lists. | accepted | `safety/review-log/c18-f11` |
+| cycle 18, finding 12 | Interface files were written before effect summaries existed. | no program | The finding concerns the order in which the compiler computes effect summaries and writes interface files; Section 7.4 checks every caller with the summaries of the functions it calls whatever that order, so no program can observe it. |
 | cycle 18, finding 13 | Not every command takes a source. | no program | The finding concerns the documentation of the commands in Section 8.1. |
 | cycle 18, finding 14 | Windows batch files run through the command interpreter. | runs | `safety/review-log/c18-f14` |
 | cycle 19, finding 1 | Type parameters that occur only in another parameter's function-type bound were never inferred. | covered | `library/threads/spawn`, `library/testing/expectfailure` |
@@ -345,8 +349,8 @@ unless every finding of the log has a row.
 | cycle 19, finding 4 | Default symbol names were unspecified. | covered | `safety/review-log/c21-f11` |
 | cycle 19, finding 5 | Region costs assumed plain thread-local access. | no program | The finding concerns the cost of thread-local access on Apple and Android targets, not what a program means. |
 | cycle 19, finding 6 | The signature and exit status of main were unspecified. | rejected, H0323 | `safety/review-log/c19-f06` |
-| cycle 19, finding 7 | The list of unmarked modes was incomplete. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 19, finding 8 | pragma assume was said to assert properties it cannot. | no program | The finding concerns the text of the document, not what a program means. |
+| cycle 19, finding 7 | The list of unmarked modes was incomplete. | no program | The finding concerns the completeness of the list in Section 3.4.2 of loans made without a mode word: the corrected list keeps call arguments and names the other such loans, which the sections that define them already make, and the markers that a call needs, with H0413 and H0414 for a missing one, do not change. |
+| cycle 19, finding 8 | pragma assume was said to assert properties it cannot. | rejected, H0101 | `safety/review-log/c19-f08` |
 | cycle 20, finding 1 | A value moved out of a take parameter could store a loan of a local into the caller's place. | covered | `safety/example-moved-writer-1` |
 | cycle 20, finding 2 | An owned closure capture could keep a loan of one call's locals for the next call. | covered | `safety/example-owned-capture-store-1` |
 | cycle 20, finding 3 | A zero-byte allocation on a thread without a region handed out address 0. | runs | `safety/review-log/c20-f03` |
@@ -362,8 +366,8 @@ unless every finding of the log has a row.
 | cycle 21, finding 4 | The list of unmarked arguments was false for read-mode and copied arguments (erratum E4). | covered | `safety/review-log/c14-f05`, `safety/review-log/c05-f03` |
 | cycle 21, finding 5 | The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5). | runs | `safety/review-log/c21-f05` |
 | cycle 21, finding 6 | Interface files omitted declarations that exported generic and inline bodies reach (erratum E6). | covered | `toolchain/interface-reached-declarations` |
-| cycle 21, finding 7 | Dependency resolution was defined circularly (erratum E7). | no program | The finding concerns dependency resolution, which selects package versions and changes no program's meaning. |
-| cycle 21, finding 8 | A path dependency inside a package fetched from git was undefined (erratum E8). | no program | The finding concerns how a path dependency inside a package fetched from git is resolved and locked, a toolchain behaviour that changes no program's meaning. |
+| cycle 21, finding 7 | Dependency resolution was defined circularly (erratum E7). | covered | `toolchain/fetch-selection-keeps-requests` |
+| cycle 21, finding 8 | A path dependency inside a package fetched from git was undefined (erratum E8). | covered | `toolchain/fetch-path-dependency-in-repository`, `toolchain/fetch-path-dependency-outside-repository` |
 | cycle 21, finding 9 | How a documentation example of a user package is compiled was undefined (erratum E9). | covered | `toolchain/documentation-example-scope` |
 | cycle 21, finding 10 | Several external claims lacked rows in Appendix B (erratum E10). | no program | The finding concerns the records of external claims in Appendix B, not a program. |
 | cycle 21, finding 11 | The _H symbol encoding was unspecified (erratum E11). | runs | `safety/review-log/c21-f11` |

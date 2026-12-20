@@ -24,7 +24,7 @@ Stage 0 is a Cargo workspace in `compiler/stage0`, whose crates mirror the phase
 
 ## Consequences
 
-Nothing is added at the top level besides `.github`, which Section 10.1 already justifies.
+Nothing is added at the top level besides `.github`, which Section 10.1 already justifies, and `.github` holds only `workflows/`. A check that CI runs and that no directory of the tree is for, such as the check that no file holds the em dash character, is a step of `.github/workflows/ci.yml`.
 
 ## Goals and sections
 

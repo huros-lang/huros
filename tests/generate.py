@@ -29,10 +29,8 @@ from __future__ import annotations
 
 import argparse
 import filecmp
-import hashlib
 import re
 import shutil
-import struct
 import sys
 import tempfile
 import tomllib
@@ -52,6 +50,7 @@ import build  # noqa: E402  (the specification's own build script)
 import generators  # noqa: E402
 import highlight  # noqa: E402
 from hurosparse import HurosSyntaxError, classify_word, parse_source, parse_statements, tokenize  # noqa: E402
+from run import DEPENDENCY_FAILURE_STATUS, PLACEHOLDER, content_hash  # noqa: E402  (the runner computes the same values)
 
 GENERATED_CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 CHAPTER_CATEGORY = {
@@ -62,17 +61,11 @@ SAMPLE_LANGUAGES = ("huros", "huros-fragment", "huros-reject", "huros-reject-fra
 ATTACHED_LANGUAGES = ("output", "stderr", "diagnostic")
 HEADING = re.compile(r"^(#{1,4}) (.+?) \{#([a-z0-9-]+)((?: \.[a-z-]+)*)\}[ \t]*$")
 DIAGNOSTIC_HEAD = re.compile(r"^error (H[0-9]{4}) in (\S+\.huros) at line [0-9]+, column [0-9]+$")
-TRAP_HEAD = re.compile(r"^trap T[0-9]{4} in (\S+\.huros) at line ")
+TRAP_HEAD = re.compile(r"^trap (T[0-9]{4}) in (\S+\.huros) at line ")
 FREESTANDING_HARNESS_TARGET = "thumbv7em-none-eabihf"
 HOSTED = "hosted"
 TRAP_REPORT = re.compile(r"^trap (T[0-9]{4}) in (\S+) at line ")
 TRAP_REPORT_FIELDS = {"{line}": "[0-9]+", "{column}": "[0-9]+", "{function}": "[A-Za-z_][A-Za-z0-9_]*"}
-"""
-The capabilities that a program needs for each standard library module it imports, from the
-module's availability line (Section 9.5): the start of the line that each one rests on, which
-the generator compares with the specification's data so that a changed line is read again,
-and the capabilities, which tests/targets lists for each target configuration.
-"""
 MODULE_REQUIREMENTS = {
     "atomics": ("every target that provides atomic operations up to 64 bits", ["atomics64"]),
     "gpu": ("device functions on `nvptx64-nvidia-cuda`; host functions on hosted Linux and Windows", ["gpu-host"]),
@@ -85,11 +78,10 @@ MODULE_REQUIREMENTS = {
     "sync": ("hosted targets with threads", [HOSTED, "threads"]),
 }
 """
-The capabilities that a program needs for the functions whose availability lines single them
-out, keyed by module and function: a phrase of the line, which must still be in it, and the
-capabilities. processes: the system creates child processes and gives process identifiers,
-unlike WASI and Emscripten; permissions: the file system has permissions, unlike WASI;
-backtraces: a hosted target that can walk its own stack, unlike WebAssembly.
+The capabilities that a program needs for each standard library module it imports, from the
+module's availability line (Section 9.5): the start of the line that each one rests on, which
+the generator compares with the specification's data so that a changed line is read again,
+and the capabilities, which tests/targets lists for each target configuration.
 """
 SPAWNING = "`spawn`, `spawnwith` and `currentdirectory` compile on WASI and Emscripten but report `unsupported` there"
 PERMISSIONS = "`setreadonly` and `setmode` compile on WASI but report `unsupported` there"
@@ -103,21 +95,29 @@ FUNCTION_REQUIREMENTS = {
     ("diagnostics", "backtrace"): ("on WebAssembly targets, which cannot walk their own stack, `backtrace` returns empty text", ["backtraces"]),
 }
 """
-The names of the prelude that warning W0205 covers besides the builtins of Table 4, which
-come from the specification's data (erratum E23): the composite type constructors, order and
-formatter; the prelude interfaces of Section 9.4, derived, declared in its sample and closed;
-and the variants less, equal and greater of order.
+The capabilities that a program needs for the functions whose availability lines single them
+out, keyed by module and function: a phrase of the line, which must still be in it, and the
+capabilities. processes: the system creates child processes and gives process identifiers,
+unlike WASI and Emscripten; permissions: the file system has permissions, unlike WASI;
+backtraces: a hosted target that can walk its own stack, unlike WebAssembly.
 """
 PRELUDE_TYPES = (
     "view", "editview", "array", "tuple", "optional", "outcome", "pointer", "vector", "dynamic",
     "editdynamic", "foreignfunction", "range", "order", "formatter",
 )
+"""
+The composite type constructors, order and formatter. With the prelude interfaces of Section
+9.4 and the variants of order below, they are the names of the prelude that warning W0205
+covers besides the builtins of Table 4, which come from the specification's data (erratum E23).
+"""
+# The prelude interfaces of Section 9.4: derived, declared in its sample, and closed.
 DERIVED_INTERFACES = ("copyable", "sendable", "shareable", "unanchored", "plain")
 DECLARED_INTERFACES = (
     "equatable", "ordered", "printable", "iterable", "editable", "consumable", "addable",
     "subtractable", "multipliable", "divisible", "negatable",
 )
 CLOSED_INTERFACES = ("integral", "byteintegral", "floatingpoint", "numeric")
+# The variants of order, which act as the prelude's constants.
 ORDER_VARIANTS = ("less", "equal", "greater")
 STANDARD_INTERFACES_HEADING = "standard-interfaces"
 BUILTIN_NAME = re.compile(r"([a-z][a-z0-9]*)\(")
@@ -126,6 +126,12 @@ DECLARATION_WARNINGS = ("W0101", "W0102", "W0205")
 DECLARATION_MODIFIERS = ("export", "unchecked", "foreign")
 GPU_TARGET = "nvptx64-nvidia-cuda"
 NON_HOST_MILESTONE = 10
+REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
+RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{content:")
+UNCHECKED_REASON = re.compile(r'^ *unchecked "((?:[^"\\]|\\.)*)"$')
+# The escapes of one character of Section 2.9.4, which the reasons of audit cases may use.
+STRING_ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t", "0": "\0", "{": "{", "}": "}"}
 
 
 class GenerationError(Exception):
@@ -155,7 +161,7 @@ class TestCase:
     stderr_pattern: str = ""
     diagnostic: str | None = None
     compiler_warnings: list[str] = field(default_factory=list)
-    extra: dict[str, str] = field(default_factory=dict)
+    extra: dict[str, str | int | list[str]] = field(default_factory=dict)
 
     def directory(self) -> str:
         return f"{self.category}/{self.identifier}"
@@ -549,7 +555,9 @@ def chapter_cases(blocks: list[Block], catalog: dict) -> list[TestCase]:
             case.stderr = error.code if error else ""
             # Erratum E22: a Standard error block shows a trap report without its backtrace.
             case.stderr_mode = ("prefix" if trap else "exact") if error else "empty"
-            case.source = trap.group(1) if trap else (previous_file or "sample.huros")
+            case.source = trap.group(2) if trap else (previous_file or "sample.huros")
+            if trap:
+                case.code = trap.group(1)
         else:
             if output or error:
                 raise GenerationError(f"{origin}: a module fragment has an output block")
@@ -630,15 +638,6 @@ def library_cases(data: dict, catalog: dict, sections: dict[str, str]) -> list[T
 
 
 # Toolchain vectors (Chapter 8)
-
-
-def content_hash(files: dict[str, bytes]) -> str:
-    """The content hash of Section 8.11."""
-    digest = hashlib.sha256()
-    for path in sorted(files, key=lambda name: name.encode("utf-8")):
-        content = files[path]
-        digest.update(path.encode("utf-8") + b"\x00" + struct.pack("<Q", len(content)) + content)
-    return "sha256:" + digest.hexdigest()
 
 
 def content_hash_case(entry: dict) -> TestCase:
@@ -773,10 +772,13 @@ def curated_program_case(entry: dict, catalog: dict) -> TestCase:
         case.code = entry["code"]
         case.stdout = ""
         case.stderr_mode = "pattern"
-        try:
-            case.stderr_pattern = trap_report_pattern(entry["trap-report"], case.source, case.code)
-        except GenerationError as error:
-            raise GenerationError(f"curated case {entry['id']}: {error}") from error
+        # Without a report template, as for a trap inside a library function, only the code is pinned.
+        case.stderr_pattern = f"^trap {case.code} "
+        if "trap-report" in entry:
+            try:
+                case.stderr_pattern = trap_report_pattern(entry["trap-report"], case.source, case.code)
+            except GenerationError as error:
+                raise GenerationError(f"curated case {entry['id']}: {error}") from error
     return case
 
 
@@ -807,7 +809,144 @@ def curated_package_case(entry: dict) -> TestCase:
         case.extra["profile"] = entry["profile"]
     if "stdout" in entry:
         case.stdout = entry["stdout"]
+    if entry["procedure"] == "fetch":
+        fetch_expectations(entry, case)
+    elif entry["procedure"] == "audit":
+        audit_expectations(entry, case)
     return case
+
+
+def fetch_releases(identifier: str, files: dict[str, str]) -> tuple[dict[str, set[str]], set[str]]:
+    """
+    The releases of a fetch case, which lie in repositories/NAME/RELEASE, and its packages,
+    named NAME@RELEASE or NAME@RELEASE/DIRECTORY. Every manifest of a release states the
+    release as its version.
+    """
+    releases: dict[str, set[str]] = {}
+    packages: set[str] = set()
+    for relative, content in files.items():
+        parts = Path(relative).parts
+        if parts[0] != "repositories":
+            continue
+        if len(parts) < 4 or not REPOSITORY_NAME.match(parts[1]) or not RELEASE_VERSION.match(parts[2]):
+            raise GenerationError(f"fetch case {identifier}: {relative} is not a file of repositories/NAME/RELEASE")
+        releases.setdefault(parts[1], set()).add(parts[2])
+        if parts[-1] != "huros.toml":
+            continue
+        version = tomllib.loads(content)["package"]["version"]
+        if version != parts[2]:
+            raise GenerationError(f"fetch case {identifier}: {relative} states the version {version}")
+        folder = "/".join(parts[3:-1])
+        packages.add(f"{parts[1]}@{parts[2]}" + (f"/{folder}" if folder else ""))
+    if not releases:
+        raise GenerationError(f"fetch case {identifier} has no repositories")
+    return releases, packages
+
+
+def check_placeholders(identifier: str, where: str, text: str, kinds: set[str], releases: dict[str, set[str]], packages: set[str]) -> None:
+    """Every placeholder of the text is well formed, of a kind allowed there, and names what the case holds."""
+    matches = list(PLACEHOLDER.finditer(text))
+    if sum(text.count(prefix) for prefix in PLACEHOLDER_PREFIXES) != len(matches):
+        raise GenerationError(f"fetch case {identifier}: {where} holds a malformed placeholder")
+    for match in matches:
+        kind, name, release, folder = match.groups()
+        valid = (
+            kind in kinds
+            and name in releases
+            and (release is None) == (kind == "repository")
+            and (release is None or release in releases[name])
+            and (folder is None or kind == "content")
+            and (kind != "content" or match.group(0)[len("{content:"):-1] in packages)
+        )
+        if not valid:
+            raise GenerationError(f"fetch case {identifier}: {where} may not hold {match.group(0)}")
+
+
+def fetch_expectations(entry: dict, case: TestCase) -> None:
+    """
+    Checks the repositories and placeholders of a fetch case and sets its outcome (decision
+    0008). Placeholders stand only in manifests, where those of a release name repositories
+    only, and in the expected lockfile. The case gives either that lockfile, which huros
+    fetch writes with exit status 0, or the code of its first error and its exit status.
+    """
+    identifier = entry["id"]
+    releases, packages = fetch_releases(identifier, case.files)
+    for relative, content in case.files.items():
+        if Path(relative).name == "huros.toml":
+            kinds = {"repository"} if relative.startswith("repositories/") else {"repository", "commit"}
+            check_placeholders(identifier, relative, content, kinds, releases, packages)
+        elif any(prefix in content for prefix in PLACEHOLDER_PREFIXES):
+            raise GenerationError(f"fetch case {identifier}: {relative} holds a placeholder, which only manifests may hold")
+    if "lock" in entry:
+        if "code" in entry or entry.get("fetch-status", 0) != 0:
+            raise GenerationError(f"fetch case {identifier} gives a lockfile, so huros fetch succeeds")
+        lock = entry["lock"].lstrip("\n")
+        check_placeholders(identifier, "its lockfile", lock, {"repository", "commit", "content"}, releases, packages)
+        case.files["expected.lock"] = lock
+        case.extra["fetch-status"] = 0
+        return
+    if "code" not in entry or entry.get("fetch-status", 0) == 0:
+        raise GenerationError(f"fetch case {identifier} needs a lockfile, or a code and an exit status other than 0")
+    case.code = entry["code"]
+    case.extra["fetch-status"] = entry["fetch-status"]
+
+
+def plain_string_value(text: str) -> str:
+    """
+    The value of the text between the quotation marks of a string literal without
+    interpolation that uses only the escapes of one character of Section 2.9.4.
+    """
+    value = []
+    index = 0
+    while index < len(text):
+        character = text[index]
+        if character in "{}":
+            raise GenerationError(f"the string {text!r} has interpolation")
+        if character != "\\":
+            value.append(character)
+            index += 1
+            continue
+        escape = text[index + 1:index + 2]
+        if escape not in STRING_ESCAPES:
+            raise GenerationError(f"the string {text!r} has an escape that is not one of one character")
+        value.append(STRING_ESCAPES[escape])
+        index += 2
+    return "".join(value)
+
+
+def report_field(value: str) -> str:
+    r"""A field of the unchecked report: a backslash is written \\, a tab \t and a line feed \n (Section 8.5)."""
+    return value.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
+
+
+def audit_expectations(entry: dict, case: TestCase) -> None:
+    """
+    Checks the packages of an audit case and sets its expectations (decision 0008). The last
+    table of the package's manifest is [dependencies.NAME], the path ../dependency, so the
+    runner can append the audit value to it, and every file of change replaces a file of the
+    dependency. Each expected item is the line of an unchecked block of the dependency, whose
+    reason the generator reads from that line and writes as Section 8.5 escapes it.
+    """
+    identifier = entry["id"]
+    name = entry["dependency"]
+    manifest = case.files["package/huros.toml"]
+    tables = [line for line in manifest.split("\n") if line.startswith("[")]
+    if tables[-1:] != [f"[dependencies.{name}]"] or tomllib.loads(manifest)["dependencies"][name] != {"path": "../dependency"}:
+        raise GenerationError(f"audit case {identifier}: the manifest does not end with [dependencies.{name}], the path ../dependency")
+    for relative in case.files:
+        if relative.startswith("change/") and "dependency/" + relative.removeprefix("change/") not in case.files:
+            raise GenerationError(f"audit case {identifier}: {relative} replaces no file of the dependency")
+    lines = []
+    for item in entry["unchecked"]:
+        source = case.files.get(f"dependency/{item['file']}", "").split("\n")
+        match = UNCHECKED_REASON.match(source[item["line"] - 1]) if 0 < item["line"] <= len(source) else None
+        if match is None:
+            raise GenerationError(f"audit case {identifier}: line {item['line']} of {item['file']} is not an unchecked block with its reason")
+        lines.append(f"{item['file']}\t{item['line']}\t{report_field(plain_string_value(match.group(1)))}")
+    case.extra["dependency"] = name
+    case.extra["unchecked-lines"] = lines
+    # Erratum E32: H0807 ends the command with exit status 3.
+    case.extra["audit-status"] = DEPENDENCY_FAILURE_STATUS
 
 
 def harness_case(sections: dict[str, str]) -> TestCase:
@@ -1128,6 +1267,20 @@ def differences(expected_root: Path, actual_root: Path) -> list[str]:
     return problems
 
 
+def replace_category(fresh: Path, category: str) -> None:
+    """Replaces a generated category of tests/ with its fresh generation; only a missing one is not an error."""
+    target = TESTS / category
+    try:
+        shutil.rmtree(target)
+    except FileNotFoundError:
+        pass
+    source = fresh / category
+    if source.exists():
+        shutil.copytree(source, target)
+    else:
+        target.mkdir()
+
+
 def main() -> int:
     arguments = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip())
     arguments.add_argument("--check", action="store_true", help="compare a fresh generation with tests/ instead of writing it")
@@ -1150,12 +1303,11 @@ def main() -> int:
             print(f"tests/ matches a fresh generation ({summary})")
             return 0
         for category in GENERATED_CATEGORIES:
-            shutil.rmtree(TESTS / category, ignore_errors=True)
-            source = fresh / category
-            if source.exists():
-                shutil.copytree(source, TESTS / category)
-            else:
-                (TESTS / category).mkdir()
+            try:
+                replace_category(fresh, category)
+            except OSError as error:
+                print(f"cannot replace tests/{category}: {error}", file=sys.stderr)
+                return 1
         print(f"wrote {sum(counts.values())} cases ({summary})")
     return 0
 

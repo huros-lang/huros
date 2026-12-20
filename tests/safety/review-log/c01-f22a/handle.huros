@@ -1,0 +1,10 @@
+import threads
+
+function start()
+    function report()
+        print("thread")
+    constant worker = threads.spawn(move report)
+
+function main()
+    start()
+    print("main")

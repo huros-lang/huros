@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Storage referred to by compile-time results was not said to be static."
+origin = "documentation/specification/review-log.md, cycle 12, finding 11"
+section = "6.7"
+source = "primes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.7: the value of a module-level constant becomes read-only static data together with every block of storage it refers to, so a view of an array literal stays valid for the whole program."

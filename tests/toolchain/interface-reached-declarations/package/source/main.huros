@@ -1,4 +1,4 @@
-import helpers
+from helpers.library import twice
 
 function main()
-    print("{helpers.twice(21)}")
+    print("{twice(21)}")

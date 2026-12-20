@@ -34,8 +34,16 @@ jobs:
       - name: Test the reference grammar validator
         working-directory: documentation/specification/tools
         run: python3 -m unittest test_hurosparse
-      - name: Check that no file holds a forbidden character
-        run: python3 .github/scripts/forbidden_characters.py
+      - name: Check that no file holds the em dash character, which the writing rules forbid
+        # git grep exits with 0 when it finds the character, 1 when it does not, and above 1 on an error.
+        run: |
+          status=0
+          git grep --untracked -I -n -F -e "$(printf '\342\200\224')" -- ':!*.pdf' || status=$?
+          case "$status" in
+            0) echo "the em dash character, U+2014, appears in the lines above" >&2; exit 1 ;;
+            1) echo "no file holds the em dash character" ;;
+            *) exit "$status" ;;
+          esac
       - name: Test the conformance suite's scripts
         run: python3 -m unittest discover -s tests -p "test_scripts.py"
       - name: Check that the conformance suite matches the specification

@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A path dependency of a package fetched from git that leaves its repository is H1003"
+origin = "Section 8.11 and errata E8 and E32; review log cycle 21, finding 8"
+section = "8.11"
+source = "package"
+code = "H1003"
+requires = []
+fetch-status = 3
+procedure = "fetch"

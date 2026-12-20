@@ -1,0 +1,4 @@
+constant view of integer primes = [2, 3, 5]
+
+function main()
+    print("{primes.length} {primes[2]}")

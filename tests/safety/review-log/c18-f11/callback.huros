@@ -1,0 +1,5 @@
+pragma linkname "hurossuitecallwith"
+foreign function integer32 callwith(optional of foreignfunction of (function integer32 (integer32)) callback, integer32 value)
+
+function main()
+    pass

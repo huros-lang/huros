@@ -50,7 +50,9 @@ stdout = "hello\n"
 # Trap tests, one per trap code of Section 6.13. The specification fixes the layout of the
 # first line of a trap report by the example of Section 5.12 ("trap T0002 in level.huros at
 # line 4, column 9, in function main"); these tests pin the code, the file, the line and the
-# function, and accept any column.
+# function, and accept any column. A test whose trap is raised inside a library function,
+# which has no location in the program that the specification fixes, gives no trap-report
+# and pins the code only (decision 0008).
 
 [[case]]
 id = "trap-T0001-index"
@@ -262,6 +264,9 @@ function main()
 '''
 trap-report = "trap T0011 in boundary.huros at line 2, column {column}, in function head"
 
+# memory.heap raises T0012 inside the library when it cannot provide a block (Sections 6.11
+# and 9.10), so only the code is pinned.
+
 [[case]]
 id = "trap-T0012-heap"
 section = "6.13"
@@ -281,7 +286,6 @@ function main()
     numbers.reserve(17592186044416)
     print("{numbers.length}")
 '''
-trap-report = "trap T0012 in heap.huros at line 6, column {column}, in function main"
 
 # Toolchain inputs (Chapter 8).
 
@@ -420,10 +424,10 @@ version = "1.0.0"
 helpers = { path = "../dependency" }
 '''
 "package/source/main.huros" = '''
-import helpers
+from helpers.library import twice
 
 function main()
-    print("{helpers.twice(21)}")
+    print("{twice(21)}")
 '''
 "dependency/huros.toml" = '''
 [package]
@@ -467,6 +471,318 @@ function check(integer value)
 
 function main()
     check(0)
+'''
+
+# Dependency resolution, run by the fetch procedure of decision 0008. Each release of a
+# repository lies in repositories/NAME/RELEASE; the runner commits the releases in version
+# order to local git repositories, tags each vRELEASE, and replaces the placeholders that
+# name a repository, a commit or a content hash.
+
+# Erratum E7: beta 1.0.0, which alpha's request for beta 1.1 replaces, still requests gamma
+# 1.2, so gamma 1.2.0 is selected though beta 1.1.0 asks only for gamma 1.0. Each line
+# selects the lowest release at or above its highest minimum, so beta 1.2.0 is not selected.
+
+[[case]]
+id = "fetch-selection-keeps-requests"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.11 and erratum E7; review log cycle 21, finding 7, and cycle 5, finding 12"
+title = "Requests of a replaced revision keep counting, and each line selects the lowest release at or above its highest minimum"
+procedure = "fetch"
+lock = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "alpha"
+source = "git+{repository:alpha}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:alpha@1.0.0}"
+content = "{content:alpha@1.0.0}"
+
+[[package]]
+name = "beta"
+source = "git+{repository:beta}"
+line = "1"
+requested = "1.1"
+selected = "1.1.0"
+commit = "{commit:beta@1.1.0}"
+content = "{content:beta@1.1.0}"
+
+[[package]]
+name = "gamma"
+source = "git+{repository:gamma}"
+line = "1"
+requested = "1.2"
+selected = "1.2.0"
+commit = "{commit:gamma@1.2.0}"
+content = "{content:gamma@1.2.0}"
+'''
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+alpha = { git = "{repository:alpha}", version = "1.0" }
+beta = { git = "{repository:beta}", version = "1.0" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/alpha/1.0.0/huros.toml" = '''
+[package]
+name = "alpha"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+beta = { git = "{repository:beta}", version = "1.1" }
+'''
+"repositories/alpha/1.0.0/source/library.huros" = '''
+export function integer alphavalue()
+    return 1
+'''
+"repositories/beta/1.0.0/huros.toml" = '''
+[package]
+name = "beta"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+gamma = { git = "{repository:gamma}", version = "1.2" }
+'''
+"repositories/beta/1.0.0/source/library.huros" = '''
+export function integer betavalue()
+    return 10
+'''
+"repositories/beta/1.1.0/huros.toml" = '''
+[package]
+name = "beta"
+version = "1.1.0"
+kind = "library"
+
+[dependencies]
+gamma = { git = "{repository:gamma}", version = "1.0" }
+'''
+"repositories/beta/1.1.0/source/library.huros" = '''
+export function integer betavalue()
+    return 11
+'''
+"repositories/beta/1.2.0/huros.toml" = '''
+[package]
+name = "beta"
+version = "1.2.0"
+kind = "library"
+
+[dependencies]
+gamma = { git = "{repository:gamma}", version = "1.0" }
+'''
+"repositories/beta/1.2.0/source/library.huros" = '''
+export function integer betavalue()
+    return 12
+'''
+"repositories/gamma/1.0.0/huros.toml" = '''
+[package]
+name = "gamma"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/gamma/1.0.0/source/library.huros" = '''
+export function integer gammavalue()
+    return 100
+'''
+"repositories/gamma/1.2.0/huros.toml" = '''
+[package]
+name = "gamma"
+version = "1.2.0"
+kind = "library"
+'''
+"repositories/gamma/1.2.0/source/library.huros" = '''
+export function integer gammavalue()
+    return 120
+'''
+
+# Erratum E8: a path dependency in a package fetched from git names a directory of the same
+# repository at the same commit, and is locked as a git package with that directory.
+
+[[case]]
+id = "fetch-path-dependency-in-repository"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.11 and 8.12 and erratum E8; review log cycle 21, finding 8"
+title = "A path dependency of a package fetched from git is locked as a git package with its directory and commit"
+procedure = "fetch"
+lock = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "codecs"
+source = "git+{repository:tools}"
+directory = "codecs"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:tools@1.0.0}"
+content = "{content:tools@1.0.0/codecs}"
+
+[[package]]
+name = "shared"
+source = "git+{repository:tools}"
+directory = "shared"
+line = "1"
+commit = "{commit:tools@1.0.0}"
+content = "{content:tools@1.0.0/shared}"
+'''
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+codecs = { git = "{repository:tools}", version = "1.0", directory = "codecs" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/tools/1.0.0/codecs/huros.toml" = '''
+[package]
+name = "codecs"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+shared = { path = "../shared" }
+'''
+"repositories/tools/1.0.0/codecs/source/library.huros" = '''
+from shared.library import sharedvalue
+
+export function integer codecvalue()
+    return sharedvalue() + 1
+'''
+"repositories/tools/1.0.0/shared/huros.toml" = '''
+[package]
+name = "shared"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/tools/1.0.0/shared/source/library.huros" = '''
+export function integer sharedvalue()
+    return 41
+'''
+
+# Errata E8 and E32: a path dependency that leaves the repository is H1003, and the command
+# ends with exit status 3.
+
+[[case]]
+id = "fetch-path-dependency-outside-repository"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.11 and errata E8 and E32; review log cycle 21, finding 8"
+title = "A path dependency of a package fetched from git that leaves its repository is H1003"
+procedure = "fetch"
+code = "H1003"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+codecs = { git = "{repository:tools}", version = "1.0", directory = "codecs" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/tools/1.0.0/codecs/huros.toml" = '''
+[package]
+name = "codecs"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+shared = { path = "../../shared" }
+'''
+"repositories/tools/1.0.0/codecs/source/library.huros" = '''
+from shared.library import sharedvalue
+
+export function integer codecvalue()
+    return sharedvalue() + 1
+'''
+
+# The audit value of Sections 5.11, 8.5 and 8.9, run by the audit procedure of decision
+# 0008. The reason of the unchecked block rests on hasfirst, checked code in another module,
+# and the content hash in each line of the report covers the whole package, so changing
+# hasfirst changes the audit value and fails the build with H0807 (erratum E32 gives the
+# exit status). The reason holds a tab, which the report writes as \t.
+
+[[case]]
+id = "audit-covers-the-whole-package"
+section = "8.5"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 5.11, 8.5 and 8.9 and erratum E32; review log cycle 5, finding 15, cycle 12, finding 13, cycle 14, finding 11, and cycle 15, finding 9"
+title = "A dependency's audit value covers every file of the dependency, so a change to checked code in another module is H0807"
+procedure = "audit"
+dependency = "guarded"
+unchecked = [{ file = "source/library.huros", line = 5 }]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies.guarded]
+path = "../dependency"
+'''
+"package/source/main.huros" = '''
+from guarded.library import printfirst
+
+function main()
+    constant numbers = [7, 8]
+    printfirst(numbers)
+'''
+"dependency/huros.toml" = '''
+[package]
+name = "guarded"
+version = "1.0.0"
+kind = "library"
+'''
+"dependency/source/library.huros" = '''
+from guarded.bounds import hasfirst
+
+export function printfirst(view of integer values)
+    if hasfirst(values)
+        unchecked "hasfirst holds:\tindex 0 is less than values.length"
+            print("{uncheckedelement(values, 0)}")
+'''
+"dependency/source/bounds.huros" = '''
+export function boolean hasfirst(view of integer values)
+    return values.length > 0
+'''
+"change/source/bounds.huros" = '''
+export function boolean hasfirst(view of integer values)
+    return values.length >= 0
 '''
 
 # Expectations that the specification's blocks cannot carry.
@@ -2022,9 +2338,83 @@ function never start()
 [[counterexample]]
 cycle = 1
 finding = 22
-summary = "The diagnostic code scheme was inconsistent and a code was reused."
+part = "a"
+summary = "A thread handle destroyed without wait or detach had no defined behaviour."
+disposition = "run"
+rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first."
+source = "handle.huros"
+program = '''
+import threads
+
+function start()
+    function report()
+        print("thread")
+    constant worker = threads.spawn(move report)
+
+function main()
+    start()
+    print("main")
+'''
+stdout = "thread\nmain\n"
+
+[[counterexample]]
+cycle = 1
+finding = 22
+part = "b"
+summary = "A feature name that the target does not define had no code."
+disposition = "program"
+code = "H0313"
+rule = "Section 9.21, target.hasfeature: a literal feature name that the target does not define is error H0313."
+source = "feature.huros"
+program = '''
+function main()
+    if target.hasfeature("featurethatdoesnotexist")
+        print("present")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 22
+part = "c"
+summary = "A module-level constant with interior mutability had no code."
+disposition = "program"
+code = "H0314"
+rule = "Section 3.2.6: a module-level constant is placed in read-only storage, so its type may not have interior mutability, which memory.cell has (H0314)."
+source = "counter.huros"
+program = '''
+import memory
+
+constant counter = memory.cell of integer (0)
+
+function main()
+    pass
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 22
+part = "d"
+summary = "A shuffle index outside the two vectors had no code."
+disposition = "program"
+code = "H0315"
+rule = "Section 9.12, simd.shuffle: the indices are a compile-time constant, and an index of 2N or more is error H0315."
+source = "shuffle.huros"
+program = '''
+import simd
+
+function main()
+    constant first = simd.splat of (integer32, 4) (1)
+    constant second = simd.splat of (integer32, 4) (2)
+    constant mixed = simd.shuffle(first, second, [0, 1, 2, 8])
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 22
+part = "e"
+summary = "The code scheme was described inconsistently, a code was reused, and the check kinds did not match the checks."
 disposition = "none"
-reason = "The finding concerns the numbering of the diagnostic catalogue and the names of report kinds, not a program."
+reason = "The rest of the resolution concerns the description of codes in Section 1.2, the numbering of the diagnostic catalogue, and the name of a kind in the checks report of Section 8.5, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 1
@@ -2290,8 +2680,8 @@ function main()
 cycle = 2
 finding = 17
 summary = "Atomics on every target were stated as fact."
-disposition = "none"
-reason = "The finding concerns a claim about target hardware, recorded in Appendix B, not a program."
+disposition = "sample"
+covered_by = ["safety/review-log/c20-f04"]
 
 [[counterexample]]
 cycle = 2
@@ -2350,8 +2740,8 @@ function main()
 cycle = 2
 finding = 23
 summary = "Assembly operands were an unlisted exception to written modes."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "sample"
+covered_by = ["semantics/hardware-3"]
 
 [[counterexample]]
 cycle = 2
@@ -2526,8 +2916,8 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 4
 finding = 9
 summary = "Git addresses were limited to three forms."
-disposition = "none"
-reason = "The finding concerns the forms of git address that a manifest accepts, a toolchain behaviour that changes no program's meaning."
+disposition = "sample"
+covered_by = ["toolchain/content-hash-vector", "toolchain/fetch-selection-keeps-requests"]
 
 [[counterexample]]
 cycle = 4
@@ -2664,7 +3054,7 @@ cycle = 4
 finding = 17
 summary = "Kernel traps, kernel trap handlers and PTX output were unspecified."
 disposition = "none"
-reason = "The behaviours run on a GPU or in a kernel, which no host of the suite provides."
+reason = "The resolution specifies traps in kernels and in kernel trap handlers, which run on a GPU or in an operating system kernel that no host of the suite provides, and the PTX file that huros compile writes, an output of the toolchain."
 
 [[counterexample]]
 cycle = 4
@@ -2753,8 +3143,8 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 5
 finding = 12
 summary = "The version selection rule did not match the lockfile example."
-disposition = "none"
-reason = "The finding concerns dependency resolution, which erratum E7 replaces; it selects package versions and changes no program's meaning."
+disposition = "sample"
+covered_by = ["toolchain/fetch-selection-keeps-requests"]
 
 [[counterexample]]
 cycle = 5
@@ -2783,8 +3173,8 @@ covered_by = ["library/hashing/feed", "library/strings/equals", "library/network
 cycle = 5
 finding = 15
 summary = "The audit hash did not cover the checked code that unchecked reasons rely on."
-disposition = "none"
-reason = "The finding concerns what the audit hash covers, a report of the toolchain, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/audit-covers-the-whole-package"]
 
 [[counterexample]]
 cycle = 5
@@ -3213,8 +3603,18 @@ covered_by = ["library/builtins-1", "library/builtins-4", "library/builtins-6", 
 cycle = 9
 finding = 5
 summary = "Interior mutability had three definitions."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "program"
+code = "H0314"
+rule = "Section 5.6: a shared owner, memory.shared, has interior mutability, since its reference count changes when it is cloned through a read loan, so a module-level constant may not hold one (H0314, Section 3.2.6)."
+source = "owner.huros"
+program = '''
+import memory
+
+constant owner = memory.shared of integer (memory.heap, 5)
+
+function main()
+    pass
+'''
 
 [[counterexample]]
 cycle = 9
@@ -3578,8 +3978,16 @@ covered_by = ["semantics/ffi-1"]
 cycle = 12
 finding = 11
 summary = "Storage referred to by compile-time results was not said to be static."
-disposition = "none"
-reason = "Where compile-time storage lives is not observable by a program."
+disposition = "run"
+rule = "Section 6.7: the value of a module-level constant becomes read-only static data together with every block of storage it refers to, so a view of an array literal stays valid for the whole program."
+source = "primes.huros"
+program = '''
+constant view of integer primes = [2, 3, 5]
+
+function main()
+    print("{primes.length} {primes[2]}")
+'''
+stdout = "3 5\n"
 
 [[counterexample]]
 cycle = 12
@@ -3627,8 +4035,8 @@ function integer first(view of integer values)
 cycle = 12
 finding = 13
 summary = "The audit hash missed functions that maintain private invariants."
-disposition = "none"
-reason = "The finding concerns what the audit hash covers, a report of the toolchain, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/audit-covers-the-whole-package"]
 
 [[counterexample]]
 cycle = 12
@@ -3921,8 +4329,8 @@ function main()
 cycle = 13
 finding = 10
 summary = "The owning dynamic box was described inconsistently."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "sample"
+covered_by = ["safety/review-log/c01-f31"]
 
 [[counterexample]]
 cycle = 13
@@ -3964,7 +4372,7 @@ cycle = 13
 finding = 15
 summary = "Replacement linker scripts and start-up code were not audited."
 disposition = "none"
-reason = "The finding concerns the audit report, a report of the toolchain, not what a program means."
+reason = "The resolution lists replaced linker scripts and start-up code in the unchecked report, a report of the toolchain whose lines for them have no line number or reason that Section 8.5 defines, and covers them by assumption A1, which no test can check."
 
 [[counterexample]]
 cycle = 13
@@ -4093,8 +4501,8 @@ covered_by = ["library/serialization/unescape"]
 cycle = 14
 finding = 11
 summary = "The audit report had no canonical format."
-disposition = "none"
-reason = "The finding concerns the bytes of the audit report, a report of the toolchain, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/audit-covers-the-whole-package"]
 
 [[counterexample]]
 cycle = 15
@@ -4164,8 +4572,8 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 15
 finding = 9
 summary = "Report fields could be ambiguous, and versions were undefined for commit selections."
-disposition = "none"
-reason = "The finding concerns the fields and the hash of the audit report, a report of the toolchain, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/audit-covers-the-whole-package"]
 
 [[counterexample]]
 cycle = 15
@@ -4422,8 +4830,16 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 17
 finding = 16
 summary = "Pragma scopes disagreed with the assumption pragma definition."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: pragma module takes only a module-capable pragma, checks or floatingpoint, and stackcheck, whose off is an assumption pragma on one function, is not one, so the argument is invalid (H0101)."
+source = "scope.huros"
+program = '''
+pragma module stackcheck off
+
+function main()
+    pass
+'''
 
 [[counterexample]]
 cycle = 18
@@ -4531,15 +4947,23 @@ covered_by = ["library/standard-interfaces-2"]
 cycle = 18
 finding = 11
 summary = "optional of foreignfunction of S was missing from two lists."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "accepted"
+rule = "Section 6.10: optional of foreignfunction of S is foreign-compatible, a callback that may be absent with zero as none, so a foreign signature may use it without H0803."
+source = "callback.huros"
+program = '''
+pragma linkname "hurossuitecallwith"
+foreign function integer32 callwith(optional of foreignfunction of (function integer32 (integer32)) callback, integer32 value)
+
+function main()
+    pass
+'''
 
 [[counterexample]]
 cycle = 18
 finding = 12
 summary = "Interface files were written before effect summaries existed."
 disposition = "none"
-reason = "The finding concerns the order of compiler phases, which a program cannot observe."
+reason = "The finding concerns the order in which the compiler computes effect summaries and writes interface files; Section 7.4 checks every caller with the summaries of the functions it calls whatever that order, so no program can observe it."
 
 [[counterexample]]
 cycle = 18
@@ -4639,14 +5063,24 @@ cycle = 19
 finding = 7
 summary = "The list of unmarked modes was incomplete."
 disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+reason = "The finding concerns the completeness of the list in Section 3.4.2 of loans made without a mode word: the corrected list keeps call arguments and names the other such loans, which the sections that define them already make, and the markers that a call needs, with H0413 and H0414 for a missing one, do not change."
 
 [[counterexample]]
 cycle = 19
 finding = 8
 summary = "pragma assume was said to assert properties it cannot."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "program"
+code = "H0101"
+rule = "Section 9.4: only sendable and shareable can be asserted with pragma assume, since copyable, unanchored and plain are always derived, so plain is an invalid argument (H0101, Section 3.7)."
+source = "assumed.huros"
+program = '''
+pragma assume plain "the holder owns no other storage"
+structure holder
+    pointer of unsignedinteger8 data
+
+function main()
+    pass
+'''
 
 [[counterexample]]
 cycle = 20
@@ -4833,15 +5267,15 @@ covered_by = ["toolchain/interface-reached-declarations"]
 cycle = 21
 finding = 7
 summary = "Dependency resolution was defined circularly (erratum E7)."
-disposition = "none"
-reason = "The finding concerns dependency resolution, which selects package versions and changes no program's meaning."
+disposition = "sample"
+covered_by = ["toolchain/fetch-selection-keeps-requests"]
 
 [[counterexample]]
 cycle = 21
 finding = 8
 summary = "A path dependency inside a package fetched from git was undefined (erratum E8)."
-disposition = "none"
-reason = "The finding concerns how a path dependency inside a package fetched from git is resolved and locked, a toolchain behaviour that changes no program's meaning."
+disposition = "sample"
+covered_by = ["toolchain/fetch-path-dependency-in-repository", "toolchain/fetch-path-dependency-outside-repository"]
 
 [[counterexample]]
 cycle = 21

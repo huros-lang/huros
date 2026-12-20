@@ -1,0 +1,6 @@
+pragma assume plain "the holder owns no other storage"
+structure holder
+    pointer of unsignedinteger8 data
+
+function main()
+    pass

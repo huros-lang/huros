@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant first = simd.splat of (integer32, 4) (1)
+    constant second = simd.splat of (integer32, 4) (2)
+    constant mixed = simd.shuffle(first, second, [0, 1, 2, 8])

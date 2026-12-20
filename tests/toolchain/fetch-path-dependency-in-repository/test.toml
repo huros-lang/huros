@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "A path dependency of a package fetched from git is locked as a git package with its directory and commit"
+origin = "Sections 8.11 and 8.12 and erratum E8; review log cycle 21, finding 8"
+section = "8.11"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"

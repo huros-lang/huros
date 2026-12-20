@@ -1,0 +1,4 @@
+pragma module stackcheck off
+
+function main()
+    pass

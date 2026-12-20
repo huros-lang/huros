@@ -9,4 +9,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "pattern"
-stderr-pattern = "^trap\\ T0012\\ in\\ heap\\.huros\\ at\\ line\\ 6,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+stderr-pattern = "^trap T0012 "

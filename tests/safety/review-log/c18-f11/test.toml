@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "optional of foreignfunction of S was missing from two lists."
+origin = "documentation/specification/review-log.md, cycle 18, finding 11"
+section = "6.10"
+source = "callback.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.10: optional of foreignfunction of S is foreign-compatible, a callback that may be absent with zero as none, so a foreign signature may use it without H0803."

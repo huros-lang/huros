@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A module-level constant with interior mutability had no code."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22c"
+section = "3.2.6"
+source = "counter.huros"
+command = "check"
+code = "H0314"
+requires = []
+rule = "Section 3.2.6: a module-level constant is placed in read-only storage, so its type may not have interior mutability, which memory.cell has (H0314)."

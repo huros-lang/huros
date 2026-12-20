@@ -1,0 +1,29 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "alpha"
+source = "git+{repository:alpha}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:alpha@1.0.0}"
+content = "{content:alpha@1.0.0}"
+
+[[package]]
+name = "beta"
+source = "git+{repository:beta}"
+line = "1"
+requested = "1.1"
+selected = "1.1.0"
+commit = "{commit:beta@1.1.0}"
+content = "{content:beta@1.1.0}"
+
+[[package]]
+name = "gamma"
+source = "git+{repository:gamma}"
+line = "1"
+requested = "1.2"
+selected = "1.2.0"
+commit = "{commit:gamma@1.2.0}"
+content = "{content:gamma@1.2.0}"

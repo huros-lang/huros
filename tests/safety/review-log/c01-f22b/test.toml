@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A feature name that the target does not define had no code."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22b"
+section = "9.21"
+source = "feature.huros"
+command = "check"
+code = "H0313"
+requires = []
+rule = "Section 9.21, target.hasfeature: a literal feature name that the target does not define is error H0313."

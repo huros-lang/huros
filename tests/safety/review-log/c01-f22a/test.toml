@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "A thread handle destroyed without wait or detach had no defined behaviour."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22a"
+section = "6.8"
+source = "handle.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first."

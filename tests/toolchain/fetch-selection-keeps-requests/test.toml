@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "Requests of a replaced revision keep counting, and each line selects the lowest release at or above its highest minimum"
+origin = "Section 8.11 and erratum E7; review log cycle 21, finding 7, and cycle 5, finding 12"
+section = "8.11"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"

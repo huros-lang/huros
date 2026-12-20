@@ -1,0 +1,6 @@
+from guarded.bounds import hasfirst
+
+export function printfirst(view of integer values)
+    if hasfirst(values)
+        unchecked "hasfirst holds:\tindex 0 is less than values.length"
+            print("{uncheckedelement(values, 0)}")
