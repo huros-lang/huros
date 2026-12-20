@@ -7,5 +7,5 @@ source = "nonmaskable.huros"
 target = "thumbv6m-none-eabi"
 command = "check"
 code = "H0207"
-requires = []
+requires = ["atomics64"]
 rule = "Section 9.11: an emulated atomic width in code that the non-maskable interrupt's handler reaches is error H0207."

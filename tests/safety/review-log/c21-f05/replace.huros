@@ -1,0 +1,9 @@
+function replace(edit T place, take T value) where T is type
+    place = move value
+
+function main()
+    constant first = 1
+    constant second = 2
+    variable chosen = read first
+    replace(edit chosen, read second)
+    print("{chosen}")

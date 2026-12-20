@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are shareable."
+origin = "documentation/specification/review-log.md, cycle 21, finding 2a"
+section = "6.8"
+source = "lock.huros"
+command = "check"
+code = "H0602"
+requires = ["hosted", "threads"]
+rule = "Section 6.8 with erratum E2: a readwritelock is shareable only when its contents are sendable and shareable, and a memory.cell is never shareable (H0602 for a type parameter bounded by shareable, erratum E15)."

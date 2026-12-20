@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index == last
+            return 0
+        return values[index]
+    return 0

@@ -1,0 +1,3 @@
+function main()
+    constant numbers = regionview(unsignedinteger.maximum / 8, 0)
+    print("{numbers.length}")

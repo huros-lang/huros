@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A new profile starts from release, so debugassert is not evaluated"
+origin = "Section 8.9, a profile table that defines a new profile; review log cycle 13, finding 14"
+section = "8.9"
+source = "package"
+requires = []
+stdout = "exact"
+procedure = "package-run"
+profile = "custom"

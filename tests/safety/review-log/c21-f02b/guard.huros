@@ -1,0 +1,9 @@
+import sync
+
+function requireshared(read T value) where T is shareable
+    pass
+
+function main()
+    constant table = sync.readwritelock of integer (3)
+    constant held = table.readlock()
+    requireshared(held)

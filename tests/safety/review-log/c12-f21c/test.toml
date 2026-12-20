@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Where a == b holds, a - b <= 0 and b - a <= 0 hold."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21c"
+section = "5.10.1"
+source = "equal.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, conditions: a == b adds the two constraints a - b <= 0 and b - a <= 0 where it holds."

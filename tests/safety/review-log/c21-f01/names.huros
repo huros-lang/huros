@@ -1,0 +1,14 @@
+import filesystem
+
+function main()
+    constant array of (unsignedinteger8, 6) path = [0x66, 0xFF, 0x2E, 0x74, 0x78, 0x74]
+    variable created = must filesystem.openraw(path, filesystem.openmode.writenew)
+    ignore(move created)
+    for result in must filesystem.listdirectory(".")
+        if constant entry = result
+            if entry.name.bytes.length != entry.rawname.length
+                print(entry.name)
+                print("{entry.rawname.length} {entry.rawname[1]}")
+                variable opened = must filesystem.openraw(entry.rawname, filesystem.openmode.readonly)
+                ignore(move opened)
+                print("opened")

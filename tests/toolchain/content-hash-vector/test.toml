@@ -6,3 +6,4 @@ section = "8.11"
 source = "package"
 requires = []
 content-hash = "sha256:8f46a10da0417f288605f7d9b22dd26adb55fe21d0f121adac2dcb060bbcb44f"
+procedure = "content-hash"

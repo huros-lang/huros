@@ -6,5 +6,5 @@ section = "5.6"
 source = "names.huros"
 command = "check"
 code = "H0603"
-requires = []
+requires = ["hosted", "threads"]
 rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is; threads.spawn requires an unanchored task; rule R11 (H0603)."

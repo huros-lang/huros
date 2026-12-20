@@ -1,0 +1,8 @@
+import process
+
+function main()
+    match process.spawn("./script.BAT", [])
+        case success(child)
+            print("started")
+        case failure(problem)
+            print("{problem is invalidinput}")

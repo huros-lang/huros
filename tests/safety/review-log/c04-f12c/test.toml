@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Several rules had no code: a call of create other than through a type call."
+origin = "documentation/specification/review-log.md, cycle 4, finding 12c"
+section = "6.6"
+source = "directcreate.huros"
+command = "check"
+code = "H0326"
+requires = []
+rule = "Section 6.6: a function named create is called only through type calls (H0326)."

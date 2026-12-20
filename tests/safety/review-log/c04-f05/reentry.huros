@@ -1,0 +1,17 @@
+import memory
+
+structure noisy
+    integer value
+    optional of memory.shared of memory.cell of optional of noisy home = none
+
+function cleanup(edit noisy item)
+    print("destroyed {item.value}")
+    if constant owner = item.home
+        owner.contents().store(noisy(value = 3))
+
+function main()
+    constant slot = memory.cell of optional of noisy (none)
+    constant owner = memory.shared(memory.heap, move slot)
+    owner.contents().store(noisy(value = 1, home = owner.share()))
+    owner.contents().store(noisy(value = 2))
+    print("stored")

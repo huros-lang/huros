@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Several rules had no code: a second create function for one type."
+origin = "documentation/specification/review-log.md, cycle 4, finding 12d"
+section = "6.6"
+source = "twocreates.huros"
+command = "check"
+code = "H0326"
+requires = []
+rule = "Section 6.6: a module declares at most one create per type it declares (H0326)."

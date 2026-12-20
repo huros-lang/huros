@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Windows batch files run through the command interpreter."
+origin = "documentation/specification/review-log.md, cycle 18, finding 14"
+section = "9.26"
+source = "batch.huros"
+requires = ["hosted", "processes", "windows"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.26: on Windows, a program that resolves to a file whose name ends in .bat or .cmd, in any letter case, is refused with invalidinput."

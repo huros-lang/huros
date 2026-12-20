@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer head(view of integer values)
+    match values.length
+        case 0
+            return 0
+        else
+            return values[0]

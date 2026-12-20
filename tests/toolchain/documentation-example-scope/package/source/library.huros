@@ -1,0 +1,12 @@
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+    example
+        print(greet(defaultname()))
+    output
+        Hello Ana
+export function string greet(string name)
+    return "Hello {name}"
+
+function string defaultname()
+    return "Ana"

@@ -1,0 +1,2 @@
+function integer scaled(integer factor = 2, integer value)
+    return factor * value

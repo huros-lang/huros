@@ -4,6 +4,6 @@ title = "Imports could not be conditional."
 origin = "documentation/specification/review-log.md, cycle 11, finding 9"
 section = "3.1"
 source = "conditional.huros"
-requires = []
+requires = ["filesystem", "hosted"]
 compiler-warnings = []
 rule = "Sections 3.1 and 3.7: pragma when may precede an import line."

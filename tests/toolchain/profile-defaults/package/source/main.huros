@@ -1,0 +1,6 @@
+function check(integer value)
+    debugassert(value > 0, "the value is positive")
+    print("checked {value}")
+
+function main()
+    check(0)

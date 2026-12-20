@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Assembly output operands remove the facts of the locals they name and of no other."
+origin = "documentation/specification/review-log.md, cycle 12, finding 12b"
+section = "5.10.1"
+source = "scratch.huros"
+requires = ["x64"]
+compiler-warnings = []
+rule = "Section 5.10.1, other changes: only the locals named in output or inputoutput operands of assembly lose their facts."

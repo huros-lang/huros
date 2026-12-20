@@ -1,0 +1,4 @@
+function integer missing(integer value)
+
+function main()
+    print("{missing(1)}")

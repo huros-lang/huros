@@ -7,5 +7,5 @@ source = "package"
 command = "check"
 code = "H0206"
 requires = []
-file = "main.huros"
+file = "huros.toml"
 rule = "Section 6.9: a package name equal to a standard library module is error H0206."

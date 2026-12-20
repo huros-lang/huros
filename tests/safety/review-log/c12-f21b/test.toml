@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The cases of a match add no facts."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21b"
+section = "5.10.1"
+source = "head.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, conditions: the cases of a match add no facts, so the access needs a run-time check (H0701 under pragma checks forbid)."

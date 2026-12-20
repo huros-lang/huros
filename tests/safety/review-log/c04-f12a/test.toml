@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Several rules had no code: a parameter with a default before one without."
+origin = "documentation/specification/review-log.md, cycle 4, finding 12a"
+section = "3.2.1"
+source = "defaults.huros"
+command = "check"
+code = "H0324"
+requires = []
+rule = "Section 3.2.1: parameters with defaults follow all parameters without defaults (H0324)."

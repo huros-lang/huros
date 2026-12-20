@@ -34,6 +34,8 @@ jobs:
       - name: Test the reference grammar validator
         working-directory: documentation/specification/tools
         run: python3 -m unittest test_hurosparse
+      - name: Test the conformance suite's scripts
+        run: python3 -m unittest discover -s tests -p "test_scripts.py"
       - name: Check that the conformance suite matches the specification
         run: python3 tests/generate.py --check
 

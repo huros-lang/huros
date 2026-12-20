@@ -13,7 +13,7 @@ unless every finding of the log has a row.
 | cycle 1, finding 4 | A freed box could be read through a module-level variable in single-threaded checked code. | rejected, H0801 | `safety/review-log/c01-f04` |
 | cycle 1, finding 5a | Flow facts survived an edit loan of the compared local. | rejected, H0701 | `safety/review-log/c01-f05a` |
 | cycle 1, finding 5b | The fact of a for loop used the current value of a bound that the body changes. | rejected, H0701 | `safety/review-log/c01-f05b` |
-| cycle 1, finding 6 | The flow-fact analysis had no widening. | no program | The finding concerns the termination of the analysis, not a program it decides wrongly; the loop-head rule of Section 5.10.1 is exercised by every bounds test. |
+| cycle 1, finding 6 | The flow-fact analysis had no widening. | covered | `safety/example-forbid-1`, `safety/example-forbid-3`, `safety/review-log/c01-f05b` |
 | cycle 1, finding 7 | A thread's result could point into the dead thread's result region. | rejected, H0603 | `safety/review-log/c01-f07` |
 | cycle 1, finding 8 | globalindex used one dimension, and launch had no aliasing obligation. | covered | `library/gpu/globalindex`, `library/gpu/launch` |
 | cycle 1, finding 9 | Checked reinterpretation ignored padding bytes. | rejected, H0301 | `safety/review-log/c01-f09` |
@@ -55,7 +55,7 @@ unless every finding of the log has a row.
 | cycle 2, finding 10 | A from clause named a field not shown as exported. | no program | The finding concerns how a library entry was printed; the module's examples are tested in tests/library. |
 | cycle 2, finding 11 | Aliases were counted among the reserved type names. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 2, finding 12 | The present variant of optionals had no name or pattern. | accepted | `safety/review-log/c02-f12` |
-| cycle 2, finding 13 | No disambiguation rule existed for member numbers. | covered | `syntax/binding-declarations-1` |
+| cycle 2, finding 13 | No disambiguation rule existed for member numbers. | runs | `safety/review-log/c02-f13` |
 | cycle 2, finding 14 | Header-only type entries did not parse as printed. | no program | The finding concerns how type entries of the reference are printed, not a program. |
 | cycle 2, finding 15 | range of T was undefined, and the prelude lists disagreed. | accepted | `safety/review-log/c02-f15` |
 | cycle 2, finding 16 | There were two rules for calling unchecked functions. | rejected, H0801 | `safety/review-log/c02-f16` |
@@ -66,7 +66,7 @@ unless every finding of the log has a row.
 | cycle 2, finding 21 | Functions documented together had no example that exercised them. | no program | The finding concerns the examples of the reference, which are all tested in tests/library. |
 | cycle 2, finding 22 | Underscore-only identifiers were rejected. | accepted | `safety/review-log/c02-f22` |
 | cycle 2, finding 23 | Assembly operands were an unlisted exception to written modes. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 2, finding 24 | Test runners for other targets were undefined. | no program | The finding concerns how huros test runs tests on other targets, which the toolchain milestone tests with packages. |
+| cycle 2, finding 24 | Test runners for other targets were undefined. | no program | The finding concerns the runners table of the manifest and the default runners that support packages record, toolchain configuration that changes no program's meaning. |
 | cycle 2, finding 25 | The runtime support library seemed to contradict G1. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 3, finding 1 | A loan of a local could be stored in a module-level mutex through its guard. | rejected, H0417 | `safety/review-log/c03-f01` |
 | cycle 3, finding 2 | A store into a cell through a read-captured closure escaped rule R6. | rejected, H0308 | `safety/review-log/c03-f02` |
@@ -75,7 +75,7 @@ unless every finding of the log has a row.
 | cycle 3, finding 5 | unanchored was derived for pointer-based containers of anchored types. | rejected, H0603 | `safety/review-log/c03-f05` |
 | cycle 3, finding 6 | Integers whose width is not a whole number of bytes counted as plain. | rejected, H0301 | `safety/review-log/c03-f06` |
 | cycle 3, finding 7 | GPU buffers exposed device memory of types that are not plain to checked code. | rejected, H0301 | `safety/review-log/c03-f07` |
-| cycle 3, finding 8 | The guard-page mechanism does not exist on WebAssembly. | no program | The finding concerns how stack and region exhaustion are detected on WebAssembly targets, which no host of the suite runs; trap tests T0005 and T0006 cover the hosted mechanism. |
+| cycle 3, finding 8 | The guard-page mechanism does not exist on WebAssembly. | covered | `semantics/trap-T0005-region`, `semantics/trap-T0006-stack` |
 | cycle 3, finding 9 | H0314 also forbade module-level atomics and mutexes. | covered | `safety/example-module-variable-3` |
 | cycle 3, finding 10 | Marker interfaces without functions were satisfied by every type. | covered | `library/standard-interfaces-1`, `library/standard-interfaces-4`, `library/math/byteswap` |
 | cycle 3, finding 11 | Anonymous functions passed to function-type bounds were unspecified. | accepted | `safety/review-log/c03-f11` |
@@ -97,19 +97,22 @@ unless every finding of the log has a row.
 | cycle 4, finding 4a | An interrupt function could be called directly. | rejected, H0810 | `safety/review-log/c04-f04a` |
 | cycle 4, finding 4b | A function compiled for extra instruction set features could escape as a value. | rejected, H0704 | `safety/review-log/c04-f04b` |
 | cycle 4, finding 4c | Link names, weak linkage and sections on definitions could replace system symbols in checked code. | rejected, H0802 | `safety/review-log/c04-f04c` |
-| cycle 4, finding 5 | The order of storing and destroying in cell.store allowed a double destruction through re-entry. | no program | The fix specifies the library function's order of operations, which the library tests of memory.cell exercise at run time; no program is rejected. |
+| cycle 4, finding 5 | The order of storing and destroying in cell.store allowed a double destruction through re-entry. | runs | `safety/review-log/c04-f05` |
 | cycle 4, finding 6 | Bare-metal programs had no start-up code, linker script or vector table. | covered | `library/hardware/create`, `semantics/hardware-1` |
 | cycle 4, finding 7 | Target assumptions were missing from Appendix B. | no program | The finding concerns the records of Appendix B. |
 | cycle 4, finding 8 | An evaluative superlative. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 4, finding 9 | Git addresses were limited to three forms. | no program | The finding concerns the dependency addresses of the manifest, which the toolchain milestone tests with packages fetched from git. |
+| cycle 4, finding 9 | Git addresses were limited to three forms. | no program | The finding concerns the forms of git address that a manifest accepts, a toolchain behaviour that changes no program's meaning. |
 | cycle 4, finding 10 | print on freestanding targets was unspecified. | rejected, H0207 | `safety/review-log/c04-f10` |
 | cycle 4, finding 11 | Length was a property for sequences and a function for collections. | covered | `library/collections/length`, `library/strings/length` |
-| cycle 4, finding 12 | Several rules had no code. | no program | The finding concerns the completeness of the catalogue; each code it added is tested where its rule is. |
+| cycle 4, finding 12a | Several rules had no code: a parameter with a default before one without. | rejected, H0324 | `safety/review-log/c04-f12a` |
+| cycle 4, finding 12b | Several rules had no code: a function without a body outside an interface or a foreign declaration. | rejected, H0325 | `safety/review-log/c04-f12b` |
+| cycle 4, finding 12c | Several rules had no code: a call of create other than through a type call. | rejected, H0326 | `safety/review-log/c04-f12c` |
+| cycle 4, finding 12d | Several rules had no code: a second create function for one type. | rejected, H0326 | `safety/review-log/c04-f12d` |
 | cycle 4, finding 13 | Apple outputs depend on the installed Xcode. | no program | The finding concerns the inputs of reproducible builds, not a program. |
 | cycle 4, finding 14 | A GPU target's status depended on a plan without being marked assumed. | no program | The finding concerns the CI chapter. |
 | cycle 4, finding 15 | The environment omission rule was contradicted by examples. | no program | The finding concerns the spelling of target identifiers in Section 8.10, not a program. |
 | cycle 4, finding 16 | The arena's interior mutability was not stated. | covered | `library/memory/reset`, `library/memory/remaining` |
-| cycle 4, finding 17 | Kernel traps, kernel trap handlers and PTX output were unspecified. | no program | The behaviours run on a GPU or in a kernel, which no host of the suite provides; the gpu examples are tested in tests/library. |
+| cycle 4, finding 17 | Kernel traps, kernel trap handlers and PTX output were unspecified. | no program | The behaviours run on a GPU or in a kernel, which no host of the suite provides. |
 | cycle 4, finding 18 | Reporting a stack overflow needs stack space that was not specified. | covered | `semantics/trap-T0006-stack` |
 | cycle 4, finding 19 | Enumeration layout could differ between compilers. | no program | The fix declares the layout implementation-defined, which no portable program can observe. |
 | cycle 4, finding 20 | Generic code could assume that equals and compare agree. | no program | The fix states what generic code may not assume, which no checker verifies. |
@@ -119,19 +122,19 @@ unless every finding of the log has a row.
 | cycle 5, finding 3 | Atomics could be copied, so copies raced with atomic writes. | rejected, H0413 | `safety/review-log/c05-f03` |
 | cycle 5, finding 4 | Overlay structures could forge values of types with private fields. | rejected, H0322 | `safety/review-log/c05-f04` |
 | cycle 5, finding 5 | A trap inside the trap handler could run past the end of the stack. | rejected, H0811 | `safety/review-log/c05-f05` |
-| cycle 5, finding 6 | The GPU global index could wrap for very large launches. | no program | The fix makes launch fail for more than 2^64 - 1 threads, which no device can be asked to run in a test. |
+| cycle 5, finding 6 | The GPU global index could wrap for very large launches. | no program | The fix makes launch fail with toolarge for more than 2^64 - 1 threads, which a program can ask for only with a GPU device and a loaded kernel module, which no host of the suite provides. |
 | cycle 5, finding 7 | Pointer operations had no reference entries. | covered | `library/memory/load`, `library/memory/store`, `semantics/allocators-1` |
 | cycle 5, finding 8 | memory.pagesource was named but never documented. | no program | The fix removed a name from the document. |
 | cycle 5, finding 9 | An interrupt function could be used as a value outside hardware.handler. | rejected, H0810 | `safety/review-log/c05-f09` |
 | cycle 5, finding 10 | BPF programs had no rules for recursion. | rejected, H0812 | `safety/review-log/c05-f10` |
 | cycle 5, finding 11 | The traceability row and glossary listed only two assumption pragmas. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 5, finding 12 | The version selection rule did not match the lockfile example. | no program | The finding concerns dependency resolution, which erratum E7 replaces and the toolchain milestone tests with packages. |
+| cycle 5, finding 12 | The version selection rule did not match the lockfile example. | no program | The finding concerns dependency resolution, which erratum E7 replaces; it selects package versions and changes no program's meaning. |
 | cycle 5, finding 13 | Binding conditions on places had no stated binding mode. | accepted | `safety/review-log/c05-f13` |
 | cycle 5, finding 14 | Three library statements contradicted other sections. | covered | `library/hashing/feed`, `library/strings/equals`, `library/network/parseaddress` |
-| cycle 5, finding 15 | The audit hash did not cover the checked code that unchecked reasons rely on. | no program | The finding concerns the audit report's hash, which the toolchain milestone tests. |
+| cycle 5, finding 15 | The audit hash did not cover the checked code that unchecked reasons rely on. | no program | The finding concerns what the audit hash covers, a report of the toolchain, not what a program means. |
 | cycle 5, finding 16 | The owner of a value created in a loop condition was unspecified. | covered | `safety/example-region-3`, `safety/result-regions-1` |
 | cycle 5, finding 17 | A date for the Arm64 runner images could not be confirmed. | no program | The finding concerns the CI chapter. |
-| cycle 5, finding 18 | Debug information for some Windows targets was unspecified. | no program | The finding concerns the debug information of targets after milestone 9, not what a program means. |
+| cycle 5, finding 18 | Debug information for some Windows targets was unspecified. | no program | The finding concerns the debug information that the compiler writes for some Windows targets, not what a program means. |
 | cycle 5, finding 19 | float128 math support, atomicvalue widths and an undefined interface in an example. | covered | `library/math/squareroot`, `library/atomics/create` |
 | cycle 6, finding 1 | A write through a pointer from addressof could change a local that the flow facts still described. | rejected, H0701 | `safety/review-log/c06-f01` |
 | cycle 6, finding 2 | The trap handler could run past the end of the stack. | rejected, H0811 | `safety/review-log/c06-f02` |
@@ -144,7 +147,7 @@ unless every finding of the log has a row.
 | cycle 6, finding 9 | How the program's vector array combines with the start-up table was unstated. | rejected, H0813 | `safety/review-log/c06-f09` |
 | cycle 6, finding 10 | The thread behaviour of print was unspecified. | covered | `library/threads/spawn`, `semantics/concurrency-1` |
 | cycle 6, finding 11 | A returned erased closure could own a value with a cleanup function that region release never destroyed. | rejected, H0418 | `safety/review-log/c06-f11` |
-| cycle 6, finding 12 | Region and stack state for threads not created by the program were undefined. | no program | The rule applies to threads that foreign code or unchecked start-up code creates, which a Huros test program cannot create. |
+| cycle 6, finding 12 | Region and stack state for threads not created by the program were undefined. | covered | `safety/review-log/c16-f01` |
 | cycle 6, finding 13 | Four worked examples lacked the promised accepted version. | covered | `safety/example-aliasing-3`, `safety/example-exclusive-3`, `safety/example-moved-3`, `safety/example-ranges-3` |
 | cycle 6, finding 14 | Statement 1 of the guarantee did not allow access through overlay fields and plain reinterpretation. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 6, finding 15 | Three glossary entries disagreed with the body. | no program | The finding concerns the text of the document, not what a program means. |
@@ -183,7 +186,7 @@ unless every finding of the log has a row.
 | cycle 8, finding 15 | Destroying packed fields that need cleanup required a forbidden loan. | rejected, H0322 | `safety/review-log/c08-f15` |
 | cycle 8, finding 16 | A package could be named like a standard module. | rejected, H0206 | `safety/review-log/c08-f16` |
 | cycle 8, finding 17 | GPU kernels could not take scalar parameters. | covered | `library/gpu/launch`, `library/gpu/globalindex` |
-| cycle 8, finding 18 | Foreign threads were assumed to have guard pages. | no program | The fix states an assumption about threads that foreign code creates, which a Huros test program cannot create. |
+| cycle 8, finding 18 | Foreign threads were assumed to have guard pages. | no program | The fix states in assumption A2 that the stacks of threads that foreign code creates end in guard regions; a program relies on an assumption, which no test can check. |
 | cycle 8, finding 19 | uninitialized.location conflicted with the rule for writes into locals. | no program | The fix states an obligation of unchecked code, which no checker verifies. |
 | cycle 9, finding 1 | A closure could store a loan of a variable it captured by ownership into an outer place. | covered | `safety/example-owned-capture-1` |
 | cycle 9, finding 2 | A text place could be coerced to an editview of its bytes. | rejected, H0301 | `safety/review-log/c09-f02` |
@@ -193,9 +196,9 @@ unless every finding of the log has a row.
 | cycle 9, finding 6 | Fixed lists were missing from the coercion list. | accepted | `safety/review-log/c09-f06` |
 | cycle 9, finding 7 | Patterns had no wildcard, and repeated bindings were unspecified. | rejected, H0205 | `safety/review-log/c09-f07` |
 | cycle 9, finding 8 | The order of deferred statements and region release was unspecified. | covered | `syntax/defer-1` |
-| cycle 9, finding 9 | Documentation examples that print could not run on freestanding targets. | no program | The finding concerns where huros test runs documentation examples, a toolchain behaviour of milestone 8. |
+| cycle 9, finding 9 | Documentation examples that print could not run on freestanding targets. | covered | `library/freestanding-harness`, `library/hardware/enableinterrupts` |
 | cycle 9, finding 10 | Creation and truncation by each open mode were unspecified. | covered | `library/filesystem/open`, `library/filesystem/write` |
-| cycle 9, finding 11 | One condition used with two mutexes was undefined. | no program | The trap needs a second thread to notify the condition between two waits with different mutexes; it is a run-time behaviour of the sync module, tested with that module in milestone 7. |
+| cycle 9, finding 11 | One condition used with two mutexes was undefined. | traps, T0007 | `safety/review-log/c09-f11` |
 | cycle 9, finding 12 | Capturing arguments and environment at start-up implied an unaccounted allocation. | covered | `library/process/arguments`, `library/process/environment` |
 | cycle 9, finding 13 | The table of rejected keyword candidates described the syntax by what it lacks. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 9, finding 14 | The layout was claimed identical across compilers even with enumeration fields. | no program | The finding concerns the text of the document, not what a program means. |
@@ -220,7 +223,7 @@ unless every finding of the log has a row.
 | cycle 11, finding 2 | Writing read before a type parameter bypassed the rule for exclusive type arguments. | rejected, H0301 | `safety/review-log/c11-f02` |
 | cycle 11, finding 3 | process.arguments and environment allocated implicitly outside the result region. | covered | `library/process/arguments`, `library/process/environment` |
 | cycle 11, finding 4 | Direct formatting into a writer was observable when a hole's type had a format written in Huros. | runs | `safety/review-log/c11-f04` |
-| cycle 11, finding 5 | Foreign callers of exported functions could pass invalid booleans or discriminants. | no program | The fix states an assumption about foreign callers, which a Huros test program cannot be. |
+| cycle 11, finding 5 | Foreign callers of exported functions could pass invalid booleans or discriminants. | no program | The fix makes valid arguments from foreign callers part of assumption A2; a caller that breaks it gives undefined behaviour, which no test can check. |
 | cycle 11, finding 6 | minimum and maximum were ambiguous for floats. | covered | `library/builtins-4` |
 | cycle 11, finding 7 | A take capture of a parameter that holds a loan of a value that is not copyable was unspecified. | rejected, H0421 | `safety/review-log/c11-f07` |
 | cycle 11, finding 8 | The printed text of composite and built-in types was undefined. | covered | `library/diagnostics/debugprint`, `library/type-properties-1`, `library/builtins-1` |
@@ -238,16 +241,21 @@ unless every finding of the log has a row.
 | cycle 12, finding 9 | Six member signatures lacked where T is type. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 12, finding 10 | foreignfunction was never defined. | covered | `semantics/ffi-1` |
 | cycle 12, finding 11 | Storage referred to by compile-time results was not said to be static. | no program | Where compile-time storage lives is not observable by a program. |
-| cycle 12, finding 12 | Assembly output operands could change flow-fact terms unseen. | no program | The fix changes which checks remain after inline assembly, which only the check report shows; it is tested with assembly in milestone 6. |
-| cycle 12, finding 13 | The audit hash missed functions that maintain private invariants. | no program | The finding concerns the audit report's hash, which the toolchain milestone tests. |
+| cycle 12, finding 12a | Assembly output operands could change flow-fact terms unseen. | rejected, H0701 | `safety/review-log/c12-f12a` |
+| cycle 12, finding 12b | Assembly output operands remove the facts of the locals they name and of no other. | accepted | `safety/review-log/c12-f12b` |
+| cycle 12, finding 13 | The audit hash missed functions that maintain private invariants. | no program | The finding concerns what the audit hash covers, a report of the toolchain, not what a program means. |
 | cycle 12, finding 14 | Asynchronous foreign callers had no obligation. | no program | The fix states an obligation of unchecked code, which no checker verifies. |
 | cycle 12, finding 15 | Field words inside examples and blank lines in outputs were ambiguous. | accepted | `safety/review-log/c12-f15` |
 | cycle 12, finding 16 | Constants lacked the required documentation. | covered | `library/math/constants`, `library/target/constants`, `library/hashing/constants`, `library/memory/constants` |
-| cycle 12, finding 17 | The output of --emit library was unspecified. | no program | The finding concerns the artefact that huros compile writes, a toolchain behaviour tested in milestone 8. |
-| cycle 12, finding 18 | Examples were run on targets where their functions are unavailable. | no program | The finding concerns where huros test runs examples, a toolchain behaviour of milestone 8. |
+| cycle 12, finding 17 | The output of --emit library was unspecified. | no program | The finding concerns the archive that huros compile --emit library writes, a toolchain output, not what a program means. |
+| cycle 12, finding 18 | Examples were run on targets where their functions are unavailable. | covered | `library/process/spawn`, `library/filesystem/setreadonly`, `library/diagnostics/backtrace` |
 | cycle 12, finding 19 | The allocation cost omitted the alignment round-up. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 12, finding 20 | Character ranges could yield surrogate code points. | runs | `safety/review-log/c12-f20` |
-| cycle 12, finding 21 | The facts of ==, != and match were undefined. | no program | The fix changes which checks remain, which only the check report shows; the flow facts are tested with the analyses of milestone 5. |
+| cycle 12, finding 21a | The facts of ==, != and match were undefined: where an unsigned length == 0 does not hold, the length is at least 1. | accepted | `safety/review-log/c12-f21a` |
+| cycle 12, finding 21b | The cases of a match add no facts. | rejected, H0701 | `safety/review-log/c12-f21b` |
+| cycle 12, finding 21c | Where a == b holds, a - b <= 0 and b - a <= 0 hold. | accepted | `safety/review-log/c12-f21c` |
+| cycle 12, finding 21d | Where a != b does not hold, a - b <= 0 and b - a <= 0 hold. | accepted | `safety/review-log/c12-f21d` |
+| cycle 12, finding 21e | Where a == b does not hold, nothing is added. | rejected, H0701 | `safety/review-log/c12-f21e` |
 | cycle 12, finding 22a | H0004 omitted the multi-line comment that starts inside brackets. | rejected, H0004 | `safety/review-log/c12-f22a` |
 | cycle 12, finding 22b | The escape grammar allowed any number of digits. | rejected, H0017 | `safety/review-log/c12-f22b` |
 | cycle 12, finding 23 | Signatures broke inside type-argument lists. | no program | The finding concerns how the PDF breaks long lines. |
@@ -256,7 +264,7 @@ unless every finding of the log has a row.
 | cycle 13, finding 3 | A function compiled for extra features could be called implicitly through an interface. | rejected, H0704 | `safety/review-log/c13-f03` |
 | cycle 13, finding 4 | Foreign declarations escaped the audit boundary. | rejected, H0802 | `safety/review-log/c13-f04` |
 | cycle 13, finding 5 | Whether interpolation into a writer allocated in the region was a compiler choice. | covered | `safety/review-log/c11-f04`, `library/io/write` |
-| cycle 13, finding 6 | Invalid failure orderings of compareexchange were undefined. | no program | The trap for an invalid ordering is a run-time behaviour of the atomics module, tested with that module in milestone 7. |
+| cycle 13, finding 6 | Invalid failure orderings of compareexchange were undefined. | traps, T0007 | `safety/review-log/c13-f06` |
 | cycle 13, finding 7 | The linker descriptions disagreed for three systems. | no program | The finding concerns the CI and runner description of Chapter 11, not a program. |
 | cycle 13, finding 8 | A UEFI entry could not return a status. | accepted | `safety/review-log/c13-f08` |
 | cycle 13, finding 9 | The scope of H0307 was unclear, and an example dropped its outcome. | rejected, H0307 | `safety/review-log/c13-f09` |
@@ -264,8 +272,8 @@ unless every finding of the log has a row.
 | cycle 13, finding 11 | criticalsection could not be implemented under R7. | covered | `library/hardware/criticalsection` |
 | cycle 13, finding 12 | The word comment in documentation text would start a comment. | accepted | `safety/review-log/c13-f12` |
 | cycle 13, finding 13 | Statement 4 of the guarantee omitted validity invariants. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 13, finding 14 | New profiles had undefined defaults. | no program | The finding concerns profiles of a package manifest, which the toolchain milestone tests with packages. |
-| cycle 13, finding 15 | Replacement linker scripts and start-up code were not audited. | no program | The finding concerns the audit report, which the toolchain milestone tests. |
+| cycle 13, finding 14 | New profiles had undefined defaults. | covered | `toolchain/profile-defaults` |
+| cycle 13, finding 15 | Replacement linker scripts and start-up code were not audited. | no program | The finding concerns the audit report, a report of the toolchain, not what a program means. |
 | cycle 13, finding 16 | A glossary entry disagreed with Section 6.5. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 13, finding 17 | T0007 did not cover library preconditions. | covered | `semantics/trap-T0007-assert`, `safety/review-log/c02-f19` |
 | cycle 13, finding 18 | Lazy regions for foreign threads were an unrecorded tradeoff. | no program | The finding concerns the text of the document, not what a program means. |
@@ -280,7 +288,7 @@ unless every finding of the log has a row.
 | cycle 14, finding 8 | Pool generations could wrap. | no program | Wrapping needs 2^64 reuses of one slot, which no test can perform. |
 | cycle 14, finding 9 | A user container holding T behind untyped pointers derived wrong properties. | no program | The fix states an obligation of unchecked code, which no checker verifies. |
 | cycle 14, finding 10 | unescape was unspecified for invalid escapes and lone surrogates. | covered | `library/serialization/unescape` |
-| cycle 14, finding 11 | The audit report had no canonical format. | no program | The finding concerns the audit report's bytes, which the toolchain milestone tests. |
+| cycle 14, finding 11 | The audit report had no canonical format. | no program | The finding concerns the bytes of the audit report, a report of the toolchain, not what a program means. |
 | cycle 15, finding 1 | criticalsection declared from body, which dropped the region anchor of a fresh result. | covered | `library/hardware/criticalsection` |
 | cycle 15, finding 2 | The facts of and could survive a later operand that changes a term. | covered | `safety/example-condition-order-1` |
 | cycle 15, finding 3 | The hosted library lacked several file, process and socket functions. | covered | `library/filesystem/seek`, `library/filesystem/setreadonly`, `library/process/spawnwith`, `library/io/modify`, `library/network/shutdown` |
@@ -289,21 +297,21 @@ unless every finding of the log has a row.
 | cycle 15, finding 6 | The other prelude properties and method calls with type arguments were undefined. | accepted | `safety/review-log/c15-f06` |
 | cycle 15, finding 7 | read place as an argument was not described. | accepted | `safety/review-log/c15-f07` |
 | cycle 15, finding 8 | checked and saturating were said to need no check. | no program | The finding concerns the text of the document, not what a program means. |
-| cycle 15, finding 9 | Report fields could be ambiguous, and versions were undefined for commit selections. | no program | The finding concerns the audit report, which the toolchain milestone tests. |
-| cycle 15, finding 10 | Destruction of module-level values at exit was unspecified. | no program | The fix states that module-level values are never destroyed, which a program cannot observe. |
+| cycle 15, finding 9 | Report fields could be ambiguous, and versions were undefined for commit selections. | no program | The finding concerns the fields and the hash of the audit report, a report of the toolchain, not what a program means. |
+| cycle 15, finding 10 | Destruction of module-level values at exit was unspecified. | runs | `safety/review-log/c15-f10` |
 | cycle 15, finding 11 | H0412 disagreed with the layout table, and passing packed fields was unspecified. | rejected, H0412 | `safety/review-log/c15-f11` |
-| cycle 15, finding 12 | Examples that read standard input could block. | no program | The finding concerns how huros test runs examples, a toolchain behaviour of milestone 8. |
-| cycle 16, finding 1 | A thread created by foreign code received a region on its first allocation. | no program | The corrected behaviour is a run-time trap (T0005) on a thread that the program did not create, which needs foreign code to create the thread; no program is rejected at compile time. |
+| cycle 15, finding 12 | Examples that read standard input could block. | covered | `library/io/readinto` |
+| cycle 16, finding 1 | A thread created by foreign code received a region on its first allocation. | traps, T0005 | `safety/review-log/c16-f01` |
 | cycle 16, finding 2 | Interrupt handlers could allocate in the region of the code they interrupt. | rejected, H0408 | `safety/review-log/c16-f02` |
-| cycle 16, finding 3 | The limit comparison could wrap around for a huge size. | no program | Wrapping needs a request near the size of the address space; the trap for an oversized request is tested as semantics/trap-T0005-region. |
+| cycle 16, finding 3 | The limit comparison could wrap around for a huge size. | traps, T0005 | `safety/review-log/c16-f03` |
 | cycle 16, finding 4 | The content hash and the lockfile were not specified to the byte. | covered | `toolchain/content-hash-vector`, `toolchain/lockfile-canonical` |
 | cycle 16, finding 5 | Four examples wrote to standard error without showing it. | covered | `library/diagnostics/log`, `library/diagnostics/debugprint`, `library/builtins-1` |
 | cycle 16, finding 6 | binary_size measured a stripped executable with debug information. | no program | The finding concerns the benchmark methodology of Section 10.2, not a program. |
 | cycle 16, finding 7 | peak_memory_usage relied on an undefined report. | no program | The finding concerns the benchmark methodology of Section 10.2, not a program. |
-| cycle 16, finding 8 | Randomness sources were missing for several systems. | no program | The finding concerns how the random module is implemented on systems that milestone 10 adds. |
+| cycle 16, finding 8 | Randomness sources were missing for several systems. | covered | `library/random/securebytes` |
 | cycle 17, finding 1 | Two fields of a signature were printed without indentation. | no program | The finding concerns how the PDF prints signatures. |
 | cycle 17, finding 2 | Several positions had no expected type, which made samples ill-typed. | accepted | `safety/review-log/c17-f02` |
-| cycle 17, finding 3 | The rules for handler and kernel code needed facts about everything a function reaches. | no program | The finding concerns how the compiler computes effect summaries; the rules they decide are tested by the counterexamples of cycles 5, 8 and 14. |
+| cycle 17, finding 3 | The rules for handler and kernel code needed facts about everything a function reaches. | covered | `safety/review-log/c05-f05`, `safety/review-log/c08-f14`, `safety/review-log/c14-f02` |
 | cycle 17, finding 4 | No construct could call code at a run-time address. | covered | `semantics/ffi-2`, `library/gpu/loadmodule` |
 | cycle 17, finding 5 | H0307 literally rejected calls of result type never as statements. | accepted | `safety/review-log/c17-f05` |
 | cycle 17, finding 6 | The originality sentence undercut G5. | no program | The finding concerns the text of the document, not what a program means. |
@@ -312,7 +320,7 @@ unless every finding of the log has a row.
 | cycle 17, finding 9 | No coercion produced editdynamic of I. | accepted | `safety/review-log/c17-f09` |
 | cycle 17, finding 10 | Integer vector division, remainder, negation and shifts were unspecified. | rejected, H0312 | `safety/review-log/c17-f10` |
 | cycle 17, finding 11 | Optionals were hashable without a feed. | covered | `library/hashing/feed` |
-| cycle 17, finding 12 | WASI behaviour of functions without an interface there was undefined. | no program | The finding concerns WebAssembly targets, which milestone 10 adds. |
+| cycle 17, finding 12 | WASI behaviour of functions without an interface there was undefined. | covered | `library/process/spawn`, `library/process/identifier`, `library/filesystem/setreadonly` |
 | cycle 17, finding 13 | The lockfile example omitted three dependencies. | covered | `toolchain/lockfile-canonical` |
 | cycle 17, finding 14 | Unpinned linkers were unstated inputs to reproducibility. | no program | The finding concerns the records of external claims in Appendix B, not a program. |
 | cycle 17, finding 15 | No assumption covered the processor's features. | no program | The finding concerns the text of the document, not what a program means. |
@@ -330,7 +338,7 @@ unless every finding of the log has a row.
 | cycle 18, finding 11 | optional of foreignfunction of S was missing from two lists. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 18, finding 12 | Interface files were written before effect summaries existed. | no program | The finding concerns the order of compiler phases, which a program cannot observe. |
 | cycle 18, finding 13 | Not every command takes a source. | no program | The finding concerns the documentation of the commands in Section 8.1. |
-| cycle 18, finding 14 | Windows batch files run through the command interpreter. | no program | The finding concerns process spawning on Windows targets, which milestone 10 adds. |
+| cycle 18, finding 14 | Windows batch files run through the command interpreter. | runs | `safety/review-log/c18-f14` |
 | cycle 19, finding 1 | Type parameters that occur only in another parameter's function-type bound were never inferred. | covered | `library/threads/spawn`, `library/testing/expectfailure` |
 | cycle 19, finding 2 | The overloading rule of cycle 18 forbade pairs that the library declares. | accepted | `safety/review-log/c19-f02` |
 | cycle 19, finding 3 | The order of destruction and region release was unstated. | covered | `syntax/defer-1`, `semantics/initialization-1` |
@@ -341,21 +349,22 @@ unless every finding of the log has a row.
 | cycle 19, finding 8 | pragma assume was said to assert properties it cannot. | no program | The finding concerns the text of the document, not what a program means. |
 | cycle 20, finding 1 | A value moved out of a take parameter could store a loan of a local into the caller's place. | covered | `safety/example-moved-writer-1` |
 | cycle 20, finding 2 | An owned closure capture could keep a loan of one call's locals for the next call. | covered | `safety/example-owned-capture-store-1` |
-| cycle 20, finding 3 | A zero-byte allocation on a thread without a region handed out address 0. | no program | The corrected behaviour concerns the run-time values of a region's top and limit on a thread that the program did not create; no program is rejected at compile time. |
+| cycle 20, finding 3 | A zero-byte allocation on a thread without a region handed out address 0. | runs | `safety/review-log/c20-f03` |
 | cycle 20, finding 4 | BPF has no 8-bit or 16-bit atomics. | rejected, H0207 | `safety/review-log/c20-f04` |
 | cycle 20, finding 5 | W0205 fired on parameters, locals and conformance functions. | accepted | `safety/review-log/c20-f05` |
 | cycle 20, finding 6 | main's result type was both inferred and never inferred. | accepted | `safety/review-log/c20-f06` |
 | cycle 20, finding 7 | The report sample showed a check that the example's pragma makes an error. | covered | `toolchain/report-checks` |
 | cycle 20, finding 8 | feed listed two of its integer functions. | covered | `library/hashing/feed` |
-| cycle 21, finding 1 | The filesystem module both rejected and reported names that are not valid UTF-8 (erratum E1). | covered | `library/filesystem/listdirectory`, `library/filesystem/openraw` |
-| cycle 21, finding 2 | The sync introduction stated a false shareability rule (erratum E2). | covered | `library/sync/readlock`, `library/sync/reading` |
+| cycle 21, finding 1 | The filesystem module both rejected and reported names that are not valid UTF-8 (erratum E1). | runs | `safety/review-log/c21-f01` |
+| cycle 21, finding 2a | The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are shareable. | rejected, H0602 | `safety/review-log/c21-f02a` |
+| cycle 21, finding 2b | The sync introduction stated a false shareability rule (erratum E2): guards are never shareable. | rejected, H0602 | `safety/review-log/c21-f02b` |
 | cycle 21, finding 3 | Interrupt functions as values contradicted hardware.handler (erratum E3). | covered | `semantics/hardware-1`, `safety/review-log/c05-f09` |
-| cycle 21, finding 4 | The list of unmarked arguments was false for read-mode and copied arguments (erratum E4). | no program | Erratum E4 corrects a sentence; which arguments need markers is unchanged and tested by the counterexamples of H0413 and H0414. |
-| cycle 21, finding 5 | The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5). | no program | Erratum E5 fixes the meaning, which the generic checker of milestone 4 implements; its tests are written there, with the specializations they need. |
-| cycle 21, finding 6 | Interface files omitted declarations that exported generic and inline bodies reach (erratum E6). | no program | The finding concerns the content of interface files, which no single-file program produces; the toolchain milestone tests it with packages. |
-| cycle 21, finding 7 | Dependency resolution was defined circularly (erratum E7). | no program | The finding concerns dependency resolution, which the toolchain milestone tests with packages. |
-| cycle 21, finding 8 | A path dependency inside a package fetched from git was undefined (erratum E8). | no program | The finding concerns dependency resolution, which the toolchain milestone tests with packages. |
-| cycle 21, finding 9 | How a documentation example of a user package is compiled was undefined (erratum E9). | no program | The finding concerns huros test, which the toolchain milestone tests with packages. |
+| cycle 21, finding 4 | The list of unmarked arguments was false for read-mode and copied arguments (erratum E4). | covered | `safety/review-log/c14-f05`, `safety/review-log/c05-f03` |
+| cycle 21, finding 5 | The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5). | runs | `safety/review-log/c21-f05` |
+| cycle 21, finding 6 | Interface files omitted declarations that exported generic and inline bodies reach (erratum E6). | covered | `toolchain/interface-reached-declarations` |
+| cycle 21, finding 7 | Dependency resolution was defined circularly (erratum E7). | no program | The finding concerns dependency resolution, which selects package versions and changes no program's meaning. |
+| cycle 21, finding 8 | A path dependency inside a package fetched from git was undefined (erratum E8). | no program | The finding concerns how a path dependency inside a package fetched from git is resolved and locked, a toolchain behaviour that changes no program's meaning. |
+| cycle 21, finding 9 | How a documentation example of a user package is compiled was undefined (erratum E9). | covered | `toolchain/documentation-example-scope` |
 | cycle 21, finding 10 | Several external claims lacked rows in Appendix B (erratum E10). | no program | The finding concerns the records of external claims in Appendix B, not a program. |
 | cycle 21, finding 11 | The _H symbol encoding was unspecified (erratum E11). | covered | `toolchain/walking-skeleton` |
-| cycle 21, finding 12 | A write to a closed pipe raised SIGPIPE (erratum E12). | no program | Observing it needs a reader that closes the pipe while the program writes; the stage 0 driver's integration tests do that, outside the conformance suite. |
+| cycle 21, finding 12 | A write to a closed pipe raised SIGPIPE (erratum E12). | runs | `safety/review-log/c21-f12` |

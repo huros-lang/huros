@@ -1,0 +1,4 @@
+import helpers
+
+function main()
+    print("{helpers.twice(21)}")

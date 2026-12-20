@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer first(view of integer values)
+    variable unsignedinteger index = 0
+    if values.length == 0
+        return 0
+    unchecked "the instruction writes only index, which is declared as its operand"
+        assembly("xor \{0\}, \{0\}", inputoutput(index, "register"))
+    return values[index]

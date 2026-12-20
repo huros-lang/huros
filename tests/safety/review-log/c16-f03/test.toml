@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "The limit comparison could wrap around for a huge size."
+origin = "documentation/specification/review-log.md, cycle 16, finding 3"
+section = "5.7"
+source = "huge.huros"
+code = "T0005"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0005\\ in\\ huge\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+rule = "Section 5.7 and the regionview entry of Section 9.2: the allocation compares the size with the space between the region's top and its limit without wrapping around, and traps with T0005 when it does not fit."

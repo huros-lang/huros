@@ -6,5 +6,5 @@ section = "4.17"
 source = "duration.huros"
 command = "check"
 code = "H0301"
-requires = []
+requires = ["hosted"]
 rule = "Section 4.17: plain is checked at each instantiation, in the module where it is written, and time.duration has fields that module cannot see; erratum E15 (H0301)."

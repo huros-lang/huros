@@ -1,0 +1,5 @@
+pragma checks forbid bounds
+function integer last(view of integer values)
+    if values.length == 0
+        return 0
+    return values[values.length - 1]

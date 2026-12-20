@@ -7,7 +7,10 @@
 #
 # [[case]] entries are programs that the specification describes without writing them out:
 # the walking skeleton of milestone 1, one trap test per trap code of Section 6.13, and the
-# inputs of the toolchain tests of Chapter 8.
+# packages of the toolchain tests, each checked by a procedure of decision 0008.
+#
+# [[override]] entries give a generated case an expectation that the specification's blocks
+# cannot carry, such as the warnings that an erratum adds.
 #
 # [[counterexample]] entries account for every finding of the specification's review log
 # (documentation/specification/review-log.md): the generator reads the findings tables of
@@ -19,10 +22,13 @@
 #             checked with huros check, optionally with the warnings compiler-warnings lists;
 #   run       a program written from the finding whose output the finding fixes, in stdout;
 #   trap      a program written from the finding that traps with the code given;
-#   sample    the finding's program is a generated case of the suite, named in covered_by
-#             by its directory under tests/;
-#   none      the finding describes no program, or a behaviour that no test program can
-#             show; reason says which.
+#   sample    the finding's program is another case of the suite, named in covered_by by
+#             its directory under tests/;
+#   none      the finding changes no program's meaning: it concerns the document's text, its
+#             external claims, the CI description, or a toolchain report, output or
+#             configuration; or it concerns a behaviour that no test can produce, such as
+#             one that rests on an assumption or on an obligation of unchecked code; reason
+#             says which.
 
 # The walking skeleton: the program of the content-hash test vector of Section 8.11.
 
@@ -52,6 +58,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0001"
 source = "index.huros"
 origin = "Section 6.13, trap T0001"
 title = "An index outside the bounds of a view"
@@ -63,7 +70,7 @@ function main()
     constant numbers = [1, 2, 3]
     print("{at(numbers, 3)}")
 '''
-stderr-pattern = '^trap T0001 in index\.huros at line 2, column [0-9]+, in function at$'
+trap-report = "trap T0001 in index.huros at line 2, column {column}, in function at"
 
 [[case]]
 id = "trap-T0002-negation"
@@ -71,6 +78,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0002"
 source = "negation.huros"
 origin = "Section 6.13, trap T0002; Section 4.20, negation of the signed minimum"
 title = "Negating the signed minimum of a width"
@@ -81,7 +89,7 @@ function integer8 flip(integer8 value)
 function main()
     print("{flip(-128)}")
 '''
-stderr-pattern = '^trap T0002 in negation\\.huros at line 2, column [0-9]+, in function flip$'
+trap-report = "trap T0002 in negation.huros at line 2, column {column}, in function flip"
 
 [[case]]
 id = "trap-T0003-division"
@@ -89,6 +97,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0003"
 source = "division.huros"
 origin = "Section 6.13, trap T0003"
 title = "Division by zero"
@@ -99,7 +108,7 @@ function integer divide(integer dividend, integer divisor)
 function main()
     print("{divide(1, 0)}")
 '''
-stderr-pattern = '^trap T0003 in division\.huros at line 2, column [0-9]+, in function divide$'
+trap-report = "trap T0003 in division.huros at line 2, column {column}, in function divide"
 
 [[case]]
 id = "trap-T0004-must"
@@ -107,6 +116,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0004"
 source = "must.huros"
 origin = "Section 6.13, trap T0004"
 title = "must applied to none"
@@ -117,7 +127,7 @@ function integer first(optional of integer value)
 function main()
     print("{first(none)}")
 '''
-stderr-pattern = '^trap T0004 in must\.huros at line 2, column [0-9]+, in function first$'
+trap-report = "trap T0004 in must.huros at line 2, column {column}, in function first"
 
 [[case]]
 id = "trap-T0005-region"
@@ -125,6 +135,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0005"
 source = "region.huros"
 origin = "Section 6.13, trap T0005; Section 5.7, the default region of 8 MiB"
 title = "A result region allocation larger than the region"
@@ -133,7 +144,7 @@ function main()
     constant numbers = regionview(100000000, 0)
     print("{numbers.length}")
 '''
-stderr-pattern = '^trap T0005 in region\.huros at line 2, column [0-9]+, in function main$'
+trap-report = "trap T0005 in region.huros at line 2, column {column}, in function main"
 
 [[case]]
 id = "trap-T0006-stack"
@@ -141,6 +152,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0006"
 source = "stack.huros"
 origin = "Section 6.13, trap T0006"
 title = "Unbounded recursion exhausts the stack"
@@ -152,8 +164,9 @@ function main()
     print("{depth(0)}")
 '''
 # Section 6.13 reports a stack overflow through the guard page on hosted targets, where the
-# operation that overflowed is not one the source names, so only the code is pinned.
-stderr-pattern = '^trap T0006 in stack\.huros'
+# operation that overflowed is not one the source names, so only the code and the file are
+# pinned.
+trap-report = "trap T0006 in stack.huros at line {line}, column {column}, in function {function}"
 
 [[case]]
 id = "trap-T0007-assert"
@@ -161,6 +174,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0007"
 source = "assert.huros"
 origin = "Section 6.13, trap T0007; Section 9.2, assert"
 title = "assert receives false"
@@ -171,7 +185,7 @@ function check(integer value)
 function main()
     check(1)
 '''
-stderr-pattern = '^trap T0007 in assert\.huros at line 2, column [0-9]+, in function check$'
+trap-report = "trap T0007 in assert.huros at line 2, column {column}, in function check"
 
 [[case]]
 id = "trap-T0008-unreachable"
@@ -179,6 +193,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0008"
 source = "unreachable.huros"
 origin = "Section 6.13, trap T0008; Section 9.2, unreachable"
 title = "unreachable() is reached"
@@ -191,7 +206,7 @@ function integer pick(integer value)
 function main()
     print("{pick(0)}")
 '''
-stderr-pattern = '^trap T0008 in unreachable\.huros at line 4, column [0-9]+, in function pick$'
+trap-report = "trap T0008 in unreachable.huros at line 4, column {column}, in function pick"
 
 [[case]]
 id = "trap-T0009-trap"
@@ -199,6 +214,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0009"
 source = "stop.huros"
 origin = "Section 6.13, trap T0009; Section 9.2, trap"
 title = "trap(message) is called"
@@ -206,7 +222,7 @@ program = '''
 function main()
     trap("stopped on purpose")
 '''
-stderr-pattern = '^trap T0009 in stop\.huros at line 2, column [0-9]+, in function main$'
+trap-report = "trap T0009 in stop.huros at line 2, column {column}, in function main"
 
 [[case]]
 id = "trap-T0010-shift"
@@ -214,6 +230,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0010"
 source = "shift.huros"
 origin = "Section 6.13, trap T0010; Section 4.20"
 title = "A shift amount equal to the bit width"
@@ -224,7 +241,7 @@ function unsignedinteger64 shift(unsignedinteger64 value, unsignedinteger amount
 function main()
     print("{shift(1, 64)}")
 '''
-stderr-pattern = '^trap T0010 in shift\.huros at line 2, column [0-9]+, in function shift$'
+trap-report = "trap T0010 in shift.huros at line 2, column {column}, in function shift"
 
 [[case]]
 id = "trap-T0011-boundary"
@@ -232,6 +249,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 6
+code = "T0011"
 source = "boundary.huros"
 origin = "Section 6.13, trap T0011; Section 4.4"
 title = "A string offset inside a character"
@@ -242,7 +260,7 @@ function string head(string text, unsignedinteger count) from text
 function main()
     print(head("ñandu", 1))
 '''
-stderr-pattern = '^trap T0011 in boundary\.huros at line 2, column [0-9]+, in function head$'
+trap-report = "trap T0011 in boundary.huros at line 2, column {column}, in function head"
 
 [[case]]
 id = "trap-T0012-heap"
@@ -250,6 +268,7 @@ section = "6.13"
 category = "semantics"
 kind = "trap"
 milestone = 7
+code = "T0012"
 source = "heap.huros"
 origin = "Section 6.13, trap T0012; Section 6.11, memory.heap"
 title = "The heap cannot provide a block, and its failure type is never"
@@ -262,7 +281,7 @@ function main()
     numbers.reserve(17592186044416)
     print("{numbers.length}")
 '''
-stderr-pattern = '^trap T0012 in heap\.huros at line 6, column [0-9]+, in function main$'
+trap-report = "trap T0012 in heap.huros at line 6, column {column}, in function main"
 
 # Toolchain inputs (Chapter 8).
 
@@ -347,6 +366,130 @@ export function integer span(view of integer widths)
             total = larger(next, total)
     return total
 '''
+
+[[case]]
+id = "documentation-example-scope"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.4 and erratum E9; review log cycle 21, finding 9"
+title = "A documentation example calls a function that its module does not export"
+procedure = "test-passes"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeting"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+    example
+        print(greet(defaultname()))
+    output
+        Hello Ana
+export function string greet(string name)
+    return "Hello {name}"
+
+function string defaultname()
+    return "Ana"
+'''
+
+[[case]]
+id = "interface-reached-declarations"
+section = "7.10"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 7.10 and erratum E6; review log cycle 21, finding 6"
+title = "An exported generic function of a dependency calls a function that its module does not export"
+procedure = "package-run"
+stdout = "42\n"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helpers = { path = "../dependency" }
+'''
+"package/source/main.huros" = '''
+import helpers
+
+function main()
+    print("{helpers.twice(21)}")
+'''
+"dependency/huros.toml" = '''
+[package]
+name = "helpers"
+version = "1.0.0"
+kind = "library"
+'''
+"dependency/source/library.huros" = '''
+export function T twice(T value) where T is addable and copyable
+    return combine(value, value)
+
+function T combine(T first, T second) where T is addable and copyable
+    return first + second
+'''
+
+[[case]]
+id = "profile-defaults"
+section = "8.9"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.9, a profile table that defines a new profile; review log cycle 13, finding 14"
+title = "A new profile starts from release, so debugassert is not evaluated"
+procedure = "package-run"
+profile = "custom"
+stdout = "checked 0\n"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "profiles"
+version = "1.0.0"
+
+[profile.custom]
+lto = "off"
+'''
+"package/source/main.huros" = '''
+function check(integer value)
+    debugassert(value > 0, "the value is positive")
+    print("checked {value}")
+
+function main()
+    check(0)
+'''
+
+# Expectations that the specification's blocks cannot carry.
+
+# The module fragment of Section 9.4 declares eleven prelude interfaces at module level,
+# each of which hides the prelude's own, so a compiler that implements erratum E23 warns
+# once for each, at its name.
+[[override]]
+case = "library/standard-interfaces-1"
+reason = "Erratum E23: W0205 covers the names of the prelude interfaces of Section 9.4."
+compiler-warnings = [
+    "W0205 in sample.huros at line 1, column 18",
+    "W0205 in sample.huros at line 4, column 18",
+    "W0205 in sample.huros at line 7, column 18",
+    "W0205 in sample.huros at line 12, column 18",
+    "W0205 in sample.huros at line 18, column 18",
+    "W0205 in sample.huros at line 24, column 18",
+    "W0205 in sample.huros at line 30, column 18",
+    "W0205 in sample.huros at line 33, column 18",
+    "W0205 in sample.huros at line 36, column 18",
+    "W0205 in sample.huros at line 39, column 18",
+    "W0205 in sample.huros at line 43, column 18",
+]
 
 # Counterexamples of the specification's review log.
 
@@ -1653,29 +1796,98 @@ covered_by = ["safety/example-owned-capture-store-1"]
 cycle = 1
 finding = 6
 summary = "The flow-fact analysis had no widening."
-disposition = "none"
-reason = "The finding concerns the termination of the analysis, not a program it decides wrongly; the loop-head rule of Section 5.10.1 is exercised by every bounds test."
+disposition = "sample"
+covered_by = ["safety/example-forbid-1", "safety/example-forbid-3", "safety/review-log/c01-f05b"]
 
 [[counterexample]]
 cycle = 4
 finding = 5
 summary = "The order of storing and destroying in cell.store allowed a double destruction through re-entry."
-disposition = "none"
-reason = "The fix specifies the library function's order of operations, which the library tests of memory.cell exercise at run time; no program is rejected."
+disposition = "run"
+rule = "Section 9.10: cell.store moves the old value out, stores the new one, and only then destroys the old one, so a cleanup function that reaches the same cell again through a shared owner finds a complete value."
+source = "reentry.huros"
+program = '''
+import memory
+
+structure noisy
+    integer value
+    optional of memory.shared of memory.cell of optional of noisy home = none
+
+function cleanup(edit noisy item)
+    print("destroyed {item.value}")
+    if constant owner = item.home
+        owner.contents().store(noisy(value = 3))
+
+function main()
+    constant slot = memory.cell of optional of noisy (none)
+    constant owner = memory.shared(memory.heap, move slot)
+    owner.contents().store(noisy(value = 1, home = owner.share()))
+    owner.contents().store(noisy(value = 2))
+    print("stored")
+'''
+stdout = "destroyed 1\ndestroyed 2\nstored\ndestroyed 3\n"
 
 [[counterexample]]
 cycle = 16
 finding = 1
 summary = "A thread created by foreign code received a region on its first allocation."
-disposition = "none"
-reason = "The corrected behaviour is a run-time trap (T0005) on a thread that the program did not create, which needs foreign code to create the thread; no program is rejected at compile time."
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7: a thread that the program did not create has no region, so outside a function with pragma region an allocation of one byte or more on it traps with T0005."
+source = "foreignthread.huros"
+requires = ["posix"]
+program = '''
+pragma linkname "pthread_create"
+foreign function integer32 createthread(pointer of unsignedinteger64 thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+
+pragma linkname "pthread_join"
+foreign function integer32 jointhread(unsignedinteger64 thread, optional of pointer of unsignedinteger8 result)
+
+pragma callingconvention system
+function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
+    constant numbers = regionview(1, 0)
+    print("{numbers.length}")
+    return argument
+
+function main()
+    variable unsignedinteger64 thread = 0
+    unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
+        if createthread(addressof(thread), none, run, none) == 0
+            ignore(jointhread(thread, none))
+    print("joined")
+'''
+trap-report = "trap T0005 in foreignthread.huros at line 9, column {column}, in function run"
 
 [[counterexample]]
 cycle = 20
 finding = 3
 summary = "A zero-byte allocation on a thread without a region handed out address 0."
-disposition = "none"
-reason = "The corrected behaviour concerns the run-time values of a region's top and limit on a thread that the program did not create; no program is rejected at compile time."
+disposition = "run"
+rule = "Section 5.7: on a thread that the program did not create, top and limit are 4096, so an allocation of zero bytes receives that address."
+source = "emptyview.huros"
+requires = ["posix"]
+program = '''
+pragma linkname "pthread_create"
+foreign function integer32 createthread(pointer of unsignedinteger64 thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+
+pragma linkname "pthread_join"
+foreign function integer32 jointhread(unsignedinteger64 thread, optional of pointer of unsignedinteger8 result)
+
+pragma callingconvention system
+function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
+    constant empty = regionview(0, 0)
+    if empty.start.address == 4096
+        print("the empty view starts at 4096")
+    return argument
+
+function main()
+    variable unsignedinteger64 thread = 0
+    unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
+        if createthread(addressof(thread), none, run, none) == 0
+            ignore(jointhread(thread, none))
+    print("joined")
+'''
+stdout = "the empty view starts at 4096\njoined\n"
 
 # Findings classified in implementation review cycle 1 of milestone 1.
 
@@ -2020,8 +2232,15 @@ function main()
 cycle = 2
 finding = 13
 summary = "No disambiguation rule existed for member numbers."
-disposition = "sample"
-covered_by = ["syntax/binding-declarations-1"]
+disposition = "run"
+rule = "Appendix A.3, rule 10: the digits that follow the symbol . form an integer literal, so pair.0.1 selects element 1 of element 0."
+source = "members.huros"
+program = '''
+function main()
+    constant pair = ((1, 2), 3)
+    print("{pair.0.1}")
+'''
+stdout = "2\n"
 
 [[counterexample]]
 cycle = 2
@@ -2139,7 +2358,7 @@ cycle = 2
 finding = 24
 summary = "Test runners for other targets were undefined."
 disposition = "none"
-reason = "The finding concerns how huros test runs tests on other targets, which the toolchain milestone tests with packages."
+reason = "The finding concerns the runners table of the manifest and the default runners that support packages record, toolchain configuration that changes no program's meaning."
 
 [[counterexample]]
 cycle = 2
@@ -2152,8 +2371,8 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 3
 finding = 8
 summary = "The guard-page mechanism does not exist on WebAssembly."
-disposition = "none"
-reason = "The finding concerns how stack and region exhaustion are detected on WebAssembly targets, which no host of the suite runs; trap tests T0005 and T0006 cover the hosted mechanism."
+disposition = "sample"
+covered_by = ["semantics/trap-T0005-region", "semantics/trap-T0006-stack"]
 
 [[counterexample]]
 cycle = 3
@@ -2308,7 +2527,7 @@ cycle = 4
 finding = 9
 summary = "Git addresses were limited to three forms."
 disposition = "none"
-reason = "The finding concerns the dependency addresses of the manifest, which the toolchain milestone tests with packages fetched from git."
+reason = "The finding concerns the forms of git address that a manifest accepts, a toolchain behaviour that changes no program's meaning."
 
 [[counterexample]]
 cycle = 4
@@ -2344,9 +2563,73 @@ covered_by = ["library/collections/length", "library/strings/length"]
 [[counterexample]]
 cycle = 4
 finding = 12
-summary = "Several rules had no code."
-disposition = "none"
-reason = "The finding concerns the completeness of the catalogue; each code it added is tested where its rule is."
+part = "a"
+summary = "Several rules had no code: a parameter with a default before one without."
+disposition = "program"
+code = "H0324"
+rule = "Section 3.2.1: parameters with defaults follow all parameters without defaults (H0324)."
+source = "defaults.huros"
+program = '''
+function integer scaled(integer factor = 2, integer value)
+    return factor * value
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "b"
+summary = "Several rules had no code: a function without a body outside an interface or a foreign declaration."
+disposition = "program"
+code = "H0325"
+rule = "Section 3.2.1: a function without a body is allowed only as a required member of an interface and in a foreign declaration (H0325)."
+source = "bodiless.huros"
+program = '''
+function integer missing(integer value)
+
+function main()
+    print("{missing(1)}")
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "c"
+summary = "Several rules had no code: a call of create other than through a type call."
+disposition = "program"
+code = "H0326"
+rule = "Section 6.6: a function named create is called only through type calls (H0326)."
+source = "directcreate.huros"
+program = '''
+structure counter
+    integer value
+
+function counter create()
+    return counter(value = 0)
+
+function main()
+    constant first = create()
+    print("{first.value}")
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "d"
+summary = "Several rules had no code: a second create function for one type."
+disposition = "program"
+code = "H0326"
+rule = "Section 6.6: a module declares at most one create per type it declares (H0326)."
+source = "twocreates.huros"
+program = '''
+structure counter
+    integer value
+
+function counter create()
+    return counter(value = 0)
+
+function counter create(integer start)
+    return counter(value = start)
+'''
 
 [[counterexample]]
 cycle = 4
@@ -2381,7 +2664,7 @@ cycle = 4
 finding = 17
 summary = "Kernel traps, kernel trap handlers and PTX output were unspecified."
 disposition = "none"
-reason = "The behaviours run on a GPU or in a kernel, which no host of the suite provides; the gpu examples are tested in tests/library."
+reason = "The behaviours run on a GPU or in a kernel, which no host of the suite provides."
 
 [[counterexample]]
 cycle = 4
@@ -2443,7 +2726,7 @@ cycle = 5
 finding = 6
 summary = "The GPU global index could wrap for very large launches."
 disposition = "none"
-reason = "The fix makes launch fail for more than 2^64 - 1 threads, which no device can be asked to run in a test."
+reason = "The fix makes launch fail with toolarge for more than 2^64 - 1 threads, which a program can ask for only with a GPU device and a loaded kernel module, which no host of the suite provides."
 
 [[counterexample]]
 cycle = 5
@@ -2471,7 +2754,7 @@ cycle = 5
 finding = 12
 summary = "The version selection rule did not match the lockfile example."
 disposition = "none"
-reason = "The finding concerns dependency resolution, which erratum E7 replaces and the toolchain milestone tests with packages."
+reason = "The finding concerns dependency resolution, which erratum E7 replaces; it selects package versions and changes no program's meaning."
 
 [[counterexample]]
 cycle = 5
@@ -2501,7 +2784,7 @@ cycle = 5
 finding = 15
 summary = "The audit hash did not cover the checked code that unchecked reasons rely on."
 disposition = "none"
-reason = "The finding concerns the audit report's hash, which the toolchain milestone tests."
+reason = "The finding concerns what the audit hash covers, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 5
@@ -2522,7 +2805,7 @@ cycle = 5
 finding = 18
 summary = "Debug information for some Windows targets was unspecified."
 disposition = "none"
-reason = "The finding concerns the debug information of targets after milestone 9, not what a program means."
+reason = "The finding concerns the debug information that the compiler writes for some Windows targets, not what a program means."
 
 [[counterexample]]
 cycle = 5
@@ -2593,8 +2876,8 @@ covered_by = ["library/threads/spawn", "semantics/concurrency-1"]
 cycle = 6
 finding = 12
 summary = "Region and stack state for threads not created by the program were undefined."
-disposition = "none"
-reason = "The rule applies to threads that foreign code or unchecked start-up code creates, which a Huros test program cannot create."
+disposition = "sample"
+covered_by = ["safety/review-log/c16-f01"]
 
 [[counterexample]]
 cycle = 6
@@ -2878,6 +3161,7 @@ disposition = "program"
 code = "H0206"
 rule = "Section 6.9: a package name equal to a standard library module is error H0206."
 source = "source/main.huros"
+file = "huros.toml"
 manifest = '''
 [package]
 name = "memory"
@@ -2900,7 +3184,7 @@ cycle = 8
 finding = 18
 summary = "Foreign threads were assumed to have guard pages."
 disposition = "none"
-reason = "The fix states an assumption about threads that foreign code creates, which a Huros test program cannot create."
+reason = "The fix states in assumption A2 that the stacks of threads that foreign code creates end in guard regions; a program relies on an assumption, which no test can check."
 
 [[counterexample]]
 cycle = 8
@@ -2978,8 +3262,8 @@ covered_by = ["syntax/defer-1"]
 cycle = 9
 finding = 9
 summary = "Documentation examples that print could not run on freestanding targets."
-disposition = "none"
-reason = "The finding concerns where huros test runs documentation examples, a toolchain behaviour of milestone 8."
+disposition = "sample"
+covered_by = ["library/freestanding-harness", "library/hardware/enableinterrupts"]
 
 [[counterexample]]
 cycle = 9
@@ -2992,8 +3276,31 @@ covered_by = ["library/filesystem/open", "library/filesystem/write"]
 cycle = 9
 finding = 11
 summary = "One condition used with two mutexes was undefined."
-disposition = "none"
-reason = "The trap needs a second thread to notify the condition between two waits with different mutexes; it is a run-time behaviour of the sync module, tested with that module in milestone 7."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.28: the first wait on a condition records the mutex of its guard, and a later wait with a guard of another mutex traps with T0007."
+source = "condition.huros"
+program = '''
+import sync
+import threads
+
+function main()
+    constant first = sync.mutex of boolean (false)
+    constant second = sync.mutex of boolean (false)
+    constant signal = sync.condition()
+    function waiter()
+        variable held = first.lock()
+        held.access() = true
+        while held.access()
+            held = signal.wait(move held)
+    function other()
+        variable waiting = false
+        while not waiting
+            waiting = first.lock().access()
+        variable held = second.lock()
+        held = signal.wait(move held)
+    threads.join(move waiter, move other)
+'''
 
 [[counterexample]]
 cycle = 9
@@ -3141,7 +3448,7 @@ cycle = 11
 finding = 5
 summary = "Foreign callers of exported functions could pass invalid booleans or discriminants."
 disposition = "none"
-reason = "The fix states an assumption about foreign callers, which a Huros test program cannot be."
+reason = "The fix makes valid arguments from foreign callers part of assumption A2; a caller that breaks it gives undefined behaviour, which no test can check."
 
 [[counterexample]]
 cycle = 11
@@ -3275,16 +3582,51 @@ reason = "Where compile-time storage lives is not observable by a program."
 [[counterexample]]
 cycle = 12
 finding = 12
+part = "a"
 summary = "Assembly output operands could change flow-fact terms unseen."
-disposition = "none"
-reason = "The fix changes which checks remain after inline assembly, which only the check report shows; it is tested with assembly in milestone 6."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, other changes: naming a local in an output or inputoutput operand of assembly removes its facts, so the access needs a run-time check (H0701 under pragma checks forbid)."
+source = "cleared.huros"
+requires = ["x64"]
+program = '''
+pragma checks forbid bounds
+function integer first(view of integer values)
+    variable unsignedinteger index = 0
+    if values.length == 0
+        return 0
+    unchecked "the instruction writes only index, which is declared as its operand"
+        assembly("xor \{0\}, \{0\}", inputoutput(index, "register"))
+    return values[index]
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 12
+part = "b"
+summary = "Assembly output operands remove the facts of the locals they name and of no other."
+disposition = "accepted"
+rule = "Section 5.10.1, other changes: only the locals named in output or inputoutput operands of assembly lose their facts."
+source = "scratch.huros"
+requires = ["x64"]
+program = '''
+pragma checks forbid bounds
+function integer first(view of integer values)
+    variable unsignedinteger index = 0
+    variable unsignedinteger scratch = 0
+    if values.length == 0
+        return 0
+    unchecked "the instruction writes only scratch, which is declared as its operand"
+        assembly("xor \{0\}, \{0\}", inputoutput(scratch, "register"))
+    return values[index]
+'''
 
 [[counterexample]]
 cycle = 12
 finding = 13
 summary = "The audit hash missed functions that maintain private invariants."
 disposition = "none"
-reason = "The finding concerns the audit report's hash, which the toolchain milestone tests."
+reason = "The finding concerns what the audit hash covers, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 12
@@ -3327,14 +3669,14 @@ cycle = 12
 finding = 17
 summary = "The output of --emit library was unspecified."
 disposition = "none"
-reason = "The finding concerns the artefact that huros compile writes, a toolchain behaviour tested in milestone 8."
+reason = "The finding concerns the archive that huros compile --emit library writes, a toolchain output, not what a program means."
 
 [[counterexample]]
 cycle = 12
 finding = 18
 summary = "Examples were run on targets where their functions are unavailable."
-disposition = "none"
-reason = "The finding concerns where huros test runs examples, a toolchain behaviour of milestone 8."
+disposition = "sample"
+covered_by = ["library/process/spawn", "library/filesystem/setreadonly", "library/diagnostics/backtrace"]
 
 [[counterexample]]
 cycle = 12
@@ -3364,9 +3706,91 @@ stdout = "2\n"
 [[counterexample]]
 cycle = 12
 finding = 21
-summary = "The facts of ==, != and match were undefined."
-disposition = "none"
-reason = "The fix changes which checks remain, which only the check report shows; the flow facts are tested with the analyses of milestone 5."
+part = "a"
+summary = "The facts of ==, != and match were undefined: where an unsigned length == 0 does not hold, the length is at least 1."
+disposition = "accepted"
+rule = "Section 5.10.1, conditions: where a == 0 does not hold for an unsigned a, a >= 1 holds."
+source = "last.huros"
+program = '''
+pragma checks forbid bounds
+function integer last(view of integer values)
+    if values.length == 0
+        return 0
+    return values[values.length - 1]
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 21
+part = "b"
+summary = "The cases of a match add no facts."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, conditions: the cases of a match add no facts, so the access needs a run-time check (H0701 under pragma checks forbid)."
+source = "head.huros"
+program = '''
+pragma checks forbid bounds
+function integer head(view of integer values)
+    match values.length
+        case 0
+            return 0
+        else
+            return values[0]
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 21
+part = "c"
+summary = "Where a == b holds, a - b <= 0 and b - a <= 0 hold."
+disposition = "accepted"
+rule = "Section 5.10.1, conditions: a == b adds the two constraints a - b <= 0 and b - a <= 0 where it holds."
+source = "equal.huros"
+program = '''
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index == last
+            return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 21
+part = "d"
+summary = "Where a != b does not hold, a - b <= 0 and b - a <= 0 hold."
+disposition = "accepted"
+rule = "Section 5.10.1, conditions: a != b adds the two constraints of a == b where it does not hold."
+source = "unequal.huros"
+program = '''
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index != last
+            return 0
+        return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 21
+part = "e"
+summary = "Where a == b does not hold, nothing is added."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, conditions: a == b adds nothing where it does not hold, since an inequality is not a difference constraint (H0701 under pragma checks forbid)."
+source = "different.huros"
+program = '''
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index == last
+            return 0
+        return values[index]
+    return 0
+'''
 
 [[counterexample]]
 cycle = 12
@@ -3438,8 +3862,18 @@ covered_by = ["safety/review-log/c11-f04", "library/io/write"]
 cycle = 13
 finding = 6
 summary = "Invalid failure orderings of compareexchange were undefined."
-disposition = "none"
-reason = "The trap for an invalid ordering is a run-time behaviour of the atomics module, tested with that module in milestone 7."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.11: compareexchange traps with T0007 when onfailure is release or acquirerelease."
+source = "ordering.huros"
+program = '''
+import atomics
+
+function main()
+    constant slot = atomics.atomic of integer (5)
+    constant result = slot.compareexchange(4, 6, atomics.ordering.sequential, atomics.ordering.release)
+    print("{result is success}")
+'''
 
 [[counterexample]]
 cycle = 13
@@ -3520,15 +3954,15 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 13
 finding = 14
 summary = "New profiles had undefined defaults."
-disposition = "none"
-reason = "The finding concerns profiles of a package manifest, which the toolchain milestone tests with packages."
+disposition = "sample"
+covered_by = ["toolchain/profile-defaults"]
 
 [[counterexample]]
 cycle = 13
 finding = 15
 summary = "Replacement linker scripts and start-up code were not audited."
 disposition = "none"
-reason = "The finding concerns the audit report, which the toolchain milestone tests."
+reason = "The finding concerns the audit report, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 13
@@ -3658,7 +4092,7 @@ cycle = 14
 finding = 11
 summary = "The audit report had no canonical format."
 disposition = "none"
-reason = "The finding concerns the audit report's bytes, which the toolchain milestone tests."
+reason = "The finding concerns the bytes of the audit report, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 15
@@ -3729,14 +4163,29 @@ cycle = 15
 finding = 9
 summary = "Report fields could be ambiguous, and versions were undefined for commit selections."
 disposition = "none"
-reason = "The finding concerns the audit report, which the toolchain milestone tests."
+reason = "The finding concerns the fields and the hash of the audit report, a report of the toolchain, not what a program means."
 
 [[counterexample]]
 cycle = 15
 finding = 10
 summary = "Destruction of module-level values at exit was unspecified."
-disposition = "none"
-reason = "The fix states that module-level values are never destroyed, which a program cannot observe."
+disposition = "run"
+rule = "Section 6.2: module-level variables and constants are never destroyed, so their cleanup functions do not run when main returns."
+source = "keeper.huros"
+program = '''
+structure noisy
+    integer value
+
+function cleanup(edit noisy item)
+    print("destroyed {item.value}")
+
+constant keeper = noisy(value = 1)
+
+function main()
+    constant local = noisy(value = 2)
+    print("{keeper.value} {local.value}")
+'''
+stdout = "1 2\ndestroyed 2\n"
 
 [[counterexample]]
 cycle = 15
@@ -3764,15 +4213,23 @@ function main()
 cycle = 15
 finding = 12
 summary = "Examples that read standard input could block."
-disposition = "none"
-reason = "The finding concerns how huros test runs examples, a toolchain behaviour of milestone 8."
+disposition = "sample"
+covered_by = ["library/io/readinto"]
 
 [[counterexample]]
 cycle = 16
 finding = 3
 summary = "The limit comparison could wrap around for a huge size."
-disposition = "none"
-reason = "Wrapping needs a request near the size of the address space; the trap for an oversized request is tested as semantics/trap-T0005-region."
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7 and the regionview entry of Section 9.2: the allocation compares the size with the space between the region's top and its limit without wrapping around, and traps with T0005 when it does not fit."
+source = "huge.huros"
+program = '''
+function main()
+    constant numbers = regionview(unsignedinteger.maximum / 8, 0)
+    print("{numbers.length}")
+'''
+trap-report = "trap T0005 in huge.huros at line 2, column {column}, in function main"
 
 [[counterexample]]
 cycle = 16
@@ -3806,8 +4263,8 @@ reason = "The finding concerns the benchmark methodology of Section 10.2, not a 
 cycle = 16
 finding = 8
 summary = "Randomness sources were missing for several systems."
-disposition = "none"
-reason = "The finding concerns how the random module is implemented on systems that milestone 10 adds."
+disposition = "sample"
+covered_by = ["library/random/securebytes"]
 
 [[counterexample]]
 cycle = 17
@@ -3837,8 +4294,8 @@ function main()
 cycle = 17
 finding = 3
 summary = "The rules for handler and kernel code needed facts about everything a function reaches."
-disposition = "none"
-reason = "The finding concerns how the compiler computes effect summaries; the rules they decide are tested by the counterexamples of cycles 5, 8 and 14."
+disposition = "sample"
+covered_by = ["safety/review-log/c05-f05", "safety/review-log/c08-f14", "safety/review-log/c14-f02"]
 
 [[counterexample]]
 cycle = 17
@@ -3935,8 +4392,8 @@ covered_by = ["library/hashing/feed"]
 cycle = 17
 finding = 12
 summary = "WASI behaviour of functions without an interface there was undefined."
-disposition = "none"
-reason = "The finding concerns WebAssembly targets, which milestone 10 adds."
+disposition = "sample"
+covered_by = ["library/process/spawn", "library/process/identifier", "library/filesystem/setreadonly"]
 
 [[counterexample]]
 cycle = 17
@@ -4093,8 +4550,27 @@ reason = "The finding concerns the documentation of the commands in Section 8.1.
 cycle = 18
 finding = 14
 summary = "Windows batch files run through the command interpreter."
-disposition = "none"
-reason = "The finding concerns process spawning on Windows targets, which milestone 10 adds."
+disposition = "run"
+rule = "Section 9.26: on Windows, a program that resolves to a file whose name ends in .bat or .cmd, in any letter case, is refused with invalidinput."
+source = "batch.huros"
+requires = ["windows"]
+program = '''
+import process
+
+function main()
+    match process.spawn("./script.BAT", [])
+        case success(child)
+            print("started")
+        case failure(problem)
+            print("{problem is invalidinput}")
+'''
+stdout = "true\n"
+
+[counterexample.files]
+"script.bat" = '''
+@echo off
+echo started
+'''
 
 [[counterexample]]
 cycle = 19
@@ -4245,15 +4721,70 @@ covered_by = ["library/hashing/feed"]
 cycle = 21
 finding = 1
 summary = "The filesystem module both rejected and reported names that are not valid UTF-8 (erratum E1)."
-disposition = "sample"
-covered_by = ["library/filesystem/listdirectory", "library/filesystem/openraw"]
+disposition = "run"
+rule = "Section 9.24 with erratum E1: an entry whose name is not valid UTF-8 is listed with U+FFFD in name and the exact bytes in rawname, through which openraw opens it."
+source = "names.huros"
+requires = ["bytefilenames"]
+program = '''
+import filesystem
+
+function main()
+    constant array of (unsignedinteger8, 6) path = [0x66, 0xFF, 0x2E, 0x74, 0x78, 0x74]
+    variable created = must filesystem.openraw(path, filesystem.openmode.writenew)
+    ignore(move created)
+    for result in must filesystem.listdirectory(".")
+        if constant entry = result
+            if entry.name.bytes.length != entry.rawname.length
+                print(entry.name)
+                print("{entry.rawname.length} {entry.rawname[1]}")
+                variable opened = must filesystem.openraw(entry.rawname, filesystem.openmode.readonly)
+                ignore(move opened)
+                print("opened")
+'''
+stdout = "f\uFFFD.txt\n6 255\nopened\n"
 
 [[counterexample]]
 cycle = 21
 finding = 2
-summary = "The sync introduction stated a false shareability rule (erratum E2)."
-disposition = "sample"
-covered_by = ["library/sync/readlock", "library/sync/reading"]
+part = "a"
+summary = "The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are shareable."
+disposition = "program"
+code = "H0602"
+rule = "Section 6.8 with erratum E2: a readwritelock is shareable only when its contents are sendable and shareable, and a memory.cell is never shareable (H0602 for a type parameter bounded by shareable, erratum E15)."
+source = "lock.huros"
+program = '''
+import memory
+import sync
+
+function requireshared(read T value) where T is shareable
+    pass
+
+function main()
+    constant contents = memory.cell of integer (0)
+    constant table = sync.readwritelock(move contents)
+    requireshared(table)
+'''
+
+[[counterexample]]
+cycle = 21
+finding = 2
+part = "b"
+summary = "The sync introduction stated a false shareability rule (erratum E2): guards are never shareable."
+disposition = "program"
+code = "H0602"
+rule = "Section 6.8 with erratum E2: sync.readguard is never shareable (H0602 for a type parameter bounded by shareable, erratum E15)."
+source = "guard.huros"
+program = '''
+import sync
+
+function requireshared(read T value) where T is shareable
+    pass
+
+function main()
+    constant table = sync.readwritelock of integer (3)
+    constant held = table.readlock()
+    requireshared(held)
+'''
 
 [[counterexample]]
 cycle = 21
@@ -4266,43 +4797,56 @@ covered_by = ["semantics/hardware-1", "safety/review-log/c05-f09"]
 cycle = 21
 finding = 4
 summary = "The list of unmarked arguments was false for read-mode and copied arguments (erratum E4)."
-disposition = "none"
-reason = "Erratum E4 corrects a sentence; which arguments need markers is unchanged and tested by the counterexamples of H0413 and H0414."
+disposition = "sample"
+covered_by = ["safety/review-log/c14-f05", "safety/review-log/c05-f03"]
 
 [[counterexample]]
 cycle = 21
 finding = 5
 summary = "The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5)."
-disposition = "none"
-reason = "Erratum E5 fixes the meaning, which the generic checker of milestone 4 implements; its tests are written there, with the specializations they need."
+disposition = "run"
+rule = "Section 6.6 with erratum E5: inside a generic body a value of a type parameter is opaque, and assigning to a place of that type replaces the stored value, a loan included."
+source = "replace.huros"
+program = '''
+function replace(edit T place, take T value) where T is type
+    place = move value
+
+function main()
+    constant first = 1
+    constant second = 2
+    variable chosen = read first
+    replace(edit chosen, read second)
+    print("{chosen}")
+'''
+stdout = "2\n"
 
 [[counterexample]]
 cycle = 21
 finding = 6
 summary = "Interface files omitted declarations that exported generic and inline bodies reach (erratum E6)."
-disposition = "none"
-reason = "The finding concerns the content of interface files, which no single-file program produces; the toolchain milestone tests it with packages."
+disposition = "sample"
+covered_by = ["toolchain/interface-reached-declarations"]
 
 [[counterexample]]
 cycle = 21
 finding = 7
 summary = "Dependency resolution was defined circularly (erratum E7)."
 disposition = "none"
-reason = "The finding concerns dependency resolution, which the toolchain milestone tests with packages."
+reason = "The finding concerns dependency resolution, which selects package versions and changes no program's meaning."
 
 [[counterexample]]
 cycle = 21
 finding = 8
 summary = "A path dependency inside a package fetched from git was undefined (erratum E8)."
 disposition = "none"
-reason = "The finding concerns dependency resolution, which the toolchain milestone tests with packages."
+reason = "The finding concerns how a path dependency inside a package fetched from git is resolved and locked, a toolchain behaviour that changes no program's meaning."
 
 [[counterexample]]
 cycle = 21
 finding = 9
 summary = "How a documentation example of a user package is compiled was undefined (erratum E9)."
-disposition = "none"
-reason = "The finding concerns huros test, which the toolchain milestone tests with packages."
+disposition = "sample"
+covered_by = ["toolchain/documentation-example-scope"]
 
 [[counterexample]]
 cycle = 21
@@ -4322,5 +4866,23 @@ covered_by = ["toolchain/walking-skeleton"]
 cycle = 21
 finding = 12
 summary = "A write to a closed pipe raised SIGPIPE (erratum E12)."
-disposition = "none"
-reason = "Observing it needs a reader that closes the pipe while the program writes; the stage 0 driver's integration tests do that, outside the conformance suite."
+disposition = "run"
+rule = "Section 7.11 with erratum E12: the start-up glue ignores SIGPIPE, so a write to a pipe whose reader has ended reports io.error.brokenpipe."
+source = "pipe.huros"
+requires = ["posix"]
+program = '''
+import process
+
+function main()
+    constant options = process.spawnoptions(input = process.stdio.pipe)
+    variable child = must process.spawnwith("true", [], options)
+    ignore(must child.wait())
+    if constant input = child.takeinput()
+        variable sink = move input
+        match sink.write("data".bytes)
+            case success(written)
+                print("wrote {written}")
+            case failure(problem)
+                print("{problem is brokenpipe}")
+'''
+stdout = "true\n"

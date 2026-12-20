@@ -7,16 +7,18 @@ Usage:
     python3 tests/generate.py --check   exit with status 1 if the committed cases differ
                                         from a fresh generation
 
-The cases come from four places (decision 0008):
+The cases come from five places (decision 0008):
 
 - the code samples of the chapters, found with the fence pattern of tools/build.py after
   tools/build.py has expanded the generated sections, so that section numbers match the PDF;
 - the library examples of Chapter 9, built into programs by tools/generators.py exactly as
-  the PDF build validates them;
+  the PDF build validates them, with the requirements of their availability lines;
+- the freestanding harness of Section 9.5, from tools/generators.py;
 - the toolchain test vectors of Sections 8.5, 8.9, 8.11 and 8.12;
-- tests/curated.toml: the walking skeleton, the trap tests, and a disposition for every
-  finding of the specification's review log, whose programs the log describes only in prose;
-  the generator reads the findings tables of the log and fails unless each has one.
+- tests/curated.toml: the walking skeleton, the trap tests, the packages of the toolchain
+  cases, overrides of generated cases, and a disposition for every finding of the
+  specification's review log, whose programs the log describes only in prose; the
+  generator reads the findings tables of the log and fails unless each has one.
 
 The generator owns the directories lexical, syntax, types, safety, semantics, library and
 toolchain of tests/, and rewrites them completely. tests/targets and the files directly in
@@ -62,6 +64,44 @@ HEADING = re.compile(r"^(#{1,4}) (.+?) \{#([a-z0-9-]+)((?: \.[a-z-]+)*)\}[ \t]*$
 DIAGNOSTIC_HEAD = re.compile(r"^error (H[0-9]{4}) in (\S+\.huros) at line [0-9]+, column [0-9]+$")
 TRAP_HEAD = re.compile(r"^trap T[0-9]{4} in (\S+\.huros) at line ")
 FREESTANDING_HARNESS_TARGET = "thumbv7em-none-eabihf"
+HOSTED = "hosted"
+TRAP_REPORT = re.compile(r"^trap (T[0-9]{4}) in (\S+) at line ")
+TRAP_REPORT_FIELDS = {"{line}": "[0-9]+", "{column}": "[0-9]+", "{function}": "[A-Za-z_][A-Za-z0-9_]*"}
+"""
+The capabilities that a program needs for each standard library module it imports, from the
+module's availability line (Section 9.5): the start of the line that each one rests on, which
+the generator compares with the specification's data so that a changed line is read again,
+and the capabilities, which tests/targets lists for each target configuration.
+"""
+MODULE_REQUIREMENTS = {
+    "atomics": ("every target that provides atomic operations up to 64 bits", ["atomics64"]),
+    "gpu": ("device functions on `nvptx64-nvidia-cuda`; host functions on hosted Linux and Windows", ["gpu-host"]),
+    "time": ("hosted targets", [HOSTED]),
+    "io": ("hosted targets", [HOSTED]),
+    "filesystem": ("hosted targets with a file system", [HOSTED, "filesystem"]),
+    "network": ("hosted targets with sockets", [HOSTED, "sockets"]),
+    "process": ("hosted targets", [HOSTED]),
+    "threads": ("hosted targets with threads", [HOSTED, "threads"]),
+    "sync": ("hosted targets with threads", [HOSTED, "threads"]),
+}
+"""
+The capabilities that a program needs for the functions whose availability lines single them
+out, keyed by module and function: a phrase of the line, which must still be in it, and the
+capabilities. processes: the system creates child processes and gives process identifiers,
+unlike WASI and Emscripten; permissions: the file system has permissions, unlike WASI;
+backtraces: a hosted target that can walk its own stack, unlike WebAssembly.
+"""
+SPAWNING = "`spawn`, `spawnwith` and `currentdirectory` compile on WASI and Emscripten but report `unsupported` there"
+PERMISSIONS = "`setreadonly` and `setmode` compile on WASI but report `unsupported` there"
+FUNCTION_REQUIREMENTS = {
+    ("process", "spawn"): (SPAWNING, ["processes"]),
+    ("process", "spawnwith"): (SPAWNING, ["processes"]),
+    ("process", "currentdirectory"): (SPAWNING, ["processes"]),
+    ("process", "identifier"): ("`identifier`, which cannot fail, is not available there", ["processes"]),
+    ("filesystem", "setreadonly"): (PERMISSIONS, ["permissions"]),
+    ("filesystem", "setmode"): (PERMISSIONS, ["permissions"]),
+    ("diagnostics", "backtrace"): ("on WebAssembly targets, which cannot walk their own stack, `backtrace` returns empty text", ["backtraces"]),
+}
 GPU_TARGET = "nvptx64-nvidia-cuda"
 NON_HOST_MILESTONE = 10
 
@@ -206,11 +246,68 @@ def library_modules_used(parser, catalog: dict) -> list[str]:
     return sorted(path.split(".")[0] for path in paths if path.split(".")[0] in catalog)
 
 
+def check_availability(data: dict) -> None:
+    """Fails when an availability line no longer holds the text that the requirements rest on."""
+    lines = {module["name"]: module.get("availability", "") for module in data["stdlib"]["modules"]}
+    for name, (start, _) in MODULE_REQUIREMENTS.items():
+        if not lines.get(name, "").startswith(start):
+            raise GenerationError(f"the availability line of {name} changed; read it again: {lines.get(name)!r}")
+    for (name, function), (phrase, _) in FUNCTION_REQUIREMENTS.items():
+        if phrase not in lines.get(name, ""):
+            raise GenerationError(f"the availability line of {name} no longer singles out {function}; read it again")
+
+
+def functions_used(parser, program: str) -> set[tuple[str, str]]:
+    """
+    The functions with requirements of their own that a program names: imported by name, or
+    written after a name that an import gives their module.
+    """
+    named = {(path, name) for path, name, _ in parser.imported_names}
+    used = set()
+    for module, function in FUNCTION_REQUIREMENTS:
+        aliases = [alias for alias, path in parser.imports.items() if path == module]
+        qualified = any(re.search(rf"\b{re.escape(alias)}\.{function}\b", program) for alias in aliases)
+        if qualified or (module, function) in named:
+            used.add((module, function))
+    return used
+
+
+def requirements(parser, program: str, catalog: dict, kind: str) -> list[str]:
+    """
+    The capabilities a case on the host needs: those of the modules it imports and of the
+    functions it names that have requirements of their own (Section 9.5), and a hosted target
+    for a program that runs, since print needs standard output (Section 9.2). A program that
+    the reference validator rejects has no parse, and needs only what its kind needs.
+    """
+    needed = set()
+    if parser is not None:
+        for module in library_modules_used(parser, catalog):
+            needed.update(MODULE_REQUIREMENTS.get(module, ("", []))[1])
+        for key in functions_used(parser, program):
+            needed.update(FUNCTION_REQUIREMENTS[key][1])
+    if kind in ("run", "trap"):
+        needed.add(HOSTED)
+    return sorted(needed)
+
+
+def trap_report_pattern(report: str, source: str, code: str) -> str:
+    """
+    The regular expression for the first line of a trap report, from a template in which
+    {line}, {column} and {function} stand for any value. The report must name the trap code
+    and the source file of its case.
+    """
+    match = TRAP_REPORT.match(report)
+    if not match or match.group(1) != code or match.group(2) != source:
+        raise GenerationError(f"the trap report {report!r} does not name {code} in {source}")
+    parts = re.split(r"(\{line\}|\{column\}|\{function\})", report)
+    return "^" + "".join(TRAP_REPORT_FIELDS.get(part, re.escape(part)) for part in parts) + "$"
+
+
 def reject_milestone(code: str, uses_library: bool) -> int:
     """
-        The milestone whose phase reports a code (decision 0008): lexical codes in 2,
-        syntax codes in 3, name and type codes in 4, flow codes in 5, manifest codes in 8.
-        A program that needs the declarations of the standard library is never earlier than 5.
+    The milestone whose phase reports a code (decision 0008): lexical codes in 2, syntax
+    codes in 3, name and type codes in 4, flow codes in 5, manifest codes in 8. A program
+    that needs the declarations of the standard library is never earlier than 5.
     """
     group = int(code[1:]) // 100
     milestone = {0: 2, 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 4, 10: 8}[group]
@@ -307,6 +404,9 @@ def chapter_cases(blocks: list[Block], catalog: dict) -> list[TestCase]:
         case.milestone = program_milestone(case.kind, category, uses_library)
         if case.target:
             case.milestone = NON_HOST_MILESTONE
+        else:
+            needed = requirements(parser, block.code, catalog, case.kind)
+            case.requires = sorted(set(case.requires) | set(needed))
         case.files[case.source] = program
         previous_file = ""
         cases.append(case)
@@ -365,9 +465,9 @@ def library_cases(data: dict, catalog: dict, sections: dict[str, str]) -> list[T
             elif not entry.get("example"):
                 case.kind = "check"
                 case.target = GPU_TARGET if name == "gpu" else FREESTANDING_HARNESS_TARGET
-            if name == "gpu" and not case.target:
-                case.requires = ["gpu-host"]
-                if "embedfile(" in program:
+            if not case.target:
+                case.requires = requirements(parse_source(program), program, catalog, case.kind)
+                if name == "gpu" and "embedfile(" in program:
                     case.requires.append("nvptx")
             if case.target or "nvptx" in case.requires:
                 case.milestone = NON_HOST_MILESTONE
@@ -401,6 +501,7 @@ def content_hash_case(entry: dict) -> TestCase:
     case.files = {f"package/{path}": content.decode() for path, content in files.items()}
     case.source = "package"
     case.extra["content-hash"] = computed
+    case.extra["procedure"] = "content-hash"
     return case
 
 
@@ -439,8 +540,8 @@ def manifest_case(blocks: list[Block]) -> TestCase:
         title="The annotated manifest of Section 8.9, which sets every field",
         origin=f"documentation/specification/source/chapters/{manifest[0].chapter}:{manifest[0].line}",
         section=manifest[0].section,
-        files={"huros.toml": manifest[0].code},
-        source="huros.toml",
+        files={"package/huros.toml": manifest[0].code},
+        source="package",
         extra={"procedure": "manifest-reads"},
     )
 
@@ -496,25 +597,97 @@ def curated_base(entry: dict) -> TestCase:
     )
 
 
-def curated_program_case(entry: dict) -> TestCase:
-    program = entry["program"].lstrip("\n")
+def parse_curated(identifier: str, program: str):
     try:
-        parse_source(program)
+        return parse_source(program)
     except HurosSyntaxError as error:
-        raise GenerationError(f"curated case {entry['id']} does not parse: {error}") from error
+        raise GenerationError(f"curated case {identifier} does not parse: {error}") from error
+
+
+def curated_program_case(entry: dict, catalog: dict) -> TestCase:
+    program = entry["program"].lstrip("\n")
+    parser = parse_curated(entry["id"], program)
     case = curated_base(entry)
     case.source = entry["source"]
     case.files[case.source] = program
+    case.requires = requirements(parser, program, catalog, case.kind)
     if "stdout" in entry:
         case.stdout = entry["stdout"]
         case.stderr = ""
         case.stderr_mode = "empty"
-    if "stderr-pattern" in entry:
+    if case.kind == "trap":
+        case.code = entry["code"]
         case.stdout = ""
         case.stderr_mode = "pattern"
-        case.stderr_pattern = entry["stderr-pattern"]
-        re.compile(case.stderr_pattern)
+        try:
+            case.stderr_pattern = trap_report_pattern(entry["trap-report"], case.source, case.code)
+        except GenerationError as error:
+            raise GenerationError(f"curated case {entry['id']}: {error}") from error
     return case
+
+
+def checked_relative_path(identifier: str, relative: str) -> str:
+    """A path of a case's file, which must stay inside the case's directory."""
+    parts = Path(relative).parts
+    if Path(relative).is_absolute() or not parts or ".." in parts:
+        raise GenerationError(f"curated case {identifier} names the file {relative!r}, outside its directory")
+    return relative
+
+
+def curated_package_case(entry: dict) -> TestCase:
+    """
+    A toolchain case of packages whose files the entry gives, under the case's directory,
+    checked by a procedure of decision 0008 on the package in the folder package.
+    """
+    case = curated_base(entry)
+    case.source = "package"
+    if "package/huros.toml" not in entry["files"]:
+        raise GenerationError(f"curated case {entry['id']} has no manifest package/huros.toml")
+    for relative, content in entry["files"].items():
+        content = content.lstrip("\n")
+        if relative.endswith(".huros"):
+            parse_curated(entry["id"], content)
+        case.files[checked_relative_path(entry["id"], relative)] = content
+    case.extra["procedure"] = entry["procedure"]
+    if "profile" in entry:
+        case.extra["profile"] = entry["profile"]
+    if "stdout" in entry:
+        case.stdout = entry["stdout"]
+    return case
+
+
+def harness_case(sections: dict[str, str]) -> TestCase:
+    """The freestanding harness program of Section 9.5, which the PDF renders from generators.py."""
+    program = generators.FREESTANDING_HARNESS
+    parse_curated("freestanding-harness", program)
+    section = sections.get("library-conventions")
+    if not section:
+        raise GenerationError("the PDF has no section for the conventions of the reference")
+    case = TestCase(
+        identifier="freestanding-harness",
+        category="library",
+        kind="check",
+        milestone=NON_HOST_MILESTONE,
+        title="The harness that runs freestanding examples on the reference board",
+        origin="documentation/specification/tools/generators.py, FREESTANDING_HARNESS",
+        section=section,
+        source="harness.huros",
+        target=FREESTANDING_HARNESS_TARGET,
+    )
+    case.files[case.source] = program
+    return case
+
+
+def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
+    """Expectations that the specification's blocks cannot carry, such as warnings, set by curated overrides."""
+    by_directory = {case.directory(): case for case in cases}
+    for entry in curated.get("override", []):
+        case = by_directory.get(entry["case"])
+        if case is None:
+            raise GenerationError(f"an override names {entry['case']}, which no generated case has")
+        if set(entry) != {"case", "compiler-warnings", "reason"}:
+            raise GenerationError(f"the override of {entry['case']} must give exactly case, compiler-warnings and reason")
+        case.compiler_warnings = list(entry["compiler-warnings"])
 
 
 def counterexample_identifier(entry: dict) -> str:
@@ -571,7 +744,6 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
         title=entry["summary"],
         origin=f"documentation/specification/review-log.md, {location}",
         target=entry.get("target", ""),
-        requires=list(entry.get("requires", [])),
         compiler_warnings=list(entry.get("compiler-warnings", [])),
         extra={"rule": entry["rule"]},
     )
@@ -590,19 +762,30 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
         case.stderr = ""
         case.stderr_mode = "empty"
     elif disposition == "trap":
+        # A trap inside a library function has no location that the specification fixes, so
+        # without a report template only the code is pinned.
         case.stdout = None
         case.stderr_mode = "pattern"
         case.stderr_pattern = f"^trap {entry['code']} "
         case.code = entry["code"]
+        if "trap-report" in entry:
+            try:
+                case.stderr_pattern = trap_report_pattern(entry["trap-report"], Path(entry["source"]).name, case.code)
+            except GenerationError as error:
+                raise GenerationError(f"counterexample {identifier}: {error}") from error
+    case.requires = sorted(set(requirements(parser, program, catalog, case.kind)) | set(entry.get("requires", [])))
     if "manifest" in entry:
         case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
         case.files[f"package/{entry['source']}"] = program
         case.source = "package"
-        case.extra["file"] = Path(entry["source"]).name
+        case.extra["file"] = entry.get("file", Path(entry["source"]).name)
         case.milestone = max(case.milestone, 8)
     else:
         case.source = entry["source"]
         case.files[case.source] = program
+    base = "package/" if "manifest" in entry else ""
+    for relative, content in entry.get("files", {}).items():
+        case.files[f"{base}{checked_relative_path(identifier, relative)}"] = content.lstrip("\n")
     if case.target:
         case.milestone = NON_HOST_MILESTONE
     return case
@@ -741,23 +924,28 @@ def write_case(case: TestCase, root: Path) -> None:
 
 def generate(root: Path) -> dict[str, int]:
     data = build.load_data()
+    check_availability(data)
     catalog = generators.library_catalog(data)
     blocks, sections = chapter_blocks(data)
     cases = chapter_cases(blocks, catalog)
     cases.extend(library_cases(data, catalog, sections))
+    cases.append(harness_case(sections))
     curated = tomllib.loads(CURATED.read_text(encoding="utf-8"))
     for entry in curated["case"]:
         if entry["id"] == "content-hash-vector":
             cases.append(content_hash_case(entry))
         elif entry["id"] == "report-checks":
             cases.append(report_checks_case(entry, blocks, cases))
+        elif "procedure" in entry:
+            cases.append(curated_package_case(entry))
         else:
-            cases.append(curated_program_case(entry))
+            cases.append(curated_program_case(entry, catalog))
     cases.append(lockfile_case(blocks))
     cases.append(manifest_case(blocks))
     directories = {case.directory() for case in cases}
     counterexamples, coverage = counterexample_cases(curated, catalog, directories)
     cases.extend(counterexamples)
+    apply_overrides(curated, cases)
     for case in cases:
         write_case(case, root)
     (root / "safety" / "review-log").mkdir(parents=True, exist_ok=True)

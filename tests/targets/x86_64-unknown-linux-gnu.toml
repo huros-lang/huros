@@ -9,7 +9,37 @@ target = "x86_64-unknown-linux-gnu"
 # Targets whose executables or checks this configuration can run.
 targets = ["x86_64-unknown-linux-gnu"]
 
+# The capabilities of this target, which tests/generate.py derives from the availability
+# lines of the standard library (Section 9.5) and from the counterexamples that need them:
+#
+# hosted: an operating system gives the program standard streams, time and the hosted
+#   layer of the library (Section 9.1).
+# threads: the system creates threads (the threads and sync modules).
+# filesystem: the system has a file system (the filesystem module).
+# sockets: the system has sockets (the network module).
+# processes: the system creates child processes and gives process identifiers, which WASI
+#   and Emscripten do not (process.spawn, spawnwith, currentdirectory and identifier).
+# permissions: the file system has permissions, which WASI does not (filesystem.setreadonly
+#   and setmode).
+# backtraces: the program can walk its own stack, which WebAssembly cannot
+#   (diagnostics.backtrace).
+# atomics64: atomic operations up to 64 bits (the atomics module).
+# posix: a POSIX system with pthreads, pipes and the standard utilities such as true.
+# bytefilenames: file names are byte strings, so a name need not be valid UTF-8.
 # x64: the target's architecture is x86-64, so `target.architecture == x64` holds.
 # gpu-host: the host functions of the gpu module are available on hosted Linux targets
 #   (Section 9.20); their examples run without a GPU and print what they find.
-capabilities = ["x64", "gpu-host"]
+capabilities = [
+    "hosted",
+    "threads",
+    "filesystem",
+    "sockets",
+    "processes",
+    "permissions",
+    "backtraces",
+    "atomics64",
+    "posix",
+    "bytefilenames",
+    "x64",
+    "gpu-host",
+]

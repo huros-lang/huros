@@ -8,12 +8,14 @@ Usage:
 
 A case is in scope when its milestone is at most --milestone. A case in scope is
 skipped, and reported with the reason, when it needs a target or a capability that the
-target configuration in tests/targets does not provide. Every other case in scope must
-pass; the exit status is 1 when any fails (decision 0008).
+target configuration in tests/targets does not provide, or when its procedure is one that
+the generator checks instead of the runner. Every other case in scope must pass; the exit
+status is 1 when any fails (decision 0008).
 
 Programs are compiled into the default output folder of Section 8.2, compiled in the
 source root, and the compiler's standard error must hold exactly the warnings that the
-case lists in compiler-warnings.
+case lists in compiler-warnings. Toolchain cases run the procedure that their test.toml
+names, with HUROS_CACHE set to an empty folder of the case's own.
 """
 
 from __future__ import annotations
@@ -41,6 +43,26 @@ EXPECTED_FILES = ("test.toml", "expected.stdout", "expected.stderr", "expected.d
 OUTPUT_FOLDER = "compiled"
 DEFAULT_PROFILE = "debug"
 DIAGNOSTIC_HEADER = re.compile(r"^(?:error|warning) [HW][0-9]{4} in .+ at line [0-9]+, column [0-9]+$")
+DIAGNOSTIC_DETAIL_INDENT = " "
+DEPENDENCY_FAILURE_STATUS = 3
+"""
+Procedures that the generator performs on the case's data when it writes the case, so the
+runner reports the case as skipped with this reason (decision 0008).
+"""
+GENERATOR_PROCEDURES = {
+    "lockfile-canonical": "the generator checks the canonical order of the lockfile; the lockfile writer's tests compare their output with it",
+}
+"""
+The settings of the git commands of the content-hash procedure, which make its commits
+whatever the user's git configuration says: the content hash covers the files alone
+(Section 8.11), so neither the identity nor the time changes the result.
+"""
+GIT_SETTINGS = [
+    "-c", "user.name=Huros conformance suite",
+    "-c", "user.email=suite@huros.invalid",
+    "-c", "commit.gpgsign=false",
+    "-c", "core.autocrlf=false",
+]
 
 
 @dataclass
@@ -96,13 +118,16 @@ def describe_status(returncode: int) -> str:
     return f"exit status {returncode}"
 
 
-def execute(command: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess:
+def execute(command: list[str], cwd: Path, timeout: int, environment: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(
             command, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, check=False,
+            env=environment,
         )
     except subprocess.TimeoutExpired as error:
         raise CaseFailure(f"timed out after {timeout} s: {' '.join(command)}") from error
+    except OSError as error:
+        raise CaseFailure(f"cannot run {command[0]}: {error}") from error
 
 
 def decode(data: bytes, label: str) -> str:
@@ -119,28 +144,50 @@ def compiler_command(compiler: str, verb: str, source: Path, case: dict) -> list
     return command
 
 
+def diagnostic_headers(stderr: str) -> list[str] | None:
+    """
+    The headers of the diagnostics that a compiler's standard error holds, in order, or None
+    when it holds anything else: every line must be a header of Section 8.13, an indented
+    line of the diagnostic above it, or empty, and the first line must be a header.
+    """
+    lines = stderr.splitlines()
+    if lines and not DIAGNOSTIC_HEADER.match(lines[0]):
+        return None
+    headers = []
+    for line in lines:
+        if DIAGNOSTIC_HEADER.match(line):
+            headers.append(line)
+        elif line and not line.startswith(DIAGNOSTIC_DETAIL_INDENT):
+            return None
+    return headers
+
+
 def expect_accepted(result: subprocess.CompletedProcess, what: str, case: dict) -> None:
     """
     The compiler accepted the program, and its standard error holds exactly the warnings that
-    the case lists, each a header of Section 8.13 without its severity word, in order.
+    the case lists, each a header of Section 8.13 without its severity word, in order, and
+    nothing else.
     """
     stderr = decode(result.stderr, "compiler standard error")
     if result.returncode != 0:
         raise CaseFailure(f"{what} ended with {describe_status(result.returncode)}, expected exit status 0", stderr)
     expected = [f"warning {warning}" for warning in case.get("compiler-warnings", [])]
-    lines = stderr.splitlines()
-    if lines and not DIAGNOSTIC_HEADER.match(lines[0]):
+    headers = diagnostic_headers(stderr)
+    if headers is None:
         raise CaseFailure(f"{what} printed text that is not a diagnostic", stderr)
-    headers = [line for line in lines if DIAGNOSTIC_HEADER.match(line)]
     if headers != expected:
         raise CaseFailure(f"{what} printed the diagnostics {headers}, expected {expected}", stderr)
 
 
-def compare_output(case: dict, directory: Path, stdout: str, stderr: str) -> None:
+def compare_stdout(case: dict, directory: Path, stdout: str) -> None:
     if case.get("stdout") == "exact":
         expected = read_text(directory / "expected.stdout")
         if stdout != expected:
             raise CaseFailure("standard output differs", text_diff(expected, stdout, "standard output"))
+
+
+def compare_output(case: dict, directory: Path, stdout: str, stderr: str) -> None:
+    compare_stdout(case, directory, stdout)
     mode = case.get("stderr", "any")
     if mode == "exact":
         expected = read_text(directory / "expected.stderr")
@@ -196,11 +243,107 @@ def check_rejected(compiler: str, case: dict, directory: Path, work: Path) -> No
         if stderr != expected:
             raise CaseFailure("the diagnostic differs", text_diff(expected, stderr, "diagnostic"))
         return
-    file = case.get("file", Path(case["source"]).name)
-    pattern = re.compile(rf"^error {case['code']} in {re.escape(file)} at line [0-9]+, column [0-9]+$")
+    expect_first_error(stderr, case["code"], case.get("file", Path(case["source"]).name))
+
+
+def expect_first_error(stderr: str, code: str, file: str) -> None:
+    pattern = re.compile(rf"^error {code} in {re.escape(file)} at line [0-9]+, column [0-9]+$")
     first_error = next((line for line in stderr.split("\n") if line.startswith("error ")), "")
     if not pattern.match(first_error):
-        raise CaseFailure(f"the first error is not {case['code']} in {file}", stderr)
+        raise CaseFailure(f"the first error is not {code} in {file}", stderr)
+
+
+def expect_status(result: subprocess.CompletedProcess, what: str, status: int) -> None:
+    if result.returncode != status:
+        stderr = result.stderr.decode("utf-8", errors="replace")
+        raise CaseFailure(f"{what} ended with {describe_status(result.returncode)}, expected exit status {status}", stderr)
+
+
+def procedure_report_checks(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """huros check --report checks accepts the package and writes the expected report."""
+    result = execute([compiler, "check", "--report", "checks", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_accepted(result, "huros check --report checks", case)
+    compare_stdout(case, directory, decode(result.stdout, "standard output"))
+
+
+def procedure_manifest_reads(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros check --offline reads every field of the manifest and, with an empty cache, stops at
+    the first dependency it cannot fetch: exit status 3 and H1006 in huros.toml.
+    """
+    result = execute([compiler, "check", "--offline", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros check --offline", DEPENDENCY_FAILURE_STATUS)
+    expect_first_error(decode(result.stderr, "compiler standard error"), "H1006", "huros.toml")
+
+
+def git(arguments: list[str], cwd: Path) -> str:
+    result = execute(["git", *GIT_SETTINGS, *arguments], cwd, COMPILE_TIMEOUT_SECONDS)
+    expect_status(result, f"git {arguments[0]}", 0)
+    return decode(result.stdout, "git output").strip()
+
+
+def procedure_content_hash(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    The package, committed to a local git repository, is fetched as a dependency of another
+    package, and the lockfile records the content hash that the case gives (Section 8.11).
+    """
+    git(["init", "--quiet"], package)
+    git(["add", "--all"], package)
+    git(["commit", "--quiet", "--message", "The package of the content-hash vector"], package)
+    commit = git(["rev-parse", "HEAD"], package)
+    with (package / "huros.toml").open("rb") as stream:
+        name = tomllib.load(stream)["package"]["name"]
+    consumer = package.parent / "consumer"
+    (consumer / "source").mkdir(parents=True)
+    (consumer / "huros.toml").write_text(
+        f'[package]\nname = "consumer"\nversion = "1.0.0"\n\n[dependencies]\n'
+        f'{name} = {{ git = "{package.resolve().as_uri()}", commit = "{commit}" }}\n',
+        encoding="utf-8",
+    )
+    (consumer / "source" / "main.huros").write_text("function main()\n    pass\n", encoding="utf-8")
+    result = execute([compiler, "fetch", "--color", "never"], consumer, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros fetch", 0)
+    try:
+        with (consumer / "huros.lock").open("rb") as stream:
+            entries = tomllib.load(stream).get("package", [])
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
+    recorded = [entry.get("content") for entry in entries if entry.get("name") == name]
+    if recorded != [case["content-hash"]]:
+        raise CaseFailure(f"the lockfile records the content hashes {recorded} for {name}, expected {case['content-hash']}")
+
+
+def procedure_test_passes(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """huros test compiles and runs the package's tests and documentation examples, and all pass."""
+    result = execute([compiler, "test", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros test", 0)
+
+
+def procedure_package_run(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """huros run, with the profile that the case names, runs the package and prints the expected output."""
+    profile = ["--profile", case["profile"]] if "profile" in case else []
+    result = execute([compiler, "run", *profile, "--color", "never"], package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros run", 0)
+    compare_stdout(case, directory, decode(result.stdout, "standard output"))
+
+
+PROCEDURES = {
+    "report-checks": procedure_report_checks,
+    "manifest-reads": procedure_manifest_reads,
+    "content-hash": procedure_content_hash,
+    "test-passes": procedure_test_passes,
+    "package-run": procedure_package_run,
+}
+
+
+def run_toolchain(compiler: str, case: dict, directory: Path, work: Path) -> None:
+    procedure = PROCEDURES.get(case.get("procedure", ""))
+    if procedure is None:
+        raise CaseFailure(f"the runner has no procedure {case.get('procedure')!r}")
+    cache = work / "cache"
+    cache.mkdir()
+    environment = {**os.environ, "HUROS_CACHE": str(cache)}
+    procedure(compiler, case, directory, work / case["source"], environment)
 
 
 def run_case(compiler: str, directory: Path, target: str, keep: Path | None) -> None:
@@ -225,6 +368,8 @@ def run_case(compiler: str, directory: Path, target: str, keep: Path | None) -> 
             compile_and_run(compiler, case, directory, work, target)
         elif kind in ("reject", "reject-code"):
             check_rejected(compiler, case, directory, work)
+        elif kind == "toolchain":
+            run_toolchain(compiler, case, directory, work)
         else:
             raise CaseFailure(f"the runner has no procedure for cases of kind {kind!r}")
     finally:
@@ -242,6 +387,8 @@ def selection(directory: Path, milestone: int, configuration: dict, filter_text:
         case = tomllib.load(stream)
     if case["milestone"] > milestone:
         return False, ""
+    if case.get("procedure") in GENERATOR_PROCEDURES:
+        return True, GENERATOR_PROCEDURES[case["procedure"]]
     if case.get("target") and case["target"] not in configuration.get("targets", []):
         return True, f"needs the target {case['target']}"
     missing = [item for item in case.get("requires", []) if item not in configuration.get("capabilities", [])]

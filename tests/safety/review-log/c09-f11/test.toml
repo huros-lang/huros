@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "One condition used with two mutexes was undefined."
+origin = "documentation/specification/review-log.md, cycle 9, finding 11"
+section = "9.28"
+source = "condition.huros"
+code = "T0007"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+rule = "Section 9.28: the first wait on a condition records the mutex of its guard, and a later wait with a guard of another mutex traps with T0007."

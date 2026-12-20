@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "The facts of ==, != and match were undefined: where an unsigned length == 0 does not hold, the length is at least 1."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21a"
+section = "5.10.1"
+source = "last.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, conditions: where a == 0 does not hold for an unsigned a, a >= 1 holds."

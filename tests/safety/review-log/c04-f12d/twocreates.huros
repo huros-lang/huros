@@ -1,0 +1,8 @@
+structure counter
+    integer value
+
+function counter create()
+    return counter(value = 0)
+
+function counter create(integer start)
+    return counter(value = start)

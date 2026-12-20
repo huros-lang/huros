@@ -5,4 +5,4 @@ origin = "documentation/specification/source/chapters/09-library.md:191"
 section = "9.4"
 source = "sample.huros"
 requires = []
-compiler-warnings = []
+compiler-warnings = ["W0205 in sample.huros at line 1, column 18", "W0205 in sample.huros at line 4, column 18", "W0205 in sample.huros at line 7, column 18", "W0205 in sample.huros at line 12, column 18", "W0205 in sample.huros at line 18, column 18", "W0205 in sample.huros at line 24, column 18", "W0205 in sample.huros at line 30, column 18", "W0205 in sample.huros at line 33, column 18", "W0205 in sample.huros at line 36, column 18", "W0205 in sample.huros at line 39, column 18", "W0205 in sample.huros at line 43, column 18"]

@@ -1,0 +1,19 @@
+import sync
+import threads
+
+function main()
+    constant first = sync.mutex of boolean (false)
+    constant second = sync.mutex of boolean (false)
+    constant signal = sync.condition()
+    function waiter()
+        variable held = first.lock()
+        held.access() = true
+        while held.access()
+            held = signal.wait(move held)
+    function other()
+        variable waiting = false
+        while not waiting
+            waiting = first.lock().access()
+        variable held = second.lock()
+        held = signal.wait(move held)
+    threads.join(move waiter, move other)

@@ -1,0 +1,13 @@
+import process
+
+function main()
+    constant options = process.spawnoptions(input = process.stdio.pipe)
+    variable child = must process.spawnwith("true", [], options)
+    ignore(must child.wait())
+    if constant input = child.takeinput()
+        variable sink = move input
+        match sink.write("data".bytes)
+            case success(written)
+                print("wrote {written}")
+            case failure(problem)
+                print("{problem is brokenpipe}")

@@ -1,0 +1,9 @@
+pragma checks forbid bounds
+function integer first(view of integer values)
+    variable unsignedinteger index = 0
+    variable unsignedinteger scratch = 0
+    if values.length == 0
+        return 0
+    unchecked "the instruction writes only scratch, which is declared as its operand"
+        assembly("xor \{0\}, \{0\}", inputoutput(scratch, "register"))
+    return values[index]

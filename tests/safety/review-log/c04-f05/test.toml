@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The order of storing and destroying in cell.store allowed a double destruction through re-entry."
+origin = "documentation/specification/review-log.md, cycle 4, finding 5"
+section = "9.10"
+source = "reentry.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.10: cell.store moves the old value out, stores the new one, and only then destroys the old one, so a cleanup function that reaches the same cell again through a shared owner finds a complete value."

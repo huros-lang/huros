@@ -1,0 +1,9 @@
+structure counter
+    integer value
+
+function counter create()
+    return counter(value = 0)
+
+function main()
+    constant first = create()
+    print("{first.value}")

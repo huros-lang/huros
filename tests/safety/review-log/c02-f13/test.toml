@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "No disambiguation rule existed for member numbers."
+origin = "documentation/specification/review-log.md, cycle 2, finding 13"
+section = "A.3"
+source = "members.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Appendix A.3, rule 10: the digits that follow the symbol . form an integer literal, so pair.0.1 selects element 1 of element 0."
