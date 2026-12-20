@@ -1,5 +1,5 @@
 kind = "reject-code"
-milestone = 3
+milestone = 4
 title = "Configuration conditions named constants before name resolution."
 origin = "documentation/specification/review-log.md, cycle 8, finding 8"
 section = "6.7"

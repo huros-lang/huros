@@ -1,0 +1,10 @@
+pragma callingconvention system
+export function integer answer()
+    return 42
+
+pragma linkname "_H16f68b351d472b5fa67symbols6answer"
+foreign function integer answerbysymbol()
+
+function main()
+    unchecked "answerbysymbol names answer by its default symbol name, with the same signature and convention"
+        print("{answerbysymbol()}")

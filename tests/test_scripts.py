@@ -186,6 +186,59 @@ class RequirementTests(unittest.TestCase):
             generate.check_availability(data)
 
 
+class DeclarationWarningTests(unittest.TestCase):
+    """The warnings that errata E19 and E23 require, which the generator checks for every accepted program."""
+
+    @classmethod
+    def setUpClass(cls):
+        data = generate.build.load_data()
+        blocks, _ = generate.chapter_blocks(data)
+        cls.hidden = generate.hidden_prelude_names(data, blocks)
+
+    def case(self, program: str, warnings: list[str]) -> generate.TestCase:
+        return generate.TestCase(
+            identifier="case", category="safety", kind="check", milestone=5, title="", origin="",
+            source="sample.huros", files={"sample.huros": program}, compiler_warnings=warnings,
+        )
+
+    def test_a_module_level_declaration_of_a_builtin_name_needs_w0205(self):
+        program = "function replace(edit T place, take T value) where T is type\n    place = move value\n"
+        with self.assertRaises(generate.GenerationError):
+            generate.check_declaration_warnings(self.case(program, []), self.hidden)
+        generate.check_declaration_warnings(self.case(program, ["W0205 in sample.huros at line 1, column 10"]), self.hidden)
+
+    def test_every_kind_of_module_level_declaration_is_found(self):
+        program = (
+            "export structure order\n    integer rank\n\n"
+            "constant array of (unsignedinteger8, 2) trap = [1, 2]\n\n"
+            "constant (less, greater) = (1, 2)\n\n"
+            "function Match()\n    pass\n"
+        )
+        expected = [
+            "W0205 in sample.huros at line 1, column 18",
+            "W0205 in sample.huros at line 4, column 41",
+            "W0205 in sample.huros at line 6, column 11",
+            "W0205 in sample.huros at line 6, column 17",
+            "W0101 in sample.huros at line 8, column 10",
+        ]
+        self.assertEqual(generate.declaration_warnings(program, "sample.huros", self.hidden)[0], expected)
+
+    def test_a_name_declared_in_a_body_needs_a_warning_at_one_of_its_places(self):
+        program = "function main()\n    constant int1 = 1\n    print(\"{int1}\")\n"
+        with self.assertRaises(generate.GenerationError):
+            generate.check_declaration_warnings(self.case(program, []), self.hidden)
+        with self.assertRaises(generate.GenerationError):
+            generate.check_declaration_warnings(self.case(program, ["W0102 in sample.huros at line 2, column 5"]), self.hidden)
+        generate.check_declaration_warnings(self.case(program, ["W0102 in sample.huros at line 2, column 14"]), self.hidden)
+
+    def test_warnings_are_listed_in_the_order_of_their_positions(self):
+        program = "function trap()\n    pass\n\nfunction assert()\n    pass\n"
+        ordered = ["W0205 in sample.huros at line 1, column 10", "W0205 in sample.huros at line 4, column 10"]
+        generate.check_declaration_warnings(self.case(program, ordered), self.hidden)
+        with self.assertRaises(generate.GenerationError):
+            generate.check_declaration_warnings(self.case(program, ordered[::-1]), self.hidden)
+
+
 class CuratedInputTests(unittest.TestCase):
     def test_paths_must_stay_inside_the_case(self):
         self.assertEqual(generate.checked_relative_path("case", "package/source/main.huros"), "package/source/main.huros")
@@ -413,6 +466,25 @@ class StandInCompilerTests(unittest.TestCase):
             """)
         case = TESTS / "toolchain" / "content-hash-vector"
         run.run_case(str(compiler), case, "x86_64-unknown-linux-gnu", None)
+
+    def test_a_rejected_sample_passes_only_with_its_diagnostic_exactly(self):
+        """The compiler's standard error must equal the Compiler diagnostic block, and nothing more."""
+        case = next(
+            test.parent for test in sorted((TESTS / "safety").glob("*/test.toml"))
+            if tomllib.loads(test.read_text(encoding="utf-8"))["kind"] == "reject"
+        )
+        block = case / "expected.diagnostic"
+        exact = write_stand_in(self.root, f"""
+            sys.stderr.write(open({str(block)!r}, encoding="utf-8").read())
+            sys.exit(1)
+            """)
+        run.run_case(str(exact), case, "x86_64-unknown-linux-gnu", None)
+        with_empty_line = write_stand_in(self.root, f"""
+            sys.stderr.write(open({str(block)!r}, encoding="utf-8").read() + "\\n")
+            sys.exit(1)
+            """)
+        with self.assertRaises(run.CaseFailure):
+            run.run_case(str(with_empty_line), case, "x86_64-unknown-linux-gnu", None)
 
     def test_an_unknown_procedure_fails(self):
         directory = self.case_directory({"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "unknown"},

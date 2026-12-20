@@ -342,7 +342,7 @@ unless every finding of the log has a row.
 | cycle 19, finding 1 | Type parameters that occur only in another parameter's function-type bound were never inferred. | covered | `library/threads/spawn`, `library/testing/expectfailure` |
 | cycle 19, finding 2 | The overloading rule of cycle 18 forbade pairs that the library declares. | accepted | `safety/review-log/c19-f02` |
 | cycle 19, finding 3 | The order of destruction and region release was unstated. | covered | `syntax/defer-1`, `semantics/initialization-1` |
-| cycle 19, finding 4 | Default symbol names were unspecified. | covered | `toolchain/walking-skeleton` |
+| cycle 19, finding 4 | Default symbol names were unspecified. | covered | `safety/review-log/c21-f11` |
 | cycle 19, finding 5 | Region costs assumed plain thread-local access. | no program | The finding concerns the cost of thread-local access on Apple and Android targets, not what a program means. |
 | cycle 19, finding 6 | The signature and exit status of main were unspecified. | rejected, H0323 | `safety/review-log/c19-f06` |
 | cycle 19, finding 7 | The list of unmarked modes was incomplete. | no program | The finding concerns the text of the document, not what a program means. |
@@ -366,5 +366,5 @@ unless every finding of the log has a row.
 | cycle 21, finding 8 | A path dependency inside a package fetched from git was undefined (erratum E8). | no program | The finding concerns how a path dependency inside a package fetched from git is resolved and locked, a toolchain behaviour that changes no program's meaning. |
 | cycle 21, finding 9 | How a documentation example of a user package is compiled was undefined (erratum E9). | covered | `toolchain/documentation-example-scope` |
 | cycle 21, finding 10 | Several external claims lacked rows in Appendix B (erratum E10). | no program | The finding concerns the records of external claims in Appendix B, not a program. |
-| cycle 21, finding 11 | The _H symbol encoding was unspecified (erratum E11). | covered | `toolchain/walking-skeleton` |
+| cycle 21, finding 11 | The _H symbol encoding was unspecified (erratum E11). | runs | `safety/review-log/c21-f11` |
 | cycle 21, finding 12 | A write to a closed pipe raised SIGPIPE (erratum E12). | runs | `safety/review-log/c21-f12` |

@@ -3065,6 +3065,8 @@ summary = "Configuration conditions named constants before name resolution."
 disposition = "program"
 code = "H0101"
 rule = "Section 6.7: a configuration condition may name only literals, target properties and their variants (H0101, erratum E26)."
+# The resolver decides what a condition names (erratum E26), so the case belongs to milestone 4.
+milestone = 4
 source = "condition.huros"
 program = '''
 constant boolean verbose = true
@@ -4610,7 +4612,7 @@ cycle = 19
 finding = 4
 summary = "Default symbol names were unspecified."
 disposition = "sample"
-covered_by = ["toolchain/walking-skeleton"]
+covered_by = ["safety/review-log/c21-f11"]
 
 [[counterexample]]
 cycle = 19
@@ -4806,16 +4808,16 @@ finding = 5
 summary = "The meaning of places whose type is a type parameter instantiated with a loan was unstated (erratum E5)."
 disposition = "run"
 rule = "Section 6.6 with erratum E5: inside a generic body a value of a type parameter is opaque, and assigning to a place of that type replaces the stored value, a loan included."
-source = "replace.huros"
+source = "overwrite.huros"
 program = '''
-function replace(edit T place, take T value) where T is type
+function overwrite(edit T place, take T value) where T is type
     place = move value
 
 function main()
     constant first = 1
     constant second = 2
     variable chosen = read first
-    replace(edit chosen, read second)
+    overwrite(edit chosen, read second)
     print("{chosen}")
 '''
 stdout = "2\n"
@@ -4859,8 +4861,22 @@ reason = "The finding concerns the records of external claims in Appendix B, not
 cycle = 21
 finding = 11
 summary = "The _H symbol encoding was unspecified (erratum E11)."
-disposition = "sample"
-covered_by = ["toolchain/walking-skeleton"]
+disposition = "run"
+rule = "Section 7.5 with errata E11 and E13: the default symbol name of answer in the single-file program symbols.huros is _H16f68b351d472b5fa67symbols6answer, through which a foreign declaration reaches it."
+source = "symbols.huros"
+program = '''
+pragma callingconvention system
+export function integer answer()
+    return 42
+
+pragma linkname "_H16f68b351d472b5fa67symbols6answer"
+foreign function integer answerbysymbol()
+
+function main()
+    unchecked "answerbysymbol names answer by its default symbol name, with the same signature and convention"
+        print("{answerbysymbol()}")
+'''
+stdout = "42\n"
 
 [[counterexample]]
 cycle = 21

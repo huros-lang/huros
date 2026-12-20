@@ -239,7 +239,7 @@ def check_rejected(compiler: str, case: dict, directory: Path, work: Path) -> No
     if result.returncode != 1:
         raise CaseFailure(f"huros {verb} ended with {describe_status(result.returncode)}, expected exit status 1", stderr)
     if case["kind"] == "reject":
-        expected = read_text(directory / "expected.diagnostic") + "\n"
+        expected = read_text(directory / "expected.diagnostic")
         if stderr != expected:
             raise CaseFailure("the diagnostic differs", text_diff(expected, stderr, "diagnostic"))
         return
@@ -346,6 +346,14 @@ def run_toolchain(compiler: str, case: dict, directory: Path, work: Path) -> Non
     procedure(compiler, case, directory, work / case["source"], environment)
 
 
+def remove_work_directory(work: Path) -> None:
+    """Removes a case's work directory; a failure is reported on standard error and does not fail the case."""
+    try:
+        shutil.rmtree(work)
+    except OSError as error:
+        print(f"warning: cannot remove the work directory {work}: {error}", file=sys.stderr)
+
+
 def run_case(compiler: str, directory: Path, target: str, keep: Path | None) -> None:
     with (directory / "test.toml").open("rb") as stream:
         case = tomllib.load(stream)
@@ -375,7 +383,7 @@ def run_case(compiler: str, directory: Path, target: str, keep: Path | None) -> 
     finally:
         if keep is not None:
             shutil.copytree(work, keep / directory.relative_to(TESTS), dirs_exist_ok=True)
-        shutil.rmtree(work, ignore_errors=True)
+        remove_work_directory(work)
 
 
 def selection(directory: Path, milestone: int, configuration: dict, filter_text: str) -> tuple[bool, str]:
