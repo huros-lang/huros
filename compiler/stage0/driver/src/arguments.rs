@@ -16,7 +16,27 @@ pub const COMMANDS: [&str; 11] =
     ["new", "compile", "run", "test", "check", "format", "document", "fetch", "targets", "clean", "languageserver"];
 
 /// The commands that stage 0 implements so far; the others are refused (decision 0010).
-pub const IMPLEMENTED_COMMANDS: [&str; 2] = ["compile", "check"];
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Implemented {
+    Compile,
+    Check,
+}
+
+impl Implemented {
+    pub const ALL: [Implemented; 2] = [Implemented::Compile, Implemented::Check];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Implemented::Compile => "compile",
+            Implemented::Check => "check",
+        }
+    }
+
+    /// The implemented command of this name, or nothing when stage 0 does not implement it.
+    pub fn named(command: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|implemented| implemented.name() == command)
+    }
+}
 
 /// After this word, the arguments of `huros run` belong to the program (Section 8.3).
 const PROGRAM_ARGUMENTS: &str = "--";
@@ -409,6 +429,17 @@ mod tests {
     fn the_syntax_covers_every_command() {
         let names: Vec<&str> = COMMAND_SYNTAX.iter().map(|syntax| syntax.name).collect();
         assert_eq!(names, COMMANDS);
+    }
+
+    #[test]
+    fn implemented_commands_are_found_by_their_names() {
+        for implemented in Implemented::ALL {
+            assert!(COMMANDS.contains(&implemented.name()), "{implemented:?}");
+            assert_eq!(Implemented::named(implemented.name()), Some(implemented));
+        }
+        for command in ["run", "test", "fetch", "Compile", ""] {
+            assert_eq!(Implemented::named(command), None, "{command}");
+        }
     }
 
     /// Every command line of Chapter 8, without the word huros.

@@ -1,6 +1,6 @@
 //! What `--help` prints (Section 8.1): the usage of every command, or of the command given.
 
-use crate::arguments::IMPLEMENTED_COMMANDS;
+use crate::arguments::Implemented;
 use std::fmt::Write as _;
 
 /// One command of Section 8.1, with the options of its section of Chapter 8.
@@ -138,7 +138,7 @@ fn general_usage() -> String {
         text,
         "\n\nThis is the stage 0 compiler; it implements the commands {}. Run huros COMMAND --help for the \
          options of a command.",
-        IMPLEMENTED_COMMANDS.join(" and ")
+        Implemented::ALL.map(Implemented::name).join(" and ")
     );
     text
 }
@@ -153,7 +153,7 @@ fn command_usage(usage: &Usage) -> String {
     }
     text.push('\n');
     text.push_str(GLOBAL_OPTIONS);
-    if !IMPLEMENTED_COMMANDS.contains(&usage.command) {
+    if Implemented::named(usage.command).is_none() {
         text.push_str("\n\nThe stage 0 compiler does not implement this command yet.");
     }
     text

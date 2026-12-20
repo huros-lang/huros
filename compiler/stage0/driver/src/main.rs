@@ -6,7 +6,7 @@ mod output;
 mod pipeline;
 mod scratch;
 
-use arguments::{Arguments, COMMANDS, IMPLEMENTED_COMMANDS};
+use arguments::{Arguments, COMMANDS, Implemented};
 use base::diagnostic::{Limitation, internal_error};
 use base::{LLVM_RELEASE, TOOLCHAIN_VERSION};
 use output::{WriteFailure, print, print_error};
@@ -51,13 +51,12 @@ fn dispatch(arguments: &Arguments) -> Result<Status, WriteFailure> {
         print_error(&format!("huros: no command given; the commands are {}", COMMANDS.join(", ")))?;
         return Ok(Status::InvalidCommandLine);
     };
-    let outcome = pipeline::validate(command, arguments).and_then(|plan| {
-        if IMPLEMENTED_COMMANDS.contains(&command) {
-            pipeline::run(arguments, plan)
-        } else {
+    let outcome = match Implemented::named(command) {
+        Some(implemented) => pipeline::run(implemented, arguments),
+        None => pipeline::validate(command, arguments).and_then(|()| {
             Err(Stop::NotImplemented(Limitation::new(DRIVER, format!("the command {command}"), None).render(None)))
-        }
-    });
+        }),
+    };
     let Err(stop) = outcome else {
         return Ok(Status::Success);
     };

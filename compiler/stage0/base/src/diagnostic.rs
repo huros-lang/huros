@@ -187,12 +187,6 @@ impl From<Diagnostic> for Failure {
     }
 }
 
-impl From<Box<Diagnostic>> for Failure {
-    fn from(diagnostic: Box<Diagnostic>) -> Self {
-        Failure::Rejected(vec![*diagnostic])
-    }
-}
-
 impl From<Limitation> for Failure {
     fn from(limitation: Limitation) -> Self {
         Failure::NotImplemented(limitation)

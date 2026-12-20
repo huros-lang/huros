@@ -288,3 +288,21 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one program, one diagnostic, at one position, on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 3, finding 10.
 - **Implemented in**: milestone 1 (functions without parameters, calls of them and of `print`) and milestone 4 (every declaration and call).
+
+## E31. The extension of executables on targets that two rules or none name
+
+- **Location**: pages 118 and 127; Sections 8.2 and 8.10.
+- **Problem**: Section 8.2 names executables "with the conventional extension of the target: .exe on Windows, .wasm on WebAssembly, .efi on UEFI and .elf on freestanding targets", and gives nvptx64-nvidia-cuda the extension .ptx. Section 8.10 counts Cygwin as a system of its own, apart from Windows, and counts the UEFI and CUDA targets and the WebAssembly targets without a system as freestanding. The list therefore gives no extension for x86_64-pc-cygwin, whose executables are Windows executable files that the Cygwin toolchain writes with .exe, and two extensions for those freestanding targets. The extension decides the file that `huros compile` writes and whether erratum E21 refuses a program named `modules` or `reports`.
+- **Resolution**: An executable for x86_64-pc-cygwin takes the extension .exe. An executable for a WebAssembly target takes .wasm, for a UEFI target .efi and for nvptx64-nvidia-cuda .ptx, although those targets are freestanding; .elf is the extension of the other freestanding targets, whose system is none. The executables of every other target take no extension.
+- **Goal**: G3 (one name for a program's executable on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 4, finding 9.
+- **Implemented in**: milestone 1 (the check of erratum E21 for every target of the matrix) and milestone 10 (writing executables for these targets).
+
+## E32. The exit status of an error about a dependency
+
+- **Location**: pages 123, 125 and 128; Sections 8.8, 8.9 and 8.11 (`H0807`, `H1003`), and erratum E8.
+- **Problem**: Section 8.8 gives exit status 1 when "the program has errors" and exit status 3 when "a dependency could not be resolved, fetched or verified". Two errors fit both. H1003 for a path dependency that leaves the repository of a package fetched from git (erratum E8) is an invalid value in a manifest, and the dependency it names cannot be resolved. H0807 fails the build when a dependency's unchecked report differs from the audit value that the depending package's manifest records, and the dependency cannot be verified as audited. The status is how a build script tells an error in its own code from a dependency that needs attention.
+- **Resolution**: A command that stops at error H0807, or at error H1003 for a path dependency that leaves the repository of a package fetched from git, ends with exit status 3. Error H1003 for a value in the root package's own manifest, such as the package name of erratum E21, ends with exit status 1.
+- **Goal**: G3 (one status for one failure on every conforming compiler) and G6 (builds that tell a changed dependency from an error in their own code).
+- **Origin**: implementation review of milestone 1, cycle 4, finding 2.
+- **Implemented in**: milestone 8.

@@ -95,7 +95,6 @@ const MEMBERS: &[&str] = &[
     "volatilestore",
     "offset",
     "fromaddress",
-    "fromparts",
 ];
 
 /// The three functions of `formatter`, members of that type like those above (Section 9.4).
@@ -172,6 +171,14 @@ mod tests {
         }
         assert!(!is_in_scope("greet"));
         assert!(!is_in_scope("Print"));
+    }
+
+    /// The forms of Table 5 (Section 9.3) are reached through their types, as `view of T.fromparts`.
+    #[test]
+    fn type_properties_are_not_names_in_scope() {
+        for name in ["fromparts", "size", "convert", "truncate"] {
+            assert!(!is_in_scope(name), "{name}");
+        }
     }
 
     #[test]

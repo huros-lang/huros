@@ -5,7 +5,7 @@
     whatever else it asks for (decision 0012).
 */
 
-use crate::arguments::{Arguments, Color, EmitKind, Operands, operands};
+use crate::arguments::{Arguments, Color, EmitKind, Implemented, Operands, operands};
 use crate::output::{WriteFailure, print_error};
 use crate::scratch::ScratchDirectory;
 use backend::emit::{ModuleInput, emit};
@@ -87,6 +87,8 @@ const MANIFEST: &str = "huros.toml";
 /// The extensions of the assembly and the LLVM IR that `--emit` writes (erratum E28).
 const ASSEMBLY_EXTENSION: &str = "s";
 const LLVM_EXTENSION: &str = "ll";
+/// The command that builds an executable and runs it (Section 8.3), whose name erratum E21 also checks.
+const RUN_COMMAND: &str = "run";
 
 /// A target that the command line names, or the host, found in the matrix of Section 8.10.
 #[derive(Debug)]
@@ -106,14 +108,6 @@ impl Requested<'_> {
             Requested::UnknownHost => None,
         }
     }
-}
-
-/// What a valid command line names: its targets, its source when the command takes one, and its profile.
-#[derive(Debug)]
-pub struct Plan<'a> {
-    requested: Vec<Requested<'a>>,
-    source: Option<Source<'a>>,
-    profile: &'a str,
 }
 
 /// The source that the command line names.
@@ -181,57 +175,55 @@ fn emitted(arguments: &Arguments) -> Vec<EmitKind> {
 }
 
 /**
-    Validates what the command line names, for every command (decision 0012): the targets,
-    the source of a command that takes one, the profile of a single-file program, and the
-    names of the executables that `huros compile` and `huros run` would write (erratum E21).
+    Validates the command line of a command that stage 0 does not implement, so that an
+    invalid one is exit status 2 all the same (decision 0012): the targets, and the source of
+    a command that takes one, with its profile and the executable `huros run` would write.
 */
-pub fn validate<'a>(command: &str, arguments: &'a Arguments) -> Result<Plan<'a>, Stop> {
+pub fn validate(command: &str, arguments: &Arguments) -> Result<(), Stop> {
     let requested = requested_targets(arguments)?;
-    let source = match operands(command) {
-        Some(Operands::Source) => Some(source(arguments.source.as_deref())?),
-        _ => None,
-    };
-    let profile = profile(arguments, source.as_ref())?;
-    let builds_executable = match command {
-        "compile" => emitted(arguments).contains(&EmitKind::Executable),
-        "run" => true,
-        _ => false,
-    };
-    if let (true, Some(source)) = (builds_executable, &source) {
-        check_executable_names(&requested, source)?;
+    if matches!(operands(command), Some(Operands::Source)) {
+        validated_source(arguments, &requested, command == RUN_COMMAND)?;
     }
-    Ok(Plan { requested, source, profile })
+    Ok(())
 }
 
-/// Runs `huros compile` or `huros check` on a validated command line.
-pub fn run(arguments: &Arguments, plan: Plan<'_>) -> Result<(), Stop> {
-    let compiling = match arguments.command.as_deref() {
-        Some("compile") => true,
-        Some("check") => false,
-        other => unreachable!("main dispatches only implemented commands, not {other:?}"),
-    };
-    let Plan { requested, source, profile } = plan;
-    let source = source.expect("compile and check take a source");
-    refuse_what_is_not_implemented(arguments, &requested, &source)?;
-    let targets: Vec<&'static Target> = requested
-        .iter()
-        .filter_map(|target| match target {
-            Requested::Implemented(target) => Some(*target),
-            Requested::NotImplemented(_) | Requested::UnknownHost => None,
-        })
-        .collect();
-    let Source::File(source) = source else {
-        unreachable!("a package is refused before anything is checked");
-    };
+/**
+    Runs `huros compile` or `huros check`. The whole command line is validated before
+    anything is refused or checked (decision 0012).
+*/
+pub fn run(command: Implemented, arguments: &Arguments) -> Result<(), Stop> {
+    let requested = requested_targets(arguments)?;
     let emit = emitted(arguments);
+    let builds_executable = command == Implemented::Compile && emit.contains(&EmitKind::Executable);
+    let (source, profile) = validated_source(arguments, &requested, builds_executable)?;
+    let (source, targets) = refuse_what_is_not_implemented(arguments, requested, source)?;
     let reporter = Reporter { quiet: arguments.global.quiet };
     let file = decode(source.name, source.bytes, &reporter)?;
     let checked = front(&file, source.stem, &reporter)?;
-    if !compiling {
-        return Ok(reporter.print(&checked.warnings, &file)?);
+    match command {
+        Implemented::Check => Ok(reporter.print(&checked.warnings, &file)?),
+        Implemented::Compile => {
+            let output = arguments.output.clone().unwrap_or_else(|| source.source_root.join(OUTPUT_FOLDER));
+            compile(&Build { targets, profile, emit, output }, &file, source.stem, checked, &reporter)
+        }
     }
-    let output = arguments.output.clone().unwrap_or_else(|| source.source_root.join(OUTPUT_FOLDER));
-    compile(&Build { targets, profile, emit, output }, &file, source.stem, checked, &reporter)
+}
+
+/**
+    The source that the command line names, read, and the profile it is built with. The
+    executable it builds, if any, must not be named like a folder of the build (erratum E21).
+*/
+fn validated_source<'a>(
+    arguments: &'a Arguments,
+    requested: &[Requested<'_>],
+    builds_executable: bool,
+) -> Result<(Source<'a>, &'a str), Stop> {
+    let source = source(arguments.source.as_deref())?;
+    let profile = profile(arguments, &source)?;
+    if builds_executable {
+        check_executable_names(requested, &source)?;
+    }
+    Ok((source, profile))
 }
 
 /// The targets of the command line, or the host; an identifier outside the matrix is exit status 2.
@@ -291,9 +283,9 @@ fn source(source: Option<&Path>) -> Result<Source<'_>, Stop> {
     can also define its own in its manifest, which stage 0 does not read yet, so its profile
     is not judged here (packages are refused before it is used).
 */
-fn profile<'a>(arguments: &'a Arguments, source: Option<&Source<'_>>) -> Result<&'a str, Stop> {
+fn profile<'a>(arguments: &'a Arguments, source: &Source<'_>) -> Result<&'a str, Stop> {
     let profile = arguments.profile.as_deref().unwrap_or(DEFAULT_PROFILE);
-    if matches!(source, Some(Source::File(_))) && !BUILT_IN_PROFILES.contains(&profile) {
+    if matches!(source, Source::File(_)) && !BUILT_IN_PROFILES.contains(&profile) {
         return Err(Stop::Usage(format!(
             "{profile} is not a built-in profile; a single-file program can use {}",
             BUILT_IN_PROFILES.join(", ")
@@ -323,12 +315,15 @@ fn check_executable_names(requested: &[Requested<'_>], source: &Source<'_>) -> R
     Ok(())
 }
 
-/// The refusals of decisions 0010 and 0011, made once the command line is known to be valid.
-fn refuse_what_is_not_implemented(
+/**
+    The refusals of decisions 0010 and 0011, made once the command line is known to be valid.
+    What they leave is a source file and the targets to build it for.
+*/
+fn refuse_what_is_not_implemented<'a>(
     arguments: &Arguments,
-    requested: &[Requested<'_>],
-    source: &Source<'_>,
-) -> Result<(), Stop> {
+    requested: Vec<Requested<'_>>,
+    source: Source<'a>,
+) -> Result<(SourcePath<'a>, Vec<&'static Target>), Stop> {
     if arguments.global.color == Color::Always {
         return Err(not_implemented("coloured diagnostics (--color always)"));
     }
@@ -347,17 +342,18 @@ fn refuse_what_is_not_implemented(
     if arguments.emit.contains(&EmitKind::Interface) {
         return Err(not_implemented("--emit interface"));
     }
-    if let Source::Package = source {
+    let Source::File(source) = source else {
         return Err(not_implemented("compiling a package"));
-    }
-    for target in requested {
-        match target {
-            Requested::Implemented(_) => {}
-            Requested::NotImplemented(identifier) => return Err(not_implemented(&format!("the target {identifier}"))),
-            Requested::UnknownHost => return Err(not_implemented("compiling on a machine outside the matrix")),
-        }
-    }
-    Ok(())
+    };
+    let targets = requested
+        .into_iter()
+        .map(|target| match target {
+            Requested::Implemented(target) => Ok(target),
+            Requested::NotImplemented(identifier) => Err(not_implemented(&format!("the target {identifier}"))),
+            Requested::UnknownHost => Err(not_implemented("compiling on a machine outside the matrix")),
+        })
+        .collect::<Result<_, _>>()?;
+    Ok((source, targets))
 }
 
 /// Decodes the source file; bytes that are not UTF-8 are erratum E17.

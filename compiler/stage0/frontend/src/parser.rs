@@ -97,16 +97,17 @@ impl Parser {
 
     fn function_declaration(&mut self, exported: bool) -> Result<FunctionDeclaration, Failure> {
         self.expect(&TokenKind::Keyword(Keyword::Function))?;
-        let names_function =
-            matches!(self.current().kind, TokenKind::Identifier(_)) && self.ahead(1).is_symbol(Symbol::OpenParenthesis);
-        if !names_function {
+        /*
+            A.3 rule 1: the token after function names the function when it is an identifier
+            followed by an opening parenthesis; otherwise a result type comes first.
+        */
+        let TokenKind::Identifier(name) = self.current().kind.clone() else {
+            return Err(self.refuse("a declared result type"));
+        };
+        if !self.ahead(1).is_symbol(Symbol::OpenParenthesis) {
             return Err(self.refuse("a declared result type"));
         }
-        let name_token = self.advance();
-        let TokenKind::Identifier(name) = name_token.kind else {
-            unreachable!("names_function checked the identifier");
-        };
-        let name = Identifier { name, span: name_token.span };
+        let name = Identifier { name, span: self.advance().span };
         self.expect(&TokenKind::Symbol(Symbol::OpenParenthesis))?;
         if !self.current().is_symbol(Symbol::CloseParenthesis) {
             return Err(self.refuse("a function parameter"));
@@ -174,8 +175,9 @@ impl Parser {
     }
 
     /**
-        An expression, nested at most `NESTING_LIMIT` deep (decision 0011). It ends at the
-        first token that cannot continue it, which the caller checks.
+        An expression, nested at most `NESTING_LIMIT` deep (decision 0011), so that neither
+        building nor dropping the syntax tree can exhaust the stack. It ends at the first token
+        that cannot continue it, which the caller checks.
     */
     fn expression(&mut self) -> Result<Expression, Failure> {
         if self.depth == NESTING_LIMIT {
@@ -187,11 +189,17 @@ impl Parser {
         expression
     }
 
-    /// A primary expression and the calls applied to it.
+    /**
+        A primary expression and the call applied to it. A call of the result of a call is
+        refused (decision 0010), so a chain of calls never deepens the syntax tree.
+    */
     fn postfix_expression(&mut self) -> Result<Expression, Failure> {
         let mut expression = self.primary()?;
         loop {
             match &self.current().kind {
+                TokenKind::Symbol(Symbol::OpenParenthesis) if matches!(expression, Expression::Call { .. }) => {
+                    return Err(self.refuse("a call of the result of a call"));
+                }
                 TokenKind::Symbol(Symbol::OpenParenthesis) => {
                     self.advance();
                     let arguments = self.arguments()?;
@@ -324,6 +332,15 @@ mod tests {
         ];
         for text in cases {
             assert_eq!(refused_construct(text), "documentation", "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_call_of_the_result_of_a_call_is_refused() {
+        let chain = |calls: usize| format!("function main()\n    main{}\n", "()".repeat(calls));
+        assert!(parse_text(&chain(1)).is_ok());
+        for calls in [2, 3, 100_000] {
+            assert_eq!(refused_construct(&chain(calls)), "a call of the result of a call", "{calls}");
         }
     }
 

@@ -20,6 +20,8 @@ const HELLO: &str = "function main()\n    print(\"hello\")\n";
 
 /// Lines of the program whose output is larger than both the runtime's buffer and a pipe.
 const LARGE_OUTPUT_LINES: usize = 3000;
+/// Calls in a chain whose syntax tree, built whole, would overflow the compiler's stack when dropped.
+const CALL_CHAIN_LENGTH: usize = 1_000_000;
 const LARGE_OUTPUT_TEXT: &str =
     "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890";
 
@@ -253,6 +255,31 @@ fn refusals_and_internal_errors_name_their_phase() {
         "{}",
         text(&output.stderr)
     );
+}
+
+/**
+    A chain of calls far longer than the stack could hold as a syntax tree is refused by the
+    parser with exit status 4 (decisions 0010 and 0011), by both commands and also as an argument.
+*/
+#[test]
+fn a_long_chain_of_calls_is_refused_without_a_stack_overflow() {
+    let work = Work::new("chain");
+    let chain = "()".repeat(CALL_CHAIN_LENGTH);
+    work.write("statement.huros", format!("function main()\n    main{chain}\n").as_bytes());
+    work.write("argument.huros", format!("function main()\n    print(main{chain})\n").as_bytes());
+    for (file, column) in [("statement.huros", 11), ("argument.huros", 17)] {
+        for command in ["check", "compile"] {
+            let output = work.huros(&[command, file]);
+            assert_status(&output, 4);
+            assert_eq!(
+                text(&output.stderr),
+                format!(
+                    "internal error in huros 0.1.0 stage 0, phase parser: a call of the result of a call is not \
+                     implemented yet\n  in {file} at line 2, column {column}\n"
+                )
+            );
+        }
+    }
 }
 
 #[test]

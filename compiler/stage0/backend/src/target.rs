@@ -173,10 +173,10 @@ pub const IMPLEMENTED_TARGETS: [Target; 1] = [Target {
 }];
 
 /**
-    The conventional extension of a target's executables (Section 8.2): .wasm on WebAssembly,
-    .ptx for nvptx64-nvidia-cuda, .efi on UEFI, .exe on Windows, which the matrix of Chapter
-    11 takes to include x86_64-pc-cygwin, .elf on the freestanding targets, whose system
-    component is none, and nothing on every other target.
+    The conventional extension of a target's executables (Section 8.2, erratum E31): .wasm on
+    WebAssembly, .ptx for nvptx64-nvidia-cuda, .efi on UEFI, .exe on Windows and Cygwin, .elf
+    on the other freestanding targets, whose system component is none, and nothing on every
+    other target.
 */
 pub fn executable_extension(identifier: &str) -> &'static str {
     let components: Vec<&str> = identifier.split('-').collect();
@@ -250,7 +250,7 @@ mod tests {
     }
 
     #[test]
-    fn executables_have_the_extensions_of_section_8_2() {
+    fn executables_have_the_extensions_of_erratum_e31() {
         for (identifier, extension) in [
             ("x86_64-unknown-linux-gnu", ""),
             ("aarch64-apple-darwin", ""),
