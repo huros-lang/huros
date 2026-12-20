@@ -246,12 +246,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E26. A configuration condition that names something else
 
-- **Location**: pages 97, 98 and 132; Sections 6.7 and 8.13 (`H0101`).
-- **Problem**: A configuration condition "is an expression built only from literals, the properties of the target module, the variants of the enumerations those properties have ... and the operators and, or, not, == and !=; it may name nothing else", so that it can be evaluated before any other name is resolved. The specification gives no code for a condition of `pragma when` that names anything else, such as a module-level constant.
+- **Location**: pages 34, 36, 97, 98 and 132; Sections 3.7, 6.7 and 8.13 (`H0101`).
+- **Problem**: Section 3.7 makes an invalid pragma argument error H0101 (page 34), and the argument of `pragma when` is a configuration condition (page 36), which "is an expression built only from literals, the properties of the target module, the variants of the enumerations those properties have ... and the operators and, or, not, == and !=; it may name nothing else", so that it can be evaluated before any other name is resolved (Section 6.7). The specification does not say whether a condition that names something else, such as a module-level constant, is such an invalid argument or an unknown name of the resolver (`H0201`), nor where its diagnostic is reported.
 - **Resolution**: The condition of a pragma when that contains anything other than literals, properties of the target module, the variants of their enumerations and the operators and, or, not, == and != is error H0101, an invalid pragma argument, reported at the first such part.
 - **Goal**: G3 (one code for every condition that cannot be evaluated before names are resolved).
-- **Origin**: implementation review of milestone 1, cycle 1, finding 15 (the counterexample of review cycle 8, finding 8).
-- **Implemented in**: milestone 4.
+- **Origin**: implementation review of milestone 1, cycle 1, finding 15 (the counterexample of review cycle 8, finding 8); the problem was restated in cycle 3, finding 7.
+- **Implemented in**: milestone 4, whose resolver evaluates configuration conditions; its counterexample belongs to milestone 4.
 
 ## E27. Recursive functions whose omitted result type means nothing
 
@@ -279,3 +279,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one program, one diagnostic, at one position, on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 2, finding 18.
 - **Implemented in**: milestone 1 (every code but H0024) and milestone 4 (H0024).
+
+## E30. The positions of diagnostics about names, declarations and calls
+
+- **Location**: pages 17, 25, 31, 97, 101 and 132 to 136; Sections 2.5, 3.2.1, 3.4.2, 6.6, 6.9 and 8.13 (`H0201`, `H0205`, `H0301`, `H0325`, `W0205`).
+- **Problem**: Every diagnostic of Section 8.13 names a line and a column, but the rules that give an unknown name (H0201), a duplicate declaration (H0205), a call that no function accepts because of its number of arguments (H0301), a function without a body (H0325) and a declaration that hides a prelude name (W0205) do not say where the diagnostic is reported. Two conforming compilers can report one program at different positions.
+- **Resolution**: A diagnostic about a name is reported at the name, and one about a declaration at the name that the declaration introduces. H0201 at the unknown name. H0205 at the name of the later declaration, with a label at the earlier one. H0325 at the name of the function without a body. W0205 at the name of the declaration that hides a prelude name. H0301 for a call whose number of arguments differs from the number of parameters of its function is reported at the first argument that no parameter takes, or, when an argument is missing, at the start of the call.
+- **Goal**: G3 (one program, one diagnostic, at one position, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 3, finding 10.
+- **Implemented in**: milestone 1 (functions without parameters, calls of them and of `print`) and milestone 4 (every declaration and call).

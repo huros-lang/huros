@@ -92,7 +92,7 @@ Reviewed commit d45bd33. **Verdict:** no sign-off, with 7 blocking and 14 non-bl
 | 16 | Non-blocking | `tests/generate.py` | Library cases ignored the availability lines. | Requirements come from the availability line of every module a program imports and of every function a line singles out, compared with the specification's data; `tests/targets/x86_64-unknown-linux-gnu.toml` lists its capabilities. |
 | 17 | Non-blocking | `tests/generate.py` | The freestanding harness of Section 9.5 had no case of its own. | `library/freestanding-harness`, a check case for `thumbv7em-none-eabihf`. |
 | 18 | Non-blocking | decisions | The validator's divergences and the positions of lexical diagnostics were unrecorded. | Decision 0013 lists each divergence with its input, checked by running stage 0 and the validator on it; erratum E29 fixes the position of every lexical code. |
-| 19 | Non-blocking | `documentation/specification/tools/lint.py` | An em dash character in the repository. | The four dash characters of the lint's table are written as escapes; its output is unchanged, which a run before and after showed. |
+| 19 | Non-blocking | `documentation/specification/tools/lint.py` | An em dash character in the repository. | The four dash characters of the lint's table are written as escapes; its output is unchanged, which a run before and after showed. Cycle 3, finding 6, found that run vacuous, since `python3 lint.py` checks nothing; a comparison of the two versions' tables replaced it. |
 | 20 | Non-blocking | `backend/src/tools.rs` | The LLVM version check matched a substring, so 23.1.70 passed. | The whole version token after the tool's label must equal the release. A unit test. |
 | 21 | Non-blocking | `tests/run.py` | The scripts had no tests, and the runner checked only diagnostic headers. | Every line of the compiler's standard error must be a header, a line indented under one, or empty. `tests/test_scripts.py`, 37 tests of both scripts, runs in the CI's specification job. |
 
@@ -103,9 +103,45 @@ Reviewed commit d45bd33. **Verdict:** no sign-off, with 7 blocking and 14 non-bl
 - `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
 - `cargo test --locked`: 107 tests passed: base 15, frontend 49, flow 1, backend 13, driver 11 unit tests and 18 integration tests.
 - `cargo build --release --locked`: success.
-- `python3 -m unittest test_hurosparse`: 46 tests passed; `python3 lint.py`: no findings.
+- `python3 -m unittest test_hurosparse`: 46 tests passed; `python3 lint.py`: no findings, which says nothing, since run as a script it checks nothing (cycle 3, finding 6).
 - `python3 -m unittest discover -s tests -p test_scripts.py`: 37 tests passed.
 - `python3 tests/generate.py --check`: the suite matches a fresh generation of 572 cases (83 check, 24 reject, 95 reject-code, 345 run, 7 toolchain, 18 trap).
 - `tests/run.py --milestone 1`: 1 passed of 1.
 - `tests/run.py --milestone 10`: 6 passed, 532 failed and 34 skipped of 572. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (521 in the parser, 9 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
+- The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
+
+### Milestone 1, cycle 3
+
+Reviewed commit 13ebe29. **Verdict:** no sign-off, with 4 blocking and 10 non-blocking findings. The report is kept in the cycle's snapshot folder. The reviewer reproduced every result of the test log.
+
+| # | Severity | Location | Finding | Resolution |
+|---|---|---|---|---|
+| 1 | Blocking | `tests/run.py` | A `reject` case expected an empty line after the diagnostic, so no correct compiler could pass the 24 rejected samples. | The compiler's standard error must equal the Compiler diagnostic block exactly; the generator checks that each block ends with one line feed. A test runs a `reject` case against a stand-in that prints the block, and one that adds an empty line. Decision 0008 states the rule. |
+| 2 | Blocking | `tests/curated.toml`, c21-f05 | The program declared a module-level `replace`, a builtin of Table 4, without the W0205 that erratum E23 gives it. | The function is named `overwrite`. The generator computes W0101, W0102 and W0205 at module-level declarations, and requires a listed warning at a place of each other name that could warn, for every accepted program; every case agrees. Tests of the computation; decision 0008 describes it. |
+| 3 | Blocking | `frontend/src/lexer.rs` | The condition "the line has at least one token before it" of Section 2.2.1 was applied to the logical line, giving H0022 where the PDF gives none. | The condition is applied to the physical line. A lexer test with the reviewer's input; decision 0013 lists the validator's divergence on it. |
+| 4 | Blocking | `driver/src/scratch.rs` | `eprintln!` in `Drop` could panic when standard error was closed and the temporary directory could not be removed. | A successful build removes the directory with `remove`, whose failure is an internal error of the driver; `Drop` writes its report through `print_error` and ignores a failure to write it. Unit tests of both paths; decisions 0007 and 0012. |
+| 5 | Non-blocking | `driver/src/arguments.rs`, `pipeline.rs` | Options after an unimplemented command, and erratum E21 for unimplemented targets, were not validated before refusals. | The grammar of every command of Sections 8.1 to 8.7 is checked, options that may not be repeated included, then targets, source, profile and E21 for every target of the matrix, before anything is refused; Section 8.2's executable extensions are derived for every identifier. Unit tests of every command line of Chapter 8 and of invalid ones, integration tests of the reviewer's command lines, and a test that each command's help lists its grammar's options. Decision 0012 items 2 and 3. |
+| 6 | Non-blocking | `lint.py`, the test log, CI, decision 0013 | `python3 lint.py` checks nothing, so the claims made from it were vacuous, and the edit contradicted decision 0013. | `.github/scripts/forbidden_characters.py` checks every file for U+2014 and runs in CI and in the test log; a run with a planted dash failed with exit status 1. A comparison of the tables of `lint.py` before and after the edit, in the test log, shows them equal. Decision 0013 allows edits that leave the tools' results the same. The cycle 2 entry is annotated. |
+| 7 | Non-blocking | `errata.md` E26, c08-f08 | E26 misstated its problem, and its case was in milestone 3 while E26 is implemented in milestone 4. | E26 cites Section 3.7's H0101 and states what it leaves open; a counterexample may name a later milestone, and c08-f08 names milestone 4. |
+| 8 | Non-blocking | `tests/curated.toml`, c19-f04, c21-f11 | Two findings about default symbol names claimed coverage by the walking skeleton, which observes no symbol. | c21-f11 runs a program that calls its exported `answer` through a foreign declaration named `_H16f68b351d472b5fa67symbols6answer`, which links only if E11 and E13 hold; c19-f04 is covered by it. |
+| 9 | Non-blocking | `frontend/src/lexer.rs` | E29's positions were untested for 13 codes. | A table test asserts the line and column of every lexical code that stage 0 reports. |
+| 10 | Non-blocking | `frontend/src/check.rs` | The positions of H0201, H0205, H0301 and H0325 were unrecorded. | Erratum E30 states them, with W0205; a table test asserts each, and one the warnings at declarations. |
+| 11 | Non-blocking | `tests/generate.py` | A two-line `#` comment. | One line. |
+| 12 | Non-blocking | `base`, `frontend` | Production code that only tests exercised: `why`, labels with several spans, the payloads of holes and documentation tokens. | H0303 has a `why` line; a label has one span; holes and documentation tokens keep no payload until the milestones that parse them. |
+| 13 | Non-blocking | `tests/run.py` | A failure to remove a case's work directory was ignored silently. | It is reported on standard error. |
+| 14 | Non-blocking | the test log | Commands were printed without their quoting, and the environment and the creation of `hello.huros` were not shown. | Every command is printed quoted as it runs, the environment settings and the file creation included. |
+
+**Fixed in** 1833693 (stage 0), 6b38f9b (the suite) and the commit that adds this entry (the records).
+
+**Verification**, on the commit that adds this entry, with rustc 1.100.1, LLVM 23.1.7 and Python 3.13.18; the cycle 4 snapshot holds the full log:
+
+- `python3 .github/scripts/forbidden_characters.py`: no forbidden character in 1,670 files; the tables of `lint.py` equal those of d45bd33.
+- `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
+- `cargo test --locked`: 118 tests passed: base 14, frontend 52, flow 1, backend 14, driver 17 unit tests and 20 integration tests.
+- `cargo build --release --locked`: success.
+- `python3 -m unittest test_hurosparse`: 46 tests passed.
+- `python3 -m unittest discover -s tests -p test_scripts.py`: 42 tests passed.
+- `python3 tests/generate.py --check`: the suite matches a fresh generation of 573 cases (83 check, 24 reject, 95 reject-code, 346 run, 7 toolchain, 18 trap).
+- `tests/run.py --milestone 1`: 1 passed of 1.
+- `tests/run.py --milestone 10`: 6 passed, 533 failed and 34 skipped of 573. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (522 in the parser, 9 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
 - The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.

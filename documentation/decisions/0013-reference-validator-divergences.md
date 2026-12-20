@@ -21,12 +21,13 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 | `pair.01` | H0010: the digits after `.` form an integer literal (rule 10 of Appendix A.3), and a decimal literal other than 0 does not start with 0 (Section 2.9.1) | H0010 at the literal | accepted |
 | `pair.1e5` | H0010: the integer literal 1 is followed directly by a letter (Section 2.9.1) | H0010 at the literal | H0101 at `e5` |
 | documentation at the end of a file, followed by no declaration | H0020 (Section 2.4) | refused with exit status 4 until milestone 4 implements documentation (decision 0010) | H0101 at the end of the file |
+| a physical line that holds only a continuing operator, such as `+`, inside a logical line that an operator continues, then a line at the indentation of the first | the logical line ends at that operator: Section 2.2.1 continues it only when the physical line has a token before its last one, so the next line starts a logical line of its own | the lexer ends the logical line there; the parser refuses the operator with exit status 4 until milestone 3, which reports H0101 | continues the logical line and reports H0022 at the next line |
 
 4. The validator reports these codes at other positions than erratum E29: H0001 at column 1 of line 1, wherever the carriage return stands; H0004 for a trailing comment without text, and H0020 for documentation after other tokens, at column 1 of their line; H0014 at the end of the line rather than at the opening quotation mark; and H0019 for an empty format specification at the word `as` rather than where the specification would begin.
 
 ## Consequences
 
-- The validator stays unchanged: it belongs to the specification's sources, which change only through the specification review cycles.
+- The validator stays unchanged. The specification's sources change only through the specification review cycles, apart from edits that leave every result of the specification's tools the same; the only such edit wrote the dash characters of `tools/lint.py` as escapes (implementation review cycle 2, finding 19), which left each of its tables equal to the one before, as a comparison of the two versions of the module shows.
 - The generator lets the validator reject a curated program only with the program's own lexical or syntax code, so a program on which the two give different codes, such as a tab after the first token, is not a curated case; the differential tests of milestone 2 compare stage 0 with the validator outside the suite, with this record's list.
 
 ## Goals and sections
