@@ -193,10 +193,6 @@ impl Token {
         Self { kind, span }
     }
 
-    pub fn is_keyword(&self, keyword: Keyword) -> bool {
-        self.kind == TokenKind::Keyword(keyword)
-    }
-
     pub fn is_symbol(&self, symbol: Symbol) -> bool {
         self.kind == TokenKind::Symbol(symbol)
     }

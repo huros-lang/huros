@@ -710,6 +710,38 @@ fn exponent_length(bytes: &[u8], from: usize, markers: &[u8]) -> usize {
     if digits == 0 { 0 } else { 1 + sign + digits }
 }
 
+/// The digits that may follow each base prefix of Appendix A.1.
+fn based_digit(prefix: &str) -> Option<fn(&u8) -> bool> {
+    match prefix {
+        "0x" => Some(u8::is_ascii_hexdigit),
+        "0o" => Some(|byte: &u8| (b'0'..=b'7').contains(byte)),
+        "0b" => Some(|byte: &u8| *byte == b'0' || *byte == b'1'),
+        _ => None,
+    }
+}
+
+/**
+    The length of a hexadecimal, octal or binary literal at the start of `text`, and whether
+    it is a hexadecimal floating-point literal: digits, then for `0x` a point, digits and a
+    binary exponent. None when `text` has no base prefix followed by a digit.
+*/
+fn based_literal_length(text: &str) -> Option<(usize, bool)> {
+    let prefix = text.get(..2)?;
+    let valid = based_digit(prefix)?;
+    let bytes = text.as_bytes();
+    let integer = digit_run(bytes, prefix.len(), valid);
+    if integer == 0 {
+        return None;
+    }
+    let point = prefix.len() + integer;
+    if prefix != "0x" || bytes.get(point) != Some(&b'.') {
+        return Some((point, false));
+    }
+    let fraction = digit_run(bytes, point + 1, valid);
+    let power = if fraction > 0 { exponent_length(bytes, point + 1 + fraction, b"p") } else { 0 };
+    Some(if power > 0 { (point + 1 + fraction + power, true) } else { (point, false) })
+}
+
 /**
     The length of the numeric literal at the start of `text`, and whether it is a
     floating-point literal: the longest of the forms of Appendix A.1, tried in the order of
@@ -718,31 +750,10 @@ fn exponent_length(bytes: &[u8], from: usize, markers: &[u8]) -> usize {
     integers.
 */
 fn numeric_literal_length(text: &str) -> (usize, bool) {
-    let bytes = text.as_bytes();
-    if let Some(prefix) = text.get(..2) {
-        let based: Option<fn(&u8) -> bool> = match prefix {
-            "0x" => Some(u8::is_ascii_hexdigit),
-            "0o" => Some(|byte: &u8| (b'0'..=b'7').contains(byte)),
-            "0b" => Some(|byte: &u8| *byte == b'0' || *byte == b'1'),
-            _ => None,
-        };
-        if let Some(valid) = based {
-            let integer = digit_run(bytes, prefix.len(), valid);
-            if integer > 0 {
-                let point = prefix.len() + integer;
-                if prefix == "0x" && bytes.get(point) == Some(&b'.') {
-                    let fraction = digit_run(bytes, point + 1, valid);
-                    if fraction > 0 {
-                        let power = exponent_length(bytes, point + 1 + fraction, b"p");
-                        if power > 0 {
-                            return (point + 1 + fraction + power, true);
-                        }
-                    }
-                }
-                return (point, false);
-            }
-        }
+    if let Some(based) = based_literal_length(text) {
+        return based;
     }
+    let bytes = text.as_bytes();
     let integer = digit_run(bytes, 0, u8::is_ascii_digit);
     if bytes.get(integer) == Some(&b'.') {
         let fraction = digit_run(bytes, integer + 1, u8::is_ascii_digit);

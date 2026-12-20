@@ -109,8 +109,12 @@ fn large_output_program() -> String {
     format!("function main()\n{}", format!("    print(\"{LARGE_OUTPUT_TEXT}\")\n").repeat(LARGE_OUTPUT_LINES))
 }
 
+/**
+    The executable and the object file of Section 8.2. Stage 0 writes no interface file
+    until milestone 8 (decision 0011), so `modules` holds only the object.
+*/
 #[test]
-fn compile_writes_exactly_the_tree_of_section_8_2() {
+fn compile_writes_the_executable_and_the_object() {
     let work = Work::new("tree");
     work.write("hello.huros", HELLO.as_bytes());
     let output = work.huros(&["compile", "hello.huros"]);
@@ -217,18 +221,29 @@ fn quiet_leaves_out_warnings_but_not_errors() {
 }
 
 #[test]
+fn recursion_without_a_stated_result_type_is_h0303() {
+    let work = Work::new("h0303");
+    work.write("recursive.huros", b"function main()\n    main()\n");
+    for verb in ["check", "compile"] {
+        let output = work.huros(&[verb, "recursive.huros"]);
+        assert_status(&output, 1);
+        assert_eq!(first_line(&output.stderr), "error H0303 in recursive.huros at line 1, column 10");
+    }
+}
+
+#[test]
 fn refusals_and_internal_errors_name_their_phase() {
     let work = Work::new("phases");
-    work.write("recursive.huros", b"function main()\n    main()\n");
+    work.write("exported.huros", b"export function ping()\n    ping()\n\nfunction main()\n    ping()\n");
     work.write("hello.huros", HELLO.as_bytes());
-    let recursive = work.huros(&["compile", "recursive.huros"]);
+    assert_status(&work.huros(&["check", "exported.huros"]), 0);
+    let recursive = work.huros(&["compile", "exported.huros"]);
     assert_status(&recursive, 4);
     assert_eq!(
         text(&recursive.stderr),
-        "internal error in huros 0.1.0 stage 0, phase backend: a cycle of calls through main, which needs the \
-         stack exhaustion trap T0006, is not implemented yet\n  in recursive.huros at line 2, column 5\n"
+        "internal error in huros 0.1.0 stage 0, phase backend: a cycle of calls through ping, which needs the \
+         stack exhaustion trap T0006, is not implemented yet\n  in exported.huros at line 2, column 5\n"
     );
-    assert_status(&work.huros(&["check", "recursive.huros"]), 0);
     let mut missing = work.command(&[OsStr::new("compile"), OsStr::new("hello.huros")]);
     missing.env("HUROS_STAGE0_LLVM", work.path.join("no-llvm"));
     let output = missing.output().expect("huros runs");
@@ -318,4 +333,81 @@ fn help_prints_the_usage_of_the_command() {
     let version = work.huros(&["--version"]);
     assert_status(&version, 0);
     assert_eq!(text(&version.stdout), "huros 0.1.0 (stage 0), LLVM 23.1.7\n");
+}
+
+/// Runs huros with one of its standard streams writing into a pipe whose reader has gone.
+fn with_closed_stream(work: &Work, arguments: &[&str], stream: &str) -> Output {
+    let (reader, writer) = std::io::pipe().expect("a pipe can be made");
+    drop(reader);
+    let mut command = work.command(&arguments.iter().map(OsStr::new).collect::<Vec<_>>());
+    match stream {
+        "stdout" => command.stdout(writer),
+        _ => command.stderr(writer),
+    };
+    command.output().expect("huros runs")
+}
+
+#[test]
+fn a_closed_output_stream_is_an_internal_error_not_a_panic() {
+    let work = Work::new("closed");
+    work.write("unknown.huros", b"function main()\n    greet()\n");
+    for arguments in [&["--help"][..], &["--version"], &["check", "anything.huros", "--help"]] {
+        let output = with_closed_stream(&work, arguments, "stdout");
+        assert_status(&output, 4);
+        assert_eq!(
+            first_line(&output.stderr),
+            "internal error in huros 0.1.0 stage 0, phase driver: cannot write to standard output: Broken pipe (os error 32)"
+        );
+    }
+    for arguments in [&["frobnicate"][..], &["run", "unknown.huros"], &["check", "unknown.huros"]] {
+        let output = with_closed_stream(&work, arguments, "stderr");
+        assert_eq!(output.status.code(), Some(4), "{arguments:?}");
+    }
+}
+
+#[test]
+fn emit_writes_only_the_kinds_asked_for() {
+    let work = Work::new("emit");
+    work.write("hello.huros", HELLO.as_bytes());
+    let cases = [
+        ("llvm", vec![format!("{HOST}/debug/modules/hello.ll")]),
+        ("assembly", vec![format!("{HOST}/debug/modules/hello.s")]),
+        ("object", vec![format!("{HOST}/debug/modules/hello.o")]),
+    ];
+    for (kind, files) in cases {
+        let compiled = work.path.join("compiled");
+        if compiled.exists() {
+            fs::remove_dir_all(&compiled).expect("the folder can be removed");
+        }
+        assert_status(&work.huros(&["compile", "hello.huros", "--emit", kind]), 0);
+        assert_eq!(files_below(&compiled), files, "{kind}");
+    }
+}
+
+#[test]
+fn an_invalid_command_line_comes_before_any_refusal() {
+    let work = Work::new("precedence");
+    work.write("hello.huros", HELLO.as_bytes());
+    for arguments in [
+        &["compile", "missing.huros", "--color", "always"][..],
+        &["compile", "hello.huros", "--color", "always", "--profile", "fast"],
+        &["check", "hello.huros", "--target", "thumbv7em-none-eabihf", "--target", "bogus"],
+        &["compile", "hello.huros", "--report", "checks", "--profile", "fast"],
+    ] {
+        assert_status(&work.huros(arguments), 2);
+    }
+}
+
+#[test]
+fn diagnostics_appear_in_the_order_of_their_positions() {
+    let work = Work::new("order");
+    work.write("order.huros", b"function trap()\n    pass\n");
+    let output = work.huros(&["compile", "order.huros"]);
+    assert_status(&output, 1);
+    let headers: Vec<&str> =
+        text(&output.stderr).lines().filter(|line| !line.starts_with(' ') && !line.is_empty()).collect();
+    assert_eq!(
+        headers,
+        ["error H0323 in order.huros at line 1, column 1", "warning W0205 in order.huros at line 1, column 10"]
+    );
 }

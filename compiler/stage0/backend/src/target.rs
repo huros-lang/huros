@@ -148,6 +148,8 @@ pub struct Target {
     pub linker: Linker,
     /// The conventional extension of the target's executables, empty on Linux (Section 8.2).
     pub executable_extension: &'static str,
+    /// The extension of object files, which `modules` holds (erratum E28).
+    pub object_extension: &'static str,
     /// The runtime support library in LLVM IR (decision 0007).
     pub runtime: &'static str,
     /// Directories searched, in order, for the system's start-up objects and libraries.
@@ -168,6 +170,7 @@ pub const IMPLEMENTED_TARGETS: [Target; 1] = [Target {
         end_object: "crtn.o",
     },
     executable_extension: "",
+    object_extension: ".o",
     runtime: LINUX_RUNTIME,
     library_directories: &["/usr/lib/x86_64-linux-gnu", "/usr/lib64", "/usr/lib"],
 }];

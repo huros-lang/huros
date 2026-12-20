@@ -7,7 +7,6 @@ publish.workspace = true
 
 [dependencies]
 base = { path = "../base" }
-frontend = { path = "../frontend" }
 flow = { path = "../flow" }
 
 [lints]

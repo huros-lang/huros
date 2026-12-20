@@ -38,6 +38,7 @@ declare ptr @__errno_location()
 declare i32 @pthread_mutex_lock(ptr)
 declare i32 @pthread_mutex_unlock(ptr)
 declare ptr @signal(i32, ptr)
+declare void @abort() noreturn nounwind
 declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
 
 ; The capacity of @_H0outputbuffer in bytes.
@@ -51,8 +52,27 @@ declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
 @_H0brokenpipesignal = internal constant i32 13
 @_H0ignoresignal = internal constant i64 1
 
+; SIG_ERR, what signal returns when it fails.
+@_H0signalerror = internal constant i64 -1
+
 ; errno of an interrupted call (EINTR on Linux).
 @_H0interrupted = internal constant i32 4
+
+; Ends the process when a call of the system library that cannot fail here fails all the
+; same. A statically initialized mutex of the default kind, locked and unlocked by its owner,
+; and signal with a valid signal number leave the library no documented reason to fail, so a
+; failure means a broken system library, which the runtime does not try to survive.
+define internal void @_H0require(i1 %succeeded) nounwind {
+entry:
+  br i1 %succeeded, label %done, label %broken
+
+broken:
+  call void @abort()
+  unreachable
+
+done:
+  ret void
+}
 
 ; Start-up glue (Section 7.11): records the arguments and environment, ignores SIGPIPE so
 ; that a write to a closed pipe reports an error instead of ending the process (erratum
@@ -66,6 +86,10 @@ entry:
   %ignore = load i64, ptr @_H0ignoresignal
   %disposition = inttoptr i64 %ignore to ptr
   %previous = call ptr @signal(i32 %signal, ptr %disposition)
+  %error = load i64, ptr @_H0signalerror
+  %errorpointer = inttoptr i64 %error to ptr
+  %ignored = icmp ne ptr %previous, %errorpointer
+  call void @_H0require(i1 %ignored)
   %output = load i32, ptr @_H0standardoutput
   %terminal = call i32 @isatty(i32 %output)
   %isterminal = icmp ne i32 %terminal, 0
@@ -127,6 +151,8 @@ entry:
 define void @_H0outputbegin() nounwind {
 entry:
   %result = call i32 @pthread_mutex_lock(ptr @_H0outputlock)
+  %locked = icmp eq i32 %result, 0
+  call void @_H0require(i1 %locked)
   ret void
 }
 
@@ -176,6 +202,8 @@ flush:
 
 release:
   %result = call i32 @pthread_mutex_unlock(ptr @_H0outputlock)
+  %unlocked = icmp eq i32 %result, 0
+  call void @_H0require(i1 %unlocked)
   ret void
 }
 
@@ -184,6 +212,8 @@ release:
 define void @_H0finish() nounwind {
 entry:
   %result = call i32 @pthread_mutex_lock(ptr @_H0outputlock)
+  %locked = icmp eq i32 %result, 0
+  call void @_H0require(i1 %locked)
   call void @_H0flush()
   ret void
 }

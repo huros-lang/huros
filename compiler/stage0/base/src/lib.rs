@@ -10,8 +10,5 @@ pub mod source;
 /// The toolchain version that `huros --version` prints.
 pub const TOOLCHAIN_VERSION: &str = "0.1.0";
 
-/// The language version of Section 8.9 that this toolchain implements.
-pub const LANGUAGE_VERSION: &str = "0.1";
-
 /// The LLVM release that stage 0 drives (decision 0002).
 pub const LLVM_RELEASE: &str = "23.1.7";

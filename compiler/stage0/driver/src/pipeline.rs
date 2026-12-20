@@ -1,10 +1,12 @@
 /*!
     The phases of `huros compile` and `huros check` (Sections 7.1 to 7.5, 8.2 and 8.5).
-    The command line is validated in full before the source is read, so that an invalid
-    command line is exit status 2 whatever the program holds (decision 0012).
+    The command line is validated in full, the source file read included, before anything
+    is refused or checked, so that an invalid command line is exit status 2 whatever else it
+    asks for (decision 0012).
 */
 
 use crate::arguments::{Arguments, Color, EmitKind};
+use crate::output::{WriteFailure, print_error};
 use crate::scratch::ScratchDirectory;
 use backend::emit::{ModuleInput, emit};
 use backend::symbol::PackageIdentity;
@@ -17,7 +19,6 @@ use frontend::lexer::tokenize;
 use frontend::parser::parse;
 use std::ffi::OsStr;
 use std::fs;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 /// The exit statuses of Section 8.8.
@@ -58,6 +59,12 @@ impl From<ToolError> for Stop {
     }
 }
 
+impl From<WriteFailure> for Stop {
+    fn from(failure: WriteFailure) -> Self {
+        Stop::Internal { phase: DRIVER, message: failure.to_string() }
+    }
+}
+
 /// The phase of the work that the driver does itself: reading the command line and files, writing files.
 const DRIVER: &str = "driver";
 
@@ -77,11 +84,30 @@ const MODULES_FOLDER: &str = "modules";
 const BUILD_FOLDERS: [&str; 2] = [MODULES_FOLDER, "reports"];
 const SOURCE_EXTENSION: &str = "huros";
 const MANIFEST: &str = "huros.toml";
+/// The extensions of the assembly and the LLVM IR that `--emit` writes (erratum E28).
+const ASSEMBLY_EXTENSION: &str = "s";
+const LLVM_EXTENSION: &str = "ll";
 
-/// The source file of a single-file program (Section 8.1), named but not yet read.
+/// A target that the command line names, found in the matrix of Section 8.10.
+#[derive(Debug)]
+enum Requested {
+    Implemented(&'static Target),
+    /// A target, or a host, that stage 0 does not implement yet: what to refuse.
+    NotImplemented(String),
+}
+
+/// The source that the command line names.
+#[derive(Debug)]
+enum Source<'a> {
+    File(SourcePath<'a>),
+    /// A directory with a manifest, which stage 0 does not compile yet.
+    Package,
+}
+
+/// The source file of a single-file program (Section 8.1), read but not yet decoded.
 #[derive(Debug)]
 struct SourcePath<'a> {
-    path: &'a Path,
+    bytes: Vec<u8>,
     /// The file name, which diagnostics show.
     name: &'a str,
     /**
@@ -93,7 +119,7 @@ struct SourcePath<'a> {
     source_root: PathBuf,
 }
 
-/// What `huros compile` builds, validated before the source is read.
+/// What `huros compile` builds.
 #[derive(Debug)]
 struct Build<'a> {
     targets: Vec<&'static Target>,
@@ -109,66 +135,86 @@ struct Reporter {
 }
 
 impl Reporter {
-    fn print(&self, diagnostics: &[Diagnostic], file: &SourceFile) {
-        let mut error = std::io::stderr().lock();
+    fn print(&self, diagnostics: &[Diagnostic], file: &SourceFile) -> Result<(), WriteFailure> {
         for diagnostic in diagnostics {
             if self.quiet && diagnostic.severity == Severity::Warning {
                 continue;
             }
-            let _ = writeln!(error, "{}", diagnostic.render(file));
+            print_error(&diagnostic.render(file))?;
+        }
+        Ok(())
+    }
+
+    /// Prints diagnostics in the order of their positions (decision 0012) and rejects the program.
+    fn reject(&self, mut diagnostics: Vec<Diagnostic>, file: &SourceFile) -> Stop {
+        diagnostics.sort_by_key(|diagnostic| diagnostic.span.start);
+        match self.print(&diagnostics, file) {
+            Ok(()) => Stop::Rejected,
+            Err(failure) => failure.into(),
         }
     }
 }
 
 pub fn run(arguments: &Arguments) -> Result<(), Stop> {
-    if arguments.global.color == Color::Always {
-        return Err(not_implemented("coloured diagnostics (--color always)"));
-    }
-    if arguments.global.locked {
-        return Err(not_implemented("the --locked option"));
-    }
-    if !arguments.reports.is_empty() {
-        return Err(not_implemented("the --report option"));
-    }
-    let reporter = Reporter { quiet: arguments.global.quiet };
-    let targets = targets(arguments)?;
-    let source = source_path(arguments.source.as_deref())?;
-    let build = match arguments.command.as_deref() {
-        Some("compile") => Some(build(arguments, targets, &source)?),
-        Some("check") => None,
+    let compiling = match arguments.command.as_deref() {
+        Some("compile") => true,
+        Some("check") => false,
         other => unreachable!("main dispatches only implemented commands, not {other:?}"),
     };
-    let file = load(&source, &reporter)?;
-    let checked = front(&file, source.stem, &reporter)?;
-    match build {
-        Some(build) => compile(&build, &file, source.stem, &checked, &reporter),
-        None => Ok(()),
+    let requested = requested_targets(arguments)?;
+    let source = source(arguments.source.as_deref())?;
+    let profile = profile(arguments)?;
+    let emit = if arguments.emit.is_empty() { vec![EmitKind::Executable] } else { arguments.emit.clone() };
+    if compiling && emit.contains(&EmitKind::Executable) {
+        check_executable_names(&requested, &source)?;
     }
+    refuse_what_is_not_implemented(arguments, &requested, &source)?;
+    let targets: Vec<&'static Target> = requested
+        .iter()
+        .filter_map(|target| match target {
+            Requested::Implemented(target) => Some(*target),
+            Requested::NotImplemented(_) => None,
+        })
+        .collect();
+    let Source::File(source) = source else {
+        unreachable!("a package is refused before anything is checked");
+    };
+    let reporter = Reporter { quiet: arguments.global.quiet };
+    let file = decode(source.name, source.bytes, &reporter)?;
+    let checked = front(&file, source.stem, &reporter)?;
+    if !compiling {
+        return Ok(reporter.print(&checked.warnings, &file)?);
+    }
+    let output = arguments.output.clone().unwrap_or_else(|| source.source_root.join(OUTPUT_FOLDER));
+    compile(&Build { targets, profile, emit, output }, &file, source.stem, checked, &reporter)
 }
 
-fn targets(arguments: &Arguments) -> Result<Vec<&'static Target>, Stop> {
-    let requested: Vec<String> = if arguments.targets.is_empty() {
-        let host = host_identifier()
-            .ok_or_else(|| not_implemented("compiling on a machine that is not a target of the matrix"))?;
-        vec![host.to_string()]
-    } else {
-        arguments.targets.clone()
-    };
-    requested
+/// The targets of the command line, or the host; an identifier outside the matrix is exit status 2.
+fn requested_targets(arguments: &Arguments) -> Result<Vec<Requested>, Stop> {
+    if arguments.targets.is_empty() {
+        return Ok(vec![match host_identifier().map(lookup) {
+            Some(Lookup::Implemented(target)) => Requested::Implemented(target),
+            Some(_) | None => {
+                Requested::NotImplemented("compiling on a machine that is not an implemented target".to_string())
+            }
+        }]);
+    }
+    arguments
+        .targets
         .iter()
         .map(|identifier| match lookup(identifier) {
-            Lookup::Implemented(target) => Ok(target),
-            Lookup::NotImplemented => Err(not_implemented(&format!("the target {identifier}"))),
+            Lookup::Implemented(target) => Ok(Requested::Implemented(target)),
+            Lookup::NotImplemented => Ok(Requested::NotImplemented(format!("the target {identifier}"))),
             Lookup::Unknown => Err(Stop::Usage(format!("{identifier} is not a target identifier of Section 8.10"))),
         })
         .collect()
 }
 
-fn source_path(source: Option<&Path>) -> Result<SourcePath<'_>, Stop> {
+fn source(source: Option<&Path>) -> Result<Source<'_>, Stop> {
     let path = source.unwrap_or_else(|| Path::new("."));
     if path.is_dir() {
         return if path.join(MANIFEST).is_file() {
-            Err(not_implemented("compiling a package"))
+            Ok(Source::Package)
         } else {
             Err(Stop::Usage(format!("{} is a directory without {MANIFEST}", path.display())))
         };
@@ -186,27 +232,15 @@ fn source_path(source: Option<&Path>) -> Result<SourcePath<'_>, Stop> {
             path.display()
         )));
     };
+    let bytes = fs::read(path).map_err(|error| Stop::Usage(format!("cannot read {}: {error}", path.display())))?;
     let source_root = match path.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
         _ => PathBuf::from("."),
     };
-    Ok(SourcePath { path, name, stem, source_root })
+    Ok(Source::File(SourcePath { bytes, name, stem, source_root }))
 }
 
-fn build<'a>(
-    arguments: &'a Arguments,
-    targets: Vec<&'static Target>,
-    source: &SourcePath<'_>,
-) -> Result<Build<'a>, Stop> {
-    if arguments.cpu.is_some() {
-        return Err(not_implemented("the --cpu option"));
-    }
-    if let Some(kind) = arguments.emit.iter().find(|kind| matches!(kind, EmitKind::Library | EmitKind::Interface)) {
-        return Err(not_implemented(&format!(
-            "--emit {}",
-            if *kind == EmitKind::Library { "library" } else { "interface" }
-        )));
-    }
+fn profile(arguments: &Arguments) -> Result<&str, Stop> {
     let profile = arguments.profile.as_deref().unwrap_or(DEFAULT_PROFILE);
     if !BUILT_IN_PROFILES.contains(&profile) {
         return Err(Stop::Usage(format!(
@@ -214,44 +248,77 @@ fn build<'a>(
             BUILT_IN_PROFILES.join(", ")
         )));
     }
-    let emit = if arguments.emit.is_empty() { vec![EmitKind::Executable] } else { arguments.emit.clone() };
-    if emit.contains(&EmitKind::Executable) {
-        for target in &targets {
-            let executable = format!("{}{}", source.stem, target.executable_extension);
-            if BUILD_FOLDERS.contains(&executable.as_str()) {
-                return Err(Stop::Usage(format!(
-                    "the executable of {} would be named {executable}, like a folder of the build (erratum E21)",
-                    source.name
-                )));
-            }
-        }
-    }
-    let output = arguments.output.clone().unwrap_or_else(|| source.source_root.join(OUTPUT_FOLDER));
-    Ok(Build { targets, profile, emit, output })
+    Ok(profile)
 }
 
-/// Reads and decodes the source file; bytes that are not UTF-8 are erratum E17.
-fn load(source: &SourcePath<'_>, reporter: &Reporter) -> Result<SourceFile, Stop> {
-    let bytes = fs::read(source.path)
-        .map_err(|error| Stop::Usage(format!("cannot read {}: {error}", source.path.display())))?;
-    SourceFile::from_bytes(source.name, bytes).map_err(|invalid| {
+/// Erratum E21: no executable may take the name of a folder of its build directory.
+fn check_executable_names(requested: &[Requested], source: &Source<'_>) -> Result<(), Stop> {
+    let Source::File(source) = source else {
+        return Ok(());
+    };
+    for target in requested {
+        let Requested::Implemented(target) = target else {
+            continue;
+        };
+        let executable = format!("{}{}", source.stem, target.executable_extension);
+        if BUILD_FOLDERS.contains(&executable.as_str()) {
+            return Err(Stop::Usage(format!(
+                "the executable of {} would be named {executable}, like a folder of the build (erratum E21)",
+                source.name
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// The refusals of decisions 0010 and 0011, made once the command line is known to be valid.
+fn refuse_what_is_not_implemented(
+    arguments: &Arguments,
+    requested: &[Requested],
+    source: &Source<'_>,
+) -> Result<(), Stop> {
+    if arguments.global.color == Color::Always {
+        return Err(not_implemented("coloured diagnostics (--color always)"));
+    }
+    if arguments.global.locked {
+        return Err(not_implemented("the --locked option"));
+    }
+    if !arguments.reports.is_empty() {
+        return Err(not_implemented("the --report option"));
+    }
+    if arguments.cpu.is_some() {
+        return Err(not_implemented("the --cpu option"));
+    }
+    if arguments.emit.contains(&EmitKind::Library) {
+        return Err(not_implemented("--emit library"));
+    }
+    if arguments.emit.contains(&EmitKind::Interface) {
+        return Err(not_implemented("--emit interface"));
+    }
+    if let Source::Package = source {
+        return Err(not_implemented("compiling a package"));
+    }
+    for target in requested {
+        if let Requested::NotImplemented(construct) = target {
+            return Err(not_implemented(construct));
+        }
+    }
+    Ok(())
+}
+
+/// Decodes the source file; bytes that are not UTF-8 are erratum E17.
+fn decode(name: &str, bytes: Vec<u8>, reporter: &Reporter) -> Result<SourceFile, Stop> {
+    SourceFile::from_bytes(name, bytes).map_err(|invalid| {
         let span = Span::new(invalid.offset, invalid.offset);
-        reporter.print(&[Diagnostic::error("H0011", span, "the source file is not valid UTF-8")], &invalid.file);
-        Stop::Rejected
+        reporter.reject(vec![Diagnostic::error("H0011", span, "the source file is not valid UTF-8")], &invalid.file)
     })
 }
 
-/// The frontend phases: lexer and layout, parser, resolver and checker.
+/// The frontend phases: lexer and layout, parser, resolver and checker. Warnings are left to the caller.
 fn front(file: &SourceFile, module_path: &str, reporter: &Reporter) -> Result<Checked, Stop> {
     match tokenize(file).and_then(parse).and_then(|module| check(&module, module_path)) {
-        Ok(checked) => {
-            reporter.print(&checked.warnings, file);
-            Ok(checked)
-        }
-        Err(Failure::Rejected(diagnostics)) => {
-            reporter.print(&diagnostics, file);
-            Err(Stop::Rejected)
-        }
+        Ok(checked) => Ok(checked),
+        Err(Failure::Rejected(diagnostics)) => Err(reporter.reject(diagnostics, file)),
         Err(Failure::NotImplemented(limitation)) => Err(Stop::NotImplemented(limitation.render(Some(file)))),
     }
 }
@@ -260,40 +327,44 @@ fn compile(
     build: &Build<'_>,
     file: &SourceFile,
     stem: &str,
-    checked: &Checked,
+    checked: Checked,
     reporter: &Reporter,
 ) -> Result<(), Stop> {
     let Some(entry) = checked.program.main() else {
-        // Erratum E16.
-        let diagnostic =
+        // Erratum E16, printed among the warnings in the order of positions.
+        let mut diagnostics = checked.warnings;
+        diagnostics.push(
             Diagnostic::error("H0323", Span::new(0, 0), format!("{} declares no function main", file.name()))
-                .with_help("an executable starts at main, which has no parameters and the result type nothing");
-        reporter.print(&[diagnostic], file);
-        return Err(Stop::Rejected);
+                .with_help("an executable starts at main, which has no parameters and the result type nothing"),
+        );
+        return Err(reporter.reject(diagnostics, file));
     };
+    reporter.print(&checked.warnings, file)?;
     let flow = flow::build(&checked.program);
     let tools = Tools::locate()?;
     let package = PackageIdentity::single_file_program();
-    let executables = build.emit.contains(&EmitKind::Executable);
-    let scratch = if executables { Some(scratch_directory()?) } else { None };
+    let scratch = scratch_directory()?;
     for target in &build.targets {
         let directory = build.output.join(target.identifier).join(build.profile);
         let modules = directory.join(MODULES_FOLDER);
         create_directory(&modules)?;
-        let input =
-            ModuleInput { program: &flow, target, source_name: file.name(), package: &package, entry: Some(entry) };
+        let input = ModuleInput { program: &flow, target, source_name: file.name(), package: &package, entry };
         let text = emit(&input).map_err(|limitation| Stop::NotImplemented(limitation.render(Some(file))))?;
-        let ir = modules.join(format!("{stem}.ll"));
-        let object = modules.join(format!("{stem}.o"));
+        let ir = scratch.path().join(format!("{stem}-{}.{LLVM_EXTENSION}", target.identifier));
         write_file(&ir, &text)?;
-        tools.compile(target, &ir, &object, OutputKind::Object)?;
+        if build.emit.contains(&EmitKind::Llvm) {
+            write_file(&modules.join(format!("{stem}.{LLVM_EXTENSION}")), &text)?;
+        }
         if build.emit.contains(&EmitKind::Assembly) {
-            tools.compile(target, &ir, &modules.join(format!("{stem}.s")), OutputKind::Assembly)?;
+            let assembly = modules.join(format!("{stem}.{ASSEMBLY_EXTENSION}"));
+            tools.compile(target, &ir, &assembly, OutputKind::Assembly)?;
         }
-        if !build.emit.contains(&EmitKind::Llvm) {
-            remove_file(&ir)?;
+        if !build.emit.contains(&EmitKind::Object) && !build.emit.contains(&EmitKind::Executable) {
+            continue;
         }
-        if let Some(scratch) = &scratch {
+        let object = modules.join(format!("{stem}{}", target.object_extension));
+        tools.compile(target, &ir, &object, OutputKind::Object)?;
+        if build.emit.contains(&EmitKind::Executable) {
             let runtime = build_runtime(&tools, target, scratch.path())?;
             let executable = directory.join(format!("{stem}{}", target.executable_extension));
             tools.link(target, &[object, runtime], &executable)?;
@@ -314,8 +385,8 @@ fn scratch_directory() -> Result<ScratchDirectory, Stop> {
     the build folder of Section 8.2 (decision 0007).
 */
 fn build_runtime(tools: &Tools, target: &Target, scratch: &Path) -> Result<PathBuf, Stop> {
-    let ir = scratch.join(format!("runtime-{}.ll", target.identifier));
-    let object = scratch.join(format!("runtime-{}.o", target.identifier));
+    let ir = scratch.join(format!("runtime-{}.{LLVM_EXTENSION}", target.identifier));
+    let object = scratch.join(format!("runtime-{}{}", target.identifier, target.object_extension));
     write_file(&ir, target.runtime)?;
     tools.compile(target, &ir, &object, OutputKind::Object)?;
     Ok(object)
@@ -331,8 +402,4 @@ fn create_directory(path: &Path) -> Result<(), Stop> {
 
 fn write_file(path: &Path, text: &str) -> Result<(), Stop> {
     fs::write(path, text).map_err(|error| file_error("write", path, &error))
-}
-
-fn remove_file(path: &Path) -> Result<(), Stop> {
-    fs::remove_file(path).map_err(|error| file_error("remove", path, &error))
 }

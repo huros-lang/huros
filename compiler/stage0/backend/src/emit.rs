@@ -17,10 +17,10 @@ pub struct ModuleInput<'a> {
     pub source_name: &'a str,
     pub package: &'a PackageIdentity,
     /**
-        The index of `main` when the module is the main module of an executable: the
-        emitter then adds the start-up glue's C-level `main` (decision 0007).
+        The index of the program's `main`, which the start-up glue's C-level `main` calls
+        (decision 0007).
     */
-    pub entry: Option<usize>,
+    pub entry: usize,
 }
 
 /// The runtime functions that compiled code calls (`libraries/runtime`).
@@ -92,9 +92,7 @@ pub fn emit(input: &ModuleInput<'_>) -> Result<String, Limitation> {
         text.push('\n');
     }
     text.push_str(&functions);
-    if let Some(entry) = input.entry {
-        text.push_str(&start_up_glue(&symbols[entry]));
-    }
+    text.push_str(&start_up_glue(&symbols[input.entry]));
     text.push_str(RUNTIME_DECLARATIONS);
     Ok(text)
 }
@@ -117,6 +115,9 @@ fn start_up_glue(main_symbol: &str) -> String {
     )
 }
 
+/// The bytes that an LLVM string shows as themselves: the printable ASCII characters.
+const PRINTABLE_ASCII: std::ops::Range<u8> = 0x20..0x7F;
+
 /// A global name, quoted because default symbol names may contain dots.
 fn global_name(symbol: &str) -> String {
     format!("@{}", quoted(symbol.as_bytes()))
@@ -130,7 +131,7 @@ fn quoted(bytes: &[u8]) -> String {
     let mut text = String::with_capacity(bytes.len() + 2);
     text.push('"');
     for &byte in bytes {
-        if (0x20..0x7F).contains(&byte) && byte != b'"' && byte != b'\\' {
+        if PRINTABLE_ASCII.contains(&byte) && byte != b'"' && byte != b'\\' {
             text.push(char::from(byte));
         } else {
             let _ = write!(text, "\\{byte:02X}");
@@ -169,7 +170,7 @@ mod tests {
             target: &IMPLEMENTED_TARGETS[0],
             source_name: "hello.huros",
             package: &package,
-            entry: Some(0),
+            entry: 0,
         };
         let text = emit(&input).expect("the program has no cycle of calls");
         let main = default_symbol(&package, "hello", "main");
@@ -191,7 +192,7 @@ mod tests {
             target: &IMPLEMENTED_TARGETS[0],
             source_name: "hello.huros",
             package: &package,
-            entry: Some(0),
+            entry: 0,
         };
         assert_eq!(emit(&input), emit(&input));
         assert!(emit(&input).is_ok());

@@ -2,6 +2,9 @@
 
 use base::sha256;
 
+/// How many hexadecimal digits of the identity's hash begin a default symbol name (erratum E11).
+const HASH_PREFIX_DIGITS: usize = 16;
+
 /// The identity of a package, as erratum E13 defines its text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PackageIdentity {
@@ -24,7 +27,7 @@ impl PackageIdentity {
     /// The first 16 lowercase hexadecimal digits of the SHA-256 hash of the identity.
     pub fn hash_prefix(&self) -> String {
         let mut digits = sha256::hexadecimal(&sha256::digest(self.text().as_bytes()));
-        digits.truncate(16);
+        digits.truncate(HASH_PREFIX_DIGITS);
         digits
     }
 }
@@ -56,7 +59,7 @@ mod tests {
         let package = PackageIdentity::single_file_program();
         let symbol = default_symbol(&package, "hello", "main");
         let prefix = package.hash_prefix();
-        assert_eq!(prefix.len(), 16);
+        assert_eq!(prefix.len(), HASH_PREFIX_DIGITS);
         assert!(prefix.bytes().all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)));
         assert_eq!(symbol, format!("_H16{prefix}5hello4main"));
     }

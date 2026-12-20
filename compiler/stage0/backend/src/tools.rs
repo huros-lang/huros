@@ -56,8 +56,8 @@ impl Tools {
     pub fn locate() -> Result<Tools, ToolError> {
         let llc = find("llc", BACKEND)?;
         let linker = find("ld.lld", LINKER)?;
-        verify_version(&llc, BACKEND, &format!("LLVM version {LLVM_RELEASE}"))?;
-        verify_version(&linker, LINKER, &format!("LLD {LLVM_RELEASE}"))?;
+        verify_version(&llc, BACKEND, LLC_VERSION_LABEL)?;
+        verify_version(&linker, LINKER, LLD_VERSION_LABEL)?;
         Ok(Tools { llc, linker })
     }
 
@@ -144,19 +144,34 @@ fn find(name: &str, phase: &'static str) -> Result<PathBuf, ToolError> {
     )
 }
 
-fn verify_version(tool: &Path, phase: &'static str, expected: &str) -> Result<(), ToolError> {
+/// The words that precede the release in the `--version` output of `llc` and of `ld.lld`.
+const LLC_VERSION_LABEL: &str = "LLVM version";
+const LLD_VERSION_LABEL: &str = "LLD";
+
+/**
+    Whether a `--version` output names the pinned release exactly: some line begins, after
+    its indentation, with the label, and the next word is the release, so that 23.1.70 is
+    not taken for 23.1.7.
+*/
+fn names_release(text: &str, label: &str) -> bool {
+    text.lines().any(|line| {
+        line.trim_start().strip_prefix(label).and_then(|rest| rest.split_whitespace().next()) == Some(LLVM_RELEASE)
+    })
+}
+
+fn verify_version(tool: &Path, phase: &'static str, label: &str) -> Result<(), ToolError> {
     let output = Command::new(tool)
         .arg("--version")
         .output()
         .map_err(|error| ToolError::new(phase, format!("cannot run {}: {error}", tool.display())))?;
     let text = String::from_utf8_lossy(&output.stdout);
-    if output.status.success() && text.contains(expected) {
+    if output.status.success() && names_release(&text, label) {
         Ok(())
     } else {
         Err(ToolError::new(
             phase,
             format!(
-                "{} is not of LLVM {LLVM_RELEASE}: its --version output does not contain \"{expected}\"",
+                "{} is not of LLVM {LLVM_RELEASE}: its --version output does not name {label} {LLVM_RELEASE}",
                 tool.display()
             ),
         ))
@@ -172,5 +187,21 @@ fn run(mut command: Command, name: &str, phase: &'static str) -> Result<(), Tool
             phase,
             format!("{name} failed with {}:\n{}", output.status, String::from_utf8_lossy(&output.stderr).trim_end()),
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_release_must_be_named_exactly() {
+        let llc = "LLVM (http://llvm.org/):\n  LLVM version 23.1.7\n  Optimized build.\n";
+        assert!(names_release(llc, LLC_VERSION_LABEL));
+        assert!(names_release("LLD 23.1.7 (compatible with GNU linkers)\n", LLD_VERSION_LABEL));
+        for text in ["  LLVM version 23.1.70\n", "  LLVM version 23.1\n", "  LLVM version 18.1.3\n", "23.1.7\n", ""] {
+            assert!(!names_release(text, LLC_VERSION_LABEL), "{text:?}");
+        }
+        assert!(!names_release("LLD 23.1.71 (compatible with GNU linkers)\n", LLD_VERSION_LABEL));
     }
 }

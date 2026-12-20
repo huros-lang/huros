@@ -6,6 +6,7 @@
 */
 
 use crate::ast::{Expression, Identifier, Item, Module, Statement};
+use crate::cycles::on_cycles;
 use crate::prelude;
 use crate::token::{has_invalid_sized_type_form, reserved_word_differing_in_case};
 use base::diagnostic::{Diagnostic, Failure, Label, Limitation};
@@ -109,7 +110,44 @@ fn check_module(module: &Module, module_path: &str, warnings: &mut Vec<Diagnosti
         }
         checked.push(Function { name: function.name.name.clone(), exported: function.exported, body: statements });
     }
+    check_cycles(module, &checked)?;
     Ok(Program { module_path: module_path.to_string(), functions: checked })
+}
+
+/**
+    A function that is part of a cycle of calls within its module must state its result
+    type (Section 4.18, rule 6, H0303). Stage 0 parses no result types, so every function in
+    a cycle omits it; an exported function's omitted result type means nothing and counts
+    as stated (erratum E27). H0303 is reported at the first such function of the module.
+*/
+fn check_cycles(module: &Module, functions: &[Function]) -> Result<(), Failure> {
+    let callees: Vec<Vec<usize>> = functions
+        .iter()
+        .map(|function| {
+            function
+                .body
+                .iter()
+                .filter_map(|statement| match statement {
+                    CheckedStatement::Call { function, .. } => Some(*function),
+                    CheckedStatement::Print { .. } => None,
+                })
+                .collect()
+        })
+        .collect();
+    let on_cycle = on_cycles(&callees);
+    for (index, Item::Function(function)) in module.items.iter().enumerate() {
+        if on_cycle[index] && !function.exported {
+            let name = &function.name.name;
+            return Err(Diagnostic::error(
+                "H0303",
+                function.name.span,
+                format!("{name} is part of a cycle of calls, so its result type must be stated"),
+            )
+            .with_help(format!("state the result type, as in function nothing {name}()"))
+            .into());
+        }
+    }
+    Ok(())
 }
 
 /**
@@ -289,11 +327,32 @@ mod tests {
     }
 
     #[test]
-    fn accepts_recursion_which_only_compiling_refuses() {
-        let checked = check_text("function main()\n    main()\n").expect("accepted");
+    fn recursion_without_a_stated_result_type_is_h0303() {
+        let cases = [
+            ("function main()\n    main()\n", (1, 10)),
+            ("function main()\n    ping()\n\nfunction ping()\n    pong()\n\nfunction pong()\n    ping()\n", (4, 10)),
+            ("function main()\n    pass\n\nfunction spin()\n    spin()\n", (4, 10)),
+            ("export function ping()\n    pong()\n\nfunction pong()\n    ping()\n", (4, 10)),
+        ];
+        for (text, (line, column)) in cases {
+            let file = SourceFile::new("test.huros", text);
+            match check_text(text) {
+                Err(Failure::Rejected(diagnostics)) => {
+                    assert_eq!(diagnostics[0].code, "H0303", "{text:?}");
+                    let position = file.position(diagnostics[0].span.start);
+                    assert_eq!((position.line, position.column), (line, column), "{text:?}");
+                }
+                other => panic!("{text:?} gave {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn exported_functions_may_recurse() {
+        let checked = check_text("export function ping()\n    ping()\n").expect("accepted by erratum E27");
         assert_eq!(
             checked.program.functions[0].body,
-            [CheckedStatement::Call { function: 0, span: Span::new(20, 26) }]
+            [CheckedStatement::Call { function: 0, span: Span::new(27, 33) }]
         );
     }
 
