@@ -15,9 +15,32 @@ Section 10.1 places in `tests/` "the conformance suite: accepted programs with t
 - the chapters' code samples, found with the fence pattern of `tools/build.py` after `tools/build.py` has expanded the generated sections, so that each case records the section number the PDF prints;
 - the library examples of Chapter 9, built into programs by `example_program` of `tools/generators.py`, the same function the PDF build validates them with;
 - the toolchain vectors of Chapter 8: the content-hash test vector of Section 8.11, whose files the generator builds from their description and whose hash it recomputes before writing the case; the canonical lockfile of Section 8.12, whose order it checks; the manifest of Section 8.9; and the residual check report of Section 8.5;
-- `tests/curated.toml`, for programs that the specification describes without writing them out: the walking skeleton, one trap test for every trap code of Section 6.13, the package files of the check report, and a disposition for every finding of the specification's review log, whose programs the log describes in prose only. Every curated program must parse with the reference grammar validator, except that a program expected to fail with a lexical or syntax code may fail there with that same code.
+- the freestanding harness of Section 9.5, which the PDF renders from `FREESTANDING_HARNESS` of `tools/generators.py`, as a check case of its own for the reference board's target;
+- `tests/curated.toml`, for programs that the specification describes without writing them out: the walking skeleton, one trap test for every trap code of Section 6.13, the packages of the toolchain cases, and a disposition for every finding of the specification's review log, whose programs the log describes in prose only. Every curated program must parse with the reference grammar validator, except that a program expected to fail with a lexical or syntax code may fail there with that same code. The validator's own divergences from the PDF are listed in decision 0013.
 
-The generator reads the findings tables of `documentation/specification/review-log.md` and fails unless every finding has at least one entry in `tests/curated.toml`, with one disposition: `program`, a rejected program with the code the specification names for the rule, with the errata where it names none or several; `accepted`, a program that the corrected specification accepts, which becomes a check case; `run`, a program with the output the finding fixes; `trap`, a program that traps with the code given; `sample`, the generated cases that cover the finding, named by their directories under `tests/`; or `none`, with the reason no program shows the finding, for findings about the text of the document, its external claims, the CI description, or behaviours that no test program can produce. `tests/safety/review-log/coverage.md` lists every finding with its disposition and its test, coverage or reason. A program case takes its `section` from the first section that its rule cites.
+`tests/curated.toml` also holds overrides: an expectation that a generated case cannot take from the specification's blocks, such as the warnings that an erratum adds to a sample. An override names the case and sets its `compiler-warnings`, with the reason, and nothing else.
+
+A trap case gives the first line of its trap report as a template, `trap CODE in FILE at line L, column C, in function NAME`, in which `{line}`, `{column}` and `{function}` stand for any value. The generator turns the template into the case's pattern, and fails unless the template names the case's trap code and source file. The column is never pinned, since the specification does not fix which token of an operation a trap names; the line and the function are pinned wherever the source fixes them. A trap inside a library function, which has no location in the program that the specification fixes, pins the code only.
+
+The generator reads the findings tables of `documentation/specification/review-log.md` and fails unless every finding has at least one entry in `tests/curated.toml`, with one disposition: `program`, a rejected program with the code the specification names for the rule, with the errata where it names none or several; `accepted`, a program that the corrected specification accepts, which becomes a check case; `run`, a program with the output the finding fixes; `trap`, a program that traps with the code given; `sample`, the other cases of the suite that show the finding, generated or curated, named by their directories under `tests/`; or `none`, with the reason, for a finding that changes no program's meaning, because it concerns the text of the document, its external claims, the CI description, or a report, output or configuration of the toolchain, or for a behaviour that no test can produce, such as one that rests on an assumption or on an obligation of unchecked code. `tests/safety/review-log/coverage.md` lists every finding with its disposition and its test, coverage or reason. A program case takes its `section` from the first section that its rule cites.
+
+### Requirements
+
+A case's `requires` lists the capabilities that a target configuration must provide for the case to run. The generator derives them from the availability lines of the standard library (Section 9.5), whose text it compares with the specification's data so that a changed line fails the generation until it is read again: the capabilities of every module that the program imports, and of every function whose line singles it out and that the program names, through its module, an alias or a direct import. A program that runs, or traps, also needs `hosted`, since `print` needs standard output (Section 9.2). A counterexample adds the capabilities that its program needs from the system, such as `posix`. The capabilities are:
+
+| Capability | Meaning |
+|---|---|
+| `hosted` | an operating system gives the program standard streams, time and the hosted layer (Section 9.1) |
+| `threads`, `filesystem`, `sockets` | the system has threads, a file system or sockets, as the availability lines of `threads`, `sync`, `filesystem` and `network` require |
+| `processes` | the system creates child processes and gives process identifiers, unlike WASI and Emscripten (`process.spawn`, `spawnwith`, `currentdirectory`, `identifier`) |
+| `permissions` | the file system has permissions, unlike WASI (`filesystem.setreadonly`, `setmode`) |
+| `backtraces` | the program can walk its own stack, unlike WebAssembly (`diagnostics.backtrace`) |
+| `atomics64` | atomic operations up to 64 bits (`atomics`) |
+| `gpu-host`, `nvptx` | the host functions of `gpu`, and a device for `nvptx64-nvidia-cuda` |
+| `x64` | the architecture is x86-64, so `target.architecture == x64` holds |
+| `posix` | a POSIX system with pthreads, pipes and the standard utilities such as `true` |
+| `bytefilenames` | file names are byte strings, so a name need not be valid UTF-8 |
+| `windows` | a Windows system |
 
 A sample followed by an Output block becomes a run case whose standard output must equal the block, line feed included; a Standard error block likewise fixes standard error, and a sample with an Output block and no Standard error block must write nothing there. A sample whose Standard error block is a trap report becomes a trap case, whose standard error must begin with the block, since a report shows its backtrace after the lines the block shows (erratum E22). A rejected sample becomes a reject case whose compiler output must equal its Compiler diagnostic block, followed by one line feed. Huros statements become the body of `main` (Section 1.3). Any other sample is a check case, which `huros check` must accept.
 
@@ -33,18 +56,30 @@ The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `l
 | `section` | the section of the PDF that the case comes from, or that its rule cites |
 | `source` | the file, or the package directory, given to `huros` |
 | `target` | the target identifier given with `--target`, when not the host |
-| `requires` | capabilities beyond a hosted target, such as `x64` or `gpu-host` |
+| `requires` | the capabilities that the case needs, as described above |
 | `command` | for `reject-code`: `check`, or `compile` for errors found after code generation |
-| `code` | the expected diagnostic code of a `reject-code` case, or the trap code of a curated trap case |
+| `code` | the expected diagnostic code of a `reject-code` case, or the trap code of a trap case |
 | `rule` | for a review-log case, the rule of the specification or errata that decides it, with its section |
 | `file` | for a `reject-code` case of a package, the file that the diagnostic names |
 | `compiler-warnings` | for `check`, `run` and `trap` cases, the headers of the warnings that the compiler must print, without the word `warning`; the compiler must print nothing else |
 | `stdout` | `exact`, compared with `expected.stdout`, or `any` |
 | `stderr` | `exact`, compared with `expected.stderr`; `prefix`, which `expected.stderr` must begin; `empty`; `any`; or `pattern`, which the first line must match |
 | `stderr-pattern` | the regular expression of the `pattern` mode |
-| `procedure`, `content-hash` | for `toolchain` cases, the procedure of Chapter 8 that the case checks and the content hash it expects |
+| `procedure` | for `toolchain` cases, the procedure below that checks the case |
+| `content-hash`, `profile` | for the `content-hash` procedure, the content hash it expects; for `package-run`, the profile given with `--profile` |
 
-A `reject` case passes when `huros` exits with status 1 and its standard error equals `expected.diagnostic` and one line feed. A `reject-code` case passes when `huros` exits with status 1 and its first error line is `error CODE in FILE at line L, column C`; the specification names only the code for these programs. A `check` case passes when `huros check` exits with status 0 and prints exactly the warnings listed. A `run` case is compiled into the default output folder of Section 8.2 and passes when the program exits with status 0 and its streams match. A trap case passes when the program ends with the abort signal of Section 6.13 and its standard error matches.
+A `reject` case passes when `huros` exits with status 1 and its standard error equals `expected.diagnostic` and one line feed. A `reject-code` case passes when `huros` exits with status 1 and its first error line is `error CODE in FILE at line L, column C`; the specification names only the code for these programs. A `check` case passes when `huros check` exits with status 0 and prints exactly the warnings listed, in order, and nothing else: every line of its standard error is a header of Section 8.13, a line indented under one, or empty, and the headers are exactly the warnings listed. A `run` case is compiled into the default output folder of Section 8.2, under the same rule for the compiler's standard error, and passes when the program exits with status 0 and its streams match. A trap case passes when the program ends with the abort signal of Section 6.13 and its standard error matches.
+
+A `toolchain` case holds one package or more under its directory, the one to work on in `package`, and passes when its procedure does. Every procedure runs `huros` in `package` with `--color never` and with `HUROS_CACHE` naming an empty folder of the case's own (Section 8.11):
+
+| Procedure | What it runs, and when the case passes |
+|---|---|
+| `report-checks` | `huros check --report checks`: the package is accepted as a `check` case is, and standard output equals `expected.stdout` (Section 8.5) |
+| `manifest-reads` | `huros check --offline` on the annotated manifest of Section 8.9: every field is read, and with an empty cache the dependencies cannot be fetched, so `huros` exits with status 3 and its first error is `H1006` in `huros.toml` |
+| `content-hash` | the package is committed to a new local git repository, and a second package that depends on it at that commit through its `file:` address runs `huros fetch`: the command exits with status 0, and the lockfile records exactly the content hash that the case gives for the package (Sections 8.11 and 8.12) |
+| `test-passes` | `huros test`: it exits with status 0, so every test and documentation example passes (Section 8.4) |
+| `package-run` | `huros run`, with `--profile` when the case names a profile: it exits with status 0, and standard output equals `expected.stdout` |
+| `lockfile-canonical` | nothing at run time: the generator checks that the lockfile of Section 8.12 is in the canonical order before it writes the case, and the runner reports the case as skipped with that reason; the unit tests of the lockfile writer compare their output with the file |
 
 ### Scope
 
@@ -68,6 +103,8 @@ Milestone 5 therefore provides the declarations of the library functions and typ
 ### Running
 
 `python3 tests/run.py --compiler PATH --milestone N` runs every case of milestone N and below, in parallel, and exits with status 1 when any fails. A case in scope whose target or capability the target configuration in `tests/targets/` does not provide is reported as skipped, with the reason, and never as passed. Programs run with standard input empty and at its end, as Section 8.4 requires of tests.
+
+`tests/test_scripts.py` tests the two scripts: the trap report templates and their patterns, the TOML they write, the reading of the review log, the requirements, the paths and overrides of curated entries, the checks of standard error, the selection of cases, and the runner's procedures against a stand-in compiler, the content-hash procedure included. The CI runs it with the specification job.
 
 ## Consequences
 

@@ -252,3 +252,30 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one code for every condition that cannot be evaluated before names are resolved).
 - **Origin**: implementation review of milestone 1, cycle 1, finding 15 (the counterexample of review cycle 8, finding 8).
 - **Implemented in**: milestone 4.
+
+## E27. Recursive functions whose omitted result type means nothing
+
+- **Location**: pages 24, 45 and 133; Sections 3.2.1, 4.18 (rule 6) and 8.13 (`H0303`).
+- **Problem**: Rule 6 of Section 4.18 requires a function that is part of a recursive cycle of calls within its module to state its result type (H0303), "because its type would otherwise depend on itself". In an exported function, an interface member and a foreign function, the same rule makes an omitted result type mean nothing, and it is "never inferred", so the type of such a function never depends on itself; the requirement as written covers these functions all the same.
+- **Resolution**: In an exported function, an interface member and a foreign function, an omitted result type states the result type nothing, so such a function in a recursive cycle of calls is not error H0303. Every other function of a recursive cycle of calls within its module whose result type is omitted is error H0303, reported at its name.
+- **Goal**: G3 (the rule rejects exactly the functions whose type would depend on itself).
+- **Origin**: implementation review of milestone 1, cycle 2, finding 1.
+- **Implemented in**: milestone 1 (functions without parameters, whose cycles stage 0 finds in the module) and milestone 4 (every function).
+
+## E28. The files that huros compile writes for each kind of output
+
+- **Location**: pages 115 and 118; Sections 7.10 and 8.2.
+- **Problem**: Section 8.2 lets `--emit` ask for executable, library, object, assembly, llvm or interface output, and its tree places "object and interface files, one pair per module" in `modules`. It does not say where assembly and LLVM IR are written, what extension an object file has, or whether object files are written when only assembly or LLVM IR is asked for.
+- **Resolution**: In the directory of each target and profile, huros compile writes the kinds that --emit asks for and nothing else. Each module's object file is written in modules when executable, library or object is asked for, with the extension .obj on Windows targets and .o on every other target, and the module's interface file beside it (Section 7.10). Each module's assembly is written in modules with the extension .s when assembly is asked for, and its LLVM IR with the extension .ll when llvm is asked for. Every file in modules is named after its module. The executable and the library are written as Section 8.2 states.
+- **Goal**: G3 (one layout of the output folder on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 2, finding 8.
+- **Implemented in**: milestone 1 (executable, object, assembly and llvm on Linux targets), milestone 8 (library and interface files) and milestone 10 (the other targets).
+
+## E29. The position of a lexical diagnostic
+
+- **Location**: pages 14 to 23 and 132; Sections 2.1 to 2.9 and 8.13; erratum E14.
+- **Problem**: Every diagnostic of Section 8.13 names a line and a column, but no rule of Chapter 2 says where its lexical codes are reported, and no Compiler diagnostic block of the specification shows one. A carriage return, an unclosed string literal or a misplaced comment can be reported at different positions by two conforming compilers; the reference grammar validator in `tools/hurosparse.py` reports some of them at the start of their line and others at its end.
+- **Resolution**: A lexical diagnostic is reported at the first character of what the rule concerns. H0001 at the carriage return, H0002 at the tab, H0011 at the character, H0015 at the closing brace, H0016 at the control character and H0021 at the closing bracket. H0004 and H0020 at the word comment or documentation, H0010 at the first character of the literal, H0014 at the opening quotation mark, H0017 at the backslash of the escape, H0018 at the opening brace of the hole, and H0019 at the first character of the format specification, or where it would begin when it is empty. H0003, H0005 and H0022 at the first token of their line, and H0023 at the first token of the logical line that the end of the file leaves open. H0013 at the end of the line, where the closing brace of the hole is missing. H0024 at the name that a parameter field gives, or at the word fails of a fails field (erratum E25).
+- **Goal**: G3 (one program, one diagnostic, at one position, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 2, finding 18.
+- **Implemented in**: milestone 1 (every code but H0024) and milestone 4 (H0024).

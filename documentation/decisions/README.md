@@ -16,3 +16,4 @@ Each file records one decision about how Huros is implemented: its context, the 
 | [0010](0010-constructs-beyond-the-milestone.md) | Stage 0 refuses constructs it does not implement yet, with exit status 4 | implementation team |
 | [0011](0011-stage0-interim-limits.md) | What stage 0 leaves out until the milestone that implements it, and its nesting limit | implementation team |
 | [0012](0012-stage0-command-line.md) | Stage 0's command line and exit statuses | implementation team |
+| [0013](0013-reference-validator-divergences.md) | Where the reference grammar validator and stage 0 differ, and why stage 0 follows the PDF | implementation team |

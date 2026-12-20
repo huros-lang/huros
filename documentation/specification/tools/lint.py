@@ -10,10 +10,10 @@ import subprocess
 from pathlib import Path
 
 FORBIDDEN_CHARACTERS = {
-    "—": "em dash",
-    "–": "en dash",
-    "‒": "figure dash",
-    "―": "horizontal bar",
+    "\u2014": "em dash",
+    "\u2013": "en dash",
+    "\u2012": "figure dash",
+    "\u2015": "horizontal bar",
 }
 
 # Matched case-insensitively as whole words.
