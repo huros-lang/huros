@@ -145,3 +145,40 @@ Reviewed commit 13ebe29. **Verdict:** no sign-off, with 4 blocking and 10 non-bl
 - `tests/run.py --milestone 1`: 1 passed of 1.
 - `tests/run.py --milestone 10`: 6 passed, 533 failed and 34 skipped of 573. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (522 in the parser, 9 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
 - The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
+
+### Milestone 1, cycle 4
+
+Reviewed commit d1c448d. **Verdict:** no sign-off, with 4 blocking and 9 non-blocking findings. The report is kept in the cycle's snapshot folder. The reviewer reproduced every result of the test log.
+
+| # | Severity | Location | Finding | Resolution |
+|---|---|---|---|---|
+| 1 | Blocking | `.github/scripts/`, decision 0005, `README.md` | `.github/scripts/` was an unrecorded addition to the tree of Section 10.1, and two documents said that the tree had three additions. | The em dash check is a step of `.github/workflows/ci.yml`: a `git grep` that tells a found character (status 0) from none (1) and from an error (above 1). `.github` holds only `workflows/`, so decision 0005 and the README are true again, and decision 0005 says where such checks go. The test log runs the step's own script, read from the workflow; a planted dash makes it exit with status 1, and a directory outside git with 128. |
+| 2 | Blocking | `tests/curated.toml` | Four review-log findings whose resolutions change programs had the disposition `none`: c21-f08, c01-f22, c21-f07 and c05-f12. | Two runner procedures. `fetch` commits each release of a case's repositories to a local git repository, tagged `vRELEASE`, runs `huros fetch`, and compares the lockfile byte for byte, or the exit status and the first error's code. `audit` checks the lines of the unchecked report, appends their audit value to the manifest, and requires H0807 once checked code in another module of the dependency changes. New cases: erratum E7's selection, where a replaced revision's request keeps counting (c21-f07, c05-f12); a path dependency inside and outside its repository (c21-f08); the audit value (c05-f15, c12-f13, c14-f11, c15-f09); and, for c01-f22, a thread handle destroyed without `wait` or `detach`, H0313, H0314 and H0315. Erratum E32 gives the exit status of H0807 and of E8's H1003. An audit of every other `none` entry against the resolution text made c02-f17, c02-f23, c04-f09 and c13-f10 samples, c09-f05, c17-f16 and c19-f08 rejected programs, c12-f11 a run case and c18-f11 an accepted program, and made the reasons of c04-f17, c13-f15, c18-f12 and c19-f07 precise. A stand-in that resolves dependencies as E7 and E8 state writes exactly the expected lockfiles, and expecting the selection that E7 rules out fails against it. Decision 0008 describes both procedures and their placeholders. |
+| 3 | Blocking | `tests/curated.toml`, `trap-T0012-heap` | The case pinned a line and a function for a trap that `memory.heap` raises inside the library, which neither the specification nor decision 0008 fixes. | It pins the code only; a curated trap case without a template pins the code, as a counterexample does. |
+| 4 | Blocking | `frontend/src/parser.rs` | A chain of a million call suffixes built a syntax tree whose drop overflowed the stack, ending stage 0 with status 134. | A call of the result of a call, which milestone 1 does not implement, is refused under decision 0010, so a chain never deepens the tree; decision 0011 says how milestone 3 counts chains. A parser test refuses chains of 2, 3 and 100,000 calls. An integration test refuses a million, as a statement and as an argument, with `check` and with `compile`, with exit status 4 in the parser phase; against the previous parser it ends by a signal. |
+| 5 | Non-blocking | `base/src/diagnostic.rs` | `impl From<Box<Diagnostic>> for Failure` was unused. | Removed. |
+| 6 | Non-blocking | `tests/generate.py`, `tests/run.py` | Five module-level descriptions stood before the constants they describe. | Each stands directly after its constant; the other constants of the prelude group have one-line comments. |
+| 7 | Non-blocking | `driver/src/pipeline.rs`, `frontend/src/parser.rs` | Unreachable branches stood for invariants that the types did not carry. | `Implemented` names the commands that stage 0 implements. `run` takes it and validates its own command line, and the refusals return the source file and the targets to build, so no `unreachable!` or `expect` remains; the parser takes the function's name from the token it matched. A unit test of `Implemented`. |
+| 8 | Non-blocking | `tests/generate.py` | The trap case taken from a sample had no `code`. | `chapter_cases` sets it from the report's first line. |
+| 9 | Non-blocking | `backend/src/target.rs` | The `.exe` extension of Cygwin executables was an unrecorded reading. | Erratum E31 gives the extension of Cygwin executables and of the freestanding targets that two of Section 8.2's rules name; the comment and the test cite it. |
+| 10 | Non-blocking | `frontend/src/prelude.rs` | `fromparts`, a type property of Section 9.3, was listed among the prelude's members. | Removed, so a plain call of it is H0201, as for `size`; a unit test of four type properties. |
+| 11 | Non-blocking | `tests/generate.py` | A failure to remove a category of the old suite was ignored. | Only a missing category is ignored; any other failure is reported with its path, and the generator exits with status 1. |
+| 12 | Non-blocking | decision 0007 | The decision did not say that every executable links the whole runtime. | Item 6 says so, why, and that milestone 6 splits the runtime as Section 7.11 requires. |
+| 13 | Non-blocking | `README.md` | The build and test commands ran Cargo from the repository root, where `rustup` ignores the pin. | Cargo runs in `compiler/stage0`, as in CI. |
+
+**Also fixed**: while writing the audit case, Section 6.9's rule for module paths showed that `toolchain/interface-reached-declarations` imported `helpers`, a module that its dependency does not have: the file `source/library.huros` of the package `helpers` is the module `helpers.library`. The case imports `twice` from `helpers.library`.
+
+**Fixed in** 900bdf3 (stage 0 and errata E31 and E32), 13b7eba (the suite, CI and decisions 0005 and 0008) and the commit that adds this entry (the records).
+
+**Verification**, with rustc 1.100.1, LLVM 23.1.7 and Python 3.13.18; the cycle 5 snapshot holds the full log:
+
+- The em dash step of the workflow: no file holds the character; the tables of `lint.py` equal those of d45bd33.
+- `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
+- `cargo test --locked`: 122 tests passed: base 14, frontend 54, flow 1, backend 14, driver 18 unit tests and 21 integration tests.
+- `cargo build --release --locked`: success.
+- `python3 -m unittest test_hurosparse`: 46 tests passed.
+- `python3 -m unittest discover -s tests -p test_scripts.py`: 46 tests passed.
+- `python3 tests/generate.py --check`: the suite matches a fresh generation of 586 cases (84 check, 24 reject, 101 reject-code, 348 run, 11 toolchain, 18 trap).
+- `tests/run.py --milestone 1`: 1 passed of 1.
+- `tests/run.py --milestone 10`: 6 passed, 546 failed and 34 skipped of 586. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (531 in the parser, 13 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
+- The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.

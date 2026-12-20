@@ -19,10 +19,10 @@ The repository follows the tree of Section 10.1 of the specification; decision 0
 
 ## Building stage 0
 
-Stage 0 needs Rust 1.100.1, which `compiler/stage0/rust-toolchain.toml` pins so that `rustup` installs it, and the tools `llc` and `ld.lld` of LLVM 23.1.7 (decision 0002). Point `HUROS_STAGE0_LLVM` at the directory that holds them, or put them on the `PATH`.
+Stage 0 needs Rust 1.100.1, which `compiler/stage0/rust-toolchain.toml` pins so that `rustup` installs it, and the tools `llc` and `ld.lld` of LLVM 23.1.7 (decision 0002). Point `HUROS_STAGE0_LLVM` at the directory that holds them, or put them on the `PATH`. Cargo runs in `compiler/stage0`, as in CI, because `rustup` reads the pin from the directory it runs in; from the repository root it would use the default toolchain. The commands below run from the repository root.
 
 ```bash
-cargo build --release --manifest-path compiler/stage0/Cargo.toml
+(cd compiler/stage0 && cargo build --release)
 ```
 
 ```bash
@@ -38,7 +38,7 @@ The executable is written to `compiled/x86_64-unknown-linux-gnu/debug/hello` bes
 ## Testing
 
 ```bash
-cargo test --manifest-path compiler/stage0/Cargo.toml
+(cd compiler/stage0 && cargo test)
 ```
 
 ```bash
