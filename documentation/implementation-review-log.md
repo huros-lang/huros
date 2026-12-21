@@ -198,13 +198,15 @@ Reviewed commit 1ffa7f1. **Verdict:** no sign-off, with 2 blocking and 6 non-blo
 | 7 | Non-blocking | `driver/tests/command_line.rs` | No test exercised output on a terminal, the `release` and `small` profiles, `--output`, or a source outside the working directory. | One integration test builds a source in a subdirectory with each built-in profile and with `--output`, runs every executable, and compares the files of both output folders with Section 8.2; another runs a program under `script` of util-linux, which gives it a pseudo-terminal, and checks every line with the terminal's carriage returns. |
 | 8 | Non-blocking | `driver/src/help.rs`, `frontend/src/lexer.rs` | The help of `check` did not say that `--target` repeats, and the H0011 message for a lone `!` said that it may appear only inside strings. | The help says so, and a unit test checks that every usage calls an option repeatable exactly when the grammar accepts it more than once. The H0011 message for a character that Section 2.10 uses only inside longer symbols names those symbols, `!=` for `!`; a unit test checks both messages. |
 
-**Fixed in** bc093b9 and the commit that adds this entry (the records).
+**Also fixed**: CI failed on 7f339d0, the first commit of this entry, in the unit test `a_failure_to_remove_on_drop_does_not_panic`: every scratch directory of a process tried the names `huros-stage0-PROCESS-0` onwards, so a test running in parallel took the name that another had just freed, and found a directory where it expected its file. Each directory now takes the next number of a counter that the process shares, so no name is taken twice; the unit test `a_freed_name_is_not_taken_again` fails with the previous naming and passes with this one.
+
+**Fixed in** bc093b9, 7f339d0 (the records) and the commit that adds this paragraph (the scratch directory names).
 
 **Verification**, with rustc 1.100.1, LLVM 23.1.7 and Python 3.13.18; the cycle 6 snapshot holds the full log:
 
 - The em dash step of the workflow: no file holds the character; the tables of `lint.py` equal those of d45bd33.
 - `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
-- `cargo test --locked`: 127 tests passed: base 14, frontend 56, flow 1, backend 14, driver 19 unit tests and 23 integration tests.
+- `cargo test --locked`: 128 tests passed: base 14, frontend 56, flow 1, backend 14, driver 20 unit tests and 23 integration tests.
 - `cargo build --release --locked`: success.
 - `python3 -m unittest test_hurosparse`: 46 tests passed.
 - `python3 -m unittest discover -s tests -p test_scripts.py`: 46 tests passed.

@@ -9,12 +9,21 @@ use crate::output::print_error;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /**
-    How many names are tried before giving up. A name holds the process number, so only
-    directories that earlier processes with the same number left behind can be in the way.
+    How many names are tried before giving up. A name holds the process number and a number
+    that no other directory of the process has taken, so only directories that earlier
+    processes with the same number left behind can be in the way.
 */
 const CREATION_ATTEMPTS: u32 = 64;
+
+/**
+    The number of the next name to try, shared by every directory that the process creates,
+    so that two directories never take one name, even when one is created while another,
+    removed a moment before, has left its name free.
+*/
+static NEXT_NAME: AtomicU32 = AtomicU32::new(0);
 
 #[derive(Debug)]
 pub struct ScratchDirectory {
@@ -27,8 +36,9 @@ impl ScratchDirectory {
     pub fn create() -> io::Result<Self> {
         let parent = std::env::temp_dir();
         let process = std::process::id();
-        for attempt in 0..CREATION_ATTEMPTS {
-            let path = parent.join(format!("huros-stage0-{process}-{attempt}"));
+        for _ in 0..CREATION_ATTEMPTS {
+            let number = NEXT_NAME.fetch_add(1, Ordering::Relaxed);
+            let path = parent.join(format!("huros-stage0-{process}-{number}"));
             match fs::create_dir(&path) {
                 Ok(()) => return Ok(Self { path, present: true }),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
@@ -84,6 +94,20 @@ mod tests {
         assert_ne!(second.path(), path);
         drop(scratch);
         assert!(!path.exists());
+        second.remove().expect("an empty directory can be removed");
+    }
+
+    /**
+        A name that a removed directory leaves free is not taken again by the process, so a
+        directory created by one build cannot appear where another has just removed its own.
+    */
+    #[test]
+    fn a_freed_name_is_not_taken_again() {
+        let first = ScratchDirectory::create().expect("the temporary folder is writable");
+        let path = first.path().to_path_buf();
+        first.remove().expect("an empty directory can be removed");
+        let second = ScratchDirectory::create().expect("the temporary folder is writable");
+        assert_ne!(second.path(), path);
         second.remove().expect("an empty directory can be removed");
     }
 
