@@ -8,7 +8,10 @@
 use crate::ast::{Expression, Identifier, Item, Module, Statement};
 use crate::cycles::on_cycles;
 use crate::prelude;
-use crate::token::{has_invalid_sized_type_form, reserved_word_differing_in_case};
+use crate::token::{
+    LARGEST_WIDTH, SMALLEST_SIGNED_WIDTH, SMALLEST_UNSIGNED_WIDTH, has_invalid_sized_type_form,
+    reserved_word_differing_in_case,
+};
 use base::diagnostic::{Diagnostic, Failure, Label, Limitation};
 use base::source::Span;
 use std::collections::HashMap;
@@ -169,8 +172,9 @@ fn identifier_warning(name: &Identifier) -> Option<Diagnostic> {
             "W0102",
             name.span,
             format!(
-                "{} has the form of a sized type name with an invalid width; a width is 2 to 128 after integer \
-                 and int, 1 to 128 after unsignedinteger and uint, and has no leading zero",
+                "{} has the form of a sized type name with an invalid width; a width is {SMALLEST_SIGNED_WIDTH} to \
+                 {LARGEST_WIDTH} after integer and int, {SMALLEST_UNSIGNED_WIDTH} to {LARGEST_WIDTH} after \
+                 unsignedinteger and uint, and has no leading zero",
                 name.name
             ),
         )

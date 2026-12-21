@@ -363,13 +363,22 @@ fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, F
 /**
     The message of H0011 for a character that cannot begin a token (Section 2.1). Control
     characters are named by their code, so that the message prints no invisible character.
+    A character that Section 2.10 uses only inside longer symbols, `!` of `!=`, may appear
+    outside strings, so its message names those symbols instead.
 */
 fn disallowed_character(character: char) -> String {
     let code = u32::from(character);
+    let symbols: Vec<&str> =
+        Symbol::ALL.iter().map(|symbol| symbol.spelling()).filter(|spelling| spelling.contains(character)).collect();
     if character == '\t' {
         "a tab character may appear only inside comments and documentation".to_string()
     } else if is_control_character(character) {
         format!("the control character U+{code:04X} may appear only inside comments and documentation")
+    } else if !symbols.is_empty() {
+        format!(
+            "the character '{character}' (U+{code:04X}) begins no symbol here; Section 2.10 uses it only in {}",
+            symbols.join(", ")
+        )
     } else {
         format!("the character '{character}' (U+{code:04X}) may appear only inside strings, comments and documentation")
     }
@@ -441,10 +450,12 @@ impl<'a> LineScanner<'a> {
 
     /**
         Checks the tokens of an interpolation hole, up to its closing brace, which is
-        consumed, and returns whether the hole has an expression before its format
-        specification. The expression of a hole is code (Section 2.9.5), so the characters
-        between its tokens follow Section 2.1 as on any line, and `comment` and
-        `documentation` begin nothing inside a string literal (Section 2.3, rule 1).
+        consumed, and returns whether the hole holds any token. The expression of a hole is
+        code (Section 2.9.5), so the characters between its tokens follow Section 2.1 as on
+        any line, and `comment` and `documentation` begin nothing inside a string literal
+        (Section 2.3, rule 1). A hole whose first token is `as` has no expression, which the
+        grammar of Appendix A.1 rejects with H0101 in the parser, so its format
+        specification is checked only once an expression precedes it.
     */
     fn scan_hole(&mut self) -> Result<bool, Failure> {
         let mut tokens: Vec<Token> = Vec::new();
@@ -458,11 +469,12 @@ impl<'a> LineScanner<'a> {
             match character {
                 ' ' => self.position += 1,
                 '}' if depth == 0 => {
-                    if format_at == Some(tokens.len()) {
+                    let has_expression = format_at.unwrap_or(tokens.len()) > 0;
+                    if has_expression && format_at == Some(tokens.len()) {
                         return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
                     }
                     self.position += 1;
-                    return Ok(format_at.unwrap_or(tokens.len()) > 0);
+                    return Ok(format_at.is_some() || !tokens.is_empty());
                 }
                 'A'..='Z' | 'a'..='z' | '_' => {
                     let word = self.take_word();
@@ -605,10 +617,10 @@ impl<'a> LineScanner<'a> {
         }
         self.position += 1;
         self.hole_depth += 1;
-        let scanned = self.scan_hole();
+        let holds_tokens = self.scan_hole();
         self.hole_depth -= 1;
-        if !scanned? {
-            return Err(reject("H0018", Span::new(hole_start, self.position), "interpolation hole has no expression"));
+        if !holds_tokens? {
+            return Err(reject("H0018", Span::new(hole_start, self.position), "the interpolation hole is empty"));
         }
         Ok(())
     }
@@ -996,6 +1008,29 @@ mod tests {
         assert_eq!(kinds[second + 2], TokenKind::Keyword(Keyword::Pass));
     }
 
+    /**
+        Section 2.9.5 makes only an empty hole H0018. A hole whose first token is `as` is
+        not empty but has no expression, which Appendix A.1 rejects in the parser (H0101),
+        so the lexer reports nothing for it, whatever follows `as`.
+    */
+    #[test]
+    fn a_hole_without_an_expression_is_left_to_the_parser() {
+        for text in ["x = \"{as hex}\"\n", "x = \"{as}\"\n", "x = \"{as as}\"\n", "x = \"{ as width 3 }\"\n"] {
+            assert!(tokenize(&SourceFile::new("test.huros", text)).is_ok(), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_character_of_a_longer_symbol_is_not_called_forbidden() {
+        let alone = rejection("x = !y\n");
+        assert_eq!(alone.code, "H0011");
+        assert_eq!(alone.message, "the character '!' (U+0021) begins no symbol here; Section 2.10 uses it only in !=");
+        assert_eq!(kinds("x = y != z\n")[3], TokenKind::Symbol(Symbol::NotEqual));
+        assert!(
+            rejection("x = 1 $ 2\n").message.ends_with("may appear only inside strings, comments and documentation")
+        );
+    }
+
     #[test]
     fn lexical_errors_have_their_codes() {
         let cases = [
@@ -1018,7 +1053,7 @@ mod tests {
             ("x = \"\\x80\"\n", "H0017"),
             ("x = \"\\u{D800}\"\n", "H0017"),
             ("x = \"{}\"\n", "H0018"),
-            ("x = \"{as hex}\"\n", "H0018"),
+            ("x = \"{ }\"\n", "H0018"),
             ("x = \"{a as}\"\n", "H0019"),
             ("x = \"{a\n", "H0013"),
             ("x = \"{a\"\n", "H0014"),

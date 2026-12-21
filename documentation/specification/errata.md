@@ -201,7 +201,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E21. Executables named like a folder of the build
 
-- **Location**: page 118; Section 8.2.
+- **Location**: pages 118, 124 and 136; Sections 8.2, 8.9 (`package.name`) and 8.13 (`H1003`).
 - **Problem**: Each target and profile directory of the output folder holds the executable, named after the package or, for a single-file program, after the file, with the target's conventional extension, next to the folders `modules` and `reports`. On targets whose executables have no extension, a program named `modules` or `reports` has an executable with the name of one of those folders, so the two cannot both be written.
 - **Resolution**: Compiling an executable whose name, with the target's executable extension, is modules or reports is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package. Either is reported before anything is written.
 - **Goal**: G3 (every build has the layout of Section 8.2).
@@ -293,16 +293,16 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 - **Location**: pages 118 and 127; Sections 8.2 and 8.10.
 - **Problem**: Section 8.2 names executables "with the conventional extension of the target: .exe on Windows, .wasm on WebAssembly, .efi on UEFI and .elf on freestanding targets", and gives nvptx64-nvidia-cuda the extension .ptx. Section 8.10 counts Cygwin as a system of its own, apart from Windows, and counts the UEFI and CUDA targets and the WebAssembly targets without a system as freestanding. The list therefore gives no extension for x86_64-pc-cygwin, whose executables are Windows executable files that the Cygwin toolchain writes with .exe, and two extensions for those freestanding targets. The extension decides the file that `huros compile` writes and whether erratum E21 refuses a program named `modules` or `reports`.
-- **Resolution**: An executable for x86_64-pc-cygwin takes the extension .exe. An executable for a WebAssembly target takes .wasm, for a UEFI target .efi and for nvptx64-nvidia-cuda .ptx, although those targets are freestanding; .elf is the extension of the other freestanding targets, whose system is none. The executables of every other target take no extension.
+- **Resolution**: An executable for x86_64-pc-cygwin takes the extension .exe, as an executable for a Windows target does. An executable for a WebAssembly target takes .wasm, for a UEFI target .efi and for nvptx64-nvidia-cuda .ptx, although those targets are freestanding; .elf is the extension of the other freestanding targets, whose system is none. The executables of a target to which neither Section 8.2 nor this erratum gives an extension take none.
 - **Goal**: G3 (one name for a program's executable on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 4, finding 9.
 - **Implemented in**: milestone 1 (the check of erratum E21 for every target of the matrix) and milestone 10 (writing executables for these targets).
 
 ## E32. The exit status of an error about a dependency
 
-- **Location**: pages 123, 125 and 128; Sections 8.8, 8.9 and 8.11 (`H0807`, `H1003`), and erratum E8.
-- **Problem**: Section 8.8 gives exit status 1 when "the program has errors" and exit status 3 when "a dependency could not be resolved, fetched or verified". Two errors fit both. H1003 for a path dependency that leaves the repository of a package fetched from git (erratum E8) is an invalid value in a manifest, and the dependency it names cannot be resolved. H0807 fails the build when a dependency's unchecked report differs from the audit value that the depending package's manifest records, and the dependency cannot be verified as audited. The status is how a build script tells an error in its own code from a dependency that needs attention.
-- **Resolution**: A command that stops at error H0807, or at error H1003 for a path dependency that leaves the repository of a package fetched from git, ends with exit status 3. Error H1003 for a value in the root package's own manifest, such as the package name of erratum E21, ends with exit status 1.
+- **Location**: pages 67, 123 to 125, 128, 135 and 136; Sections 5.11, 8.8, 8.9, 8.11 and 8.13 (`H0807`, `H1001`, `H1002`, `H1003`), and erratum E8.
+- **Problem**: Section 8.8 gives exit status 1 when "the program has errors" and exit status 3 when "a dependency could not be resolved, fetched or verified". An error in the manifest of a dependency fits both: H1001, H1002 and H1003 there, the H1003 of erratum E8 for a path dependency that leaves the repository of a package fetched from git included, are errors in a file of the program, and the dependency cannot be resolved. So does H0807, which fails the build when a dependency's unchecked report differs from the audit value that the depending package's manifest records (Section 5.11): the dependency cannot be verified as audited. The status is how a build script tells an error in its own code from a dependency that needs attention.
+- **Resolution**: A command that stops at an error in the manifest of a dependency, H1001, H1002 or H1003, the H1003 of erratum E8 included, or at error H0807, ends with exit status 3. An error in the root package's own manifest ends with exit status 1 wherever it stands, in a dependency entry or at the package name of erratum E21, and so does an error in the sources of any package.
 - **Goal**: G3 (one status for one failure on every conforming compiler) and G6 (builds that tell a changed dependency from an error in their own code).
-- **Origin**: implementation review of milestone 1, cycle 4, finding 2.
+- **Origin**: implementation review of milestone 1, cycle 4, finding 2, and cycle 5, finding 4.
 - **Implemented in**: milestone 8.

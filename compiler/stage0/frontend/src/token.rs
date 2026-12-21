@@ -3,8 +3,17 @@
 use base::source::Span;
 use std::fmt;
 
+/**
+    Declares an enumeration of the words of one token class with their spellings, and the
+    lookups that the code uses for that class: `all`, the variants in order, `all_in_tests`,
+    the same for the unit tests only, and `from_spelling`, the variant that a spelling names.
+*/
 macro_rules! words {
-    ($(#[$meta:meta])* $name:ident { $($variant:ident = $spelling:literal),* $(,)? }) => {
+    ($(#[$meta:meta])* $name:ident $words:tt with [$($lookup:ident),* $(,)?]) => {
+        words!(@declare $(#[$meta])* $name $words);
+        $(words!(@$lookup $name $words);)*
+    };
+    (@declare $(#[$meta:meta])* $name:ident { $($variant:ident = $spelling:literal),* $(,)? }) => {
         $(#[$meta])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum $name {
@@ -12,18 +21,9 @@ macro_rules! words {
         }
 
         impl $name {
-            pub const ALL: &'static [$name] = &[$($name::$variant),*];
-
             pub fn spelling(self) -> &'static str {
                 match self {
                     $($name::$variant => $spelling),*
-                }
-            }
-
-            pub fn from_spelling(word: &str) -> Option<Self> {
-                match word {
-                    $($spelling => Some($name::$variant),)*
-                    _ => None,
                 }
             }
         }
@@ -31,6 +31,27 @@ macro_rules! words {
         impl fmt::Display for $name {
             fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
                 formatter.write_str(self.spelling())
+            }
+        }
+    };
+    (@all $name:ident { $($variant:ident = $spelling:literal),* $(,)? }) => {
+        impl $name {
+            pub const ALL: &'static [$name] = &[$($name::$variant),*];
+        }
+    };
+    (@all_in_tests $name:ident { $($variant:ident = $spelling:literal),* $(,)? }) => {
+        #[cfg(test)]
+        impl $name {
+            pub const ALL: &'static [$name] = &[$($name::$variant),*];
+        }
+    };
+    (@from_spelling $name:ident { $($variant:ident = $spelling:literal),* $(,)? }) => {
+        impl $name {
+            pub fn from_spelling(word: &str) -> Option<Self> {
+                match word {
+                    $($spelling => Some($name::$variant),)*
+                    _ => None,
+                }
             }
         }
     };
@@ -50,6 +71,7 @@ words! {
         Not = "not", Is = "is", Of = "of", Where = "where", True = "true", False = "false",
         None = "none", Comment = "comment", Documentation = "documentation", Pragma = "pragma",
     }
+    with [from_spelling, all_in_tests]
 }
 
 words! {
@@ -64,6 +86,7 @@ words! {
         OpenParenthesis = "(", CloseParenthesis = ")", OpenBracket = "[", CloseBracket = "]",
         Dot = ".", Comma = ",",
     }
+    with [all]
 }
 
 words! {
@@ -74,6 +97,7 @@ words! {
         Float32 = "float32", Float64 = "float64", Float128 = "float128", Nothing = "nothing",
         Never = "never",
     }
+    with [from_spelling]
 }
 
 impl Symbol {
@@ -212,9 +236,12 @@ impl Token {
     }
 }
 
-const SMALLEST_SIGNED_WIDTH: u8 = 2;
-const SMALLEST_UNSIGNED_WIDTH: u8 = 1;
-const LARGEST_WIDTH: u8 = 128;
+/// The smallest width of a signed sized type name (Section 2.7).
+pub const SMALLEST_SIGNED_WIDTH: u8 = 2;
+/// The smallest width of an unsigned sized type name (Section 2.7).
+pub const SMALLEST_UNSIGNED_WIDTH: u8 = 1;
+/// The largest width of a sized type name (Section 2.7).
+pub const LARGEST_WIDTH: u8 = 128;
 
 /**
     Classifies a word (Sections 2.5 to 2.8): a keyword or keyword alias, a reserved type

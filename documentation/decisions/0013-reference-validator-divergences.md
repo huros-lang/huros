@@ -10,7 +10,7 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 
 1. Stage 0 follows the PDF and the errata wherever the validator differs from them, and the differential tests of milestone 2 expect each difference listed below. A difference found later is added here, with its input, before the tests accept it.
 2. Lexical diagnostics are reported where erratum E29 states, which the PDF leaves open; the validator reports several of them elsewhere, as item 4 lists.
-3. The validator differs on these inputs, each checked on the commit that adds this record by running stage 0's `huros check` and the validator's `parse_source` on the input:
+3. The validator differs on these inputs, each checked on the commit that adds its row by running stage 0's `huros check` and the validator's `parse_source` on the input; the rows from `comment` with a tab-indented body onwards were found by the differential fuzzing of implementation review cycle 5:
 
 | Input | PDF and errata | Stage 0 | Validator |
 |---|---|---|---|
@@ -22,6 +22,13 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 | `pair.1e5` | H0010: the integer literal 1 is followed directly by a letter (Section 2.9.1) | H0010 at the literal | H0101 at `e5` |
 | documentation at the end of a file, followed by no declaration | H0020 (Section 2.4) | refused with exit status 4 until milestone 4 implements documentation (decision 0010) | H0101 at the end of the file |
 | a physical line that holds only a continuing operator, such as `+`, inside a logical line that an operator continues, then a line at the indentation of the first | the logical line ends at that operator: Section 2.2.1 continues it only when the physical line has a token before its last one, so the next line starts a logical line of its own | the lexer ends the logical line there; the parser refuses the operator with exit status 4 until milestone 3, which reports H0101 | continues the logical line and reports H0022 at the next line |
+| `comment` alone on its line, then a body line indented with a tab | H0004 at the word: indentation consists of spaces only (Section 2.2, rule 1), so the line is not indented more than `comment`, which leaves the body empty (Section 2.3, rule 4); the tab is then H0002 on the next line | H0004 at the word | accepted |
+| `documentation` alone on its line, then a body line indented with a tab | H0004 at the word, by the extent rule of a multi-line comment (Section 2.4) | H0004 at the word | accepted |
+| a line that holds only a tab, after the body of a multi-line comment | H0002 at the tab: only a line of spaces is blank (Section 2.2), so the line ends the body, and a tab before the first token of a line is H0002 | H0002 at the tab | accepted |
+| `0_1` | H0010: a decimal literal other than 0 does not start with 0, and the underscore only separates two digits (Section 2.9.1) | H0010 at the literal | accepted |
+| `1é` | H0011 at `é`: a letter is an ASCII letter (Section 2.5), so the literal is not followed by a letter, and `é` may not appear outside comments, documentation and string literals (Section 2.1) | H0011 at `é` | H0010 at `1` |
+| `é` outside a string literal | H0011 (Section 2.1) | H0011 at `é` | ends with `AttributeError` |
+| a hole whose first token is `as`, such as `"{as hex}"` or `"{as as}"` | H0101 at `as`: the hole is not empty, so it is not H0018 (Section 2.9.5), but the grammar requires an expression before `as` (Appendix A.1) | the lexer accepts the hole; the parser refuses string interpolation with exit status 4 until milestone 3, which reports H0101 | ends with `IndexError` |
 
 4. The validator reports these codes at other positions than erratum E29: H0001 at column 1 of line 1, wherever the carriage return stands; H0004 for a trailing comment without text, and H0020 for documentation after other tokens, at column 1 of their line; H0014 at the end of the line rather than at the opening quotation mark; and H0019 for an empty format specification at the word `as` rather than where the specification would begin.
 
@@ -32,4 +39,4 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 
 ## Goals and sections
 
-G3; Sections 2.1 to 2.9, 8.13 and Appendix A.3; errata E18 and E29.
+G3; Sections 2.1 to 2.9, 8.13 and Appendices A.1 and A.3; errata E18 and E29.

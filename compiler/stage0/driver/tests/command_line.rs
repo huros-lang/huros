@@ -131,6 +131,59 @@ fn compile_writes_the_executable_and_the_object() {
     assert_eq!(text(&run.stdout), "hello\n");
 }
 
+/**
+    Each built-in profile has a directory of its own, `--output` takes the place of the
+    default output folder, and the default output folder is in the source root, which need
+    not be the working directory (Section 8.2).
+*/
+#[test]
+fn output_folders_follow_section_8_2() {
+    let work = Work::new("folders");
+    fs::create_dir(work.path.join("sub")).expect("the work directory is writable");
+    work.write("sub/hello.huros", HELLO.as_bytes());
+    for (arguments, executable) in [
+        (&["compile", "sub/hello.huros"][..], format!("sub/compiled/{HOST}/debug/hello")),
+        (&["compile", "sub/hello.huros", "--profile", "release"], format!("sub/compiled/{HOST}/release/hello")),
+        (&["compile", "sub/hello.huros", "--profile", "small"], format!("sub/compiled/{HOST}/small/hello")),
+        (&["compile", "sub/hello.huros", "--output", "out"], format!("out/{HOST}/debug/hello")),
+        (&["compile", "sub/hello.huros", "--output", "out", "--profile", "small"], format!("out/{HOST}/small/hello")),
+    ] {
+        assert_status(&work.huros(arguments), 0);
+        let run = Command::new(work.path.join(&executable)).output().expect("the executable runs");
+        assert_eq!(text(&run.stdout), "hello\n", "{executable}");
+    }
+    let built = |profiles: &[&str]| -> Vec<String> {
+        profiles
+            .iter()
+            .flat_map(|profile| [format!("{HOST}/{profile}/hello"), format!("{HOST}/{profile}/modules/hello.o")])
+            .collect()
+    };
+    assert_eq!(files_below(&work.path.join("sub/compiled")), built(&["debug", "release", "small"]));
+    assert_eq!(files_below(&work.path.join("out")), built(&["debug", "small"]));
+    assert!(!work.path.join("compiled").exists(), "the working directory holds no output folder");
+}
+
+/**
+    On a terminal, the runtime takes the path that writes each line when it ends (Section
+    9.2). The program runs under `script` of util-linux, which gives it a pseudo-terminal as
+    standard output and copies what arrives there, with the terminal's carriage returns.
+*/
+#[test]
+fn a_program_on_a_terminal_prints_every_line() {
+    let work = Work::new("terminal");
+    work.write("lines.huros", b"function main()\n    print(\"first\")\n    print(\"second\")\n");
+    assert_status(&work.huros(&["compile", "lines.huros"]), 0);
+    let output = Command::new("script")
+        .args(["--quiet", "--return", "--command"])
+        .arg(work.executable("lines"))
+        .arg("/dev/null")
+        .stdin(Stdio::null())
+        .output()
+        .expect("the script utility of util-linux runs");
+    assert_status(&output, 0);
+    assert_eq!(text(&output.stdout), "first\r\nsecond\r\n");
+}
+
 #[test]
 fn check_writes_nothing() {
     let work = Work::new("check");

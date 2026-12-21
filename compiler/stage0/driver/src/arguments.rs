@@ -240,6 +240,14 @@ pub(crate) fn option_names(command: &str) -> Vec<&'static str> {
     command_syntax(command).map_or_default(|syntax| syntax.options.iter().map(|option| option.name).collect())
 }
 
+/// The names of the options that a command accepts more than once, for the same test.
+#[cfg(test)]
+pub(crate) fn repeatable_option_names(command: &str) -> Vec<&'static str> {
+    command_syntax(command).map_or_default(|syntax| {
+        syntax.options.iter().filter(|option| option.repeatable).map(|option| option.name).collect()
+    })
+}
+
 fn is_option(word: &OsString) -> bool {
     word.as_encoded_bytes().starts_with(OPTION_PREFIX)
 }

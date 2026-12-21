@@ -59,7 +59,7 @@ const USAGES: [Usage; 11] = [
         purpose: "Check without generating code, and write reports (Section 8.5).",
         options: &[
             ("--report KIND", "checks, unchecked, layout or timings, repeatable"),
-            ("--target IDENTIFIER", "the target whose configuration is checked"),
+            ("--target IDENTIFIER", "a target whose configuration is checked, repeatable"),
         ],
     },
     Usage {
@@ -190,6 +190,20 @@ mod tests {
                 .map(|(option, _)| option.split(' ').next().expect("an option has a name"))
                 .collect();
             assert_eq!(listed, crate::arguments::option_names(usage.command), "{}", usage.command);
+        }
+    }
+
+    /// The usage of each command calls an option repeatable exactly when its grammar accepts it more than once.
+    #[test]
+    fn every_usage_says_which_options_repeat() {
+        for usage in &USAGES {
+            let described: Vec<&str> = usage
+                .options
+                .iter()
+                .filter(|(_, meaning)| meaning.contains("repeatable"))
+                .map(|(option, _)| option.split(' ').next().expect("an option has a name"))
+                .collect();
+            assert_eq!(described, crate::arguments::repeatable_option_names(usage.command), "{}", usage.command);
         }
     }
 
