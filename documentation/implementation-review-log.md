@@ -182,3 +182,33 @@ Reviewed commit d1c448d. **Verdict:** no sign-off, with 4 blocking and 9 non-blo
 - `tests/run.py --milestone 1`: 1 passed of 1.
 - `tests/run.py --milestone 10`: 6 passed, 546 failed and 34 skipped of 586. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (531 in the parser, 13 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
 - The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
+
+### Milestone 1, cycle 5
+
+Reviewed commit 1ffa7f1. **Verdict:** no sign-off, with 2 blocking and 6 non-blocking findings. The report is kept in the cycle's snapshot folder. The reviewer reproduced every result of the test log, confirmed every resolution of cycle 4, and fuzzed stage 0 against the reference validator with about 7,500 generated files.
+
+| # | Severity | Location | Finding | Resolution |
+|---|---|---|---|---|
+| 1 | Blocking | `frontend/src/lexer.rs` | A hole that holds `as` and a format specification but no expression, such as `"{as hex}"`, was H0018, which Section 2.9.5 gives only for an empty hole; `{as}` gave H0019 and `{as as}` H0018. | H0018 is reported only for a hole that holds no token. A hole whose first token is `as` has no expression, which the grammar of Appendix A.1 rejects with H0101 in the parser, so the lexer reports nothing for it, and its format specification is checked only once an expression precedes it; until milestone 3 the parser refuses interpolation with exit status 4. A lexer test covers `{as hex}`, `{as}`, `{as as}` and `{ as width 3 }`, and the code table covers `{ }`. |
+| 2 | Blocking | `errata.md` E31 | The resolution's last sentence gave every target it did not name no extension, Windows included, which contradicts Section 8.2 and the implementation. | The resolution says that a Cygwin executable takes `.exe` as a Windows one does, and that a target to which neither Section 8.2 nor E31 gives an extension takes none. |
+| 3 | Non-blocking | decision 0013 | Seven inputs on which stage 0 and the validator differ were not listed. | Each is a row of item 3 with the PDF's answer and its rule, stage 0's and the validator's: a comment or documentation body line indented with a tab, a tab-only line after a comment body, `0_1`, `1é`, `é`, and a hole whose first token is `as`; each was rerun on both. |
+| 4 | Non-blocking | `errata.md` E21, E32 | E32 cited its codes at sections that do not define them and decided only some errors about dependencies; E21 did not cite the sections of `package.name` and H1003. | E32 cites Sections 5.11 and 8.13 with their pages and decides every error in a dependency's manifest, H1001, H1002 and H1003, with H0807, as exit status 3, and every error in the root package's own manifest or in the sources of any package as exit status 1. E21 cites Sections 8.9 and 8.13. |
+| 5 | Non-blocking | `frontend/src/token.rs` | The `words!` macro generated `FixedType::ALL` and `Symbol::from_spelling`, which nothing used, and `Keyword::ALL`, which only a test used. | Each class of words lists the lookups it uses: `Keyword` has `from_spelling` and, for the unit tests only, `ALL`; `Symbol` has `ALL`; `FixedType` has `from_spelling`. |
+| 6 | Non-blocking | `frontend/src/check.rs` | The W0102 message repeated the width bounds as literals. | The message is built from `SMALLEST_SIGNED_WIDTH`, `SMALLEST_UNSIGNED_WIDTH` and `LARGEST_WIDTH`, which `token.rs` exports; its text is unchanged. |
+| 7 | Non-blocking | `driver/tests/command_line.rs` | No test exercised output on a terminal, the `release` and `small` profiles, `--output`, or a source outside the working directory. | One integration test builds a source in a subdirectory with each built-in profile and with `--output`, runs every executable, and compares the files of both output folders with Section 8.2; another runs a program under `script` of util-linux, which gives it a pseudo-terminal, and checks every line with the terminal's carriage returns. |
+| 8 | Non-blocking | `driver/src/help.rs`, `frontend/src/lexer.rs` | The help of `check` did not say that `--target` repeats, and the H0011 message for a lone `!` said that it may appear only inside strings. | The help says so, and a unit test checks that every usage calls an option repeatable exactly when the grammar accepts it more than once. The H0011 message for a character that Section 2.10 uses only inside longer symbols names those symbols, `!=` for `!`; a unit test checks both messages. |
+
+**Fixed in** bc093b9 and the commit that adds this entry (the records).
+
+**Verification**, with rustc 1.100.1, LLVM 23.1.7 and Python 3.13.18; the cycle 6 snapshot holds the full log:
+
+- The em dash step of the workflow: no file holds the character; the tables of `lint.py` equal those of d45bd33.
+- `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
+- `cargo test --locked`: 127 tests passed: base 14, frontend 56, flow 1, backend 14, driver 19 unit tests and 23 integration tests.
+- `cargo build --release --locked`: success.
+- `python3 -m unittest test_hurosparse`: 46 tests passed.
+- `python3 -m unittest discover -s tests -p test_scripts.py`: 46 tests passed.
+- `python3 tests/generate.py --check`: the suite matches a fresh generation of 586 cases (84 check, 24 reject, 101 reject-code, 348 run, 11 toolchain, 18 trap).
+- `tests/run.py --milestone 1`: 1 passed of 1.
+- `tests/run.py --milestone 10`: 6 passed, 546 failed and 34 skipped of 586. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (531 in the parser, 13 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
+- The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
