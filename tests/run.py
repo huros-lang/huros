@@ -32,6 +32,7 @@ import sys
 import tempfile
 import time
 import tomllib
+import traceback
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -276,13 +277,14 @@ def select_cases(options: argparse.Namespace) -> tuple[list[Path], list[Outcome]
 
 
 def attempt(options: argparse.Namespace, directory: Path) -> Outcome:
-    """The outcome of a case. One whose files the system does not let the runner copy or read fails alone, and the others still run."""
+    """The outcome of a case. One that the runner cannot finish, whatever stops it, fails alone, and the others still run."""
     try:
         run_case(options.compiler, directory, options.target, options.keep)
     except CaseFailure as failure:
         return Outcome(case_name(directory), "fail", failure.reason, failure.details)
-    except OSError as error:
-        return Outcome(case_name(directory), "fail", f"the runner cannot use the files of the case: {error}")
+    except Exception as error:
+        reason = f"the runner cannot finish the case: {type(error).__name__}: {error}"
+        return Outcome(case_name(directory), "fail", reason, traceback.format_exc())
     return Outcome(case_name(directory), "pass")
 
 
@@ -295,7 +297,7 @@ def summary_line(options: argparse.Namespace, outcomes: list[Outcome], seconds: 
 
 
 def write_log(path: Path, outcomes: list[Outcome], summary: str) -> None:
-    details = [f"--- {outcome.case}\n{outcome.details}" for outcome in outcomes if outcome.status == "fail" and outcome.details]
+    details = [f"--- {outcome.case}\n{outcome.details}" for outcome in outcomes if outcome.details]
     path.write_text("\n".join([*map(str, outcomes), summary, "", *details]) + "\n", encoding="utf-8")
 
 

@@ -3,3 +3,6 @@ from guarded.library import printfirst
 function main()
     constant numbers = [7, 8]
     printfirst(numbers)
+    constant view of integer all = numbers
+    unchecked "all has two elements"
+        print("{uncheckedelement(all, 1)}")

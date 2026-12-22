@@ -12,15 +12,17 @@ Usage, in a package's directory:
 
 It serves the dependencies that the suite's cases have, and stops at any other: version
 requests in any manifest, path dependencies inside fetched packages, and in the root manifest
-also tags, branches, commits and local directories without dependencies. compile verifies the
-vendor folder and builds nothing. The report lists the unchecked blocks of dependencies from
-git, each written on one line with its reason.
+also tags, branches, commits and local directories without dependencies. HUROS_CACHE names an
+empty folder, which it leaves empty. compile verifies the vendor folder and builds nothing.
+The report lists the unchecked blocks of dependencies from git, each written on one line with
+its reason.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import posixpath
 import re
 import struct
@@ -259,7 +261,12 @@ def fetched_packages(root: dict) -> list[Package]:
 
 
 def root_manifest() -> dict:
-    return tomllib.loads(Path("huros.toml").read_text(encoding="utf-8"))
+    """The manifest of the package, which has the main file of its kind (Section 8.9), so no compiler can miss it."""
+    manifest = tomllib.loads(Path("huros.toml").read_text(encoding="utf-8"))
+    main = "library" if manifest["package"].get("kind") == "library" else "main"
+    if not Path(f"source/{main}.huros").is_file():
+        raise FileNotFoundError(f"source/{main}.huros")
+    return manifest
 
 
 def report_unchecked() -> None:
@@ -287,6 +294,8 @@ def fetch(vendor: bool) -> None:
 
 
 if __name__ == "__main__":
+    if any(Path(os.environ["HUROS_CACHE"]).iterdir()):
+        raise NotImplementedError("a cache that holds packages")
     if sys.argv[1] == "fetch":
         fetch(vendor="--vendor" in sys.argv)
     elif sys.argv[1] == "compile":

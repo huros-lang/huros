@@ -18,7 +18,8 @@ DIAGNOSTIC_DETAIL_INDENT = " "
 
 
 def read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    """The text of a file of a case, with the line ends that it holds."""
+    return path.read_bytes().decode("utf-8")
 
 
 def text_diff(expected: str, actual: str, label: str) -> str:

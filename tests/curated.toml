@@ -1378,7 +1378,8 @@ export function integer codecvalue()
 # 0008. The reason of the unchecked block rests on hasfirst, checked code in another module,
 # and the content hash in each line of the report covers the whole package, so changing
 # hasfirst changes the audit value and fails the build with H0807 (erratum E32 gives the
-# exit status). The reason holds a tab, which the report writes as \t.
+# exit status). The reason holds a tab, which the report writes as \t. The unchecked block
+# of the package itself is in the report too, but not in the dependency's audit value.
 
 [[case]]
 id = "audit-covers-the-whole-package"
@@ -1387,7 +1388,7 @@ category = "toolchain"
 kind = "toolchain"
 milestone = 8
 origin = "Sections 5.11, 8.5 and 8.9 and erratum E32; review log cycle 5, finding 15, cycle 12, finding 13, cycle 14, finding 11, and cycle 15, finding 9"
-title = "A dependency's audit value covers every file of the dependency, so a change to checked code in another module is H0807"
+title = "A dependency's audit value covers its own lines of the report and all of its files, so a change to checked code in another of its modules is H0807"
 procedure = "audit"
 dependency = "guarded"
 unchecked = [{ file = "source/library.huros", line = 5 }]
@@ -1407,6 +1408,9 @@ from guarded.library import printfirst
 function main()
     constant numbers = [7, 8]
     printfirst(numbers)
+    constant view of integer all = numbers
+    unchecked "all has two elements"
+        print("{uncheckedelement(all, 1)}")
 '''
 "dependency/huros.toml" = '''
 [package]

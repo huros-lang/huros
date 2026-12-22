@@ -71,7 +71,7 @@ def committed_files(repository: Path, commit: str, directory: PurePosixPath) -> 
     """The files of a package in a directory of a commit that its content hash covers, with the bytes that git stores for them."""
     files = {}
     for entry in git_bytes(["ls-tree", "-r", "-z", "--full-tree", commit], repository).split(b"\0")[:-1]:
-        description, path = entry.split(b"\t", 1)
+        description, _, path = entry.partition(b"\t")
         blob = decode(description, "git output").split(" ")[2]
         file = PurePosixPath(decode(path, "a path of a release"))
         if file.is_relative_to(directory) and is_hashed(file.relative_to(directory)):

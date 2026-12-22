@@ -21,6 +21,15 @@ from unchecked_reports import PACKAGE_CONTENT, check_unchecked_lines, unchecked_
 LOCKFILE = "huros.lock"
 
 
+def recorded_hashes(lockfile: Path, name: str) -> list[str]:
+    """The content hashes that a lockfile records for the package of this name."""
+    try:
+        packages = tomllib.loads(read_text(lockfile))["package"]
+        return [package["content"] for package in packages if package["name"] == name]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
+
+
 def procedure_content_hash(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """
     The package, committed to a local git repository, is fetched as a dependency of another
@@ -42,12 +51,7 @@ def procedure_content_hash(compiler: str, case: dict, directory: Path, package: 
     (consumer / "source" / "main.huros").write_text("function main()\n    pass\n", encoding="utf-8")
     result = execute([compiler, "fetch", "--color", "never"], consumer, COMPILE_TIMEOUT_SECONDS, environment)
     expect_status(result, "huros fetch", 0)
-    try:
-        with (consumer / LOCKFILE).open("rb") as stream:
-            entries = tomllib.load(stream).get("package", [])
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
-    recorded = [entry.get("content") for entry in entries if entry.get("name") == name]
+    recorded = recorded_hashes(consumer / LOCKFILE, name)
     if recorded != [case["content-hash"]]:
         raise CaseFailure(f"the lockfile records the content hashes {recorded} for {name}, expected {case['content-hash']}")
 
@@ -55,7 +59,7 @@ def procedure_content_hash(compiler: str, case: dict, directory: Path, package: 
 def check_lockfile(written: Path, expected: str) -> None:
     """The lockfile that huros fetch wrote is the expected text byte for byte."""
     try:
-        actual = written.read_bytes().decode("utf-8")
+        actual = read_text(written)
     except (OSError, UnicodeDecodeError) as error:
         raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
     if actual != expected:
@@ -88,8 +92,8 @@ def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, e
     the case's fetch-status; then its first error has the case's code, or, for a case without
     a code, the lockfile it writes is expected.lock byte for byte. A case with vendored, which
     names each vendor folder and the package whose files it holds, runs huros fetch --vendor,
-    and the vendor folder is checked too. In a case with unchecked-lines, they are the
-    unchecked report of the package.
+    and the vendor folder is checked too; any other case leaves none. In a case with
+    unchecked-lines, they are the unchecked report of the package.
     """
     work = package.parent
     special = SpecialFiles(
@@ -114,6 +118,8 @@ def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, e
     if vendored:
         check_vendor_folder(package / VENDOR_DIRECTORY, vendored)
         check_vendored_build(compiler, package, min(vendored), environment)
+    elif (package / VENDOR_DIRECTORY).exists():
+        raise CaseFailure("huros fetch wrote a vendor folder without --vendor, and every build would use it")
 
 
 def procedure_audit(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -125,9 +131,9 @@ def procedure_audit(compiler: str, case: dict, directory: Path, package: Path, e
     build stops with H0807 and the case's audit-status.
     """
     dependency = package.parent / "dependency"
-    lines = [line for line in unchecked_report(compiler, package, environment) if line.split("\t", 1)[0] == case["dependency"]]
+    lines = [line for line in unchecked_report(compiler, package, environment) if line.partition("\t")[0] == case["dependency"]]
     content = content_hash(package_files(dependency))
-    check_unchecked_lines(lines, [line.replace(PACKAGE_CONTENT, content, 1) for line in case["unchecked-lines"]])
+    check_unchecked_lines(lines, [line.replace(PACKAGE_CONTENT, content) for line in case["unchecked-lines"]])
     audit = "sha256:" + hashlib.sha256("".join(f"{line}\n" for line in lines).encode("utf-8")).hexdigest()
     with (package / MANIFEST).open("a", encoding="utf-8", newline="\n") as manifest:
         manifest.write(f'audit = "{audit}"\n')

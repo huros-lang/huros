@@ -84,7 +84,7 @@ class ObjectFileTests(unittest.TestCase):
                 self.assertEqual(object_files.dwarf_version(debugged_executable(version)), version)
 
     def test_a_file_cut_off_anywhere_fails_its_case(self):
-        """Every other exception would end the runner instead of the case (tests/run.py)."""
+        """The reason is then what the file lacks, and not an error that the runner did not expect."""
         for read, whole in ((object_files.archive_symbols, static_archive(["entry", "second"])), (object_files.dwarf_version, debugged_executable(5))):
             for length in range(len(whole)):
                 with self.subTest(read=read.__name__, length=length), self.assertRaises(CaseFailure):
@@ -201,11 +201,13 @@ class CommandProcedureTests(StandInCompilerCase):
         for line in unreadable:
             with self.subTest(line=line), self.assertRaisesRegex(CaseFailure, "a line of huros targets does not give one target"):
                 self.list_targets([line, *others])
+        with self.assertRaisesRegex(CaseFailure, "huros targets ended with exit status 1, expected exit status 0"):
+            self.list_targets(lines, status=1)
 
-    def list_targets(self, lines: list[str]) -> None:
-        """Runs the case targets-list against a stand-in whose huros targets prints these lines."""
-        compiler = write_stand_in(self.root, f'assert sys.argv[1] == "targets", sys.argv\nprint({chr(10).join(lines)!r})\n')
-        run.run_case(str(compiler), TOOLCHAIN / "targets-list", HOST, None)
+    def list_targets(self, lines: list[str], status: int = 0) -> None:
+        """Runs the case targets-list against a stand-in whose huros targets prints these lines and ends with this status."""
+        body = f'assert sys.argv[1] == "targets", sys.argv\nprint({chr(10).join(lines)!r})\nsys.exit({status})\n'
+        run.run_case(str(write_stand_in(self.root, body)), TOOLCHAIN / "targets-list", HOST, None)
 
     def test_unchecked_report_compares_the_fields_that_section_8_5_fixes(self):
         script, startup = TOOLCHAIN / "unchecked-linker-script", TOOLCHAIN / "unchecked-startup-code"
@@ -223,11 +225,14 @@ class CommandProcedureTests(StandInCompilerCase):
         for reason, report in faults.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(CaseFailure, reason):
                 self.report(script, report)
+        with self.assertRaisesRegex(CaseFailure, "huros check --report unchecked ended with exit status 1, expected exit status 0"):
+            self.report(script, line, status=1)
 
-    def report(self, case: Path, report: str) -> None:
-        """Runs a case against a stand-in whose huros check writes this unchecked report."""
+    def report(self, case: Path, report: str, status: int = 0) -> None:
+        """Runs a case against a stand-in whose huros check writes this unchecked report and ends with this status."""
         expected = ["check", "--report", "unchecked", "--target", suite_case(case.name)["target"], "--color", "never"]
-        run.run_case(str(write_stand_in(self.root, f"assert sys.argv[1:] == {expected!r}, sys.argv\nprint({report!r})\n")), case, HOST, None)
+        body = f"assert sys.argv[1:] == {expected!r}, sys.argv\nprint({report!r})\nsys.exit({status})\n"
+        run.run_case(str(write_stand_in(self.root, body)), case, HOST, None)
 
 
 if __name__ == "__main__":

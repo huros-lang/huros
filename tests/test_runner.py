@@ -1,8 +1,8 @@
 """
-Unit tests of the runner of the conformance suite, tests/run.py: the checks of what a
-compiler and a program write, the selection of cases, and the cases of programs and the
-command line of the runner, against a stand-in compiler. tests/test_procedures.py and
-tests/test_command_procedures.py test the toolchain procedures.
+Unit tests of the runner of the conformance suite, tests/run.py: the selection of cases, the
+cases of programs and the command line of the runner, against a stand-in compiler.
+tests/test_expectations.py tests what the runner expects of the commands it runs, and
+tests/test_procedures.py and tests/test_command_procedures.py the toolchain procedures.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import contextlib
 import io
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -24,75 +23,9 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 
 import commands  # noqa: E402
-import expectations  # noqa: E402
 import procedures  # noqa: E402
 import run  # noqa: E402
 from stand_in_compiler import HOST, StandInCompilerCase, write_stand_in, write_test_toml  # noqa: E402
-
-
-def completed(returncode: int = 0, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess:
-    return subprocess.CompletedProcess([], returncode, stdout.encode(), stderr.encode())
-
-
-class DiagnosticCheckTests(unittest.TestCase):
-    WARNING = "warning W0205 in a.huros at line 1, column 10"
-
-    def test_headers_details_and_blank_lines_are_diagnostics(self):
-        stderr = f"{self.WARNING}\n  hides a prelude function\n\n     1 | function trap()\n"
-        self.assertEqual(expectations.diagnostic_headers(stderr), [self.WARNING])
-        self.assertEqual(expectations.diagnostic_headers(""), [])
-
-    def test_any_other_line_is_not(self):
-        self.assertIsNone(expectations.diagnostic_headers(f"{self.WARNING}\nstray text\n"))
-        self.assertIsNone(expectations.diagnostic_headers(f"  indented first\n{self.WARNING}\n"))
-
-    def test_accepted_programs_print_exactly_the_warnings_listed(self):
-        case = {"compiler-warnings": ["W0205 in a.huros at line 1, column 10"]}
-        expectations.expect_accepted(completed(stderr=f"{self.WARNING}\n  detail\n"), "huros check", case)
-        with self.assertRaises(commands.CaseFailure):
-            expectations.expect_accepted(completed(stderr=f"{self.WARNING}\nnot a diagnostic\n"), "huros check", case)
-        with self.assertRaises(commands.CaseFailure):
-            expectations.expect_accepted(completed(stderr=""), "huros check", case)
-        with self.assertRaises(commands.CaseFailure):
-            expectations.expect_accepted(completed(returncode=1, stderr=f"{self.WARNING}\n"), "huros check", case)
-
-    def test_the_first_error_names_the_code_and_the_file(self):
-        stderr = "warning W0205 in a.huros at line 1, column 1\nerror H0206 in huros.toml at line 2, column 8\n"
-        expectations.expect_first_error(stderr, "H0206", "huros.toml")
-        with self.assertRaises(commands.CaseFailure):
-            expectations.expect_first_error(stderr, "H0206", "main.huros")
-
-
-class OutputComparisonTests(unittest.TestCase):
-    def setUp(self):
-        self.folder = tempfile.TemporaryDirectory()
-        self.directory = Path(self.folder.name)
-        (self.directory / "expected.stdout").write_text("hello\n", encoding="utf-8")
-        (self.directory / "expected.stderr").write_text("trap T0002 in a.huros at line 1, column 1, in function main\n", encoding="utf-8")
-
-    def tearDown(self):
-        self.folder.cleanup()
-
-    def test_exact_standard_output(self):
-        case = {"stdout": "exact", "stderr": "empty"}
-        expectations.compare_output(case, self.directory, "hello\n", "")
-        with self.assertRaises(commands.CaseFailure):
-            expectations.compare_output(case, self.directory, "hello", "")
-        with self.assertRaises(commands.CaseFailure):
-            expectations.compare_output(case, self.directory, "hello\n", "noise\n")
-
-    def test_a_prefix_of_standard_error(self):
-        case = {"stdout": "any", "stderr": "prefix"}
-        report = "trap T0002 in a.huros at line 1, column 1, in function main\n"
-        expectations.compare_output(case, self.directory, "", report + "  backtrace\n")
-        with self.assertRaises(commands.CaseFailure):
-            expectations.compare_output(case, self.directory, "", "trap T0003\n")
-
-    def test_a_pattern_for_the_first_line_of_standard_error(self):
-        case = {"stdout": "any", "stderr": "pattern", "stderr-pattern": r"^trap T0002 in negation\.huros at line 2, column [0-9]+, in function flip$"}
-        expectations.compare_output(case, self.directory, "", "trap T0002 in negation.huros at line 2, column 5, in function flip\n  message\n")
-        with self.assertRaises(commands.CaseFailure):
-            expectations.compare_output(case, self.directory, "", "trap T0002 in other.huros at line 2, column 5, in function flip\n")
 
 
 class SelectionTests(unittest.TestCase):
@@ -301,13 +234,17 @@ class CommandLineTests(StandInCompilerCase):
         for name, fields in cases.items():
             (suite / name).mkdir(parents=True)
             write_test_toml(suite / name, fields)
-            (suite / name / "main.huros").write_text("", encoding="utf-8")
+            (suite / name / "main.huros").write_text(name, encoding="utf-8")
         (suite / "targets").mkdir()
         for name in (HOST, "renamed"):
             (suite / "targets" / f"{name}.toml").write_text(f'target = "{HOST}"\ntargets = ["{HOST}"]\n', encoding="utf-8")
         self.enterContext(mock.patch.object(run, "TESTS", suite))
         self.compiler_runs = self.root / "compiler-runs"
-        self.compiler = str(write_stand_in(self.root, f"open({str(self.compiler_runs)!r}, 'a').write('run\\n')\n"))
+        self.compiler = str(write_stand_in(self.root, f"""
+            open({str(self.compiler_runs)!r}, "a").write("run\\n")
+            if open(sys.argv[2]).read() == "lexical/rejected":
+                sys.stderr.write("warning W0205 in main.huros at line 1, column 1\\n")
+        """))
 
     def runner(self, *options: str) -> tuple[int, str, str]:
         """The exit status, the standard output and the standard error of the runner with these options."""
@@ -328,18 +265,59 @@ class CommandLineTests(StandInCompilerCase):
         *lines, summary = output.splitlines()
         self.assertEqual(lines, [failed, skipped])
         self.assertRegex(summary, f"^milestone 1, target {HOST}: 1 passed, 1 failed, 1 skipped, of 3 cases in scope ")
-        self.assertEqual(log.read_text(encoding="utf-8").splitlines(), ["PASS lexical/accepted", failed, skipped, summary, ""])
+        details = ["--- lexical/rejected", "warning W0205 in main.huros at line 1, column 1", ""]
+        self.assertEqual(log.read_text(encoding="utf-8").splitlines(), ["PASS lexical/accepted", failed, skipped, summary, "", *details])
 
     def test_a_run_without_failures_gives_exit_status_0(self):
         status, output, _ = self.runner("--compiler", self.compiler, "--filter", "lexical/accepted")
         self.assertEqual((status, len(output.splitlines())), (0, 1))
         self.assertEqual(self.compiler_runs.read_text(encoding="utf-8"), "run\n")
 
-    def test_a_case_whose_files_cannot_be_used_fails_alone(self):
-        with mock.patch.object(run.shutil, "copyfile", side_effect=OSError("no space left")):
-            status, output, _ = self.runner("--compiler", self.compiler, "--milestone", "1", "--jobs", "1")
+    def test_a_run_whose_cases_are_all_skipped_gives_exit_status_0(self):
+        status, output, _ = self.runner("--compiler", self.compiler, "--filter", "types/elsewhere")
+        self.assertEqual(status, 0)
+        self.assertRegex(output, r"^SKIP types/elsewhere: .*\nmilestone 10, .*: 0 passed, 0 failed, 1 skipped, of 1 cases in scope \(.*\)\n$")
+
+    def test_options_that_are_not_given_select_every_case_and_every_processor(self):
+        for processors, jobs in ((7, 7), (None, 1)):
+            with self.subTest(processors=processors), mock.patch.object(run.os, "cpu_count", return_value=processors):
+                options = run.parse_options(["--compiler", self.compiler])
+                self.assertEqual((options.milestone, options.target, options.filter, options.jobs), (10, HOST, "", jobs))
+                self.assertEqual((options.log, options.keep), (None, None))
+
+    def test_the_number_of_jobs_is_the_one_given(self):
+        self.assertEqual(run.parse_options(["--compiler", self.compiler, "--jobs", "3"]).jobs, 3)
+
+    def test_the_compiler_may_be_given_by_its_name_on_the_path(self):
+        name = Path(self.compiler).name
+        with mock.patch.dict(run.os.environ, {"PATH": str(self.root)}):
+            self.assertEqual(run.parse_options(["--compiler", name]).compiler, str(Path(self.compiler).resolve()))
+
+    def test_work_directories_are_kept_in_a_new_or_an_empty_folder(self):
+        empty = self.root / "empty"
+        empty.mkdir()
+        for folder in (empty, self.root / "new" / "kept"):
+            with self.subTest(folder=folder.name):
+                status, _, errors = self.runner("--compiler", self.compiler, "--filter", "lexical/accepted", "--keep", str(folder))
+                self.assertEqual((status, errors), (0, ""))
+                self.assertEqual((folder / "lexical" / "accepted" / "main.huros").read_text(encoding="utf-8"), "lexical/accepted")
+
+    def test_a_folder_that_takes_no_directory_stops_the_runner_before_any_case(self):
+        with mock.patch.object(run.tempfile, "TemporaryDirectory", side_effect=PermissionError("read only")):
+            status, output, errors = self.runner("--compiler", self.compiler, "--keep", str(self.root / "kept"))
+        self.assertEqual((status, output), (2, ""))
+        self.assertRegex(errors, f"cannot keep work directories in {self.root}/kept: read only")
+        self.assertFalse(self.compiler_runs.exists())
+
+    def test_a_case_that_the_runner_cannot_finish_fails_alone(self):
+        log = self.root / "suite.log"
+        failing_first = [OSError("no space left"), mock.DEFAULT]
+        with mock.patch.object(run.shutil, "copyfile", wraps=run.shutil.copyfile, side_effect=failing_first):
+            status, output, _ = self.runner("--compiler", self.compiler, "--filter", "lexical", "--jobs", "1", "--log", str(log))
         self.assertEqual(status, 1)
-        self.assertEqual(output.count("the runner cannot use the files of the case: no space left"), 2)
+        self.assertRegex(output, "(?m)^FAIL lexical/accepted: the runner cannot finish the case: OSError: no space left$")
+        self.assertRegex(output, "(?m)^FAIL lexical/rejected: huros check ended with exit status ")
+        self.assertRegex(log.read_text(encoding="utf-8"), "(?m)^--- lexical/accepted\nTraceback ")
 
     def test_a_kept_directory_that_fails_later_is_a_warning(self):
         with mock.patch.object(run.shutil, "copytree", side_effect=OSError("no space left")):

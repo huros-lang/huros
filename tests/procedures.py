@@ -133,7 +133,7 @@ def procedure_unchecked_report(compiler: str, case: dict, directory: Path, packa
     """huros check --report unchecked, for the case's target, writes the case's unchecked-lines, with the content hash of the package."""
     content = content_hash(package_files(package))
     lines = unchecked_report(compiler, package, environment, *target_options(case))
-    check_unchecked_lines(lines, [line.replace(PACKAGE_CONTENT, content, 1) for line in case["unchecked-lines"]])
+    check_unchecked_lines(lines, [line.replace(PACKAGE_CONTENT, content) for line in case["unchecked-lines"]])
 
 
 PROCEDURES = {
