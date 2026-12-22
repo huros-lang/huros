@@ -7,11 +7,10 @@ The conformance suite of Section 10.1: accepted programs with their exact expect
 | `lexical/`, `syntax/`, `types/`, `safety/`, `semantics/`, `library/`, `toolchain/` | one directory per case | `generate.py` |
 | `targets/` | how cases run on each target, and the capabilities each target provides | hand |
 | `curated.toml` | programs and packages the specification describes in prose only, overrides of generated cases, and a disposition for every finding of the specification's review log | hand |
-| `generate.py` | the generator | hand |
-| `run.py` | the runner | hand |
-| `commands.py`, `packages.py` | the runner's modules: the commands it runs, and the packages, repositories and vendor folders of the toolchain cases | hand |
-| `test_scripts.py` | the unit tests of the generator and the runner | hand |
-| `stand_in_resolver.py` | the stand-in for `huros fetch` that those tests run, a second implementation of the dependency rules | hand |
+| `generate.py` | the generator, with its modules `cases.py`, `specification.py`, `capabilities.py`, `declaration_warnings.py`, `toolchain_cases.py`, `dependency_cases.py` and `review_log.py` | hand |
+| `run.py` | the runner, with its modules `commands.py`, `expectations.py`, `procedures.py` and `packages.py` | hand |
+| `test_generator.py`, `test_runner.py`, `test_procedures.py` | the unit tests of the generator, of the runner and of its toolchain procedures | hand |
+| `stand_in_compiler.py`, `stand_in_resolver.py` | what those tests run in place of a compiler; the resolver is a second implementation of the dependency rules | hand |
 
 Generate the suite, or check that the committed suite is current:
 
@@ -34,5 +33,5 @@ python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone
 Test the generator and the runner themselves, from the repository root:
 
 ```bash
-python3 -m unittest discover -s tests -p test_scripts.py
+python3 -m unittest discover -s tests -p "test_*.py"
 ```
