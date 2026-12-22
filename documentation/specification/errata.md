@@ -329,7 +329,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 - **Location**: pages 128, 129 and 141; Sections 8.11 and 9.2 (`embedfile`).
 - **Problem**: Section 8.11 says that the line of `vendor/.gitattributes` "turns off every conversion that git can apply when it stores or checks out the vendored files, so their content hashes are the same on every system". Git gives the attributes file nearest to a file the last word, so a `.gitattributes` file inside a vendored package overrides that line for the package's files. With `* text=auto` in it, a checkout under `core.autocrlf=true`, the default of Git for Windows, converts the line endings of the package's files, and every build from the vendor folder then fails with H1005.
-- **Resolution**: A file named `.gitattributes`, in any directory of a package, is left out of the package's content hash, as a directory named `.git` is, and `huros fetch --vendor` does not copy it, so `vendor/.gitattributes` is the only attributes file that applies to the vendored files. Because no hash covers such a file, a build never reads one: `embedfile` treats it as a missing file (H0316).
+- **Resolution**: A file named `.gitattributes`, in any directory of a package, is left out of the package's content hash, as a directory named `.git` is, and `huros fetch --vendor` does not copy it, so `vendor/.gitattributes` is the only attributes file in the vendor folder. The attributes files of the directories above the vendor folder cannot turn a conversion on for the vendored files, because git lets the file nearest to a path decide each attribute. Because no hash covers such a file, a build never reads one: `embedfile` treats it as a missing file (H0316).
 - **Goal**: G6 (a vendored package builds on every system, whatever its repository's attributes say).
 - **Origin**: implementation team, while writing the vendor case of the conformance suite; checked with git 2.43.0.
 - **Implemented in**: milestone 4 (`embedfile`) and milestone 8 (the content hash and the vendor folder).
@@ -351,3 +351,21 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (the diagnostic names the bracket or brace that shows the mistake, not a later line or the end of the file).
 - **Origin**: implementation team, while planning milestone 2.
 - **Implemented in**: milestone 1.
+
+## E38. Moving out of an element that a view reaches
+
+- **Location**: pages 53, 60, 134 and 135; Section 5.4, rule R3 of Section 5.8, and Section 8.13 (`H0411` and `H0421`).
+- **Problem**: Section 5.4 gives `move boxes[0]` two codes when `boxes` is a view or an editview: "a place reached through a loan [...], or through a view or an editview, belongs to someone else, so moving out of it is error H0421", and "a value may also not be moved out of an element of an array or view" is H0411. The same happens to a field of a value whose type has a cleanup function when a loan reaches that value. Rule R3 names both codes for the same conditions.
+- **Resolution**: A move out of a place whose path goes through a loan, a view or an editview is error H0421, whatever else the path goes through. H0411 covers the places that the function owns: an element of an array, anything inside one, and a field of a value whose type has a cleanup function.
+- **Goal**: G3 (one mistake, one code, and the one that names the reason that remains when the element or the cleanup function is gone: the value belongs to someone else).
+- **Origin**: implementation review of milestone 1, cycle 7, while adding the programs of finding 8.
+- **Implemented in**: milestone 5.
+
+## E39. The kind of a BPF map
+
+- **Location**: page 106; Section 6.12 (BPF), and Section 2.6 (`type`).
+- **Problem**: Section 6.12 declares a map as a structure whose fields describe it "in the form that the kernel's loader library reads from the program's BTF type information", with "the kind of map" as one of the numbers. That library, libbpf, looks each property up by the name of its field, takes the kind of the map from the field named `type`, and refuses a map without it. `type` is a keyword, so no structure can have a field of that name, and no program can declare a map that the library accepts.
+- **Resolution**: In the structure of a map, the type of a module-level variable with `pragma section ".maps"`, the field that gives the kind of the map is named `type_`, and the debug information gives it the name `type`. Every other field keeps its name there.
+- **Goal**: G4 (a program can declare the maps it shares with the kernel and with user space) and G3 (one documented name instead of a general way to write reserved words as names).
+- **Origin**: implementation review of milestone 1, cycle 7, while adding the programs of finding 8; checked with libbpf 1.8.0.
+- **Implemented in**: milestone 10.

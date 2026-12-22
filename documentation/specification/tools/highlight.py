@@ -8,12 +8,14 @@ import re
 from errors import BuildError
 from hurosparse import ALIASES, FIXED_TYPES, KEYWORDS, SIZED_TYPE
 
-# Code is rendered without automatic line breaks, so every line must fit its box.
-# The limits follow from the page: 172 mm of text width, less the box padding,
-# divided by the advance of the code font (0.6 em) at 7.9 pt, or 7.4 pt for the
-# target matrix and directory trees.
 CODE_LINE_LIMIT = 94
 WIDE_CODE_LINE_LIMIT = 102
+"""
+Code is rendered without automatic line breaks, so every line must fit its box.
+The limits follow from the page: 172 mm of text width, less the box padding,
+divided by the advance of the code font (0.6 em) at 7.9 pt, or 7.4 pt for the
+target matrix and directory trees.
+"""
 WIDE_LANGUAGES = {"matrix", "tree"}
 
 

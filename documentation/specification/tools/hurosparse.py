@@ -1024,9 +1024,9 @@ class Parser:
         if not self.current.is_keyword("case"):
             raise self.error("a match statement needs at least one case")
         while self.accept_keyword("case"):
-            self.parse_pattern(top_level=True)
+            self.parse_pattern()
             while self.accept_keyword("or"):
-                self.parse_pattern(top_level=True)
+                self.parse_pattern()
             if self.accept_keyword("if"):
                 self.parse_expression()
             self.expect_newline()
@@ -1038,7 +1038,7 @@ class Parser:
             raise self.error("expected 'case', 'else' or the end of the match")
         self.advance()
 
-    def parse_pattern(self, top_level: bool) -> None:
+    def parse_pattern(self) -> None:
         token = self.current
         if token.is_keyword("none", "true", "false"):
             self.advance()
@@ -1056,10 +1056,10 @@ class Parser:
             return
         if token.is_op("("):
             self.advance()
-            self.parse_pattern(top_level=False)
+            self.parse_pattern()
             count = 1
             while self.accept_op(","):
-                self.parse_pattern(top_level=False)
+                self.parse_pattern()
                 count += 1
             self.expect_op(")")
             if count < 2:
@@ -1071,9 +1071,9 @@ class Parser:
                 self.advance()
                 self.advance()
             if self.accept_op("("):
-                self.parse_pattern(top_level=False)
+                self.parse_pattern()
                 while self.accept_op(","):
-                    self.parse_pattern(top_level=False)
+                    self.parse_pattern()
                 self.expect_op(")")
             return
         raise self.error("expected a pattern")
