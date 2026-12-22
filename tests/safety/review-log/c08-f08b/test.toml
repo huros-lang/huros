@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Whether a declaration that a configuration condition leaves out is resolved was unstated: it is not."
+origin = "documentation/specification/review-log.md, cycle 8, finding 8b"
+section = "6.7"
+source = "selected.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.7: the resolver evaluates every condition first and resolves only the declarations and branches that the conditions select, so missing and the second systemname are never looked up."

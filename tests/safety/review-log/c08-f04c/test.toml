@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Which statements end a path of a function that has a result was undefined."
+origin = "documentation/specification/review-log.md, cycle 8, finding 4c"
+section = "3.3.5"
+source = "endings.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.3.5: a path ends at return, at fail, at an expression of type never and at a while true that no break leaves, and a conditional with an else, a match and an unchecked block end every path through them when their blocks do."

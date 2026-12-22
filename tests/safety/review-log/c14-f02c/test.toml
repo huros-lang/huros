@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A trap handler could restore an interrupt state that enables interrupts, which let maskable interrupts overflow the trap stack's reserve."
+origin = "documentation/specification/review-log.md, cycle 14, finding 2c"
+section = "6.13"
+source = "resumed.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0811"
+requires = []
+rule = "Section 6.13: a trap handler whose calls can reach hardware.restoreinterrupts, here through resume, is error H0811."

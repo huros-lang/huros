@@ -1,0 +1,14 @@
+import collections
+import memory
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    variable numbers = collections.list of integer (read arena)
+    must numbers.append(1)
+    function report() take numbers
+        print("{numbers.length}")
+    function idle()
+        pass
+    threads.join(move report, move idle)

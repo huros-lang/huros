@@ -1,0 +1,5 @@
+function main()
+    for index in 0 until 3
+        defer
+            continue
+        print("{index}")

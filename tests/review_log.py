@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from capabilities import library_modules_used, requirements
+from capabilities import library_modules_used, requirements, with_stated_requirements
 from cases import (
     NON_HOST_MILESTONE, GenerationError, TestCase, checked_relative_path, program_milestone, refuse_unread_fields, reject_milestone, trap_report_pattern,
 )
@@ -142,7 +142,7 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
             except GenerationError as error:
                 raise GenerationError(f"counterexample {identifier}: {error}") from error
     needed = [] if case.target else requirements(parser, program, catalog, case.kind)
-    case.requires = sorted({*needed, *entry.get("requires", [])})
+    case.requires = with_stated_requirements(needed, entry.get("requires", []))
     if "manifest" in entry:
         case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
         case.files[f"package/{entry['source']}"] = program

@@ -1,0 +1,16 @@
+import memory
+from strings import text
+
+function optional of text greeting()
+    variable words = text(memory.heap)
+    words.append("hello")
+    return words
+
+function main()
+    match greeting()
+        case present(words) if words.length > 10
+            print("long {words}")
+        case present(words)
+            print("short {words}")
+        case none
+            print("none")

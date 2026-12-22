@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "GPU kernel modules had no anchor to their device."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7e"
+section = "9.20"
+source = "kernels.huros"
+command = "check"
+code = "H0405"
+requires = ["gpu-host"]
+rule = "Section 9.20: loadmodule has the clause from card, so a module cannot outlive its device: destroying card while kept holds a module is H0405 (Section 5.4)."

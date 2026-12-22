@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The three rules for module-level variables disagreed on interrupt handlers."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4g"
+section = "3.2.6"
+source = "ticks.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 3.2.6: the rule is the same inside interrupt handlers, so assigning a module-level variable in one is H0801."

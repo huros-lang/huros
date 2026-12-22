@@ -1,0 +1,20 @@
+import threads
+
+interface countable of T where T is sendable
+    function increment(edit T value)
+
+structure Counter
+    integer count
+
+function increment(edit Counter counter)
+    counter.count += 1
+
+function main()
+    variable counter = Counter(count = 0)
+    variable editdynamic of countable erased = edit counter
+    function first() take erased
+        erased.increment()
+    function second()
+        pass
+    threads.join(move first, move second)
+    print("{counter.count}")

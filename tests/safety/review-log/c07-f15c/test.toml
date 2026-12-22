@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the edit marker makes the edit loan of a call that coerces a place to an editview was unstated."
+origin = "documentation/specification/review-log.md, cycle 7, finding 15c"
+section = "3.4.3"
+source = "marked.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.3: edit numbers makes the edit loan that the call holds, whatever the mode of the parameter, so numbers can be used again after each call."

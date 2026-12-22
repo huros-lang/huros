@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "What an omitted result type of an exported function means was contradictory: it means nothing and is never inferred, so the function returns no value."
+origin = "documentation/specification/review-log.md, cycle 1, finding 11b"
+section = "4.18"
+source = "answer.huros"
+command = "check"
+code = "H0304"
+requires = []
+rule = "Section 4.18 rule 6: returning a value from an exported function whose result type is omitted is H0304."

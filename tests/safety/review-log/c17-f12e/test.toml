@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "WASI behaviour of filesystem functions without an interface there was undefined: whether they compile."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12e"
+section = "9.24"
+source = "protected.huros"
+target = "wasm32-wasip1"
+requires = []
+compiler-warnings = []
+rule = "Section 9.24: setreadonly and setmode compile on WASI."

@@ -1,0 +1,2 @@
+function integer32 asked(foreignfunction of (function integer32 ()) query)
+    return query()

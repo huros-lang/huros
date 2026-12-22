@@ -1,0 +1,17 @@
+import diagnostics
+import hardware
+
+function resume(hardware.interruptstate previous)
+    hardware.restoreinterrupts(previous)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    resume(hardware.disableinterrupts())
+    while true
+        pass

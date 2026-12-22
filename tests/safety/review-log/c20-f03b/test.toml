@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "What address a zero-byte allocation hands out on a thread with a region was unstated."
+origin = "documentation/specification/review-log.md, cycle 20, finding 3b"
+section = "5.7"
+source = "empty.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.7: an allocation of zero bytes hands out the rounded top without advancing it, which is never zero."

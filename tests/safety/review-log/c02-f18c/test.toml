@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Registers could load a structure whose fields hold an invalid enumeration."
+origin = "documentation/specification/review-log.md, cycle 2, finding 18c"
+section = "9.17"
+source = "control.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.17: a bits structure satisfies hardware.registervalue only when its fields are integers and booleans, so one with an enumeration does not (H0308, erratum E15)."

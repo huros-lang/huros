@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether a binding condition on a temporary owns what it binds was unstated: it does, so the name can be moved."
+origin = "documentation/specification/review-log.md, cycle 5, finding 13c"
+section = "3.3.2"
+source = "temporary.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.2: a binding condition on a temporary binds its contents by ownership, so box may be moved."

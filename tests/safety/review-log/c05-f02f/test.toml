@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "When a box of a dynamic value is sendable was unstated: it is not when I requires nothing of its conforming type."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2f"
+section = "6.8"
+source = "kept.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: memory.box of (dynamic of I, A) is sendable only when I requires sendable, so a closure that owns one of job is not sendable; rule R11 (H0601)."

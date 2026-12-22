@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "An argument of loan type given for a type parameter relied on an unstated coercion."
+origin = "documentation/specification/review-log.md, cycle 10, finding 7b"
+section = "4.19"
+source = "doubled.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.19: coercion 7 copies the referent of a loan given for a type parameter before the bounds are checked, so T is integer, which is numeric, and not read integer, which is not."

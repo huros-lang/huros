@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Whether main may have an inferred result type other than nothing was stated in two ways."
+origin = "documentation/specification/review-log.md, cycle 20, finding 6b"
+section = "4.18"
+source = "inferred.huros"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Sections 4.18 rule 6 and 6.3: the result type of main is inferred like that of any function that is not exported, and must come out as nothing (H0323)."

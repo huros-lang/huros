@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "Invalid failure orderings of compareexchange were undefined."
+origin = "documentation/specification/review-log.md, cycle 13, finding 6a"
+section = "9.11"
+source = "ordering.huros"
+code = "T0007"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+rule = "Section 9.11: compareexchange traps with T0007 when onfailure is release or acquirerelease."

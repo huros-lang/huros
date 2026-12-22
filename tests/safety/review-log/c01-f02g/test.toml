@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Calls of closures did not pass the variables captured for editing in edit mode, so an argument could be stored in one of them without a trace."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2g"
+section = "5.6"
+source = "stored.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6 and rule R6: a call of keep can edit kept, so kept gains the anchors of the argument, and names is destroyed while kept is still in use (H0405)."

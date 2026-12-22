@@ -1,0 +1,15 @@
+import diagnostics
+import hardware
+
+constant optional of hardware.register of unsignedinteger32 port = none
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

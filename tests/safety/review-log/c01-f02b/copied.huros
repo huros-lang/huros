@@ -1,0 +1,8 @@
+function string firstword(string line) from line
+    return line[0 until 5]
+
+function main()
+    variable line = "first line"
+    constant word = firstword(line)
+    line = "second line"
+    print("{word}, {line}")

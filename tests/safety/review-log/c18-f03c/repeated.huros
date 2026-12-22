@@ -1,0 +1,24 @@
+pragma checks forbid bounds
+function integer total(view of integer values)
+    variable integer sum = 0
+    variable unsignedinteger index = 0
+    if values.length == 0
+        return 0
+    repeat
+        sum += values[index]
+        index += 1
+    until index >= values.length
+    return sum
+
+pragma checks forbid bounds
+function boolean contains(view of integer values, integer wanted, unsignedinteger start)
+    variable unsignedinteger next = start
+    repeat
+        constant index = next
+        next += 1
+        if index >= values.length
+            return false
+        if wanted == 0
+            continue
+    until values[index] == wanted
+    return true

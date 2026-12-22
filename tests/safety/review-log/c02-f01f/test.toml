@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A re-lent editview was no edited place of its call, so its elements did not gain the anchors of the other arguments."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1f"
+section = "5.8"
+source = "relent.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.8, rule R6: the elements that window views are edited places of the call, so slots gains the loan of names, and names is destroyed while slots is still in use (H0405)."

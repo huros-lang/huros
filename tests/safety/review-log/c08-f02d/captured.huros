@@ -1,0 +1,11 @@
+function main()
+    variable string kept = "none"
+    if true
+        constant count = 3
+        function string describe()
+            if count > 2
+                return "many"
+            return "few"
+        constant function string () action = describe
+        kept = action()
+    print(kept)

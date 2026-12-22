@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the receiver of a method call needs the edit marker was unstated: it does not."
+origin = "documentation/specification/review-log.md, cycle 14, finding 5b"
+section = "3.4.3"
+source = "receiver.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.3: the receiver of a method call is lent for editing without a marker."

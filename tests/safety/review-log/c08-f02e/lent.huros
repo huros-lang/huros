@@ -1,0 +1,14 @@
+structure Holder
+    view of integer items
+
+function view of integer itemsof(Holder holder) from holder.items
+    return holder.items
+
+function main()
+    constant reader = itemsof
+    constant numbers = [1, 2, 3]
+    variable view of integer kept = numbers
+    if true
+        constant holder = Holder(items = numbers)
+        kept = reader(holder)
+    print("{kept[0]}")

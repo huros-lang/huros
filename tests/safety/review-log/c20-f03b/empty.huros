@@ -1,0 +1,3 @@
+function main()
+    constant empty = regionview(0, 0)
+    print("{empty.length} {empty.start.address != 0}")

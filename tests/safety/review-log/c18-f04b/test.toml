@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Whether comment begins a comment inside a documentation body was not stated."
+origin = "documentation/specification/review-log.md, cycle 18, finding 4b"
+section = "2.3"
+source = "described.huros"
+requires = []
+compiler-warnings = []
+rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which of several nested pragma checks decides was undefined: the innermost does."
+origin = "documentation/specification/review-log.md, cycle 8, finding 7b"
+section = "3.7"
+source = "nested.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 3.7: the innermost pragma for a kind decides, a block's over its function's and a function's over its module's, so the access in the inner block is H0701."

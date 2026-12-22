@@ -1,0 +1,9 @@
+import memory
+import threads
+
+function main()
+    function produce()
+        return memory.shared of integer (memory.heap, 5)
+    constant handle = threads.spawn(move produce)
+    constant owner = threads.wait(move handle)
+    print("{owner.contents()}")

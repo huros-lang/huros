@@ -1,0 +1,10 @@
+pragma checks forbid bounds
+
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    function expose()
+        ignore(addressof(index))
+    expose()
+    if index < values.length
+        return values[index]
+    return 0

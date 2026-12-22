@@ -1,0 +1,12 @@
+import memory
+
+pragma layout bits
+structure Flags
+    boolean ready
+    unsignedinteger3 level
+    unsignedinteger4 reserved
+
+function main()
+    constant unsignedinteger8 raw = 0b1011
+    constant flags = memory.reinterpret of (Flags, unsignedinteger8) (raw)
+    print("{flags.ready} {flags.level} {flags.reserved}")

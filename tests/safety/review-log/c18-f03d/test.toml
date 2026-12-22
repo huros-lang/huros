@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether the facts at a continue count for the until condition of a repeat loop was unstated."
+origin = "documentation/specification/review-log.md, cycle 18, finding 3d"
+section = "5.10.1"
+source = "skipped.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, loop heads: the until condition is analysed from the join of the end of the body and every continue, and the continue does not know that index is below the length (H0701 under pragma checks forbid)."

@@ -1,0 +1,4 @@
+from merged.numbers import twice
+
+export function integer reported()
+    return twice(21)

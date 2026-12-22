@@ -1,0 +1,12 @@
+pragma when target.os == freestanding
+function string systemname()
+    return missing()
+
+pragma when target.os != freestanding
+function string systemname()
+    return "hosted"
+
+function main()
+    if target.pointerbits == 16
+        print(missing())
+    print(systemname())

@@ -1,0 +1,18 @@
+function string agreed(tuple of (boolean, boolean) votes)
+    match votes
+        case (true, true)
+            return "both"
+        case (false, false)
+            return "neither"
+        case (true, false) or (false, true)
+            return "one"
+
+function string half(unsignedinteger8 level)
+    match level
+        case 0 to 127
+            return "lower"
+        case 128 to 255
+            return "upper"
+
+function main()
+    print("{agreed((true, false))} {half(200)}")

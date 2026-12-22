@@ -1,0 +1,6 @@
+import memory
+
+variable counter = memory.cell of integer (0)
+
+function main()
+    print("{counter.load()}")

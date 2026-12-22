@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The definition of interior mutability that copyability used left out the shared owners."
+origin = "documentation/specification/review-log.md, cycle 9, finding 5c"
+section = "4.6"
+source = "owner.huros"
+command = "check"
+code = "H0413"
+requires = []
+rule = "Sections 4.6 and 5.6: memory.shared has interior mutability, so it is not copyable and leaves a named place only with move (H0413)."

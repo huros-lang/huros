@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "A sentence about properties was wrong: a program can declare one property, length."
+origin = "documentation/specification/review-log.md, cycle 17, finding 16b"
+section = "3.4.2"
+source = "shelf.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.2: a function named length whose only parameter is a read loan of a collection is called as a property, without parentheses."

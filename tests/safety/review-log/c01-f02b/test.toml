@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "How arguments are passed was unstated: a string and every other copyable view are passed by value, so the call makes no loan of the place that held one."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2b"
+section = "5.5"
+source = "copied.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.5, Calls: a string is copied into the callee, so the result of firstword depends on what line referred to and not on a loan of line, which may be assigned while word is in use."

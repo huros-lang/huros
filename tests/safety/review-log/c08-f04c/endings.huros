@@ -1,0 +1,39 @@
+enumeration Direction
+    north
+    south
+
+foreign function integer32 getpid()
+
+function integer reported(integer value) fails string
+    if value > 0
+        return value
+    fail "not positive"
+
+function integer trapped(integer value)
+    if value > 0
+        return value
+    trap("not positive")
+
+function integer searched(view of integer values)
+    variable unsignedinteger index = 0
+    while true
+        if values[index] > 0
+            return values[index]
+        index += 1
+
+function integer chosen(boolean first)
+    if first
+        return 1
+    else
+        return 2
+
+function integer matched(Direction direction)
+    match direction
+        case north
+            return 1
+        case south
+            return 2
+
+function integer32 process()
+    unchecked "getpid has no preconditions"
+        return getpid()

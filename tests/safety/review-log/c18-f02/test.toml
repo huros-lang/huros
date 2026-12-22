@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "Whether bindings move before a guard runs was unstated."
-origin = "documentation/specification/review-log.md, cycle 18, finding 2"
-section = "6.4"
-source = "guard.huros"
-requires = []
-compiler-warnings = []
-rule = "Section 6.4: a guard sees read loans of the case's bindings; parts move only once it holds."

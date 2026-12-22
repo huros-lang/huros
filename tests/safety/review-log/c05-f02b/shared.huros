@@ -1,0 +1,22 @@
+import threads
+
+interface measured of T where T is shareable
+    function integer size(T value)
+
+structure Item
+    integer length
+
+function integer size(Item item)
+    return item.length
+
+function main()
+    constant item = Item(length = 4)
+    constant dynamic of measured shown = item
+    variable first = 0
+    variable second = 0
+    function measurefirst()
+        first = shown.size()
+    function measuresecond()
+        second = shown.size()
+    threads.join(move measurefirst, move measuresecond)
+    print("{first} {second}")

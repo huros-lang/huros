@@ -1,0 +1,10 @@
+function addall(edit integer total, view of integer values)
+    for value in values
+        total += value
+
+function main()
+    variable total = 0
+    if true
+        constant numbers = [1, 2, 3]
+        addall(edit total, numbers)
+    print("{total}")

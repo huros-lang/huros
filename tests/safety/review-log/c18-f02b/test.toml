@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether an owned part moves into a binding before a guard runs was unstated."
+origin = "documentation/specification/review-log.md, cycle 18, finding 2b"
+section = "6.4"
+source = "guarded.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.4: a case whose guard is false takes nothing, so the second case receives the text that the first one would have moved."

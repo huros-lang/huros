@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A consume without a from clause could satisfy the consumable interface."
+origin = "documentation/specification/review-log.md, cycle 10, finding 6d"
+section = "6.6"
+source = "consuming.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 6.6 and 9.4: consumable requires consume with the clause from collection, and signatures match only when their from clauses agree, so Pair is not consumable (H0308)."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of a parameter's own storage in take mode could be returned under from p."
+origin = "documentation/specification/review-log.md, cycle 10, finding 3b"
+section = "5.6"
+source = "owned.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Section 5.6 and rule R7: the storage of a parameter in take mode is a local of the callee, so returning a view of values under from values is H0407."

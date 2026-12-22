@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A deferred statement could report a failure."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11c"
+section = "3.3.6"
+source = "failing.huros"
+command = "check"
+code = "H0329"
+requires = []
+rule = "Section 3.3.6: a deferred statement that leaves itself through fail is H0329."

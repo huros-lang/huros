@@ -1,0 +1,11 @@
+import memory
+from strings import text
+
+function main()
+    variable buffer = text(memory.heap)
+    variable kept = ""
+    function remember() take kept
+        print(kept)
+        kept = buffer
+        buffer.append("more")
+    remember()

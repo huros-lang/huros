@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Interrupt handlers could call through dynamic values, whose allocations the compiler cannot see."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2c"
+section = "6.12"
+source = "erased.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 6.12: handler code may not call through a dynamic value (H0408)."

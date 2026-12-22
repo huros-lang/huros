@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 8)
+    constant block = memory.heap.allocate(request)
+    print("{block.address % 8}")

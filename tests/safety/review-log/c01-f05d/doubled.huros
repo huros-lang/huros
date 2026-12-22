@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer peek(view of integer values, unsignedinteger first)
+    variable index = first
+    if index < values.length
+        index = index * 2
+        return values[index]
+    return 0

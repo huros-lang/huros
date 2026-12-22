@@ -1,0 +1,12 @@
+pragma checks forbid bounds
+function boolean contains(view of integer values, integer wanted, unsignedinteger start)
+    variable unsignedinteger next = start
+    repeat
+        constant index = next
+        next += 1
+        if wanted == 0
+            continue
+        if index >= values.length
+            return false
+    until values[index] == wanted
+    return true

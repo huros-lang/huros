@@ -1,0 +1,11 @@
+documentation
+    Returns one.
+    safety none
+unchecked function integer risky()
+    return 1
+
+function integer called(F action) where F is function integer ()
+    return action()
+
+function main()
+    print("{called(risky)}")

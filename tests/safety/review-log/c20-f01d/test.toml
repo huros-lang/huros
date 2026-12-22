@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A place reached through an edit loan that a captured variable gave up had no root, so a loan of a call's local could be stored through it."
+origin = "documentation/specification/review-log.md, cycle 20, finding 1d"
+section = "5.6"
+source = "captured.huros"
+command = "check"
+code = "H0416"
+requires = []
+rule = "Sections 5.6 and 5.8: a place reached through an edit loan whose anchors include the contents of a captured variable has the outer root, which rule R8 treats like a parameter (H0416)."

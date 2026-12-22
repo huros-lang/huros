@@ -1,0 +1,23 @@
+structure Pair
+    integer first
+    integer second
+
+structure Rest
+    Pair pair
+    integer taken
+
+function Rest consume(take Pair pair)
+    return Rest(pair = pair, taken = 0)
+
+function optional of integer nextowned(edit Rest rest)
+    rest.taken += 1
+    if rest.taken == 1
+        return rest.pair.first
+    if rest.taken == 2
+        return rest.pair.second
+    return none
+
+function main()
+    constant pair = Pair(first = 1, second = 2)
+    for value in move pair
+        print("{value}")

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "When editdynamic of I is sendable was unstated: it is when I requires sendable, since one thread at a time holds it."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2c"
+section = "6.8"
+source = "edited.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.8: editdynamic of I is sendable when I requires sendable, so a closure that owns one may run on another thread."

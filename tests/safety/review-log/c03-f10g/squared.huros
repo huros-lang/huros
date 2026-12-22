@@ -1,0 +1,5 @@
+function T squared(T value) where T is numeric
+    return value * value
+
+function main()
+    print("{squared(true)}")

@@ -1,0 +1,19 @@
+import diagnostics
+import hardware
+
+pragma region 64
+pragma callingconvention interrupt
+function tick()
+    constant message = "tick {1}"
+    ignore(message)
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

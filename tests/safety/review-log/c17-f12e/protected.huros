@@ -1,0 +1,5 @@
+import filesystem
+
+function main()
+    ignore(filesystem.setreadonly("settings", true))
+    ignore(filesystem.setmode("settings", 0o600))

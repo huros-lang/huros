@@ -1,0 +1,13 @@
+import memory
+from strings import text
+
+function poison(take editview of string labels)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    constant kept = move labels
+    kept[0] = owned
+
+function main()
+    variable array of (string, 2) labels = ["first", "second"]
+    poison(edit labels)
+    print(labels[0])

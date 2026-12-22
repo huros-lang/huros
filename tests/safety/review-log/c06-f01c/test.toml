@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A write through a pointer that a nested closure took from addressof could change a local that the flow facts still described."
+origin = "documentation/specification/review-log.md, cycle 6, finding 1c"
+section = "5.10.1"
+source = "nested.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, address exposure: a local whose address is taken in a closure nested in its function is not a term anywhere in that function, so no fact bounds index (H0701 under pragma checks forbid)."

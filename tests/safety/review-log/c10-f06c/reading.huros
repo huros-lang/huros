@@ -1,0 +1,20 @@
+structure Pair
+    integer first
+    integer second
+
+function integer beginedit(Pair pair)
+    return 0
+
+function optional of edit integer nextedit(edit Pair pair, edit integer state) from pair
+    state += 1
+    if state == 1
+        return edit pair.first
+    if state == 2
+        return edit pair.second
+    return none
+
+function main()
+    variable pair = Pair(first = 1, second = 2)
+    for edit value in pair
+        value *= 10
+    print("{pair.first} {pair.second}")

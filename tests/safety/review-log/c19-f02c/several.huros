@@ -1,0 +1,9 @@
+function describe(view of integer values)
+    print("a view of {values.length}")
+
+function describe(optional of array of (integer, 3) values)
+    print("{values is none}")
+
+function main()
+    constant numbers = [1, 2, 3]
+    describe(numbers)

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of an element of an array that the function owns, which would leave a hole in the array."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1f"
+section = "5.4"
+source = "element.huros"
+command = "check"
+code = "H0411"
+requires = []
+rule = "Section 5.4 and rule R3: a value is moved only through fields and tuple elements, never out of an element of an array (H0411)."

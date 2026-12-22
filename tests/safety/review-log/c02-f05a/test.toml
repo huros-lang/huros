@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples."
+origin = "documentation/specification/review-log.md, cycle 2, finding 5a"
+section = "4.18"
+source = "literals.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.18 rule 7: a type parameter that only literals determine takes the default type of those literals."

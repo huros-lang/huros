@@ -1,6 +1,0 @@
-import memory
-
-constant owner = memory.shared of integer (memory.heap, 5)
-
-function main()
-    pass

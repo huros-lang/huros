@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A cleanup function that an assignment runs could store through an edit loan in the value it destroys, outside rule R6."
+origin = "documentation/specification/review-log.md, cycle 13, finding 1b"
+section = "5.8"
+source = "assigned.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.8: assigning writer destroys its old value, which calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."

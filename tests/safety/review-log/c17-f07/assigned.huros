@@ -1,0 +1,8 @@
+function main()
+    variable numbers = [1, 2, 3]
+    constant slot = edit numbers[0]
+    slot = 9
+    constant others = [7, 8]
+    variable view of integer window = numbers
+    window = others
+    print("{numbers[0]} {window[0]} {window.length}")

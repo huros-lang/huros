@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 8
+title = "Whether two modules may make the same specialization was unspecified."
+origin = "documentation/specification/review-log.md, cycle 19, finding 4c"
+section = "7.5"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+file = "main.huros"
+rule = "Section 7.5: identical specializations made in different modules get the same name and are emitted as link-once definitions, which the linker merges into one."

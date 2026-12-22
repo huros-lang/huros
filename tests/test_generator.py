@@ -395,6 +395,30 @@ class RefusedEntryTests(unittest.TestCase):
         self.assertEqual(review_log.counterexample_case(board, "c01-f01", "here", catalog).requires, [])
         self.assertEqual(review_log.counterexample_case({**board, "requires": ["posix"]}, "c01-f01", "here", catalog).requires, ["posix"])
 
+    def test_a_program_that_requires_wasi_does_not_need_what_wasi_lacks(self):
+        entry = {
+            "cycle": 1, "finding": 1, "summary": "A summary.", "rule": "Section 9.26: a rule.", "source": "main.huros", "disposition": "run",
+            "program": 'import process\n\nfunction main()\n    ignore(process.spawn("ls", []))\n', "stdout": "",
+        }
+        for stated, expected in (([], ["hosted", "processes"]), (["posix"], ["hosted", "posix", "processes"]), (["wasi"], ["hosted", "wasi"])):
+            with self.subTest(stated=stated):
+                case = review_log.counterexample_case({**entry, "requires": stated}, "c01-f01", "here", {"process": {}})
+                self.assertEqual(case.requires, expected)
+
+    def test_every_case_requires_known_capabilities(self):
+        fields = {"identifier": "example", "category": "toolchain", "kind": "toolchain", "milestone": 10, "title": "A title", "origin": "here"}
+        generate.check_requirements([cases.TestCase(**fields), cases.TestCase(**fields, requires=["hosted", "wasi"])])
+        with self.assertRaisesRegex(cases.GenerationError, "toolchain/example requires wasip1, which decision 0008 does not define"):
+            generate.check_requirements([cases.TestCase(**fields, requires=["hosted", "wasip1"])])
+
+    def test_the_known_capabilities_are_those_of_decision_0008_and_include_those_of_every_configuration(self):
+        decision = (generate.TESTS.parent / "documentation" / "decisions" / "0008-conformance-suite.md").read_text(encoding="utf-8")
+        rows = decision.split("| Capability | Meaning |\n", 1)[1].split("\n\n", 1)[0].splitlines()[1:]
+        self.assertEqual({name for row in rows for name in re.findall(r"`([^`]+)`", row.split(" | ")[0])}, capabilities.CAPABILITIES)
+        for path in sorted((generate.TESTS / "targets").glob("*.toml")):
+            with self.subTest(configuration=path.name):
+                self.assertLessEqual(set(tomllib.loads(path.read_text(encoding="utf-8"))["capabilities"]), capabilities.CAPABILITIES)
+
     def test_every_case_names_a_target_of_the_matrix_or_none(self):
         targets = command_cases.accepted_targets(specification.build.load_data())
         fields = {"identifier": "example", "category": "toolchain", "kind": "toolchain", "milestone": 10, "title": "A title", "origin": "here"}

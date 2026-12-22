@@ -1,0 +1,4 @@
+function main()
+    constant text = "huros"
+    constant first = text.bytes.start
+    print("{text.bytes.length} {first.address != 0}")

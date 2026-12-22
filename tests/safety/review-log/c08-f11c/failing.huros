@@ -1,0 +1,4 @@
+function work() fails string
+    defer
+        fail "late"
+    print("working")

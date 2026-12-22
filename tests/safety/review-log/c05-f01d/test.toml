@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of an element that a view reaches, which the function does not own."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1d"
+section = "5.4"
+source = "viewed.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 5.4 and rule R3: a place reached through a view belongs to someone else, so moving out of one is H0421, whether or not it is an element (erratum E38)."

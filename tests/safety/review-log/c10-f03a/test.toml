@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of the callee's own copy of a parameter could be returned under from p."
+origin = "documentation/specification/review-log.md, cycle 10, finding 3a"
+section = "5.6"
+source = "pin.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Section 5.6: a parameter that received its argument by a copy is a local of the callee, so returning read s under from s is H0407."

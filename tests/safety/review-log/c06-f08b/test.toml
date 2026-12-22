@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The mode in which a binding condition binds the names of a tuple target was unstated."
+origin = "documentation/specification/review-log.md, cycle 6, finding 8b"
+section = "3.3.2"
+source = "pair.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.2: each name of a tuple target binds one element in the same way as a single name, so with variable each is an edit loan of its element."

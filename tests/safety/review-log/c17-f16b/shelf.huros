@@ -1,0 +1,10 @@
+structure Shelf
+    array of (integer, 4) slots
+    unsignedinteger used
+
+function unsignedinteger length(Shelf shelf)
+    return shelf.used
+
+function main()
+    constant shelf = Shelf(slots = [5, 6, 0, 0], used = 2)
+    print("{shelf.length}")

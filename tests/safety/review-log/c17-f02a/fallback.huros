@@ -1,7 +1,13 @@
 function unsignedinteger8 scaled(unsignedinteger8 value, unsignedinteger8 factor = 2)
     return value * factor
 
+function unsignedinteger8 divided(unsignedinteger8 value, unsignedinteger8 divisor) fails unsignedinteger8
+    if divisor == 0
+        fail 3
+    return value / divisor
+
 function main()
     constant optional of unsignedinteger8 missing = none
     constant value = missing else 3
-    print("{scaled(value)}")
+    constant quotient = divided(value, 0) else 4
+    print("{scaled(value)} {quotient}")

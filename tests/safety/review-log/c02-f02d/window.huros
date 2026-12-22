@@ -1,0 +1,6 @@
+function optional of editview of integer nowindow()
+    return none
+
+function main()
+    constant window = compiletime(nowindow())
+    print("{window is none}")

@@ -1,0 +1,20 @@
+import memory
+import threads
+
+interface job of T
+    function integer perform(T value)
+
+structure Square
+    integer side
+
+function integer perform(Square square)
+    return square.side * square.side
+
+function main()
+    constant square = memory.box of Square (memory.heap, Square(side = 3))
+    constant memory.box of (dynamic of job, memory.heapallocator) boxed = move square
+    function work() take boxed
+        print("{boxed.contents().perform()}")
+    function idle()
+        pass
+    threads.join(move work, move idle)

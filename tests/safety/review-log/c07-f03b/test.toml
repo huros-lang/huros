@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The order in which the arguments of a type call are evaluated was unspecified."
+origin = "documentation/specification/review-log.md, cycle 7, finding 3b"
+section = "6.1"
+source = "corner.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.1: the arguments of a type call are evaluated in the order written, whatever the order of the fields, so y is evaluated first."

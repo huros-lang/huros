@@ -1,0 +1,10 @@
+documentation
+    Returns the integer at an address.
+    safety address refers to a live integer
+unchecked function integer valueat(pointer of integer address)
+    return address.load()
+
+function main()
+    constant value = 7
+    unchecked "value lives until the end of main"
+        print("{valueat(addressof(value))}")

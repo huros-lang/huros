@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A binding condition could have been read as moving the contents out of a place."
+origin = "documentation/specification/review-log.md, cycle 5, finding 13d"
+section = "3.3.2"
+source = "place.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 3.3.2: a binding condition binds a read loan of the contents of slot, which main lends and does not give up, so moving box is H0421 (rule R3)."

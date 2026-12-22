@@ -1,0 +1,14 @@
+import memory
+from strings import text
+
+function fill(editview of string slots, string value)
+    slots[0] = value
+
+function main()
+    variable array of (string, 1) slots = ["none"]
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        constant editview of string window = edit slots
+        fill(edit window, names)
+    print(slots[0])

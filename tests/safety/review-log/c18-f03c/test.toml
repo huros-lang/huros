@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Whether the rule for loop heads covers repeat was unstated."
+origin = "documentation/specification/review-log.md, cycle 18, finding 3c"
+section = "5.10.1"
+source = "repeated.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, loop heads: a repeat loop's head joins the facts on entry with those where the until condition does not hold, and that condition is analysed from the join of the end of the body and every continue, which here prove every access under pragma checks forbid."

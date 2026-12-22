@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "The program model of WebAssembly without a system was unspecified: a module has any number of entry functions and no trap handler."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10j"
+section = "6.12"
+source = "entries.huros"
+target = "wasm32-unknown-unknown"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12, WebAssembly without a system: each function with pragma entry is exported under its own name with integers, floating-point values or nothing as its parameters and result, and no trap handler is needed."

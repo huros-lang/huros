@@ -1,0 +1,6 @@
+function T halved(T value) where T is floatingpoint
+    return value / 2.0
+
+function main()
+    constant integer count = 3
+    print("{halved(count)}")

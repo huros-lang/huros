@@ -1,0 +1,9 @@
+interface source of T
+    documentation
+        Returns the next number.
+        safety none
+    unchecked function integer pull(T value)
+
+function integer drained(T value) where T is source
+    constant function integer (T) next = pull
+    return next(value)

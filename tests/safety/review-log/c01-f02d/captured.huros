@@ -1,0 +1,11 @@
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    function keep()
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        kept = owned
+    keep()
+    print(kept)

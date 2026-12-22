@@ -1,0 +1,7 @@
+function T firstof(view of T values) where T is copyable
+    return values[0]
+
+function main()
+    constant numbers = [4, 5]
+    constant first = numbers.firstof of integer ()
+    print("{first}")

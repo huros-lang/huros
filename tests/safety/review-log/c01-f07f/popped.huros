@@ -1,0 +1,14 @@
+import collections
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        constant string word = names
+        variable words = collections.list of string (memory.heap)
+        words.append(word)
+        kept = words.pop() else "empty"
+    print(kept)

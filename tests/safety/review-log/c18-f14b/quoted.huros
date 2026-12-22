@@ -1,0 +1,10 @@
+import process
+
+function main()
+    constant arguments = process.arguments()
+    if arguments.length > 1
+        for argument in arguments[1 until arguments.length]
+            print("[{argument}]")
+        return
+    variable child = must process.spawn(arguments[0], ["two words", "a \"quoted\" word", "ends in \\", "\\\"", ""])
+    print("status {must child.wait()}")

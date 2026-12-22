@@ -1,0 +1,8 @@
+interface labelled of T
+    function string label(T value)
+
+function show(T value) where T is labelled
+    print(value.label())
+
+function main()
+    show(3)

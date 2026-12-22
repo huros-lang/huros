@@ -1,0 +1,14 @@
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function store(take Writer writer, string label)
+    writer.target.label = label
+
+function main()
+    variable holder = Holder(label = "empty")
+    store(Writer(target = edit holder), "first")
+    store(Writer(target = edit holder), "second")
+    print(holder.label)

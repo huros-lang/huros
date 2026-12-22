@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "Binding a call that returns a loan was read as copying the referent, which invalidated four samples."
-origin = "documentation/specification/review-log.md, cycle 13, finding 2"
-section = "4.18"
-source = "loan.huros"
-requires = []
-compiler-warnings = []
-rule = "Sections 4.18 and 5.4: an initializer of loan type that is not a named place reached through a loan binds the loan."

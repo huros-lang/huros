@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The edit marker for a place coerced to an editview was undefined for a parameter in take mode."
+origin = "documentation/specification/review-log.md, cycle 7, finding 15b"
+section = "3.4.3"
+source = "owned.huros"
+command = "check"
+code = "H0414"
+requires = []
+rule = "Section 3.4.3: a named array place passed where an editview is expected needs edit whatever the mode of the parameter (H0414)."

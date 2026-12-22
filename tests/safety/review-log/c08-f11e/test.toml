@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A deferred statement could continue a loop outside it."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11e"
+section = "3.3.6"
+source = "continuing.huros"
+command = "check"
+code = "H0329"
+requires = []
+rule = "Section 3.3.6: a continue of a loop outside the deferred statement is H0329."

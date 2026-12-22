@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A cleanup function of a field that a partial move leaves behind could store through an edit loan in that field, outside rule R6."
+origin = "documentation/specification/review-log.md, cycle 13, finding 1d"
+section = "5.8"
+source = "remaining.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.8: destroying the remaining fields of a partly moved value calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."

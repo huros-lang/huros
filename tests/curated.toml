@@ -1846,9 +1846,159 @@ compiler-warnings = [
 [[counterexample]]
 cycle = 1
 finding = 2
+part = "a"
 summary = "Stores through a loan were recorded on the loan's local, read-argument loans could be stored in edit parameters, and edit parameters were not live at exit, which allowed a race with a started task."
 disposition = "sample"
 covered_by = ["safety/example-store-through-loan-1", "safety/example-parameter-loan-1", "safety/example-task-1"]
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "b"
+summary = "How arguments are passed was unstated: a string and every other copyable view are passed by value, so the call makes no loan of the place that held one."
+disposition = "run"
+rule = "Section 5.5, Calls: a string is copied into the callee, so the result of firstword depends on what line referred to and not on a loan of line, which may be assigned while word is in use."
+source = "copied.huros"
+program = '''
+function string firstword(string line) from line
+    return line[0 until 5]
+
+function main()
+    variable line = "first line"
+    constant word = firstword(line)
+    line = "second line"
+    print("{word}, {line}")
+'''
+stdout = "first, second line\n"
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "c"
+summary = "How arguments are passed was unstated: an argument that is no view is passed by a loan of its place, which a result with a from clause keeps."
+disposition = "program"
+code = "H0402"
+rule = "Sections 5.5 and 5.6: a structure is passed by a read loan of line, and the result of firstword holds that loan, so assigning line while word is in use is H0402 (rule R2)."
+source = "lent.huros"
+program = '''
+structure Line
+    string content
+
+function string firstword(Line line) from line
+    return line.content[0 until 5]
+
+function main()
+    variable line = Line(content = "first line")
+    constant word = firstword(line)
+    line = Line(content = "second line")
+    print("{word}, {line.content}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "d"
+summary = "A loan of a local could be stored in a captured variable, which outlives the local."
+disposition = "program"
+code = "H0416"
+rule = "Section 5.6 and rule R8: kept is captured for editing and outlives owned, so it may not hold a view of owned (H0416)."
+source = "captured.huros"
+program = '''
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    function keep()
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        kept = owned
+    keep()
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "e"
+summary = "A variable captured for editing was not in use at the exit of the closure, so what the closure stored there could be changed before it returned."
+disposition = "program"
+code = "H0402"
+rule = "Section 5.8, implicit uses: a variable captured for editing is used at every exit of the closure, so the view of names that kept holds is live when names is edited (H0402, rule R5)."
+source = "exits.huros"
+program = '''
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    variable names = text(memory.heap)
+    names.append("first")
+    function keep()
+        kept = names
+        names.append(" and second")
+    keep()
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "f"
+summary = "Destroying a value with a cleanup function was not a use of the value, so the function could read storage that had changed."
+disposition = "program"
+code = "H0402"
+rule = "Section 5.8, implicit uses: watcher is destroyed at the end of main, which calls cleanup with it, so the view of names that it holds is live when names is edited (H0402, rule R5)."
+source = "watcher.huros"
+program = '''
+import memory
+from strings import text
+
+structure Watcher
+    string label
+
+function cleanup(edit Watcher watcher)
+    print(watcher.label)
+
+function main()
+    variable names = text(memory.heap)
+    names.append("first")
+    constant watcher = Watcher(label = names)
+    print(watcher.label)
+    names.append(" and second")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "g"
+summary = "Calls of closures did not pass the variables captured for editing in edit mode, so an argument could be stored in one of them without a trace."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6 and rule R6: a call of keep can edit kept, so kept gains the anchors of the argument, and names is destroyed while kept is still in use (H0405)."
+source = "stored.huros"
+program = '''
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    function keep(string value)
+        kept = value
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        keep(names)
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 2
+part = "h"
+summary = "Parameters with interior mutability were to be in use at every exit as well. Cycle 3, finding 2 replaced that rule: a type with interior mutability holds only values that depend on no loan."
+disposition = "sample"
+covered_by = ["safety/review-log/c03-f02a", "safety/review-log/c03-f02b", "safety/review-log/c03-f02e"]
 
 [[counterexample]]
 cycle = 1
@@ -1892,6 +2042,28 @@ stdout = "value 7\nfiller 123456\n"
 
 [[counterexample]]
 cycle = 1
+finding = 3
+part = "c"
+summary = "Fresh values could be stored in places of a parameter, which outlive the function's region storage."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.7: a region value may not reach a place that has a parameter among its roots (H0408, rule R10)."
+source = "filled.huros"
+program = '''
+structure Holder
+    string label
+
+function fill(edit Holder holder, integer value)
+    holder.label = "item {value}"
+
+function main()
+    variable holder = Holder(label = "")
+    fill(edit holder, 7)
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 1
 finding = 4
 part = "a"
 summary = "Three different rules governed module-level variables, and a freed box could be read in single-threaded checked code."
@@ -1931,7 +2103,7 @@ finding = 4
 part = "c"
 summary = "A module-level constant could have interior mutability."
 disposition = "sample"
-covered_by = ["safety/review-log/c01-f22c", "safety/review-log/c09-f05"]
+covered_by = ["safety/review-log/c01-f22c", "safety/review-log/c09-f05a"]
 
 [[counterexample]]
 cycle = 1
@@ -1940,6 +2112,80 @@ part = "d"
 summary = "The claim that no pragma changes a checked program's meaning was false."
 disposition = "none"
 reason = "The finding concerns a sentence of Section 3.7 about the groups of pragmas, not what a program means."
+
+[[counterexample]]
+cycle = 1
+finding = 4
+part = "e"
+summary = "The three rules for module-level variables disagreed on types that are not shareable, so checked code could use one that threads would race on."
+disposition = "program"
+code = "H0801"
+rule = "Section 3.2.6: any use of a module-level variable whose type is not shareable needs an unchecked context, and memory.cell is not shareable (H0801, Sections 5.11 and 6.8)."
+source = "cell.huros"
+program = '''
+import memory
+
+variable counter = memory.cell of integer (0)
+
+function main()
+    print("{counter.load()}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 4
+part = "f"
+summary = "The three rules for module-level variables disagreed on what checked code may do: it reads one of a shareable type, or lends it for reading."
+disposition = "run"
+rule = "Section 3.2.6: checked code may read a module-level variable and lend it for reading when its type is shareable."
+source = "limits.huros"
+program = '''
+structure Limits
+    integer low
+    integer high
+
+variable level = 3
+variable limits = Limits(low = 1, high = 9)
+
+function integer width(Limits range)
+    return range.high - range.low
+
+function main()
+    print("{level} {width(limits)}")
+'''
+stdout = "3 8\n"
+
+[[counterexample]]
+cycle = 1
+finding = 4
+part = "g"
+summary = "The three rules for module-level variables disagreed on interrupt handlers."
+disposition = "program"
+code = "H0801"
+rule = "Section 3.2.6: the rule is the same inside interrupt handlers, so assigning a module-level variable in one is H0801."
+source = "ticks.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+variable unsignedinteger32 ticks = 0
+
+pragma callingconvention interrupt
+function tick()
+    ticks += 1
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()
+'''
 
 [[counterexample]]
 cycle = 1
@@ -1983,6 +2229,54 @@ function integer total(view of integer values)
         sum += values[index]
     return sum
 '''
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "c"
+summary = "Flow facts survived the capture of the compared local by a closure that edits it."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, other changes: capturing index in a closure for editing removes the facts about it (H0701 under pragma checks forbid)."
+source = "captured.huros"
+program = '''
+pragma checks forbid bounds
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    if index < values.length
+        function advance()
+            index += 1000
+        advance()
+        return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "d"
+summary = "Flow facts survived an assignment whose value is not a term plus a constant."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, other changes: assigning index the product removes the facts about it (H0701 under pragma checks forbid)."
+source = "doubled.huros"
+program = '''
+pragma checks forbid bounds
+function integer peek(view of integer values, unsignedinteger first)
+    variable index = first
+    if index < values.length
+        index = index * 2
+        return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "e"
+summary = "Flow facts survived a move of the compared local."
+disposition = "none"
+reason = "A place that was moved from is assigned before it can be read again (Section 5.4), and that assignment removes or replaces the facts by itself, so no program shows the move alone."
 
 [[counterexample]]
 cycle = 1
@@ -2048,6 +2342,78 @@ function main()
 
 [[counterexample]]
 cycle = 1
+finding = 7
+part = "d"
+summary = "A thread could return a result that is not sendable."
+disposition = "program"
+code = "H0601"
+rule = "Section 9.27 and rule R11: the result R of a task given to threads.spawn is sendable, and memory.shared, whose count is not atomic, is not (H0601, erratum E15)."
+source = "owner.huros"
+program = '''
+import memory
+import threads
+
+function main()
+    function produce()
+        return memory.shared of integer (memory.heap, 5)
+    constant handle = threads.spawn(move produce)
+    constant owner = threads.wait(move handle)
+    print("{owner.contents()}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 7
+part = "e"
+summary = "GPU kernel modules had no anchor to their device."
+disposition = "program"
+code = "H0405"
+rule = "Section 9.20: loadmodule has the clause from card, so a module cannot outlive its device: destroying card while kept holds a module is H0405 (Section 5.4)."
+source = "kernels.huros"
+program = '''
+import gpu
+
+function main()
+    variable optional of gpu.kernelmodule kept = none
+    if true
+        constant card = must gpu.opendevice(0)
+        kept = must card.loadmodule(embedfile("kernels.ptx"))
+    kept = none
+'''
+
+[counterexample.files]
+"kernels.ptx" = '''
+// A file for embedfile; the program is rejected before any device sees it.
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 7
+part = "f"
+summary = "The result of a generic library function did not carry the anchors of the arguments that mention its type parameters."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: the result of pop has the anchors of the elements that the list held, so names is destroyed while kept still refers to it (H0405)."
+source = "popped.huros"
+program = '''
+import collections
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        constant string word = names
+        variable words = collections.list of string (memory.heap)
+        words.append(word)
+        kept = words.pop() else "empty"
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 1
 finding = 9
 part = "a"
 summary = "Checked reinterpretation ignored padding bytes."
@@ -2084,6 +2450,14 @@ function main()
     constant bits = memory.reinterpret of unsignedinteger32 (value)
     print("{bits}")
 '''
+
+[[counterexample]]
+cycle = 1
+finding = 9
+part = "c"
+summary = "No operation reinterpreted values of types that are not plain."
+disposition = "sample"
+covered_by = ["library/memory/uncheckedreinterpret"]
 
 [[counterexample]]
 cycle = 1
@@ -2219,6 +2593,32 @@ function twice(editdynamic of counter value)
 
 [[counterexample]]
 cycle = 2
+finding = 1
+part = "f"
+summary = "A re-lent editview was no edited place of its call, so its elements did not gain the anchors of the other arguments."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.8, rule R6: the elements that window views are edited places of the call, so slots gains the loan of names, and names is destroyed while slots is still in use (H0405)."
+source = "relent.huros"
+program = '''
+import memory
+from strings import text
+
+function fill(editview of string slots, string value)
+    slots[0] = value
+
+function main()
+    variable array of (string, 1) slots = ["none"]
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        constant editview of string window = edit slots
+        fill(edit window, names)
+    print(slots[0])
+'''
+
+[[counterexample]]
+cycle = 2
 finding = 2
 part = "a"
 summary = "A compile-time regionview produced a static editview that threads could race on."
@@ -2247,6 +2647,32 @@ constant optional of editview of integer window = none
 
 function main()
     pass
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 2
+part = "c"
+summary = "A compile-time result inside a function could have interior mutability."
+disposition = "sample"
+covered_by = ["safety/review-log/c03-f09b"]
+
+[[counterexample]]
+cycle = 2
+finding = 2
+part = "d"
+summary = "A compile-time result inside a function could contain an exclusive value."
+disposition = "program"
+code = "H0314"
+rule = "Sections 6.7 and 8.13: the value of compiletime becomes read-only static data, so its type may not contain an exclusive value such as an editview (H0314)."
+source = "window.huros"
+program = '''
+function optional of editview of integer nowindow()
+    return none
+
+function main()
+    constant window = compiletime(nowindow())
+    print("{window is none}")
 '''
 
 [[counterexample]]
@@ -2332,6 +2758,7 @@ export function rotate(view of float32 input, take gpu.outputview of float32 out
 [[counterexample]]
 cycle = 3
 finding = 1
+part = "a"
 summary = "A loan of a local could be stored in a module-level mutex through its guard and read after the frame ended."
 disposition = "program"
 code = "H0417"
@@ -2340,6 +2767,14 @@ source = "label.huros"
 program = '''
 variable string label = "static"
 '''
+
+[[counterexample]]
+cycle = 3
+finding = 1
+part = "b"
+summary = "A mutex, whose guard stores through a read loan, could hold contents that depend on a loan of a local."
+disposition = "sample"
+covered_by = ["safety/review-log/c03-f02b"]
 
 [[counterexample]]
 cycle = 3
@@ -2536,6 +2971,14 @@ function main()
 
 [[counterexample]]
 cycle = 3
+finding = 3
+part = "d"
+summary = "A generic body could call a callable that it owns more than once, although it may be a consuming closure."
+disposition = "sample"
+covered_by = ["safety/review-log/c04-f01b"]
+
+[[counterexample]]
+cycle = 3
 finding = 4
 summary = "Moving out of a module-level constant duplicated ownership."
 disposition = "program"
@@ -2558,6 +3001,7 @@ function main()
 [[counterexample]]
 cycle = 3
 finding = 5
+part = "a"
 summary = "unanchored was derived as true for pointer-based containers of anchored types."
 disposition = "program"
 code = "H0603"
@@ -2579,7 +3023,16 @@ function main()
 
 [[counterexample]]
 cycle = 3
+finding = 5
+part = "b"
+summary = "unanchored was derived as true for a pointer to an anchored type."
+disposition = "sample"
+covered_by = ["safety/review-log/c03-f02h"]
+
+[[counterexample]]
+cycle = 3
 finding = 6
+part = "a"
 summary = "Plain types included integers whose width is not a whole number of bytes, so checked reinterpretation could create invalid integers."
 disposition = "program"
 code = "H0301"
@@ -2593,6 +3046,30 @@ function main()
     constant value = memory.reinterpret of (unsignedinteger8, unsignedinteger7) (small)
     print("{value}")
 '''
+
+[[counterexample]]
+cycle = 3
+finding = 6
+part = "b"
+summary = "Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is, when its fields are integers and booleans."
+disposition = "run"
+rule = "Section 5.11: a bits structure of integers and booleans is plain, so memory.reinterpret makes one from an integer of its size, and its first field takes the lowest bit (Section 4.21.2)."
+source = "flags.huros"
+program = '''
+import memory
+
+pragma layout bits
+structure Flags
+    boolean ready
+    unsignedinteger3 level
+    unsignedinteger4 reserved
+
+function main()
+    constant unsignedinteger8 raw = 0b1011
+    constant flags = memory.reinterpret of (Flags, unsignedinteger8) (raw)
+    print("{flags.ready} {flags.level} {flags.reserved}")
+'''
+stdout = "true 5 0\n"
 
 [[counterexample]]
 cycle = 3
@@ -2617,7 +3094,7 @@ finding = 7
 part = "b"
 summary = "GPU buffers held uninitialized device memory."
 disposition = "none"
-reason = "The resolution sets a buffer to zero bytes when it is allocated, which a program observes only by reading a buffer back from a GPU, which no host of the suite provides."
+reason = "The resolution sets a buffer to zero bytes when it is allocated, which a program observes only by reading a buffer back from a GPU, which no host of the suite provides, and makes it an obligation of the unchecked code that calls launch that its outputs hold valid values, which the compiler does not check."
 
 [[counterexample]]
 cycle = 4
@@ -2682,6 +3159,7 @@ function view of integer peek(edit Holder holder) from holder.items
 [[counterexample]]
 cycle = 4
 finding = 3
+part = "a"
 summary = "A checked type could satisfy the allocator interface with a wrong allocate, which the library's unchecked code would trust."
 disposition = "program"
 code = "H0308"
@@ -2707,6 +3185,24 @@ function pointer of unsignedinteger8 resize(Fake source, pointer of unsignedinte
 function main()
     variable numbers = list of (integer, Fake) (Fake(unused = 0))
     numbers.append(1)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 3
+part = "b"
+summary = "Checked code could call the functions of an allocator, which hand out raw memory."
+disposition = "program"
+code = "H0801"
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling allocate outside an unchecked context is H0801 (Section 5.11)."
+source = "block.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 8)
+    constant block = memory.heap.allocate(request)
+    print("{block.address % 8}")
 '''
 
 [[counterexample]]
@@ -2934,7 +3430,58 @@ covered_by = ["library/builtins-4"]
 
 [[counterexample]]
 cycle = 5
+finding = 1
+part = "d"
+summary = "A value could be moved out of an element that a view reaches, which the function does not own."
+disposition = "program"
+code = "H0421"
+rule = "Section 5.4 and rule R3: a place reached through a view belongs to someone else, so moving out of one is H0421, whether or not it is an element (erratum E38)."
+source = "viewed.huros"
+program = '''
+import memory
+
+function discard(view of memory.box of integer boxes)
+    ignore(move boxes[0])
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 1
+part = "e"
+summary = "A value could be moved out of an element that an editview reaches, which the function does not own."
+disposition = "program"
+code = "H0421"
+rule = "Section 5.4 and rule R3: a place reached through an editview belongs to someone else, so moving out of one is H0421, whether or not it is an element (erratum E38)."
+source = "edited.huros"
+program = '''
+import memory
+
+function discard(editview of memory.box of integer boxes)
+    ignore(move boxes[0])
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 1
+part = "f"
+summary = "A value could be moved out of an element of an array that the function owns, which would leave a hole in the array."
+disposition = "program"
+code = "H0411"
+rule = "Section 5.4 and rule R3: a value is moved only through fields and tuple elements, never out of an element of an array (H0411)."
+source = "element.huros"
+program = '''
+import memory
+
+function main()
+    variable boxes = [memory.box of integer (memory.heap, 1), memory.box of integer (memory.heap, 2)]
+    ignore(move boxes[0])
+    print("{boxes[1].contents()}")
+'''
+
+[[counterexample]]
+cycle = 5
 finding = 2
+part = "a"
 summary = "dynamic of I, a read loan, was sendable whenever I required sendable, so two threads could store into one cell through it."
 disposition = "program"
 code = "H0601"
@@ -2960,6 +3507,167 @@ function main()
     function second()
         pass
     threads.join(move first, move second)
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "b"
+summary = "dynamic of I is sendable when I requires shareable, since several threads may then read its value."
+disposition = "run"
+rule = "Section 6.8: dynamic of I is a read loan, so it is sendable and shareable when I requires its conforming type to be shareable, and a closure that captured one by a read loan may run on another thread."
+source = "shared.huros"
+program = '''
+import threads
+
+interface measured of T where T is shareable
+    function integer size(T value)
+
+structure Item
+    integer length
+
+function integer size(Item item)
+    return item.length
+
+function main()
+    constant item = Item(length = 4)
+    constant dynamic of measured shown = item
+    variable first = 0
+    variable second = 0
+    function measurefirst()
+        first = shown.size()
+    function measuresecond()
+        second = shown.size()
+    threads.join(move measurefirst, move measuresecond)
+    print("{first} {second}")
+'''
+stdout = "4 4\n"
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "c"
+summary = "When editdynamic of I is sendable was unstated: it is when I requires sendable, since one thread at a time holds it."
+disposition = "run"
+rule = "Section 6.8: editdynamic of I is sendable when I requires sendable, so a closure that owns one may run on another thread."
+source = "edited.huros"
+program = '''
+import threads
+
+interface countable of T where T is sendable
+    function increment(edit T value)
+
+structure Counter
+    integer count
+
+function increment(edit Counter counter)
+    counter.count += 1
+
+function main()
+    variable counter = Counter(count = 0)
+    variable editdynamic of countable erased = edit counter
+    function first() take erased
+        erased.increment()
+    function second()
+        pass
+    threads.join(move first, move second)
+    print("{counter.count}")
+'''
+stdout = "1\n"
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "d"
+summary = "When editdynamic of I is sendable was unstated: it is not when I requires nothing of its conforming type."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: editdynamic of I is sendable only when I requires sendable, so a closure that owns one of countable is not sendable; rule R11 (H0601)."
+source = "unsendable.huros"
+program = '''
+import threads
+
+interface countable of T
+    function increment(edit T value)
+
+structure Counter
+    integer count
+
+function increment(edit Counter counter)
+    counter.count += 1
+
+function main()
+    variable counter = Counter(count = 0)
+    variable editdynamic of countable erased = edit counter
+    function first() take erased
+        erased.increment()
+    function second()
+        pass
+    threads.join(move first, move second)
+    print("{counter.count}")
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "e"
+summary = "When a box of a dynamic value is sendable was unstated: it is when I requires sendable and its allocator is sendable."
+disposition = "run"
+rule = "Sections 4.16 and 6.8: memory.box of (dynamic of I, A) is sendable when I requires sendable and A is sendable, and unanchored when both require it, so a thread that outlives its creator may own one."
+source = "boxed.huros"
+program = '''
+import memory
+import threads
+
+interface job of T where T is sendable and unanchored
+    function integer perform(T value)
+
+structure Square
+    integer side
+
+function integer perform(Square square)
+    return square.side * square.side
+
+function main()
+    constant square = memory.box of Square (memory.heap, Square(side = 3))
+    constant memory.box of (dynamic of job, memory.heapallocator) boxed = move square
+    function work() take boxed
+        return boxed.contents().perform()
+    constant handle = threads.spawn(move work)
+    print("{threads.wait(move handle)}")
+'''
+stdout = "9\n"
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "f"
+summary = "When a box of a dynamic value is sendable was unstated: it is not when I requires nothing of its conforming type."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: memory.box of (dynamic of I, A) is sendable only when I requires sendable, so a closure that owns one of job is not sendable; rule R11 (H0601)."
+source = "kept.huros"
+program = '''
+import memory
+import threads
+
+interface job of T
+    function integer perform(T value)
+
+structure Square
+    integer side
+
+function integer perform(Square square)
+    return square.side * square.side
+
+function main()
+    constant square = memory.box of Square (memory.heap, Square(side = 3))
+    constant memory.box of (dynamic of job, memory.heapallocator) boxed = move square
+    function work() take boxed
+        print("{boxed.contents().perform()}")
+    function idle()
+        pass
+    threads.join(move work, move idle)
 '''
 
 [[counterexample]]
@@ -3027,6 +3735,27 @@ function main()
     constant cell = sync.mutex of integer (0)
     constant copied = cell
     ignore(move copied)
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 3
+part = "d"
+summary = "A structure that contains an atomic could be copied, and the atomic with it."
+disposition = "program"
+code = "H0413"
+rule = "Section 4.6: no type that contains one with interior mutability is copyable, so the structure leaves a named place only with move (H0413)."
+source = "statistics.huros"
+program = '''
+import atomics
+
+structure Statistics
+    atomics.atomic of integer hits
+
+function main()
+    constant first = Statistics(hits = atomics.atomic of integer (0))
+    constant second = first
+    print("{second.hits.load(atomics.ordering.relaxed)}")
 '''
 
 [[counterexample]]
@@ -3148,7 +3877,6 @@ code = "H0812"
 rule = "Section 6.12: a BPF program that recurses is H0812."
 source = "filter.huros"
 target = "bpfel-unknown-none"
-command = "compile"
 program = '''
 pragma section "socket"
 pragma entry
@@ -3289,6 +4017,29 @@ disposition = "sample"
 covered_by = ["toolchain/compile-kernel-module", "safety/review-log/c07-f04a", "safety/review-log/c07-f04b", "safety/review-log/c07-f04c"]
 
 [[counterexample]]
+cycle = 5
+finding = 10
+part = "j"
+summary = "The program model of WebAssembly without a system was unspecified: a module has any number of entry functions and no trap handler."
+disposition = "accepted"
+rule = "Section 6.12, WebAssembly without a system: each function with pragma entry is exported under its own name with integers, floating-point values or nothing as its parameters and result, and no trap handler is needed."
+source = "entries.huros"
+target = "wasm32-unknown-unknown"
+program = '''
+pragma entry
+function float64 scaled(float64 value, integer32 factor)
+    return value * float64(factor)
+
+pragma entry
+function integer64 doubled(integer64 value)
+    return value * 2
+
+pragma entry
+function touch()
+    pass
+'''
+
+[[counterexample]]
 cycle = 6
 finding = 1
 part = "a"
@@ -3315,6 +4066,48 @@ part = "b"
 summary = "Writes into a local through a pointer from elsewhere could change a local that the flow facts still described."
 disposition = "none"
 reason = "The resolution makes using a pointer derived from addressof in the local's own function, or from a live edit loan of it, an obligation of the unchecked code that writes, which no checker verifies."
+
+[[counterexample]]
+cycle = 6
+finding = 1
+part = "c"
+summary = "A write through a pointer that a nested closure took from addressof could change a local that the flow facts still described."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, address exposure: a local whose address is taken in a closure nested in its function is not a term anywhere in that function, so no fact bounds index (H0701 under pragma checks forbid)."
+source = "nested.huros"
+program = '''
+pragma checks forbid bounds
+
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    function expose()
+        ignore(addressof(index))
+    expose()
+    if index < values.length
+        return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 6
+finding = 1
+part = "d"
+summary = "A write through a pointer from addressof could change the length of a local that the flow facts still described."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, address exposure: the length of a local whose address is taken is not a term either, so the condition bounds nothing (H0701 under pragma checks forbid)."
+source = "length.huros"
+program = '''
+pragma checks forbid bounds
+
+function integer peek(view of integer values, unsignedinteger index)
+    variable shown = values
+    ignore(addressof(shown))
+    if index < shown.length
+        return shown[index]
+    return 0
+'''
 
 [[counterexample]]
 cycle = 6
@@ -3392,6 +4185,14 @@ reason = "Which functions hold the comparison, and what the reserve below the li
 
 [[counterexample]]
 cycle = 6
+finding = 2
+part = "d"
+summary = "The size of the trap stack was not a setting of the package."
+disposition = "sample"
+covered_by = ["toolchain/manifest-every-field"]
+
+[[counterexample]]
+cycle = 6
 finding = 3
 summary = "Four samples passed a named resource to ignore without move."
 disposition = "program"
@@ -3423,6 +4224,7 @@ function integer first(optional of integer value)
 [[counterexample]]
 cycle = 6
 finding = 5
+part = "a"
 summary = "Operand references in assembly templates were interpolation under the lexical grammar."
 disposition = "program"
 code = "H0101"
@@ -3435,6 +4237,14 @@ function main()
         assembly("mov {0}, 1", output(value, "register"))
     print("{value}")
 '''
+
+[[counterexample]]
+cycle = 6
+finding = 5
+part = "b"
+summary = "How a template of assembly names its operands without interpolation was unspecified."
+disposition = "sample"
+covered_by = ["safety/review-log/c12-f12a"]
 
 [[counterexample]]
 cycle = 6
@@ -3518,6 +4328,54 @@ function main()
         store(Writer(target = edit holder), owned)
     print(holder.label)
 '''
+
+[[counterexample]]
+cycle = 7
+finding = 1
+part = "c"
+summary = "Whether an edited place gains the edit loan through which the call edits it was unstated: it does not, so the place can be edited again."
+disposition = "run"
+rule = "Section 5.6 and rule R6: a root does not gain an edit loan of itself that is the call's only edit access to it, so holder can be lent for editing again."
+source = "writer.huros"
+program = '''
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function store(take Writer writer, string label)
+    writer.target.label = label
+
+function main()
+    variable holder = Holder(label = "empty")
+    store(Writer(target = edit holder), "first")
+    store(Writer(target = edit holder), "second")
+    print(holder.label)
+'''
+stdout = "second\n"
+
+[[counterexample]]
+cycle = 7
+finding = 1
+part = "d"
+summary = "Whether an edited place of unanchored type gains the anchors of the call's arguments was unstated: it does not, so it may outlive them."
+disposition = "run"
+rule = "Section 5.6 and rule R6: a root whose type is unanchored gains nothing, so total may be read after numbers is destroyed."
+source = "total.huros"
+program = '''
+function addall(edit integer total, view of integer values)
+    for value in values
+        total += value
+
+function main()
+    variable total = 0
+    if true
+        constant numbers = [1, 2, 3]
+        addall(edit total, numbers)
+    print("{total}")
+'''
+stdout = "6\n"
 
 [[counterexample]]
 cycle = 7
@@ -3648,7 +4506,16 @@ export function scale(view of float32 input, take gpu.outputview of float32 outp
 
 [[counterexample]]
 cycle = 7
+finding = 4
+part = "d"
+summary = "The size of the stack that each GPU thread of a launch gets was undefined."
+disposition = "none"
+reason = "The driver gives every thread of a launch a stack of at least the size fixed when it compiles the module, which only a launch on a GPU shows, and no host of the suite has one."
+
+[[counterexample]]
+cycle = 7
 finding = 15
+part = "a"
 summary = "The edit marker for places coerced to editviews was undefined."
 disposition = "program"
 code = "H0414"
@@ -3662,6 +4529,47 @@ function main()
     variable numbers = [1, 2, 3]
     setfirst(numbers)
 '''
+
+[[counterexample]]
+cycle = 7
+finding = 15
+part = "b"
+summary = "The edit marker for a place coerced to an editview was undefined for a parameter in take mode."
+disposition = "program"
+code = "H0414"
+rule = "Section 3.4.3: a named array place passed where an editview is expected needs edit whatever the mode of the parameter (H0414)."
+source = "owned.huros"
+program = '''
+function setfirst(take editview of integer items)
+    items[0] = 1
+
+function main()
+    variable numbers = [1, 2, 3]
+    setfirst(numbers)
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 15
+part = "c"
+summary = "Whether the edit marker makes the edit loan of a call that coerces a place to an editview was unstated."
+disposition = "run"
+rule = "Section 3.4.3: edit numbers makes the edit loan that the call holds, whatever the mode of the parameter, so numbers can be used again after each call."
+source = "marked.huros"
+program = '''
+function setfirst(editview of integer items)
+    items[0] = 7
+
+function setlast(take editview of integer items)
+    items[items.length - 1] = 9
+
+function main()
+    variable numbers = [1, 2, 3]
+    setfirst(edit numbers)
+    setlast(edit numbers)
+    print("{numbers}")
+'''
+stdout = "[7, 2, 9]\n"
 
 [[counterexample]]
 cycle = 8
@@ -3721,6 +4629,76 @@ function main()
     print("{apply(triple, 14)}")
 '''
 stdout = "42\n"
+
+[[counterexample]]
+cycle = 8
+finding = 1
+part = "d"
+summary = "An unchecked interface member could be taken as a value and called from checked code."
+disposition = "program"
+code = "H0801"
+rule = "Section 4.12: an unchecked member of an interface becomes a function value only in an unchecked context, so naming pull other than as the callee of a direct call is H0801."
+source = "member.huros"
+program = '''
+interface source of T
+    documentation
+        Returns the next number.
+        safety none
+    unchecked function integer pull(T value)
+
+function integer drained(T value) where T is source
+    constant function integer (T) next = pull
+    return next(value)
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 1
+part = "e"
+summary = "An unchecked function could be passed for a bound that is a function type and called from checked code."
+disposition = "program"
+code = "H0801"
+rule = "Section 4.12: passing an unchecked function for a bound that is a function type is naming it other than as the callee of a direct call (H0801)."
+source = "bound.huros"
+program = '''
+documentation
+    Returns one.
+    safety none
+unchecked function integer risky()
+    return 1
+
+function integer called(F action) where F is function integer ()
+    return action()
+
+function main()
+    print("{called(risky)}")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 1
+part = "f"
+summary = "Whether an unchecked block may make a function value of an unchecked function was unstated."
+disposition = "run"
+rule = "Sections 4.12 and 5.11: an unchecked function becomes a function value in an unchecked context, whose obligation covers every call made through the value, so checked code may call it."
+source = "covered.huros"
+program = '''
+documentation
+    Returns one.
+    safety none
+unchecked function integer risky()
+    return 1
+
+function integer called(function integer () action)
+    return action()
+
+function main()
+    variable result = 0
+    unchecked "risky has no obligation, so every call through the value is sound"
+        result = called(risky)
+    print("{result}")
+'''
+stdout = "1\n"
 
 [[counterexample]]
 cycle = 8
@@ -3798,6 +4776,76 @@ function main()
 
 [[counterexample]]
 cycle = 8
+finding = 2
+part = "d"
+summary = "A result of a call through a function value lost its dependency on what the called closure captured."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a call through a function value gives an anchored result the anchors of the called value, so kept depends on the loan of count, which is destroyed while kept is live (H0405)."
+source = "captured.huros"
+program = '''
+function main()
+    variable string kept = "none"
+    if true
+        constant count = 3
+        function string describe()
+            if count > 2
+                return "many"
+            return "few"
+        constant function string () action = describe
+        kept = action()
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 2
+part = "e"
+summary = "A result of a call through a function value lost its dependency on the loans that the call makes of its arguments."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a call through a function value gives an anchored result the loans that the call makes of its arguments, although itemsof drops them, so kept depends on holder, which is destroyed while kept is live (H0405)."
+source = "lent.huros"
+program = '''
+structure Holder
+    view of integer items
+
+function view of integer itemsof(Holder holder) from holder.items
+    return holder.items
+
+function main()
+    constant reader = itemsof
+    constant numbers = [1, 2, 3]
+    variable view of integer kept = numbers
+    if true
+        constant holder = Holder(items = numbers)
+        kept = reader(holder)
+    print("{kept[0]}")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 2
+part = "f"
+summary = "A result of a call through a function value could be fresh without the caller seeing it."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.6 and rule R10: a call through a function value gives an anchored result the region of the calling statement, so its value may not reach a variable declared outside the loop body (H0408)."
+source = "looped.huros"
+program = '''
+function string same(string text) from text
+    return text
+
+function main()
+    constant chooser = same
+    variable string kept = "none"
+    for index in 0 until 2
+        kept = chooser("fixed")
+    print(kept)
+'''
+
+[[counterexample]]
+cycle = 8
 finding = 3
 part = "a"
 summary = "Dynamic interfaces admitted members whose result type is unknown at a dynamic call."
@@ -3858,6 +4906,76 @@ source = "ended.huros"
 program = '''
 function never stop()
     return
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 4
+part = "c"
+summary = "Which statements end a path of a function that has a result was undefined."
+disposition = "accepted"
+rule = "Section 3.3.5: a path ends at return, at fail, at an expression of type never and at a while true that no break leaves, and a conditional with an else, a match and an unchecked block end every path through them when their blocks do."
+source = "endings.huros"
+program = '''
+enumeration Direction
+    north
+    south
+
+foreign function integer32 getpid()
+
+function integer reported(integer value) fails string
+    if value > 0
+        return value
+    fail "not positive"
+
+function integer trapped(integer value)
+    if value > 0
+        return value
+    trap("not positive")
+
+function integer searched(view of integer values)
+    variable unsignedinteger index = 0
+    while true
+        if values[index] > 0
+            return values[index]
+        index += 1
+
+function integer chosen(boolean first)
+    if first
+        return 1
+    else
+        return 2
+
+function integer matched(Direction direction)
+    match direction
+        case north
+            return 1
+        case south
+            return 2
+
+function integer32 process()
+    unchecked "getpid has no preconditions"
+        return getpid()
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 4
+part = "d"
+summary = "Whether a while true that a break leaves ends a path was undefined: it does not."
+disposition = "program"
+code = "H0328"
+rule = "Section 3.3.5: a while whose condition is true ends every path only when no break leaves it, so the end of searched is reachable (H0328)."
+source = "leaving.huros"
+program = '''
+function integer searched(view of integer values)
+    variable unsignedinteger index = 0
+    while true
+        if index == values.length
+            break
+        if values[index] > 0
+            return values[index]
+        index += 1
 '''
 
 [[counterexample]]
@@ -3931,6 +5049,79 @@ function main()
 '''
 
 [[counterexample]]
+cycle = 8
+finding = 11
+part = "c"
+summary = "A deferred statement could report a failure."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: a deferred statement that leaves itself through fail is H0329."
+source = "failing.huros"
+program = '''
+function work() fails string
+    defer
+        fail "late"
+    print("working")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 11
+part = "d"
+summary = "A deferred statement could pass on a failure with try."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: a deferred statement that leaves itself through try is H0329."
+source = "passing.huros"
+program = '''
+function close() fails string
+    fail "closed twice"
+
+function work() fails string
+    defer
+        try close()
+    print("working")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 11
+part = "e"
+summary = "A deferred statement could continue a loop outside it."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: a continue of a loop outside the deferred statement is H0329."
+source = "continuing.huros"
+program = '''
+function main()
+    for index in 0 until 3
+        defer
+            continue
+        print("{index}")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 11
+part = "f"
+summary = "Whether a loop inside a deferred statement may use break and continue was undefined: it may."
+disposition = "run"
+rule = "Section 3.3.6: loops inside a deferred statement may use break and continue, which do not leave it."
+source = "inner.huros"
+program = '''
+function main()
+    defer
+        for index in 0 until 5
+            if index == 1
+                continue
+            if index == 3
+                break
+            print("{index}")
+    print("working")
+'''
+stdout = "working\n0\n2\n"
+
+[[counterexample]]
 cycle = 9
 finding = 1
 part = "a"
@@ -3962,6 +5153,7 @@ function main()
 [[counterexample]]
 cycle = 9
 finding = 2
+part = "a"
 summary = "A text place could be coerced to an editview of its bytes, letting checked code write invalid UTF-8."
 disposition = "program"
 code = "H0301"
@@ -3979,6 +5171,37 @@ function main()
     message.append("a")
     zero(edit message)
 '''
+
+[[counterexample]]
+cycle = 9
+finding = 2
+part = "b"
+summary = "Which places are coerced to editviews was unstated for lists and fixed lists: both are, with the marker edit."
+disposition = "run"
+rule = "Sections 4.8 and 4.19: a list place and a fixed list place, written edit place, are coerced to an editview of their elements."
+source = "places.huros"
+program = '''
+import collections
+import memory
+
+function setfirst(editview of integer items)
+    items[0] = 7
+
+function show(view of integer items)
+    print("{items}")
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(1)
+    numbers.append(2)
+    setfirst(edit numbers)
+    show(numbers)
+    variable slots = collections.fixedlist of (integer, 4) ()
+    must slots.append(3)
+    setfirst(edit slots)
+    show(slots)
+'''
+stdout = "[7, 2]\n[7]\n"
 
 [[counterexample]]
 cycle = 10
@@ -4014,6 +5237,97 @@ function main()
 
 [[counterexample]]
 cycle = 10
+finding = 1
+part = "c"
+summary = "Generic code could pass one edit loan to two read-mode parameters."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6, exclusive type arguments: a type parameter that is the type of a read-mode parameter does not accept an edit loan (H0301)."
+source = "loan.huros"
+program = '''
+function touch(T value) where T is type
+    pass
+
+function main()
+    variable count = 1
+    constant slot = edit count
+    touch of edit integer (move slot)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 1
+part = "d"
+summary = "Generic code could pass one editdynamic value to two read-mode parameters."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6, exclusive type arguments: a type parameter that is the type of a read-mode parameter does not accept an editdynamic value (H0301)."
+source = "erased.huros"
+program = '''
+interface countable of T
+    function increment(edit T value)
+
+structure Counter
+    integer count
+
+function increment(edit Counter counter)
+    counter.count += 1
+
+function touch(T value) where T is type
+    pass
+
+function main()
+    variable counter = Counter(count = 0)
+    constant editdynamic of countable erased = edit counter
+    touch(move erased)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 1
+part = "e"
+summary = "Generic code could pass one exclusive value twice to a callable whose bound takes it in read mode, although no parameter of its own does."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6, exclusive type arguments: T is the type of a read-mode parameter in the function type of a bound, so it does not accept an editview (H0301)."
+source = "relay.huros"
+program = '''
+function relay(take T value, F action) where T is type, F is function (T)
+    action(value)
+
+function show(editview of integer values)
+    print("{values.length}")
+
+function main()
+    variable numbers = [1, 2, 3]
+    constant (front, back) = numbers.editsplitat(1)
+    ignore(move front)
+    relay(move back, show)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 1
+part = "f"
+summary = "Editviews lost the iteration interfaces, which take the subject in read mode, so how a loop runs over one was open."
+disposition = "run"
+rule = "Section 3.3.3: a loop runs over arrays, views and editviews directly, without the interfaces that an exclusive type cannot satisfy."
+source = "elements.huros"
+program = '''
+function rescale(editview of integer values)
+    for edit value in values
+        value *= 2
+    for value in values
+        print("{value}")
+
+function main()
+    variable numbers = [1, 2]
+    rescale(edit numbers)
+'''
+stdout = "2\n4\n"
+
+[[counterexample]]
+cycle = 10
 finding = 2
 summary = "threads.group was unanchored by derivation, so tasks holding loans of a starter's locals escaped."
 disposition = "sample"
@@ -4022,6 +5336,7 @@ covered_by = ["safety/example-group-local-1"]
 [[counterexample]]
 cycle = 10
 finding = 3
+part = "a"
 summary = "A loan of the callee's own copy of a parameter could be returned under from p."
 disposition = "program"
 code = "H0407"
@@ -4034,7 +5349,36 @@ function read string pin(string s) from s
 
 [[counterexample]]
 cycle = 10
+finding = 3
+part = "b"
+summary = "A loan of a parameter's own storage in take mode could be returned under from p."
+disposition = "program"
+code = "H0407"
+rule = "Section 5.6 and rule R7: the storage of a parameter in take mode is a local of the callee, so returning a view of values under from values is H0407."
+source = "owned.huros"
+program = '''
+function view of integer whole(take array of (integer, 3) values) from values
+    return values
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 3
+part = "c"
+summary = "A loan of the parameter that received an exclusive value could be returned under from p."
+disposition = "program"
+code = "H0407"
+rule = "Section 5.6 and rule R7: a parameter that received an exclusive value is a local of the callee, so returning edit items under from items is H0407."
+source = "exclusive.huros"
+program = '''
+function edit editview of integer pin(editview of integer items) from items
+    return edit items
+'''
+
+[[counterexample]]
+cycle = 10
 finding = 4
+part = "a"
 summary = "Channel endpoints were sendable regardless of their allocator, which the last endpoint uses on its own thread."
 disposition = "program"
 code = "H0601"
@@ -4054,6 +5398,32 @@ function main()
     function consume()
         pass
     threads.join(move produce, move consume)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "b"
+summary = "Whether the conditions of the table of library types cover the allocator of a container was unstated: they cover every type argument."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: collections.list is sendable only when all its type arguments are, and read memory.arena is not, so a closure that owns the list is not sendable; rule R11 (H0601)."
+source = "numbers.huros"
+program = '''
+import collections
+import memory
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    variable numbers = collections.list of integer (read arena)
+    must numbers.append(1)
+    function report() take numbers
+        print("{numbers.length}")
+    function idle()
+        pass
+    threads.join(move report, move idle)
 '''
 
 [[counterexample]]
@@ -4185,6 +5555,14 @@ function count(read set of Key keys)
 '''
 
 [[counterexample]]
+cycle = 10
+finding = 5
+part = "f"
+summary = "A checked function could satisfy an unchecked requirement, whose callers trust the obligation it states."
+disposition = "sample"
+covered_by = ["safety/review-log/c04-f03a"]
+
+[[counterexample]]
 cycle = 11
 finding = 1
 part = "a"
@@ -4216,6 +5594,27 @@ variable integer counter = 0
 
 function remember(edit optional of read integer slot)
     slot = read counter
+'''
+
+[[counterexample]]
+cycle = 11
+finding = 1
+part = "c"
+summary = "A loan of a thread-local variable could be stored in a captured variable, so it outlived its thread."
+disposition = "program"
+code = "H0416"
+rule = "Section 6.8 and rule R8: a loan of a thread-local variable counts as a loan of a local, so storing it in a place rooted in a captured variable is H0416."
+source = "captured.huros"
+program = '''
+pragma threadlocal
+variable integer counter = 0
+
+function main()
+    variable optional of read integer kept = none
+    function remember()
+        kept = read counter
+    remember()
+    ignore(kept)
 '''
 
 [[counterexample]]
@@ -4343,6 +5742,33 @@ stdout = "4 1\n"
 
 [[counterexample]]
 cycle = 12
+finding = 2
+part = "c"
+summary = "Whether slicing an editview lends its elements was undefined, so the editview could be used while the slice was live."
+disposition = "program"
+code = "H0403"
+rule = "Section 5.5: a range of an editview is a place, and slicing re-lends it, so window[1] is assigned while the live edit loan that part holds overlaps it; rule R2 (H0403)."
+source = "slice.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3, 4]
+    constant window = edit values[0 until 4]
+    constant part = edit window[1 until 3]
+    window[1] = 9
+    part[0] = 5
+    print("{values[1]}")
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 2
+part = "d"
+summary = "Whether two indexed places overlap was undefined for indices known only at run time."
+disposition = "sample"
+covered_by = ["safety/example-aliasing-1"]
+
+[[counterexample]]
+cycle = 12
 finding = 5
 summary = "A sample applied == to the order enumeration."
 disposition = "program"
@@ -4359,9 +5785,114 @@ function main()
 [[counterexample]]
 cycle = 13
 finding = 1
+part = "a"
 summary = "A cleanup function could store through an edit loan in the destroyed value, outside rule R6, leaving a use after free."
 disposition = "sample"
 covered_by = ["safety/example-cleanup-store-1"]
+
+[[counterexample]]
+cycle = 13
+finding = 1
+part = "b"
+summary = "A cleanup function that an assignment runs could store through an edit loan in the value it destroys, outside rule R6."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.8: assigning writer destroys its old value, which calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."
+source = "assigned.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+    string source
+
+function cleanup(edit Writer writer)
+    writer.target.label = writer.source
+
+function main()
+    variable holder = Holder(label = "static")
+    variable other = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        variable writer = Writer(target = edit holder, source = owned)
+        writer = Writer(target = edit other, source = "static")
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 1
+part = "c"
+summary = "A cleanup function that runs at the end of a statement could store through an edit loan in the temporary it destroys, outside rule R6."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.8: a temporary is destroyed at the end of its statement, which calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."
+source = "temporary.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+    string source
+
+function cleanup(edit Writer writer)
+    writer.target.label = writer.source
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        print(Writer(target = edit holder, source = owned).source)
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 1
+part = "d"
+summary = "A cleanup function of a field that a partial move leaves behind could store through an edit loan in that field, outside rule R6."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.8: destroying the remaining fields of a partly moved value calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."
+source = "remaining.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+    string source
+
+structure Pair
+    Writer writer
+    memory.box of integer number
+
+function cleanup(edit Writer writer)
+    writer.target.label = writer.source
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        constant number = memory.box of integer (memory.heap, 1)
+        constant pair = Pair(writer = Writer(target = edit holder, source = owned), number = move number)
+        ignore(move pair.number)
+    print(holder.label)
+'''
 
 [[counterexample]]
 cycle = 13
@@ -4526,6 +6057,55 @@ function relay(T value, take gpu.outputview of float32 output) where T is scaled
 pragma callingconvention ptxkernel
 export function launch(Gain value, take gpu.outputview of float32 output)
     relay(value, move output)
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 3
+part = "g"
+summary = "What counts as a feature test was undefined: a condition that joins a feature with or does not."
+disposition = "program"
+code = "H0704"
+requires = ["x64"]
+rule = "Section 6.12: a condition that joins a feature with or, such as simd.supports(\"avx2\") or n > 8, is not a feature test, so the call is H0704."
+source = "either.huros"
+program = '''
+import simd
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count
+
+function integer chosen(integer count)
+    if target.architecture == x64
+        if simd.supports("avx2") or count > 8
+            return wide(count)
+    return count
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 3
+part = "h"
+summary = "What counts as a feature test was undefined: features joined by and do."
+disposition = "accepted"
+requires = ["x64"]
+rule = "Section 6.12: a feature test joins simd.supports calls and target.hasfeature terms with and, so it implies every feature that wide needs."
+source = "both.huros"
+program = '''
+import simd
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2,fma"
+function integer wide(integer count)
+    return count
+
+function integer chosen(integer count)
+    if target.architecture == x64
+        if simd.supports("avx2") and simd.supports("fma")
+            return wide(count)
+    return count
 '''
 
 [[counterexample]]
@@ -4879,6 +6459,104 @@ function never stop(diagnostics.trapinfo information)
 '''
 
 [[counterexample]]
+cycle = 16
+finding = 2
+part = "c"
+summary = "Interrupt handlers could call through dynamic values, whose allocations the compiler cannot see."
+disposition = "program"
+code = "H0408"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.12: handler code may not call through a dynamic value (H0408)."
+source = "erased.huros"
+program = '''
+import diagnostics
+import hardware
+
+interface signalled of T
+    function signal(T source)
+
+structure Lamp
+    unsignedinteger32 pin
+
+function signal(Lamp source)
+    ignore(source)
+
+function notify(dynamic of signalled target)
+    target.signal()
+
+pragma callingconvention interrupt
+function tick()
+    constant lamp = Lamp(pin = 5)
+    notify(lamp)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 16
+finding = 2
+part = "d"
+summary = "An interrupt handler had no way to use fresh values without touching the region of the code it interrupts."
+disposition = "accepted"
+rule = "Sections 5.7 and 6.12: a handler with pragma region runs with a region in its own stack frame and may create fresh values."
+manifest = '''
+[package]
+name = "ticker"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+'''
+source = "source/main.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+pragma region 64
+pragma callingconvention interrupt
+function tick()
+    constant message = "tick {1}"
+    ignore(message)
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()
+'''
+
+[[counterexample]]
+cycle = 16
+finding = 2
+part = "e"
+summary = "A function that a handler calls directly could allocate in the region of the code that the handler interrupts."
+disposition = "sample"
+covered_by = ["safety/review-log/c17-f03a"]
+
+[[counterexample]]
+cycle = 16
+finding = 2
+part = "f"
+summary = "An asynchronous foreign callback, such as a signal handler, could allocate in the region of the code it interrupts."
+disposition = "none"
+reason = "Section 6.10 makes this rule part of the obligation of the unchecked code that hands the callback to foreign code, so the compiler checks nothing and no program shows it."
+
+[[counterexample]]
 cycle = 18
 finding = 1
 part = "a"
@@ -4910,6 +6588,35 @@ function describe(string name)
     match name
         case "a"
             print("first")
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 1
+part = "c"
+summary = "Which subjects need no else, and whether a match always runs one of its blocks, was stated in two ways."
+disposition = "accepted"
+rule = "Sections 3.3.4, 3.3.5 and 6.4: unguarded cases can cover a tuple of booleans and an integer type without an else, and such a match ends every path through it when each of its blocks does."
+source = "covered.huros"
+program = '''
+function string agreed(tuple of (boolean, boolean) votes)
+    match votes
+        case (true, true)
+            return "both"
+        case (false, false)
+            return "neither"
+        case (true, false) or (false, true)
+            return "one"
+
+function string half(unsignedinteger8 level)
+    match level
+        case 0 to 127
+            return "lower"
+        case 128 to 255
+            return "upper"
+
+function main()
+    print("{agreed((true, false))} {half(200)}")
 '''
 
 [[counterexample]]
@@ -4954,18 +6661,226 @@ function main()
 stdout = "1\nended at 2\n"
 
 [[counterexample]]
+cycle = 18
+finding = 3
+part = "c"
+summary = "Whether the rule for loop heads covers repeat was unstated."
+disposition = "accepted"
+rule = "Section 5.10.1, loop heads: a repeat loop's head joins the facts on entry with those where the until condition does not hold, and that condition is analysed from the join of the end of the body and every continue, which here prove every access under pragma checks forbid."
+source = "repeated.huros"
+program = '''
+pragma checks forbid bounds
+function integer total(view of integer values)
+    variable integer sum = 0
+    variable unsignedinteger index = 0
+    if values.length == 0
+        return 0
+    repeat
+        sum += values[index]
+        index += 1
+    until index >= values.length
+    return sum
+
+pragma checks forbid bounds
+function boolean contains(view of integer values, integer wanted, unsignedinteger start)
+    variable unsignedinteger next = start
+    repeat
+        constant index = next
+        next += 1
+        if index >= values.length
+            return false
+        if wanted == 0
+            continue
+    until values[index] == wanted
+    return true
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 3
+part = "d"
+summary = "Whether the facts at a continue count for the until condition of a repeat loop was unstated."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loop heads: the until condition is analysed from the join of the end of the body and every continue, and the continue does not know that index is below the length (H0701 under pragma checks forbid)."
+source = "skipped.huros"
+program = '''
+pragma checks forbid bounds
+function boolean contains(view of integer values, integer wanted, unsignedinteger start)
+    variable unsignedinteger next = start
+    repeat
+        constant index = next
+        next += 1
+        if wanted == 0
+            continue
+        if index >= values.length
+            return false
+    until values[index] == wanted
+    return true
+'''
+
+[[counterexample]]
 cycle = 20
 finding = 1
+part = "a"
 summary = "A value moved out of a take parameter into a local carried only a symbolic anchor, which gave no root, so a loan of a local could be stored through an edit loan it held into the caller's place."
 disposition = "sample"
 covered_by = ["safety/example-moved-writer-1"]
 
 [[counterexample]]
 cycle = 20
+finding = 1
+part = "b"
+summary = "A place reached through an editview that a take parameter gave up had no root, so a loan of a local could be stored in the caller's elements."
+disposition = "program"
+code = "H0416"
+rule = "Sections 5.6 and 5.8: a place reached through an editview whose anchors include the contents of a parameter has the outer root, which rule R8 treats like a parameter (H0416)."
+source = "elements.huros"
+program = '''
+import memory
+from strings import text
+
+function poison(take editview of string labels)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    constant kept = move labels
+    kept[0] = owned
+
+function main()
+    variable array of (string, 2) labels = ["first", "second"]
+    poison(edit labels)
+    print(labels[0])
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 1
+part = "c"
+summary = "A place reached through an editdynamic value that a take parameter gave up had no root, so a call could store a loan of a local in the caller's value."
+disposition = "program"
+code = "H0416"
+rule = "Section 5.8, rules R6 and R8: the call edits the place behind kept, whose root is the outer root, and that root may not gain the loan of owned (H0416)."
+source = "erased.huros"
+program = '''
+import memory
+from strings import text
+
+interface labelled of T
+    function relabel(edit T target, string label)
+
+structure Holder
+    string label
+
+function relabel(edit Holder target, string label)
+    target.label = label
+
+function poison(take editdynamic of labelled holder)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    constant kept = move holder
+    kept.relabel(owned)
+
+function main()
+    variable holder = Holder(label = "static")
+    poison(edit holder)
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 1
+part = "d"
+summary = "A place reached through an edit loan that a captured variable gave up had no root, so a loan of a call's local could be stored through it."
+disposition = "program"
+code = "H0416"
+rule = "Sections 5.6 and 5.8: a place reached through an edit loan whose anchors include the contents of a captured variable has the outer root, which rule R8 treats like a parameter (H0416)."
+source = "captured.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function main()
+    variable holder = Holder(label = "static")
+    constant writer = Writer(target = edit holder)
+    function poison() take writer
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        variable kept = move writer
+        kept.target.label = owned
+    poison()
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 1
+part = "e"
+summary = "Rule R10 did not see that a fresh value reaches the caller's place through a loan received by ownership."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.8, rule R10: the outer root is never a local declared inside the owner of a fresh value, so storing one through kept is H0408."
+source = "fresh.huros"
+program = '''
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function poison(take Writer writer)
+    variable kept = move writer
+    kept.target.label = "fresh {1}"
+
+function main()
+    variable holder = Holder(label = "static")
+    poison(Writer(target = edit holder))
+    print(holder.label)
+'''
+
+[[counterexample]]
+cycle = 20
 finding = 2
+part = "a"
 summary = "An owned closure capture counted as a local for stores, so it could keep a loan of one call's locals for the next call."
 disposition = "sample"
 covered_by = ["safety/example-owned-capture-store-1"]
+
+[[counterexample]]
+cycle = 20
+finding = 2
+part = "b"
+summary = "An owned capture had to stay a local for what may refer to it."
+disposition = "sample"
+covered_by = ["safety/example-owned-capture-1"]
+
+[[counterexample]]
+cycle = 20
+finding = 2
+part = "c"
+summary = "An owned capture was not used at every exit, so a loan that it keeps for the next call could end during this one."
+disposition = "program"
+code = "H0402"
+rule = "Section 5.8: a variable captured by ownership is used at every exit of the closure, so the loan of buffer that kept holds is live when append edits buffer; rule R5 (H0402)."
+source = "exits.huros"
+program = '''
+import memory
+from strings import text
+
+function main()
+    variable buffer = text(memory.heap)
+    variable kept = ""
+    function remember() take kept
+        print(kept)
+        kept = buffer
+        buffer.append("more")
+    remember()
+'''
 
 [[counterexample]]
 cycle = 1
@@ -5103,6 +7018,7 @@ stdout = "region 2\njoined\n"
 [[counterexample]]
 cycle = 20
 finding = 3
+part = "a"
 summary = "A zero-byte allocation on a thread without a region handed out address 0."
 disposition = "run"
 rule = "Section 5.7: on a thread that the program did not create, top and limit are 4096, so an allocation of zero bytes receives that address."
@@ -5131,7 +7047,20 @@ function main()
 '''
 stdout = "the empty view starts at 4096\njoined\n"
 
-# Findings classified in implementation review cycle 1 of milestone 1.
+[[counterexample]]
+cycle = 20
+finding = 3
+part = "b"
+summary = "What address a zero-byte allocation hands out on a thread with a region was unstated."
+disposition = "run"
+rule = "Section 5.7: an allocation of zero bytes hands out the rounded top without advancing it, which is never zero."
+source = "empty.huros"
+program = '''
+function main()
+    constant empty = regionview(0, 0)
+    print("{empty.length} {empty.start.address != 0}")
+'''
+stdout = "0 true\n"
 
 [[counterexample]]
 cycle = 1
@@ -5143,21 +7072,32 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 1
 finding = 8
-summary = "globalindex used one dimension, and launch had no aliasing obligation."
+part = "a"
+summary = "globalindex used one dimension."
 disposition = "sample"
-covered_by = ["library/gpu/globalindex", "library/gpu/launch"]
+covered_by = ["library/gpu/globalindex"]
+
+[[counterexample]]
+cycle = 1
+finding = 8
+part = "b"
+summary = "launch had no aliasing obligation."
+disposition = "none"
+reason = "That the memory of an output overlaps no other argument of launch is an obligation of the unchecked code that calls it (Section 9.20), which no test can observe."
 
 [[counterexample]]
 cycle = 1
 finding = 10
 part = "a"
-summary = "Inference rules did not cover operands, indices, ranges and patterns."
+summary = "Inference rules did not cover operands, indices, ranges, patterns and array literal elements."
 disposition = "accepted"
-rule = "Section 4.18: literal operands, the bounds of a range, indices and patterns take their types from their context."
+rule = "Section 4.18: literal operands, the bounds of a range, indices, patterns and the elements of an array literal take their types from their context."
 source = "inference.huros"
 program = '''
+constant array of (unsignedinteger8, 2) limits = [100, 200]
+
 function main()
-    constant unsignedinteger8 small = 200
+    constant unsignedinteger8 small = limits[1]
     constant total = small + 50
     constant values = [1, 2, 3]
     for index in 0 until values.length
@@ -5191,6 +7131,7 @@ stdout = "8 7\n"
 [[counterexample]]
 cycle = 1
 finding = 11
+part = "a"
 summary = "Exported functions without a result type were errors, contradicting the samples."
 disposition = "accepted"
 rule = "Section 4.18: in an exported function an omitted result type means nothing."
@@ -5201,6 +7142,54 @@ export function greet()
 
 function main()
     greet()
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 11
+part = "b"
+summary = "What an omitted result type of an exported function means was contradictory: it means nothing and is never inferred, so the function returns no value."
+disposition = "program"
+code = "H0304"
+rule = "Section 4.18 rule 6: returning a value from an exported function whose result type is omitted is H0304."
+source = "answer.huros"
+program = '''
+export function answer()
+    return 42
+
+function main()
+    answer()
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 11
+part = "c"
+summary = "What an omitted result type of an interface member and of a foreign function means was contradictory: it means nothing."
+disposition = "accepted"
+rule = "Section 4.18 rule 6: in an interface member and a foreign function an omitted result type means nothing, so calls of them are statements that leave no result unused."
+source = "members.huros"
+program = '''
+interface resettable of T
+    function reset(edit T value)
+
+structure Counter
+    integer count
+
+function reset(edit Counter counter)
+    counter.count = 0
+
+function restart(edit T value) where T is resettable
+    value.reset()
+
+foreign function abort()
+
+function main()
+    variable counter = Counter(count = 3)
+    restart(edit counter)
+    if counter.count != 0
+        unchecked "abort ends the process and has no other obligation"
+            abort()
 '''
 
 [[counterexample]]
@@ -5240,9 +7229,18 @@ covered_by = ["toolchain/command-arguments", "toolchain/command-examples"]
 [[counterexample]]
 cycle = 1
 finding = 17
+part = "a"
 summary = "The reference lacked readwritelock, semaphore, formatter, uninitialized, the allocator functions and the arena's conformance, and named a channel type and a clone function that do not exist."
 disposition = "sample"
 covered_by = ["library/sync/readlock", "library/sync/acquire", "library/standard-interfaces-2", "library/memory/assumeinitialized", "library/memory/allocate", "semantics/allocators-1", "library/sync/openchannel", "library/strings/clone"]
+
+[[counterexample]]
+cycle = 1
+finding = 17
+part = "b"
+summary = "A readwritelock could share contents that are not shareable among its readers."
+disposition = "sample"
+covered_by = ["safety/review-log/c21-f02a"]
 
 [[counterexample]]
 cycle = 1
@@ -5545,9 +7543,9 @@ reason = "The finding concerns the records of external claims in Appendix B."
 cycle = 1
 finding = 31
 summary = "Owning dynamic values were unspecified."
-disposition = "accepted"
-rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box."
-source = "shapes.huros"
+disposition = "run"
+rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box, and destroying it destroys the square and releases its storage through the table."
+source = "owned.huros"
 program = '''
 import memory
 
@@ -5557,16 +7555,21 @@ interface shape of T
 structure square
     integer side
 
+function cleanup(edit square value)
+    print("released {value.side}")
+
 function integer area(square value)
     return value.side * value.side
 
 function keep(take memory.box of (dynamic of shape, memory.heapallocator) boxed)
-    ignore(move boxed)
+    print("{boxed.contents().area()}")
 
 function main()
     constant boxed = memory.box of square (memory.heap, square(side = 3))
     keep(move boxed)
+    print("kept")
 '''
+stdout = "9\nreleased 3\nkept\n"
 
 [[counterexample]]
 cycle = 1
@@ -5588,7 +7591,7 @@ finding = 4
 part = "a"
 summary = "Several library types built on pointers or system handles had no stated thread-safety properties."
 disposition = "sample"
-covered_by = ["library/sync/create", "library/threads/spawn", "safety/review-log/c05-f02"]
+covered_by = ["library/sync/create", "library/threads/spawn", "safety/review-log/c05-f02a"]
 
 [[counterexample]]
 cycle = 2
@@ -5656,6 +7659,7 @@ stdout = "3 4\n"
 [[counterexample]]
 cycle = 2
 finding = 5
+part = "a"
 summary = "Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples."
 disposition = "accepted"
 rule = "Section 4.18 rule 7: a type parameter that only literals determine takes the default type of those literals."
@@ -5668,6 +7672,26 @@ function T larger(T first, T second) where T is ordered and copyable
 
 function main()
     print("{larger(3, 4)}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 5
+part = "b"
+summary = "The default type that inference rule 7 gives a type parameter was not said to be checked against the parameter's bounds."
+disposition = "program"
+code = "H0308"
+rule = "Section 4.18 rule 7: the literal 3 gives T its default type integer, which must satisfy the bounds of T, and integer has no function label (H0308)."
+source = "unlabelled.huros"
+program = '''
+interface labelled of T
+    function string label(T value)
+
+function show(T value) where T is labelled
+    print(value.label())
+
+function main()
+    show(3)
 '''
 
 [[counterexample]]
@@ -5791,6 +7815,28 @@ covered_by = ["safety/review-log/c04-f04c"]
 
 [[counterexample]]
 cycle = 2
+finding = 16
+part = "c"
+summary = "By one of the two rules, the body of an unchecked function was itself an unchecked context."
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: an unchecked context is the inside of an unchecked block, in an unchecked function as well, so loading through a pointer outside of one is H0801."
+source = "body.huros"
+program = '''
+documentation
+    Returns the integer at an address.
+    safety address refers to a live integer
+unchecked function integer valueat(pointer of integer address)
+    return address.load()
+
+function main()
+    constant value = 7
+    unchecked "value lives until the end of main"
+        print("{valueat(addressof(value))}")
+'''
+
+[[counterexample]]
+cycle = 2
 finding = 17
 summary = "Atomics on every target were stated as fact."
 disposition = "sample"
@@ -5851,7 +7897,47 @@ function never stop(diagnostics.trapinfo information)
 
 [[counterexample]]
 cycle = 2
+finding = 18
+part = "c"
+summary = "Registers could load a structure whose fields hold an invalid enumeration."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.17: a bits structure satisfies hardware.registervalue only when its fields are integers and booleans, so one with an enumeration does not (H0308, erratum E15)."
+source = "control.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+pragma representation unsignedinteger8
+enumeration Mode
+    off = 0
+    on = 1
+
+pragma layout bits
+structure Control
+    Mode mode
+    unsignedinteger24 reserved
+
+function load(edit hardware.register of Control port)
+    ignore(port.load())
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 2
 finding = 19
+part = "a"
 summary = "Allocation with an alignment that is not a power of two was unspecified."
 disposition = "trap"
 code = "T0007"
@@ -5865,6 +7951,44 @@ function main()
     unchecked "the block is released with the layout it was allocated with"
         constant block = memory.heap.allocate(request)
         memory.heap.release(block, request)
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 19
+part = "b"
+summary = "Allocation from an arena with an alignment that is not a power of two was unspecified."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.10: every allocator traps with T0007 for an alignment that is not a power of two, the arena included."
+source = "arena.huros"
+program = '''
+import memory
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    constant request = memory.layout(size = 8, alignment = 3)
+    unchecked "the block is not used"
+        ignore(space.allocate(request))
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 19
+part = "c"
+summary = "Allocation from the fallible heap with an alignment that is not a power of two was unspecified: it could have been reported as exhaustion."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.10: every allocator traps with T0007 for an alignment that is not a power of two, one that reports exhaustion as an error included."
+source = "fallible.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 3)
+    unchecked "the block is not used"
+        ignore(memory.fallibleheap.allocate(request))
 '''
 
 [[counterexample]]
@@ -5913,13 +8037,14 @@ finding = 22
 part = "a"
 summary = "Underscore-only identifiers were rejected."
 disposition = "accepted"
-rule = "Section 2.5: _ and __1 are identifiers."
+rule = "Section 2.5: an identifier may consist of underscores alone, as _ and __ do, or begin with them, as __1 does."
 source = "underscores.huros"
 program = '''
 function main()
-    constant __1 = 1
-    constant _cache = 2
-    print("{__1 + _cache}")
+    constant _ = 1
+    constant __ = 2
+    constant __1 = 3
+    print("{_ + __ + __1}")
 '''
 
 [[counterexample]]
@@ -6064,6 +8189,68 @@ import math
 function main()
     constant unsignedinteger12 value = 5
     print("{math.byteswap(value)}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "e"
+summary = "The marker interfaces of the atomics and hardware modules were satisfied by every type."
+disposition = "sample"
+covered_by = ["safety/review-log/c05-f19b", "safety/review-log/c02-f18b"]
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "f"
+summary = "The marker interface floatingpoint was satisfied by every type."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, closed interfaces: floatingpoint is satisfied exactly by the floating-point types, so an integer argument does not satisfy it (H0308, erratum E15)."
+source = "halved.huros"
+program = '''
+function T halved(T value) where T is floatingpoint
+    return value / 2.0
+
+function main()
+    constant integer count = 3
+    print("{halved(count)}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "g"
+summary = "The marker interface numeric was satisfied by every type."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, closed interfaces: numeric is satisfied exactly by the integer and floating-point types, so a boolean argument does not satisfy it (H0308, erratum E15)."
+source = "squared.huros"
+program = '''
+function T squared(T value) where T is numeric
+    return value * value
+
+function main()
+    print("{squared(true)}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "h"
+summary = "The marker interface of the simd module was satisfied by every type."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, closed interfaces: simd.vectorelement is satisfied exactly by the lane types of vector (Section 4.15), so a string does not satisfy it (H0308, erratum E15)."
+source = "lane.huros"
+program = '''
+import simd
+
+function T unchanged(T value) where T is simd.vectorelement
+    return value
+
+function main()
+    print(unchanged("text"))
 '''
 
 [[counterexample]]
@@ -6695,14 +8882,13 @@ function never start()
     while true
         pass
 
-function spin(integer depth)
+function never spin(integer depth)
     spin(depth + 1)
 
 pragma traphandler
 function never stop(diagnostics.trapinfo information)
+    ignore(information)
     spin(0)
-    while true
-        pass
 '''
 
 [[counterexample]]
@@ -6824,6 +9010,45 @@ stdout = "7\n"
 
 [[counterexample]]
 cycle = 5
+finding = 13
+part = "c"
+summary = "Whether a binding condition on a temporary owns what it binds was unstated: it does, so the name can be moved."
+disposition = "run"
+rule = "Section 3.3.2: a binding condition on a temporary binds its contents by ownership, so box may be moved."
+source = "temporary.huros"
+program = '''
+import memory
+
+function optional of memory.box of integer produced()
+    return memory.box of integer (memory.heap, 5)
+
+function main()
+    if constant box = produced()
+        constant kept = move box
+        print("{kept.contents()}")
+'''
+stdout = "5\n"
+
+[[counterexample]]
+cycle = 5
+finding = 13
+part = "d"
+summary = "A binding condition could have been read as moving the contents out of a place."
+disposition = "program"
+code = "H0421"
+rule = "Section 3.3.2: a binding condition binds a read loan of the contents of slot, which main lends and does not give up, so moving box is H0421 (rule R3)."
+source = "place.huros"
+program = '''
+import memory
+
+function main()
+    constant optional of memory.box of integer slot = memory.box of integer (memory.heap, 5)
+    if constant box = slot
+        ignore(move box)
+'''
+
+[[counterexample]]
+cycle = 5
 finding = 14
 part = "a"
 summary = "Library statements about the conformances of text and about caching in the network module contradicted other sections."
@@ -6939,6 +9164,7 @@ reason = "The finding concerns the CI and runner description of Chapter 11, not 
 [[counterexample]]
 cycle = 6
 finding = 8
+part = "a"
 summary = "Binding conditions with tuple targets had no stated meaning."
 disposition = "accepted"
 rule = "Section 3.3.2: in a binding condition with a tuple target, each name binds one element."
@@ -6949,6 +9175,25 @@ function main()
     if constant (number, name) = entry
         print("{number} {name}")
 '''
+
+[[counterexample]]
+cycle = 6
+finding = 8
+part = "b"
+summary = "The mode in which a binding condition binds the names of a tuple target was unstated."
+disposition = "run"
+rule = "Section 3.3.2: each name of a tuple target binds one element in the same way as a single name, so with variable each is an edit loan of its element."
+source = "pair.huros"
+program = '''
+function main()
+    variable optional of tuple of (integer, boolean) entry = (1, false)
+    if variable (number, seen) = entry
+        number = 2
+        seen = true
+    if constant (number, seen) = entry
+        print("{number} {seen}")
+'''
+stdout = "2 true\n"
 
 [[counterexample]]
 cycle = 6
@@ -7021,6 +9266,7 @@ covered_by = ["library/hardware/create-2", "semantics/hardware-1"]
 [[counterexample]]
 cycle = 6
 finding = 10
+part = "a"
 summary = "The thread behaviour of print was unspecified."
 disposition = "run"
 rule = "Section 9.2, print: each call adds its whole text and line feed while it holds the lock on the buffer, so lines of different threads never interleave, and the buffer is flushed at exit."
@@ -7047,6 +9293,14 @@ function main()
 '''
 stdout = "one call of print writes one whole line\n"
 stdout-repeat = 2000
+
+[[counterexample]]
+cycle = 6
+finding = 10
+part = "b"
+summary = "Whether a trap writes the output that print still buffers was unspecified."
+disposition = "sample"
+covered_by = ["safety/example-overflow-1"]
 
 [[counterexample]]
 cycle = 6
@@ -7095,6 +9349,7 @@ reason = "The finding concerns the records of external claims in Appendix B, not
 [[counterexample]]
 cycle = 7
 finding = 3
+part = "a"
 summary = "The evaluation order of interpolation holes and literal elements was unspecified, while sample outputs depended on it."
 disposition = "run"
 rule = "Sections 2.9.5 and 6.1: holes run left to right, each completely, before any text is formatted, and literal elements run in the order written."
@@ -7110,6 +9365,29 @@ function main()
     print("{values[0] + values[1]}")
 '''
 stdout = "1\n2\n1 2\n3\n4\n7\n"
+
+[[counterexample]]
+cycle = 7
+finding = 3
+part = "b"
+summary = "The order in which the arguments of a type call are evaluated was unspecified."
+disposition = "run"
+rule = "Section 6.1: the arguments of a type call are evaluated in the order written, whatever the order of the fields, so y is evaluated first."
+source = "corner.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function integer noted(integer value)
+    print("{value}")
+    return value
+
+function main()
+    constant corner = Point(y = noted(1), x = noted(2))
+    print("{corner.x} {corner.y}")
+'''
+stdout = "1\n2\n2 1\n"
 
 [[counterexample]]
 cycle = 7
@@ -7268,6 +9546,7 @@ stdout = "one\n0\n"
 [[counterexample]]
 cycle = 8
 finding = 7
+part = "a"
 summary = "pragma checks allow was undefined."
 disposition = "accepted"
 rule = "Section 3.7: pragma checks allow cancels an enclosing forbid within its scope; the innermost pragma decides."
@@ -7281,7 +9560,28 @@ function integer pick(view of integer values, unsignedinteger index)
 
 [[counterexample]]
 cycle = 8
+finding = 7
+part = "b"
+summary = "Which of several nested pragma checks decides was undefined: the innermost does."
+disposition = "program"
+code = "H0701"
+rule = "Section 3.7: the innermost pragma for a kind decides, a block's over its function's and a function's over its module's, so the access in the inner block is H0701."
+source = "nested.huros"
+program = '''
+pragma module checks forbid bounds
+
+pragma checks allow bounds
+function integer pick(view of integer values, unsignedinteger index)
+    if index > 0
+        pragma checks forbid bounds
+        return values[index]
+    return values[0]
+'''
+
+[[counterexample]]
+cycle = 8
 finding = 8
+part = "a"
 summary = "Configuration conditions named constants before name resolution."
 disposition = "program"
 code = "H0101"
@@ -7295,6 +9595,29 @@ constant boolean verbose = true
 pragma when verbose
 function report()
     print("verbose")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 8
+part = "b"
+summary = "Whether a declaration that a configuration condition leaves out is resolved was unstated: it is not."
+disposition = "accepted"
+rule = "Section 6.7: the resolver evaluates every condition first and resolves only the declarations and branches that the conditions select, so missing and the second systemname are never looked up."
+source = "selected.huros"
+program = '''
+pragma when target.os == freestanding
+function string systemname()
+    return missing()
+
+pragma when target.os != freestanding
+function string systemname()
+    return "hosted"
+
+function main()
+    if target.pointerbits == 16
+        print(missing())
+    print(systemname())
 '''
 
 [[counterexample]]
@@ -7454,6 +9777,7 @@ covered_by = ["library/builtins-1", "library/builtins-4", "library/builtins-6", 
 [[counterexample]]
 cycle = 9
 finding = 5
+part = "a"
 summary = "Interior mutability had three definitions."
 disposition = "program"
 code = "H0314"
@@ -7462,10 +9786,55 @@ source = "owner.huros"
 program = '''
 import memory
 
-constant owner = memory.shared of integer (memory.heap, 5)
+constant optional of memory.shared of integer owner = none
 
 function main()
     pass
+'''
+
+[[counterexample]]
+cycle = 9
+finding = 5
+part = "b"
+summary = "Whether hardware.register has interior mutability was unclear: it has none."
+disposition = "accepted"
+rule = "Section 5.6: hardware.register changes only through edit loans, so it has no interior mutability and a module-level constant may have a type that contains one."
+source = "port.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+constant optional of hardware.register of unsignedinteger32 port = none
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 9
+finding = 5
+part = "c"
+summary = "The definition of interior mutability that copyability used left out the shared owners."
+disposition = "program"
+code = "H0413"
+rule = "Sections 4.6 and 5.6: memory.shared has interior mutability, so it is not copyable and leaves a named place only with move (H0413)."
+source = "owner.huros"
+program = '''
+import memory
+
+function main()
+    constant first = memory.shared of integer (memory.heap, 1)
+    constant second = first
+    print("{second.contents()}")
 '''
 
 [[counterexample]]
@@ -7667,13 +10036,131 @@ reason = "The finding concerns the records of external claims in Appendix B, not
 [[counterexample]]
 cycle = 10
 finding = 6
+part = "a"
 summary = "The editable and consumable interfaces did not match the library's conforming functions."
 disposition = "sample"
 covered_by = ["library/standard-interfaces-4"]
 
 [[counterexample]]
 cycle = 10
+finding = 6
+part = "b"
+summary = "Whether a declared type can satisfy the editable and consumable interfaces, whose signatures the library did not match, was untested."
+disposition = "run"
+rule = "Section 9.4: beginedit takes the collection in edit mode and consume has the clause from collection, so Pair is editable and consumable."
+source = "pair.huros"
+program = '''
+structure Pair
+    integer first
+    integer second
+
+structure Rest
+    Pair pair
+    integer taken
+
+function integer beginedit(edit Pair pair)
+    return 0
+
+function optional of edit integer nextedit(edit Pair pair, edit integer state) from pair
+    state += 1
+    if state == 1
+        return edit pair.first
+    if state == 2
+        return edit pair.second
+    return none
+
+function Rest consume(take Pair pair) from pair
+    return Rest(pair = pair, taken = 0)
+
+function optional of integer nextowned(edit Rest rest)
+    rest.taken += 1
+    if rest.taken == 1
+        return rest.pair.first
+    if rest.taken == 2
+        return rest.pair.second
+    return none
+
+function main()
+    variable pair = Pair(first = 1, second = 2)
+    for edit value in pair
+        value *= 10
+    print("{pair.first} {pair.second}")
+    for value in move pair
+        print("{value}")
+'''
+stdout = "10 20\n10\n20\n"
+
+[[counterexample]]
+cycle = 10
+finding = 6
+part = "c"
+summary = "A beginedit that takes the collection for reading could satisfy the editable interface."
+disposition = "program"
+code = "H0308"
+rule = "Sections 6.6 and 9.4: editable requires beginedit to take the collection in edit mode, which this one does not, so Pair is not editable (H0308)."
+source = "reading.huros"
+program = '''
+structure Pair
+    integer first
+    integer second
+
+function integer beginedit(Pair pair)
+    return 0
+
+function optional of edit integer nextedit(edit Pair pair, edit integer state) from pair
+    state += 1
+    if state == 1
+        return edit pair.first
+    if state == 2
+        return edit pair.second
+    return none
+
+function main()
+    variable pair = Pair(first = 1, second = 2)
+    for edit value in pair
+        value *= 10
+    print("{pair.first} {pair.second}")
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 6
+part = "d"
+summary = "A consume without a from clause could satisfy the consumable interface."
+disposition = "program"
+code = "H0308"
+rule = "Sections 6.6 and 9.4: consumable requires consume with the clause from collection, and signatures match only when their from clauses agree, so Pair is not consumable (H0308)."
+source = "consuming.huros"
+program = '''
+structure Pair
+    integer first
+    integer second
+
+structure Rest
+    Pair pair
+    integer taken
+
+function Rest consume(take Pair pair)
+    return Rest(pair = pair, taken = 0)
+
+function optional of integer nextowned(edit Rest rest)
+    rest.taken += 1
+    if rest.taken == 1
+        return rest.pair.first
+    if rest.taken == 2
+        return rest.pair.second
+    return none
+
+function main()
+    constant pair = Pair(first = 1, second = 2)
+    for value in move pair
+        print("{value}")
+'''
+
+[[counterexample]]
+cycle = 10
 finding = 7
+part = "a"
 summary = "Holes and generic arguments of loan type relied on an unstated coercion."
 disposition = "accepted"
 rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a read loan."
@@ -7685,6 +10172,25 @@ function show(read string text)
 function main()
     show("hello")
 '''
+
+[[counterexample]]
+cycle = 10
+finding = 7
+part = "b"
+summary = "An argument of loan type given for a type parameter relied on an unstated coercion."
+disposition = "run"
+rule = "Section 4.19: coercion 7 copies the referent of a loan given for a type parameter before the bounds are checked, so T is integer, which is numeric, and not read integer, which is not."
+source = "doubled.huros"
+program = '''
+function T doubled(T value) where T is numeric
+    return value * 2
+
+function main()
+    constant count = 4
+    constant reader = read count
+    print("{doubled(reader)}")
+'''
+stdout = "8\n"
 
 [[counterexample]]
 cycle = 10
@@ -7819,6 +10325,7 @@ stdout = "-0.0 0.0\nnan nan nan\n"
 [[counterexample]]
 cycle = 11
 finding = 8
+part = "a"
 summary = "The printed text of composite and built-in types was undefined."
 disposition = "run"
 rule = "Section 9.4, text of the built-in types: an array prints in brackets, a tuple in parentheses and a present optional as its value, while debug writes present(value) and quotes a string with its escapes."
@@ -7831,6 +10338,14 @@ function main()
     print("{filled as debug} {empty as debug} {"a\n" as debug}")
 '''
 stdout = "[1, 2, 3] (1, true) 7 none\npresent(7) none \"a\\n\"\n"
+
+[[counterexample]]
+cycle = 11
+finding = 8
+part = "b"
+summary = "The printed text of floating-point values was undefined."
+disposition = "sample"
+covered_by = ["safety/review-log/c18-f09"]
 
 [[counterexample]]
 cycle = 11
@@ -7910,6 +10425,7 @@ covered_by = ["safety/example-overflow-1"]
 [[counterexample]]
 cycle = 12
 finding = 8
+part = "a"
 summary = "Overload selection was undefined for literal first arguments."
 disposition = "program"
 code = "H0301"
@@ -7925,6 +10441,27 @@ function show(string value)
 function main()
     show(5)
 '''
+
+[[counterexample]]
+cycle = 12
+finding = 8
+part = "b"
+summary = "Which of two overloads a literal first argument selects was undefined."
+disposition = "run"
+rule = "Section 6.6: a literal first argument takes its default type for the selection, so 5 selects the function for integer."
+source = "literal.huros"
+program = '''
+function show(integer value)
+    print("integer {value}")
+
+function show(unsignedinteger8 value)
+    print("byte {value}")
+
+function main()
+    show(5)
+    show(unsignedinteger8(5))
+'''
+stdout = "integer 5\nbyte 5\n"
 
 [[counterexample]]
 cycle = 12
@@ -7982,6 +10519,39 @@ stdout = "true true\n"
 
 [[counterexample]]
 cycle = 12
+finding = 10
+part = "d"
+summary = "foreignfunction was never defined: calling one."
+disposition = "program"
+code = "H0801"
+rule = "Section 6.10: calling a foreignfunction value is an unchecked operation, so checked code may hold one but not call it (H0801)."
+source = "called.huros"
+program = '''
+function integer32 asked(foreignfunction of (function integer32 ()) query)
+    return query()
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 10
+part = "e"
+summary = "foreignfunction was never defined: holding and copying one."
+disposition = "accepted"
+rule = "Section 6.10: foreignfunction is copyable, so checked code may copy one out of a structure and store it in another."
+source = "copied.huros"
+program = '''
+pragma layout system
+structure Table
+    foreignfunction of (function integer32 ()) query
+    optional of foreignfunction of (function integer32 ()) reset
+
+function Table withreset(Table table)
+    constant query = table.query
+    return Table(query = query, reset = query)
+'''
+
+[[counterexample]]
+cycle = 12
 finding = 11
 summary = "Storage referred to by compile-time results was not said to be static."
 disposition = "run"
@@ -8034,6 +10604,27 @@ function integer first(view of integer values)
         return 0
     unchecked "the instruction writes only scratch, which is declared as its operand"
         assembly("xor \{0\}, \{0\}", inputoutput(scratch, "register"))
+    return values[index]
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 12
+part = "c"
+summary = "An output operand of assembly could change a flow-fact term unseen."
+disposition = "program"
+code = "H0701"
+requires = ["x64"]
+rule = "Section 5.10.1, other changes: naming a local in an output operand of assembly removes its facts, so the access needs a run-time check (H0701 under pragma checks forbid)."
+source = "written.huros"
+program = '''
+pragma checks forbid bounds
+function integer first(view of integer values)
+    variable unsignedinteger index = 0
+    if values.length == 0
+        return 0
+    unchecked "the instruction writes only index, which is declared as its output"
+        assembly("mov \{0\}, 1", output(index, "register"))
     return values[index]
 '''
 
@@ -8210,6 +10801,40 @@ function integer pick(view of integer values, unsignedinteger index, unsignedint
 
 [[counterexample]]
 cycle = 12
+finding = 21
+part = "f"
+summary = "Where a != b holds, nothing is added."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, conditions: a != b adds nothing where it holds, since an inequality is not a difference constraint (H0701 under pragma checks forbid)."
+source = "unequal.huros"
+program = '''
+pragma checks forbid bounds
+function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index != last
+            return values[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 12
+finding = 21
+part = "g"
+summary = "Where an unsigned length != 0 holds, the length is at least 1."
+disposition = "accepted"
+rule = "Section 5.10.1, conditions: where a != 0 holds for an unsigned a, a >= 1 holds, the one fact that an inequality gives."
+source = "filled.huros"
+program = '''
+pragma checks forbid bounds
+function integer last(view of integer values)
+    if values.length != 0
+        return values[values.length - 1]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 12
 finding = 22
 part = "a"
 summary = "H0004 omitted the multi-line comment that starts inside brackets."
@@ -8250,6 +10875,7 @@ reason = "The finding concerns how the PDF breaks long lines."
 [[counterexample]]
 cycle = 13
 finding = 2
+part = "a"
 summary = "Binding a call that returns a loan was read as copying the referent, which invalidated four samples."
 disposition = "accepted"
 rule = "Sections 4.18 and 5.4: an initializer of loan type that is not a named place reached through a loan binds the loan."
@@ -8266,6 +10892,26 @@ function main()
     constant seen = valueof(item)
     print("{seen}")
 '''
+
+[[counterexample]]
+cycle = 13
+finding = 2
+part = "b"
+summary = "Binding a named place that is reached through a loan could be read as binding the loan."
+disposition = "run"
+rule = "Section 4.18: when the initializer is a named place reached through a loan, such as an edit parameter, a copyable referent is copied, so before keeps 5."
+source = "copied.huros"
+program = '''
+function integer replaced(edit integer count)
+    constant before = count
+    count = 9
+    return before
+
+function main()
+    variable count = 5
+    print("{replaced(edit count)} {count}")
+'''
+stdout = "5 9\n"
 
 [[counterexample]]
 cycle = 13
@@ -8287,6 +10933,7 @@ stdout = "a string longer than the region appears 3 times in the report\n"
 [[counterexample]]
 cycle = 13
 finding = 6
+part = "a"
 summary = "Invalid failure orderings of compareexchange were undefined."
 disposition = "trap"
 code = "T0007"
@@ -8298,6 +10945,24 @@ import atomics
 function main()
     constant slot = atomics.atomic of integer (5)
     constant result = slot.compareexchange(4, 6, atomics.ordering.sequential, atomics.ordering.release)
+    print("{result is success}")
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 6
+part = "b"
+summary = "The failure ordering acquirerelease of compareexchange was undefined."
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.11: compareexchange traps with T0007 when onfailure is release or acquirerelease."
+source = "both.huros"
+program = '''
+import atomics
+
+function main()
+    constant slot = atomics.atomic of integer (5)
+    constant result = slot.compareexchange(4, 6, atomics.ordering.sequential, atomics.ordering.acquirerelease)
     print("{result is success}")
 '''
 
@@ -8317,9 +10982,19 @@ rule = "Section 6.12: on UEFI targets the entry function may return unsignedinte
 source = "application.huros"
 target = "x86_64-unknown-uefi"
 program = '''
+import diagnostics
+
 pragma entry
 function unsignedinteger start(pointer of unsignedinteger8 image, pointer of unsignedinteger8 systemtable)
+    ignore(image)
+    ignore(systemtable)
     return 0
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
 '''
 
 [[counterexample]]
@@ -8453,7 +11128,7 @@ cycle = 13
 finding = 17
 summary = "T0007 did not cover library preconditions."
 disposition = "sample"
-covered_by = ["semantics/trap-T0007-assert", "safety/review-log/c02-f19"]
+covered_by = ["semantics/trap-T0007-assert", "safety/review-log/c02-f19a"]
 
 [[counterexample]]
 cycle = 13
@@ -8506,6 +11181,36 @@ reason = "Where the limit of the trap stack lies is a detail of the start-up cod
 
 [[counterexample]]
 cycle = 14
+finding = 2
+part = "c"
+summary = "A trap handler could restore an interrupt state that enables interrupts, which let maskable interrupts overflow the trap stack's reserve."
+disposition = "program"
+code = "H0811"
+rule = "Section 6.13: a trap handler whose calls can reach hardware.restoreinterrupts, here through resume, is error H0811."
+source = "resumed.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+function resume(hardware.interruptstate previous)
+    hardware.restoreinterrupts(previous)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    resume(hardware.disableinterrupts())
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 14
 finding = 4
 summary = "The glossary's checked program omitted foreign declarations."
 disposition = "none"
@@ -8514,6 +11219,7 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 14
 finding = 5
+part = "a"
 summary = "The receiver exemption from the edit marker was not stated where the marker is required."
 disposition = "program"
 code = "H0414"
@@ -8531,6 +11237,25 @@ function main()
 
 [[counterexample]]
 cycle = 14
+finding = 5
+part = "b"
+summary = "Whether the receiver of a method call needs the edit marker was unstated: it does not."
+disposition = "run"
+rule = "Section 3.4.3: the receiver of a method call is lent for editing without a marker."
+source = "receiver.huros"
+program = '''
+function increment(edit integer value)
+    value += 1
+
+function main()
+    variable count = 0
+    count.increment()
+    print("{count}")
+'''
+stdout = "1\n"
+
+[[counterexample]]
+cycle = 14
 finding = 6
 summary = "Two conflict rows described the winning goal's protection instead of how the lower goal is served."
 disposition = "none"
@@ -8539,6 +11264,7 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 14
 finding = 7
+part = "a"
 summary = "Recursion of nested functions was unspecified."
 disposition = "program"
 code = "H0201"
@@ -8550,6 +11276,22 @@ function main()
         if value > 0
             countdown(value - 1)
     countdown(3)
+'''
+
+[[counterexample]]
+cycle = 14
+finding = 7
+part = "b"
+summary = "Whether a nested function can be called before its declaration was unspecified."
+disposition = "program"
+code = "H0201"
+rule = "Section 6.5: a nested function is in scope only after its declaration, so greet is not declared at the call (H0201)."
+source = "early.huros"
+program = '''
+function main()
+    greet()
+    function greet()
+        print("hello")
 '''
 
 [[counterexample]]
@@ -8617,6 +11359,31 @@ part = "b"
 summary = "criticalsection is declared without a from clause."
 disposition = "sample"
 covered_by = ["library/hardware/criticalsection"]
+
+[[counterexample]]
+cycle = 15
+finding = 1
+part = "c"
+summary = "A result that the body of a criticalsection returns could lose the anchors of the closure."
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a parameter bounded by a function type counts as containing the type parameters of its bound's result, so kept has the anchors of label, which reads count, and count is destroyed first (H0405)."
+source = "captured.huros"
+program = '''
+function R perform(take F body) where R is type, F is take function R ()
+    return body()
+
+function main()
+    variable string kept = "none"
+    if true
+        constant count = 3
+        function string label()
+            if count > 2
+                return "many"
+            return "few"
+        kept = perform(label)
+    print(kept)
+'''
 
 [[counterexample]]
 cycle = 15
@@ -8689,15 +11456,37 @@ covered_by = ["library/filesystem/openraw", "library/process/rawarguments"]
 [[counterexample]]
 cycle = 15
 finding = 6
-summary = "The other prelude properties and method calls with type arguments were undefined."
-disposition = "accepted"
+part = "a"
+summary = "The prelude's properties other than length were undefined."
+disposition = "run"
 rule = "Section 3.4.2: start, bytes and address are properties, written without parentheses."
 source = "properties.huros"
 program = '''
 function main()
     constant text = "huros"
-    print("{text.bytes.length}")
+    constant first = text.bytes.start
+    print("{text.bytes.length} {first.address != 0}")
 '''
+stdout = "5 true\n"
+
+[[counterexample]]
+cycle = 15
+finding = 6
+part = "b"
+summary = "Method calls with type arguments were undefined."
+disposition = "run"
+rule = "Section 3.4.2: a method call gives type arguments after the function's name, as numbers.firstof of integer () does."
+source = "typed.huros"
+program = '''
+function T firstof(view of T values) where T is copyable
+    return values[0]
+
+function main()
+    constant numbers = [4, 5]
+    constant first = numbers.firstof of integer ()
+    print("{first}")
+'''
+stdout = "4\n"
 
 [[counterexample]]
 cycle = 15
@@ -8919,10 +11708,16 @@ program = '''
 function unsignedinteger8 scaled(unsignedinteger8 value, unsignedinteger8 factor = 2)
     return value * factor
 
+function unsignedinteger8 divided(unsignedinteger8 value, unsignedinteger8 divisor) fails unsignedinteger8
+    if divisor == 0
+        fail 3
+    return value / divisor
+
 function main()
     constant optional of unsignedinteger8 missing = none
     constant value = missing else 3
-    print("{scaled(value)}")
+    constant quotient = divided(value, 0) else 4
+    print("{scaled(value)} {quotient}")
 '''
 
 [[counterexample]]
@@ -9056,6 +11851,14 @@ covered_by = ["safety/review-log/c07-f04b", "safety/review-log/c05-f10a", "safet
 
 [[counterexample]]
 cycle = 17
+finding = 3
+part = "d"
+summary = "The stack bounds of trap handlers and BPF programs need the code that only code generation makes."
+disposition = "sample"
+covered_by = ["safety/review-log/c06-f02b", "safety/review-log/c05-f10f"]
+
+[[counterexample]]
+cycle = 17
 finding = 4
 part = "a"
 summary = "No construct could call code at a run-time address."
@@ -9136,6 +11939,65 @@ covered_by = ["semantics/ffi-1", "library/gpu/loadmodule"]
 
 [[counterexample]]
 cycle = 17
+finding = 4
+part = "f"
+summary = "BPF map declarations were not specified."
+disposition = "accepted"
+target = "bpfel-unknown-none"
+rule = "Section 6.12, BPF, with erratum E39: a map is a module-level variable with pragma section \".maps\" whose structure gives each number as a pointer to an array of that length, and the field type_ is the map's type; helper 1 looks up an element."
+source = "counted.huros"
+program = '''
+pragma layout system
+structure Packets
+    optional of pointer of array of (integer32, 2) type_
+    optional of pointer of array of (integer32, 16) max_entries
+    optional of pointer of unsignedinteger32 key
+    optional of pointer of unsignedinteger64 value
+
+pragma section ".maps"
+variable Packets packets = Packets(type_ = none, max_entries = none, key = none, value = none)
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    ignore(context)
+    variable unsignedinteger32 slot = 0
+    unchecked "helper 1 takes the address of a map and of a key of its key type, and returns the address of the element or zero"
+        constant lookup = foreignfunction of (function optional of pointer of unsignedinteger64 (pointer of Packets,
+                pointer of unsignedinteger32)).fromaddress(1)
+        if constant found = lookup(addressof(packets), addressof(slot))
+            return integer64.truncate(found.load())
+    return 0
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 4
+part = "g"
+summary = "A table of entries that firmware or a driver provides could not be declared, since no rule let a structure hold callable addresses."
+disposition = "run"
+rule = "Section 6.10: a structure with pragma layout system may have fields of type foreignfunction of S, and a program binds such a field to a name to call it."
+source = "table.huros"
+program = '''
+pragma callingconvention system
+function integer32 doubled(integer32 value)
+    return value * 2
+
+pragma layout system
+structure Services
+    foreignfunction of (function integer32 (integer32)) convert
+    unsignedinteger32 revision
+
+function main()
+    unchecked "doubled has this signature and the system convention, and is safe to call on every thread"
+        constant services = Services(convert = doubled, revision = 1)
+        constant convert = services.convert
+        print("{convert(21)} {services.revision}")
+'''
+stdout = "42 1\n"
+
+[[counterexample]]
+cycle = 17
 finding = 5
 part = "a"
 summary = "H0307 literally rejected calls of result type never as statements."
@@ -9167,8 +12029,20 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 17
 finding = 7
 summary = "Assignment through a loan and rebinding of views look alike."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "run"
+rule = "Section 3.3.1: assigning a name that holds an edit loan writes to the place it lends, while assigning a variable that holds a view makes it refer to other storage."
+source = "assigned.huros"
+program = '''
+function main()
+    variable numbers = [1, 2, 3]
+    constant slot = edit numbers[0]
+    slot = 9
+    constant others = [7, 8]
+    variable view of integer window = numbers
+    window = others
+    print("{numbers[0]} {window[0]} {window.length}")
+'''
+stdout = "9 7 2\n"
 
 [[counterexample]]
 cycle = 17
@@ -9318,9 +12192,140 @@ stdout = "true\n"
 [[counterexample]]
 cycle = 17
 finding = 12
-summary = "WASI behaviour of functions without an interface there was undefined."
+part = "a"
+summary = "WASI behaviour of functions without an interface there was undefined, and their examples were not limited to the systems that have one."
 disposition = "sample"
 covered_by = ["library/process/spawn", "library/process/identifier", "library/filesystem/setreadonly"]
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "b"
+summary = "WASI behaviour of a function that cannot fail and has no interface there was undefined."
+disposition = "program"
+code = "H0207"
+target = "wasm32-wasip1"
+rule = "Section 9.26: process.identifier is not available on WASI, which has no process identifiers (H0207)."
+source = "identified.huros"
+program = '''
+import process
+
+function main()
+    print("{process.identifier()}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "c"
+summary = "WASI behaviour of process functions without an interface there was undefined: whether they compile."
+disposition = "accepted"
+target = "wasm32-wasip1"
+rule = "Section 9.26: spawn, spawnwith and currentdirectory compile on WASI."
+source = "started.huros"
+program = '''
+import process
+
+function main()
+    ignore(process.spawn("ls", []))
+    ignore(process.spawnwith("ls", [], process.spawnoptions()))
+    ignore(process.currentdirectory())
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "d"
+summary = "WASI behaviour of process functions without an interface there was undefined: what they report."
+disposition = "run"
+requires = ["wasi"]
+rule = "Section 9.26: spawn and currentdirectory report unsupported on WASI."
+source = "reported.huros"
+program = '''
+import process
+
+function main()
+    match process.spawn("ls", [])
+        case success(started)
+            print("started")
+        case failure(problem)
+            print("{problem is unsupported}")
+    match process.currentdirectory()
+        case success(directory)
+            print(directory)
+        case failure(problem)
+            print("{problem is unsupported}")
+'''
+stdout = "true\ntrue\n"
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "e"
+summary = "WASI behaviour of filesystem functions without an interface there was undefined: whether they compile."
+disposition = "accepted"
+target = "wasm32-wasip1"
+rule = "Section 9.24: setreadonly and setmode compile on WASI."
+source = "protected.huros"
+program = '''
+import filesystem
+
+function main()
+    ignore(filesystem.setreadonly("settings", true))
+    ignore(filesystem.setmode("settings", 0o600))
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "f"
+summary = "WASI behaviour of filesystem functions without an interface there was undefined: what they report."
+disposition = "run"
+requires = ["wasi"]
+rule = "Section 9.24: setreadonly and setmode report unsupported on WASI, which has no interface for permissions."
+source = "refused.huros"
+program = '''
+import filesystem
+import io
+
+function boolean protected() fails io.error
+    try filesystem.setreadonly("settings", true)
+    return true
+
+function boolean restricted() fails io.error
+    try filesystem.setmode("settings", 0o600)
+    return true
+
+function describe(outcome of (boolean, io.error) result)
+    match result
+        case success(changed)
+            print("changed {changed}")
+        case failure(problem)
+            print("{problem is unsupported}")
+
+function main()
+    ignore(must filesystem.open("settings", filesystem.openmode.writenew))
+    describe(protected())
+    describe(restricted())
+'''
+stdout = "true\ntrue\n"
+
+[[counterexample]]
+cycle = 17
+finding = 12
+part = "g"
+summary = "WASI behaviour of diagnostics.backtrace, whose stack WebAssembly programs cannot walk, was undefined."
+disposition = "run"
+requires = ["wasi"]
+rule = "Section 9.19: on WebAssembly targets backtrace returns empty text."
+source = "traced.huros"
+program = '''
+import diagnostics
+
+function main()
+    print("{diagnostics.backtrace().length}")
+'''
+stdout = "0\n"
 
 [[counterexample]]
 cycle = 17
@@ -9363,13 +12368,28 @@ function main()
 cycle = 17
 finding = 16
 part = "b"
-summary = "A sentence about properties was wrong."
-disposition = "none"
-reason = "The finding concerns the wording of Section 3.4.2 about which properties exist, not what a program means."
+summary = "A sentence about properties was wrong: a program can declare one property, length."
+disposition = "run"
+rule = "Section 3.4.2: a function named length whose only parameter is a read loan of a collection is called as a property, without parentheses."
+source = "shelf.huros"
+program = '''
+structure Shelf
+    array of (integer, 4) slots
+    unsignedinteger used
+
+function unsignedinteger length(Shelf shelf)
+    return shelf.used
+
+function main()
+    constant shelf = Shelf(slots = [5, 6, 0, 0], used = 2)
+    print("{shelf.length}")
+'''
+stdout = "2\n"
 
 [[counterexample]]
 cycle = 18
 finding = 2
+part = "a"
 summary = "Whether bindings move before a guard runs was unstated."
 disposition = "accepted"
 rule = "Section 6.4: a guard sees read loans of the case's bindings; parts move only once it holds."
@@ -9388,7 +12408,36 @@ function main()
 
 [[counterexample]]
 cycle = 18
+finding = 2
+part = "b"
+summary = "Whether an owned part moves into a binding before a guard runs was unstated."
+disposition = "run"
+rule = "Section 6.4: a case whose guard is false takes nothing, so the second case receives the text that the first one would have moved."
+source = "guarded.huros"
+program = '''
+import memory
+from strings import text
+
+function optional of text greeting()
+    variable words = text(memory.heap)
+    words.append("hello")
+    return words
+
+function main()
+    match greeting()
+        case present(words) if words.length > 10
+            print("long {words}")
+        case present(words)
+            print("short {words}")
+        case none
+            print("none")
+'''
+stdout = "short hello\n"
+
+[[counterexample]]
+cycle = 18
 finding = 4
+part = "a"
 summary = "documentation inside a comment body was claimed as documentation."
 disposition = "accepted"
 rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing."
@@ -9396,6 +12445,23 @@ source = "commented.huros"
 program = '''
 comment
     documentation this line is part of the comment
+function main()
+    print("hello")
+'''
+
+[[counterexample]]
+cycle = 18
+finding = 4
+part = "b"
+summary = "Whether comment begins a comment inside a documentation body was not stated."
+disposition = "accepted"
+rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything."
+source = "described.huros"
+program = '''
+documentation
+    Greets the world.
+    comment this line is part of the summary, and so is the next one
+    documentation too
 function main()
     print("hello")
 '''
@@ -9563,6 +12629,7 @@ stdout = "[                                      42] [    42    ]\n"
 [[counterexample]]
 cycle = 18
 finding = 11
+part = "a"
 summary = "optional of foreignfunction of S was missing from two lists."
 disposition = "accepted"
 rule = "Section 6.10: optional of foreignfunction of S is foreign-compatible, a callback that may be absent with zero as none, so a foreign signature may use it without H0803."
@@ -9574,6 +12641,14 @@ foreign function integer32 callwith(optional of foreignfunction of (function int
 function main()
     pass
 '''
+
+[[counterexample]]
+cycle = 18
+finding = 11
+part = "b"
+summary = "optional of foreignfunction of S was missing from the list of optionals without a discriminant."
+disposition = "sample"
+covered_by = ["safety/review-log/c12-f10c"]
 
 [[counterexample]]
 cycle = 18
@@ -9592,6 +12667,7 @@ covered_by = ["toolchain/command-arguments"]
 [[counterexample]]
 cycle = 18
 finding = 14
+part = "a"
 summary = "Windows batch files run through the command interpreter, which reinterprets arguments."
 disposition = "run"
 rule = "Section 9.26: on Windows, a program that resolves to a file whose name ends in .bat or .cmd, in any letter case, is refused with invalidinput."
@@ -9616,11 +12692,63 @@ echo started
 '''
 
 [[counterexample]]
+cycle = 18
+finding = 14
+part = "b"
+summary = "A Windows process receives one command line, so an argument with spaces, quotation marks or backslashes could reach a child as something else."
+disposition = "run"
+rule = "Section 9.26: a child receives its arguments as a list, and on Windows each one is quoted for the standard command-line parser, so the program that starts itself reads back what it passed."
+source = "quoted.huros"
+program = '''
+import process
+
+function main()
+    constant arguments = process.arguments()
+    if arguments.length > 1
+        for argument in arguments[1 until arguments.length]
+            print("[{argument}]")
+        return
+    variable child = must process.spawn(arguments[0], ["two words", "a \"quoted\" word", "ends in \\", "\\\"", ""])
+    print("status {must child.wait()}")
+'''
+stdout = """[two words]
+[a "quoted" word]
+[ends in \\]
+[\\"]
+[]
+status 0
+"""
+
+[[counterexample]]
 cycle = 19
 finding = 1
+part = "a"
 summary = "Type parameters that occur only in another type parameter's function-type bound, such as the result of threads.spawn, were never inferred."
 disposition = "sample"
 covered_by = ["library/threads/spawn", "library/testing/expectfailure"]
+
+[[counterexample]]
+cycle = 19
+finding = 1
+part = "b"
+summary = "A type parameter that occurs only in the bound of a callable was not determined before the literals that need it."
+disposition = "run"
+rule = "Section 4.18 rule 7: the bound of F is matched against the callable before any skipped argument is typed, so R is unsignedinteger8 and the literal takes that type."
+source = "bounded.huros"
+program = '''
+function R chosen(take F compute, boolean wanted, R otherwise) where F is take function R (), R is copyable
+    if wanted
+        return compute()
+    return otherwise
+
+function unsignedinteger8 small()
+    return 7
+
+function main()
+    constant value = chosen(small, false, 200)
+    print("{value} {wrapping(value + 100)}")
+'''
+stdout = "200 44\n"
 
 [[counterexample]]
 cycle = 19
@@ -9665,6 +12793,27 @@ stdout = "3 4\n"
 
 [[counterexample]]
 cycle = 19
+finding = 2
+part = "c"
+summary = "A call of overloaded functions with an argument that reaches several of them by coercions was undefined."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6: a call that reaches several functions by a coercion is H0301; an array reaches both a view of its elements and an optional of itself."
+source = "several.huros"
+program = '''
+function describe(view of integer values)
+    print("a view of {values.length}")
+
+function describe(optional of array of (integer, 3) values)
+    print("{values is none}")
+
+function main()
+    constant numbers = [1, 2, 3]
+    describe(numbers)
+'''
+
+[[counterexample]]
+cycle = 19
 finding = 3
 summary = "The order of destruction and region release was unstated."
 disposition = "run"
@@ -9691,9 +12840,67 @@ stdout = "body\ndeferred fresh 1\ndestroyed fresh 1\ntemporary 2\ndestroyed temp
 [[counterexample]]
 cycle = 19
 finding = 4
+part = "a"
 summary = "Default symbol names were unspecified."
 disposition = "sample"
 covered_by = ["safety/review-log/c21-f11"]
+
+[[counterexample]]
+cycle = 19
+finding = 4
+part = "b"
+summary = "How default symbol names encode type arguments was unspecified."
+disposition = "run"
+rule = "Section 7.5 with errata E11 and E13: the symbol name of a specialization ends in I, the canonical text of each type argument with its length, and E, so a foreign declaration reaches twice of integer under that name."
+source = "specialized.huros"
+program = '''
+function T twice(T value) where T is addable and copyable
+    return value + value
+
+pragma linkname "_H16f68b351d472b5fa611specialized5twiceI7integerE"
+pragma callingconvention huros
+foreign function integer twicebysymbol(integer value)
+
+function main()
+    print("{twice(4)}")
+    unchecked "twicebysymbol names twice of integer by its default symbol name, with the same signature and convention"
+        print("{twicebysymbol(21)}")
+'''
+stdout = "8\n42\n"
+
+[[counterexample]]
+cycle = 19
+finding = 4
+part = "c"
+summary = "Whether two modules may make the same specialization was unspecified."
+disposition = "run"
+rule = "Section 7.5: identical specializations made in different modules get the same name and are emitted as link-once definitions, which the linker merges into one."
+manifest = '''
+[package]
+name = "merged"
+version = "1.0.0"
+'''
+source = "source/main.huros"
+program = '''
+from merged.numbers import twice
+from merged.report import reported
+
+function main()
+    print("{twice(4)} {reported()}")
+'''
+stdout = "8 42\n"
+
+[counterexample.files]
+"source/numbers.huros" = '''
+export function T twice(T value) where T is addable and copyable
+    return value + value
+'''
+"source/report.huros" = '''
+from merged.numbers import twice
+
+export function integer reported()
+    return twice(21)
+'''
 
 [[counterexample]]
 cycle = 19
@@ -9740,10 +12947,45 @@ stdout = "checking\n"
 
 [[counterexample]]
 cycle = 19
+finding = 6
+part = "c"
+summary = "The result type of main was unspecified."
+disposition = "program"
+code = "H0323"
+rule = "Section 6.3: a main whose result type is not nothing is error H0323."
+source = "stated.huros"
+program = '''
+function integer main()
+    return 0
+'''
+
+[[counterexample]]
+cycle = 19
 finding = 7
 summary = "The list of unmarked modes was incomplete."
-disposition = "none"
-reason = "The finding concerns the completeness of the list in Section 3.4.2 of loans made without a mode word: the corrected list keeps call arguments and names the other such loans, which the sections that define them already make, and the markers that a call needs, with H0413 and H0414 for a missing one, do not change."
+disposition = "run"
+rule = "Section 3.4.2: outside calls, the variable form of a binding condition, a closure that captures a variable and the call of a cleanup function make loans for editing without a marker."
+source = "unmarked.huros"
+program = '''
+structure Guard
+    integer number
+
+function cleanup(edit Guard guard)
+    guard.number += 1
+    print("released {guard.number}")
+
+function main()
+    variable optional of integer entry = 1
+    if variable count = entry
+        count += 1
+    constant guard = Guard(number = 2)
+    variable total = 0
+    function add(integer amount)
+        total += amount
+    add(5)
+    print("{entry else 0} {total} {guard.number}")
+'''
+stdout = "2 5 2\nreleased 3\n"
 
 [[counterexample]]
 cycle = 19
@@ -9884,6 +13126,7 @@ covered_by = ["library/standard-interfaces-1"]
 [[counterexample]]
 cycle = 20
 finding = 6
+part = "a"
 summary = "main's result type was both inferred and never inferred."
 disposition = "accepted"
 rule = "Section 6.3: the result type of main is inferred and must be nothing."
@@ -9891,6 +13134,20 @@ source = "inferred.huros"
 program = '''
 function main()
     print("nothing")
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 6
+part = "b"
+summary = "Whether main may have an inferred result type other than nothing was stated in two ways."
+disposition = "program"
+code = "H0323"
+rule = "Sections 4.18 rule 6 and 6.3: the result type of main is inferred like that of any function that is not exported, and must come out as nothing (H0323)."
+source = "inferred.huros"
+program = '''
+function main()
+    return 5
 '''
 
 [[counterexample]]
@@ -10009,7 +13266,7 @@ cycle = 21
 finding = 4
 summary = "The list of unmarked arguments was false for read-mode and copied arguments (erratum E4)."
 disposition = "sample"
-covered_by = ["safety/review-log/c14-f05", "safety/review-log/c05-f03a"]
+covered_by = ["safety/review-log/c14-f05a", "safety/review-log/c05-f03a"]
 
 [[counterexample]]
 cycle = 21

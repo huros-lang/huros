@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The list of unmarked modes was incomplete."
+origin = "documentation/specification/review-log.md, cycle 19, finding 7"
+section = "3.4.2"
+source = "unmarked.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.2: outside calls, the variable form of a binding condition, a closure that captures a variable and the call of a cleanup function make loans for editing without a marker."

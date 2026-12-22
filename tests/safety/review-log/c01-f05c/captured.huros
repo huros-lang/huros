@@ -1,0 +1,9 @@
+pragma checks forbid bounds
+function integer peek(view of integer values)
+    variable unsignedinteger index = 0
+    if index < values.length
+        function advance()
+            index += 1000
+        advance()
+        return values[index]
+    return 0

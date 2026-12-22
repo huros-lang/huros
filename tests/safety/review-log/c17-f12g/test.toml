@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "WASI behaviour of diagnostics.backtrace, whose stack WebAssembly programs cannot walk, was undefined."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12g"
+section = "9.19"
+source = "traced.huros"
+requires = ["hosted", "wasi"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.19: on WebAssembly targets backtrace returns empty text."

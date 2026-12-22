@@ -1,0 +1,9 @@
+function show(integer value)
+    print("integer {value}")
+
+function show(unsignedinteger8 value)
+    print("byte {value}")
+
+function main()
+    show(5)
+    show(unsignedinteger8(5))

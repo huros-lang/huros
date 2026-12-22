@@ -6,4 +6,4 @@ section = "2.5"
 source = "underscores.huros"
 requires = []
 compiler-warnings = []
-rule = "Section 2.5: _ and __1 are identifiers."
+rule = "Section 2.5: an identifier may consist of underscores alone, as _ and __ do, or begin with them, as __1 does."

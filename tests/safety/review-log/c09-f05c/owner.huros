@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant first = memory.shared of integer (memory.heap, 1)
+    constant second = first
+    print("{second.contents()}")

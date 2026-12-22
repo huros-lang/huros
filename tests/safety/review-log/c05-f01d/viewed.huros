@@ -1,0 +1,4 @@
+import memory
+
+function discard(view of memory.box of integer boxes)
+    ignore(move boxes[0])

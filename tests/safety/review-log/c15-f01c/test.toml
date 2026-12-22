@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A result that the body of a criticalsection returns could lose the anchors of the closure."
+origin = "documentation/specification/review-log.md, cycle 15, finding 1c"
+section = "5.6"
+source = "captured.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6: a parameter bounded by a function type counts as containing the type parameters of its bound's result, so kept has the anchors of label, which reads count, and count is destroyed first (H0405)."

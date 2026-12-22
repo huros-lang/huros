@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "A Windows process receives one command line, so an argument with spaces, quotation marks or backslashes could reach a child as something else."
+origin = "documentation/specification/review-log.md, cycle 18, finding 14b"
+section = "9.26"
+source = "quoted.huros"
+requires = ["hosted", "processes"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.26: a child receives its arguments as a list, and on Windows each one is quoted for the standard command-line parser, so the program that starts itself reads back what it passed."

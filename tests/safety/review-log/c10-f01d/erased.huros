@@ -1,0 +1,16 @@
+interface countable of T
+    function increment(edit T value)
+
+structure Counter
+    integer count
+
+function increment(edit Counter counter)
+    counter.count += 1
+
+function touch(T value) where T is type
+    pass
+
+function main()
+    variable counter = Counter(count = 0)
+    constant editdynamic of countable erased = edit counter
+    touch(move erased)

@@ -1,0 +1,8 @@
+import gpu
+
+function main()
+    variable optional of gpu.kernelmodule kept = none
+    if true
+        constant card = must gpu.opendevice(0)
+        kept = must card.loadmodule(embedfile("kernels.ptx"))
+    kept = none

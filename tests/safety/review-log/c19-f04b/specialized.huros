@@ -1,0 +1,11 @@
+function T twice(T value) where T is addable and copyable
+    return value + value
+
+pragma linkname "_H16f68b351d472b5fa611specialized5twiceI7integerE"
+pragma callingconvention huros
+foreign function integer twicebysymbol(integer value)
+
+function main()
+    print("{twice(4)}")
+    unchecked "twicebysymbol names twice of integer by its default symbol name, with the same signature and convention"
+        print("{twicebysymbol(21)}")

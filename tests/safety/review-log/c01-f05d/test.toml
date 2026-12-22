@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Flow facts survived an assignment whose value is not a term plus a constant."
+origin = "documentation/specification/review-log.md, cycle 1, finding 5d"
+section = "5.10.1"
+source = "doubled.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, other changes: assigning index the product removes the facts about it (H0701 under pragma checks forbid)."

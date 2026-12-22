@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The default type that inference rule 7 gives a type parameter was not said to be checked against the parameter's bounds."
+origin = "documentation/specification/review-log.md, cycle 2, finding 5b"
+section = "4.18"
+source = "unlabelled.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 4.18 rule 7: the literal 3 gives T its default type integer, which must satisfy the bounds of T, and integer has no function label (H0308)."

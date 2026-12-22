@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A result of a call through a function value could be fresh without the caller seeing it."
+origin = "documentation/specification/review-log.md, cycle 8, finding 2f"
+section = "5.6"
+source = "looped.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.6 and rule R10: a call through a function value gives an anchored result the region of the calling statement, so its value may not reach a variable declared outside the loop body (H0408)."

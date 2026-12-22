@@ -1,0 +1,9 @@
+function main()
+    defer
+        for index in 0 until 5
+            if index == 1
+                continue
+            if index == 3
+                break
+            print("{index}")
+    print("working")

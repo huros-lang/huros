@@ -1,0 +1,11 @@
+function relay(take T value, F action) where T is type, F is function (T)
+    action(value)
+
+function show(editview of integer values)
+    print("{values.length}")
+
+function main()
+    variable numbers = [1, 2, 3]
+    constant (front, back) = numbers.editsplitat(1)
+    ignore(move front)
+    relay(move back, show)

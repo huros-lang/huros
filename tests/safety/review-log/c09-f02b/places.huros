@@ -1,0 +1,19 @@
+import collections
+import memory
+
+function setfirst(editview of integer items)
+    items[0] = 7
+
+function show(view of integer items)
+    print("{items}")
+
+function main()
+    variable numbers = collections.list of integer (memory.heap)
+    numbers.append(1)
+    numbers.append(2)
+    setfirst(edit numbers)
+    show(numbers)
+    variable slots = collections.fixedlist of (integer, 4) ()
+    must slots.append(3)
+    setfirst(edit slots)
+    show(slots)

@@ -1,0 +1,7 @@
+function T doubled(T value) where T is numeric
+    return value * 2
+
+function main()
+    constant count = 4
+    constant reader = read count
+    print("{doubled(reader)}")

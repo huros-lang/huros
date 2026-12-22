@@ -1,0 +1,11 @@
+function R chosen(take F compute, boolean wanted, R otherwise) where F is take function R (), R is copyable
+    if wanted
+        return compute()
+    return otherwise
+
+function unsignedinteger8 small()
+    return 7
+
+function main()
+    constant value = chosen(small, false, 200)
+    print("{value} {wrapping(value + 100)}")

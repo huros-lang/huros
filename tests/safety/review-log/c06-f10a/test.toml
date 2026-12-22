@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The thread behaviour of print was unspecified."
+origin = "documentation/specification/review-log.md, cycle 6, finding 10a"
+section = "9.2"
+source = "lines.huros"
+requires = ["atomics64", "hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.2, print: each call adds its whole text and line feed while it holds the lock on the buffer, so lines of different threads never interleave, and the buffer is flushed at exit."

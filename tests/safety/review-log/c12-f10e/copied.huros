@@ -1,0 +1,8 @@
+pragma layout system
+structure Table
+    foreignfunction of (function integer32 ()) query
+    optional of foreignfunction of (function integer32 ()) reset
+
+function Table withreset(Table table)
+    constant query = table.query
+    return Table(query = query, reset = query)

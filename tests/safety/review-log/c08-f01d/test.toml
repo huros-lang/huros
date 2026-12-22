@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An unchecked interface member could be taken as a value and called from checked code."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1d"
+section = "4.12"
+source = "member.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 4.12: an unchecked member of an interface becomes a function value only in an unchecked context, so naming pull other than as the callee of a direct call is H0801."

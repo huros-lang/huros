@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A structure that contains an atomic could be copied, and the atomic with it."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3d"
+section = "4.6"
+source = "statistics.huros"
+command = "check"
+code = "H0413"
+requires = ["atomics64"]
+rule = "Section 4.6: no type that contains one with interior mutability is copyable, so the structure leaves a named place only with move (H0413)."

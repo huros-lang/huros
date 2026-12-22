@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "BPF map declarations were not specified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 4f"
+section = "6.12"
+source = "counted.huros"
+target = "bpfel-unknown-none"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12, BPF, with erratum E39: a map is a module-level variable with pragma section \".maps\" whose structure gives each number as a pointer to an array of that length, and the field type_ is the map's type; helper 1 looks up an element."

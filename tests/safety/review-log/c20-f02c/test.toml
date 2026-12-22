@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An owned capture was not used at every exit, so a loan that it keeps for the next call could end during this one."
+origin = "documentation/specification/review-log.md, cycle 20, finding 2c"
+section = "5.8"
+source = "exits.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Section 5.8: a variable captured by ownership is used at every exit of the closure, so the loan of buffer that kept holds is live when append edits buffer; rule R5 (H0402)."

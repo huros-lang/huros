@@ -1,0 +1,9 @@
+import memory
+
+function optional of memory.box of integer produced()
+    return memory.box of integer (memory.heap, 5)
+
+function main()
+    if constant box = produced()
+        constant kept = move box
+        print("{kept.contents()}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether slicing an editview lends its elements was undefined, so the editview could be used while the slice was live."
+origin = "documentation/specification/review-log.md, cycle 12, finding 2c"
+section = "5.5"
+source = "slice.huros"
+command = "check"
+code = "H0403"
+requires = []
+rule = "Section 5.5: a range of an editview is a place, and slicing re-lends it, so window[1] is assigned while the live edit loan that part holds overlaps it; rule R2 (H0403)."

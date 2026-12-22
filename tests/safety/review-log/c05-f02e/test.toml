@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "When a box of a dynamic value is sendable was unstated: it is when I requires sendable and its allocator is sendable."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2e"
+section = "4.16"
+source = "boxed.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.16 and 6.8: memory.box of (dynamic of I, A) is sendable when I requires sendable and A is sendable, and unanchored when both require it, so a thread that outlives its creator may own one."

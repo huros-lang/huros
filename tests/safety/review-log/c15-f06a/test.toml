@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The prelude's properties other than length were undefined."
+origin = "documentation/specification/review-log.md, cycle 15, finding 6a"
+section = "3.4.2"
+source = "properties.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.2: start, bytes and address are properties, written without parentheses."

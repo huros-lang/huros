@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether a declared type can satisfy the editable and consumable interfaces, whose signatures the library did not match, was untested."
+origin = "documentation/specification/review-log.md, cycle 10, finding 6b"
+section = "9.4"
+source = "pair.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4: beginedit takes the collection in edit mode and consume has the clause from collection, so Pair is editable and consumable."

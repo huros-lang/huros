@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "pragma checks allow was undefined."
+origin = "documentation/specification/review-log.md, cycle 8, finding 7a"
+section = "3.7"
+source = "allow.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.7: pragma checks allow cancels an enclosing forbid within its scope; the innermost pragma decides."

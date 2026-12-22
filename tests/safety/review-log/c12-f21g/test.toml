@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Where an unsigned length != 0 holds, the length is at least 1."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21g"
+section = "5.10.1"
+source = "filled.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, conditions: where a != 0 holds for an unsigned a, a >= 1 holds, the one fact that an inequality gives."

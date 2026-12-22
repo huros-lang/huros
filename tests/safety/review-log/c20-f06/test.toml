@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "main's result type was both inferred and never inferred."
-origin = "documentation/specification/review-log.md, cycle 20, finding 6"
-section = "6.3"
-source = "inferred.huros"
-requires = []
-compiler-warnings = []
-rule = "Section 6.3: the result type of main is inferred and must be nothing."

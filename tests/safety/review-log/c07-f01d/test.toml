@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether an edited place of unanchored type gains the anchors of the call's arguments was unstated: it does not, so it may outlive them."
+origin = "documentation/specification/review-log.md, cycle 7, finding 1d"
+section = "5.6"
+source = "total.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.6 and rule R6: a root whose type is unanchored gains nothing, so total may be read after numbers is destroyed."

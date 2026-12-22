@@ -1,4 +1,5 @@
 function main()
-    constant __1 = 1
-    constant _cache = 2
-    print("{__1 + _cache}")
+    constant _ = 1
+    constant __ = 2
+    constant __1 = 3
+    print("{_ + __ + __1}")

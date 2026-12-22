@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Overload selection was undefined for literal first arguments."
+origin = "documentation/specification/review-log.md, cycle 12, finding 8a"
+section = "6.6"
+source = "show.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 6.6: a literal first argument takes its default type for selection, and a call that reaches no function is H0301."

@@ -1,0 +1,4 @@
+function main()
+    greet()
+    function greet()
+        print("hello")

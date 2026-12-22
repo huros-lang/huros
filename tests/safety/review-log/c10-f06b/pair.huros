@@ -1,0 +1,37 @@
+structure Pair
+    integer first
+    integer second
+
+structure Rest
+    Pair pair
+    integer taken
+
+function integer beginedit(edit Pair pair)
+    return 0
+
+function optional of edit integer nextedit(edit Pair pair, edit integer state) from pair
+    state += 1
+    if state == 1
+        return edit pair.first
+    if state == 2
+        return edit pair.second
+    return none
+
+function Rest consume(take Pair pair) from pair
+    return Rest(pair = pair, taken = 0)
+
+function optional of integer nextowned(edit Rest rest)
+    rest.taken += 1
+    if rest.taken == 1
+        return rest.pair.first
+    if rest.taken == 2
+        return rest.pair.second
+    return none
+
+function main()
+    variable pair = Pair(first = 1, second = 2)
+    for edit value in pair
+        value *= 10
+    print("{pair.first} {pair.second}")
+    for value in move pair
+        print("{value}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of a thread-local variable could be stored in a captured variable, so it outlived its thread."
+origin = "documentation/specification/review-log.md, cycle 11, finding 1c"
+section = "6.8"
+source = "captured.huros"
+command = "check"
+code = "H0416"
+requires = []
+rule = "Section 6.8 and rule R8: a loan of a thread-local variable counts as a loan of a local, so storing it in a place rooted in a captured variable is H0416."

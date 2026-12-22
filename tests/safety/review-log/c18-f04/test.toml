@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "documentation inside a comment body was claimed as documentation."
-origin = "documentation/specification/review-log.md, cycle 18, finding 4"
-section = "2.3"
-source = "commented.huros"
-requires = []
-compiler-warnings = []
-rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing."

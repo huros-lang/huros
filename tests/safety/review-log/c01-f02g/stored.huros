@@ -1,0 +1,12 @@
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    function keep(string value)
+        kept = value
+    if true
+        variable names = text(memory.heap)
+        names.append("temporary")
+        keep(names)
+    print(kept)

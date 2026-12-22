@@ -1,0 +1,19 @@
+import memory
+import threads
+
+interface job of T where T is sendable and unanchored
+    function integer perform(T value)
+
+structure Square
+    integer side
+
+function integer perform(Square square)
+    return square.side * square.side
+
+function main()
+    constant square = memory.box of Square (memory.heap, Square(side = 3))
+    constant memory.box of (dynamic of job, memory.heapallocator) boxed = move square
+    function work() take boxed
+        return boxed.contents().perform()
+    constant handle = threads.spawn(move work)
+    print("{threads.wait(move handle)}")

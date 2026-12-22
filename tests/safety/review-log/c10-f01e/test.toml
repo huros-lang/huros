@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Generic code could pass one exclusive value twice to a callable whose bound takes it in read mode, although no parameter of its own does."
+origin = "documentation/specification/review-log.md, cycle 10, finding 1e"
+section = "6.6"
+source = "relay.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 6.6, exclusive type arguments: T is the type of a read-mode parameter in the function type of a bound, so it does not accept an editview (H0301)."

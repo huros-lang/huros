@@ -1,0 +1,17 @@
+structure Guard
+    integer number
+
+function cleanup(edit Guard guard)
+    guard.number += 1
+    print("released {guard.number}")
+
+function main()
+    variable optional of integer entry = 1
+    if variable count = entry
+        count += 1
+    constant guard = Guard(number = 2)
+    variable total = 0
+    function add(integer amount)
+        total += amount
+    add(5)
+    print("{entry else 0} {total} {guard.number}")

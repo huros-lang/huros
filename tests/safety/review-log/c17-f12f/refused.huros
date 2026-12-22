@@ -1,0 +1,22 @@
+import filesystem
+import io
+
+function boolean protected() fails io.error
+    try filesystem.setreadonly("settings", true)
+    return true
+
+function boolean restricted() fails io.error
+    try filesystem.setmode("settings", 0o600)
+    return true
+
+function describe(outcome of (boolean, io.error) result)
+    match result
+        case success(changed)
+            print("changed {changed}")
+        case failure(problem)
+            print("{problem is unsupported}")
+
+function main()
+    ignore(must filesystem.open("settings", filesystem.openmode.writenew))
+    describe(protected())
+    describe(restricted())

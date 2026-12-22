@@ -1,0 +1,14 @@
+pragma callingconvention system
+function integer32 doubled(integer32 value)
+    return value * 2
+
+pragma layout system
+structure Services
+    foreignfunction of (function integer32 (integer32)) convert
+    unsignedinteger32 revision
+
+function main()
+    unchecked "doubled has this signature and the system convention, and is safe to call on every thread"
+        constant services = Services(convert = doubled, revision = 1)
+        constant convert = services.convert
+        print("{convert(21)} {services.revision}")

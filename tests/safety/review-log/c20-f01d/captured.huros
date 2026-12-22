@@ -1,0 +1,19 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+
+function main()
+    variable holder = Holder(label = "static")
+    constant writer = Writer(target = edit holder)
+    function poison() take writer
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        variable kept = move writer
+        kept.target.label = owned
+    poison()
+    print(holder.label)

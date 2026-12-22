@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether a loop inside a deferred statement may use break and continue was undefined: it may."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11f"
+section = "3.3.6"
+source = "inner.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.6: loops inside a deferred statement may use break and continue, which do not leave it."

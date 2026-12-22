@@ -1,0 +1,14 @@
+documentation
+    Returns one.
+    safety none
+unchecked function integer risky()
+    return 1
+
+function integer called(function integer () action)
+    return action()
+
+function main()
+    variable result = 0
+    unchecked "risky has no obligation, so every call through the value is sound"
+        result = called(risky)
+    print("{result}")

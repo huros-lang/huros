@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Which of two overloads a literal first argument selects was undefined."
+origin = "documentation/specification/review-log.md, cycle 12, finding 8b"
+section = "6.6"
+source = "literal.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.6: a literal first argument takes its default type for the selection, so 5 selects the function for integer."

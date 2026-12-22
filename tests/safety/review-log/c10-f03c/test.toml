@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of the parameter that received an exclusive value could be returned under from p."
+origin = "documentation/specification/review-log.md, cycle 10, finding 3c"
+section = "5.6"
+source = "exclusive.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Section 5.6 and rule R7: a parameter that received an exclusive value is a local of the callee, so returning edit items under from items is H0407."

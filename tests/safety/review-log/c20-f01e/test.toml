@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Rule R10 did not see that a fresh value reaches the caller's place through a loan received by ownership."
+origin = "documentation/specification/review-log.md, cycle 20, finding 1e"
+section = "5.8"
+source = "fresh.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.8, rule R10: the outer root is never a local declared inside the owner of a fresh value, so storing one through kept is H0408."

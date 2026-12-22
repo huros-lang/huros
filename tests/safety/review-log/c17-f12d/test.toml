@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "WASI behaviour of process functions without an interface there was undefined: what they report."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12d"
+section = "9.26"
+source = "reported.huros"
+requires = ["hosted", "wasi"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.26: spawn and currentdirectory report unsupported on WASI."

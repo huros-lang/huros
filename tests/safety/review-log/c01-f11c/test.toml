@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "What an omitted result type of an interface member and of a foreign function means was contradictory: it means nothing."
+origin = "documentation/specification/review-log.md, cycle 1, finding 11c"
+section = "4.18"
+source = "members.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.18 rule 6: in an interface member and a foreign function an omitted result type means nothing, so calls of them are statements that leave no result unused."

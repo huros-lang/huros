@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Which subjects need no else, and whether a match always runs one of its blocks, was stated in two ways."
+origin = "documentation/specification/review-log.md, cycle 18, finding 1c"
+section = "3.3.4"
+source = "covered.huros"
+requires = []
+compiler-warnings = []
+rule = "Sections 3.3.4, 3.3.5 and 6.4: unguarded cases can cover a tuple of booleans and an integer type without an else, and such a match ends every path through it when each of its blocks does."

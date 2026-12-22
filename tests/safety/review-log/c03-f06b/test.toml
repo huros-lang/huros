@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is, when its fields are integers and booleans."
+origin = "documentation/specification/review-log.md, cycle 3, finding 6b"
+section = "5.11"
+source = "flags.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.11: a bits structure of integers and booleans is plain, so memory.reinterpret makes one from an integer of its size, and its first field takes the lowest bit (Section 4.21.2)."

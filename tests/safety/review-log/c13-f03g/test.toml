@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "What counts as a feature test was undefined: a condition that joins a feature with or does not."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3g"
+section = "6.12"
+source = "either.huros"
+command = "check"
+code = "H0704"
+requires = ["x64"]
+rule = "Section 6.12: a condition that joins a feature with or, such as simd.supports(\"avx2\") or n > 8, is not a feature test, so the call is H0704."

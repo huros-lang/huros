@@ -1,0 +1,11 @@
+structure Line
+    string content
+
+function string firstword(Line line) from line
+    return line.content[0 until 5]
+
+function main()
+    variable line = Line(content = "first line")
+    constant word = firstword(line)
+    line = Line(content = "second line")
+    print("{word}, {line.content}")

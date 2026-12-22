@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether an edited place gains the edit loan through which the call edits it was unstated: it does not, so the place can be edited again."
+origin = "documentation/specification/review-log.md, cycle 7, finding 1c"
+section = "5.6"
+source = "writer.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.6 and rule R6: a root does not gain an edit loan of itself that is the call's only edit access to it, so holder can be lent for editing again."

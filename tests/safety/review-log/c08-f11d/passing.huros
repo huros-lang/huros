@@ -1,0 +1,7 @@
+function close() fails string
+    fail "closed twice"
+
+function work() fails string
+    defer
+        try close()
+    print("working")

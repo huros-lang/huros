@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "WASI behaviour of filesystem functions without an interface there was undefined: what they report."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12f"
+section = "9.24"
+source = "refused.huros"
+requires = ["filesystem", "hosted", "wasi"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.24: setreadonly and setmode report unsupported on WASI, which has no interface for permissions."

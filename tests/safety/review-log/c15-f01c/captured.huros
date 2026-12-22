@@ -1,0 +1,13 @@
+function R perform(take F body) where R is type, F is take function R ()
+    return body()
+
+function main()
+    variable string kept = "none"
+    if true
+        constant count = 3
+        function string label()
+            if count > 2
+                return "many"
+            return "few"
+        kept = perform(label)
+    print(kept)

@@ -1,0 +1,8 @@
+function integer searched(view of integer values)
+    variable unsignedinteger index = 0
+    while true
+        if index == values.length
+            break
+        if values[index] > 0
+            return values[index]
+        index += 1

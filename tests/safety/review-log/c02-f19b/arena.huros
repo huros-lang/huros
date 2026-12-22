@@ -1,0 +1,8 @@
+import memory
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    constant request = memory.layout(size = 8, alignment = 3)
+    unchecked "the block is not used"
+        ignore(space.allocate(request))

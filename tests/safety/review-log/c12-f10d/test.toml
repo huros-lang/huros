@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "foreignfunction was never defined: calling one."
+origin = "documentation/specification/review-log.md, cycle 12, finding 10d"
+section = "6.10"
+source = "called.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 6.10: calling a foreignfunction value is an unchecked operation, so checked code may hold one but not call it (H0801)."

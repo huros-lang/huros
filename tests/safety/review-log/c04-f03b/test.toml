@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked code could call the functions of an allocator, which hand out raw memory."
+origin = "documentation/specification/review-log.md, cycle 4, finding 3b"
+section = "9.10"
+source = "block.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling allocate outside an unchecked context is H0801 (Section 5.11)."

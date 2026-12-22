@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "dynamic of I is sendable when I requires shareable, since several threads may then read its value."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2b"
+section = "6.8"
+source = "shared.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.8: dynamic of I is a read loan, so it is sendable and shareable when I requires its conforming type to be shareable, and a closure that captured one by a read loan may run on another thread."

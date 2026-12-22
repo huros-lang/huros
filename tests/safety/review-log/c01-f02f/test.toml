@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Destroying a value with a cleanup function was not a use of the value, so the function could read storage that had changed."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2f"
+section = "5.8"
+source = "watcher.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Section 5.8, implicit uses: watcher is destroyed at the end of main, which calls cleanup with it, so the view of names that it holds is live when names is edited (H0402, rule R5)."

@@ -1,0 +1,12 @@
+structure Limits
+    integer low
+    integer high
+
+variable level = 3
+variable limits = Limits(low = 1, high = 9)
+
+function integer width(Limits range)
+    return range.high - range.low
+
+function main()
+    print("{level} {width(limits)}")

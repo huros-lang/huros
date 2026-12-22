@@ -1,0 +1,10 @@
+structure Holder
+    string label
+
+function fill(edit Holder holder, integer value)
+    holder.label = "item {value}"
+
+function main()
+    variable holder = Holder(label = "")
+    fill(edit holder, 7)
+    print(holder.label)

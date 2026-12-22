@@ -1,0 +1,9 @@
+function rescale(editview of integer values)
+    for edit value in values
+        value *= 2
+    for value in values
+        print("{value}")
+
+function main()
+    variable numbers = [1, 2]
+    rescale(edit numbers)

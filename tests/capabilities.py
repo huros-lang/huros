@@ -11,6 +11,16 @@ import re
 from cases import GenerationError
 
 HOSTED = "hosted"
+CAPABILITIES = {
+    HOSTED, "threads", "filesystem", "sockets", "processes", "permissions", "backtraces", "atomics64", "gpu-host", "nvptx", "x64", "posix",
+    "bytefilenames", "windows", "wasi",
+}
+"""Every capability that a case may require and a target configuration may have, as decision 0008 defines them."""
+LACKED_CAPABILITIES = {"wasi": {"processes", "permissions", "backtraces"}}
+"""
+The capabilities that a system never has. A program that requires the system shows what the
+functions behind them do there, so it does not need them.
+"""
 MODULE_REQUIREMENTS = {
     "atomics": ("every target that provides atomic operations up to 64 bits", ["atomics64"]),
     "gpu": ("device functions on `nvptx64-nvidia-cuda`; host functions on hosted Linux and Windows", ["gpu-host"]),
@@ -77,6 +87,12 @@ def functions_used(parser, program: str) -> set[tuple[str, str]]:
         if qualified or (module, function) in named:
             used.add((module, function))
     return used
+
+
+def with_stated_requirements(needed: list[str], stated: list[str]) -> list[str]:
+    """The capabilities of a case whose program needs some and whose entry states others, without those that a stated system lacks."""
+    lacked = {capability for system in stated for capability in LACKED_CAPABILITIES.get(system, ())}
+    return sorted((set(needed) - lacked) | set(stated))
 
 
 def requirements(parser, program: str, catalog: dict, kind: str) -> list[str]:

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A call of overloaded functions with an argument that reaches several of them by coercions was undefined."
+origin = "documentation/specification/review-log.md, cycle 19, finding 2c"
+section = "6.6"
+source = "several.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 6.6: a call that reaches several functions by a coercion is H0301; an array reaches both a view of its elements and an optional of itself."

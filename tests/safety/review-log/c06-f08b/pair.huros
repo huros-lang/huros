@@ -1,0 +1,7 @@
+function main()
+    variable optional of tuple of (integer, boolean) entry = (1, false)
+    if variable (number, seen) = entry
+        number = 2
+        seen = true
+    if constant (number, seen) = entry
+        print("{number} {seen}")

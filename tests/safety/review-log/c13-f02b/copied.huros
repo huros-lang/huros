@@ -1,0 +1,8 @@
+function integer replaced(edit integer count)
+    constant before = count
+    count = 9
+    return before
+
+function main()
+    variable count = 5
+    print("{replaced(edit count)} {count}")

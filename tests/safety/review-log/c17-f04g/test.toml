@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "A table of entries that firmware or a driver provides could not be declared, since no rule let a structure hold callable addresses."
+origin = "documentation/specification/review-log.md, cycle 17, finding 4g"
+section = "6.10"
+source = "table.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.10: a structure with pragma layout system may have fields of type foreignfunction of S, and a program binds such a field to a name to call it."

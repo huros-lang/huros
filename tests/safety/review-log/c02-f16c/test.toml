@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "By one of the two rules, the body of an unchecked function was itself an unchecked context."
+origin = "documentation/specification/review-log.md, cycle 2, finding 16c"
+section = "5.11"
+source = "body.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 5.11: an unchecked context is the inside of an unchecked block, in an unchecked function as well, so loading through a pointer outside of one is H0801."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The marker interface numeric was satisfied by every type."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10g"
+section = "9.4"
+source = "squared.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.4, closed interfaces: numeric is satisfied exactly by the integer and floating-point types, so a boolean argument does not satisfy it (H0308, erratum E15)."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A thread could return a result that is not sendable."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7d"
+section = "9.27"
+source = "owner.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 9.27 and rule R11: the result R of a task given to threads.spawn is sendable, and memory.shared, whose count is not atomic, is not (H0601, erratum E15)."

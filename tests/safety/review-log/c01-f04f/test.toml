@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The three rules for module-level variables disagreed on what checked code may do: it reads one of a shareable type, or lends it for reading."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4f"
+section = "3.2.6"
+source = "limits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.2.6: checked code may read a module-level variable and lend it for reading when its type is shareable."

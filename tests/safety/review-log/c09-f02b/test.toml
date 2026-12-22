@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which places are coerced to editviews was unstated for lists and fixed lists: both are, with the marker edit."
+origin = "documentation/specification/review-log.md, cycle 9, finding 2b"
+section = "4.8"
+source = "places.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.8 and 4.19: a list place and a fixed list place, written edit place, are coerced to an editview of their elements."

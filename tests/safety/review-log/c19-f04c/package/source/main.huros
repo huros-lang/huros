@@ -1,0 +1,5 @@
+from merged.numbers import twice
+from merged.report import reported
+
+function main()
+    print("{twice(4)} {reported()}")

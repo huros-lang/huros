@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A deferred statement could pass on a failure with try."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11d"
+section = "3.3.6"
+source = "passing.huros"
+command = "check"
+code = "H0329"
+requires = []
+rule = "Section 3.3.6: a deferred statement that leaves itself through try is H0329."

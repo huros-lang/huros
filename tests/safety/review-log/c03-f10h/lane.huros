@@ -1,0 +1,7 @@
+import simd
+
+function T unchanged(T value) where T is simd.vectorelement
+    return value
+
+function main()
+    print(unchanged("text"))

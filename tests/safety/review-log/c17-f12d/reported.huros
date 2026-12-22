@@ -1,0 +1,13 @@
+import process
+
+function main()
+    match process.spawn("ls", [])
+        case success(started)
+            print("started")
+        case failure(problem)
+            print("{problem is unsupported}")
+    match process.currentdirectory()
+        case success(directory)
+            print(directory)
+        case failure(problem)
+            print("{problem is unsupported}")

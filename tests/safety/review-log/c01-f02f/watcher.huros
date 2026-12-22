@@ -1,0 +1,15 @@
+import memory
+from strings import text
+
+structure Watcher
+    string label
+
+function cleanup(edit Watcher watcher)
+    print(watcher.label)
+
+function main()
+    variable names = text(memory.heap)
+    names.append("first")
+    constant watcher = Watcher(label = names)
+    print(watcher.label)
+    names.append(" and second")

@@ -1,0 +1,11 @@
+function setfirst(editview of integer items)
+    items[0] = 7
+
+function setlast(take editview of integer items)
+    items[items.length - 1] = 9
+
+function main()
+    variable numbers = [1, 2, 3]
+    setfirst(edit numbers)
+    setlast(edit numbers)
+    print("{numbers}")

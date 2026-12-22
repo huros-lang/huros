@@ -1,0 +1,22 @@
+import memory
+from strings import text
+
+interface labelled of T
+    function relabel(edit T target, string label)
+
+structure Holder
+    string label
+
+function relabel(edit Holder target, string label)
+    target.label = label
+
+function poison(take editdynamic of labelled holder)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    constant kept = move holder
+    kept.relabel(owned)
+
+function main()
+    variable holder = Holder(label = "static")
+    poison(edit holder)
+    print(holder.label)

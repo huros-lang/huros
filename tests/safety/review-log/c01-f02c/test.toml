@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "How arguments are passed was unstated: an argument that is no view is passed by a loan of its place, which a result with a from clause keeps."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2c"
+section = "5.5"
+source = "lent.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Sections 5.5 and 5.6: a structure is passed by a read loan of line, and the result of firstword holds that loan, so assigning line while word is in use is H0402 (rule R2)."

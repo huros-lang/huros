@@ -1,0 +1,9 @@
+import atomics
+
+structure Statistics
+    atomics.atomic of integer hits
+
+function main()
+    constant first = Statistics(hits = atomics.atomic of integer (0))
+    constant second = first
+    print("{second.hits.load(atomics.ordering.relaxed)}")

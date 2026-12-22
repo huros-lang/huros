@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A compile-time result inside a function could contain an exclusive value."
+origin = "documentation/specification/review-log.md, cycle 2, finding 2d"
+section = "6.7"
+source = "window.huros"
+command = "check"
+code = "H0314"
+requires = []
+rule = "Sections 6.7 and 8.13: the value of compiletime becomes read-only static data, so its type may not contain an exclusive value such as an editview (H0314)."

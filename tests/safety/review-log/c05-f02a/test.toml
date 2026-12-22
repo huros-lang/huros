@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "dynamic of I, a read loan, was sendable whenever I required sendable, so two threads could store into one cell through it."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2a"
+section = "6.8"
+source = "shown.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: dynamic of I is sendable only when I requires shareable, so a closure that captures one by a read loan is not sendable; threads.join requires sendable closures; rule R11 (H0601)."

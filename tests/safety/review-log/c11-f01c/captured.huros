@@ -1,0 +1,9 @@
+pragma threadlocal
+variable integer counter = 0
+
+function main()
+    variable optional of read integer kept = none
+    function remember()
+        kept = read counter
+    remember()
+    ignore(kept)

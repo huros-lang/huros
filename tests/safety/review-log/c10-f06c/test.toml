@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A beginedit that takes the collection for reading could satisfy the editable interface."
+origin = "documentation/specification/review-log.md, cycle 10, finding 6c"
+section = "6.6"
+source = "reading.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 6.6 and 9.4: editable requires beginedit to take the collection in edit mode, which this one does not, so Pair is not editable (H0308)."

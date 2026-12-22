@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Whether a nested function can be called before its declaration was unspecified."
+origin = "documentation/specification/review-log.md, cycle 14, finding 7b"
+section = "6.5"
+source = "early.huros"
+command = "check"
+code = "H0201"
+requires = []
+rule = "Section 6.5: a nested function is in scope only after its declaration, so greet is not declared at the call (H0201)."

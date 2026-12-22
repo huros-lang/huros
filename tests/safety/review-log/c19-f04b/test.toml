@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "How default symbol names encode type arguments was unspecified."
+origin = "documentation/specification/review-log.md, cycle 19, finding 4b"
+section = "7.5"
+source = "specialized.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 7.5 with errata E11 and E13: the symbol name of a specialization ends in I, the canonical text of each type argument with its length, and E, so a foreign declaration reaches twice of integer under that name."

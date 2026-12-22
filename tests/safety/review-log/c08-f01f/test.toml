@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether an unchecked block may make a function value of an unchecked function was unstated."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1f"
+section = "4.12"
+source = "covered.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.12 and 5.11: an unchecked function becomes a function value in an unchecked context, whose obligation covers every call made through the value, so checked code may call it."

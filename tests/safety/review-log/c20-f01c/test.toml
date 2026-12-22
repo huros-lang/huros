@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A place reached through an editdynamic value that a take parameter gave up had no root, so a call could store a loan of a local in the caller's value."
+origin = "documentation/specification/review-log.md, cycle 20, finding 1c"
+section = "5.8"
+source = "erased.huros"
+command = "check"
+code = "H0416"
+requires = []
+rule = "Section 5.8, rules R6 and R8: the call edits the place behind kept, whose root is the outer root, and that root may not gain the loan of owned (H0416)."

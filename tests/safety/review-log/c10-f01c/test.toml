@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Generic code could pass one edit loan to two read-mode parameters."
+origin = "documentation/specification/review-log.md, cycle 10, finding 1c"
+section = "6.6"
+source = "loan.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 6.6, exclusive type arguments: a type parameter that is the type of a read-mode parameter does not accept an edit loan (H0301)."

@@ -1,0 +1,20 @@
+interface resettable of T
+    function reset(edit T value)
+
+structure Counter
+    integer count
+
+function reset(edit Counter counter)
+    counter.count = 0
+
+function restart(edit T value) where T is resettable
+    value.reset()
+
+foreign function abort()
+
+function main()
+    variable counter = Counter(count = 3)
+    restart(edit counter)
+    if counter.count != 0
+        unchecked "abort ends the process and has no other obligation"
+            abort()

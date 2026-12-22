@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant optional of memory.box of integer slot = memory.box of integer (memory.heap, 5)
+    if constant box = slot
+        ignore(move box)

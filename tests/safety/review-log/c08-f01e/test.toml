@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An unchecked function could be passed for a bound that is a function type and called from checked code."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1e"
+section = "4.12"
+source = "bound.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 4.12: passing an unchecked function for a bound that is a function type is naming it other than as the callee of a direct call (H0801)."

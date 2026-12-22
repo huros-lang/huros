@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Plain types included integers whose width is not a whole number of bytes, so checked reinterpretation could create invalid integers."
+origin = "documentation/specification/review-log.md, cycle 3, finding 6a"
+section = "5.11"
+source = "width.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 5.11: an integer of a width other than 8, 16, 32, 64 or 128 bits is not plain; memory.reinterpret requires plain types; erratum E15 (H0301)."

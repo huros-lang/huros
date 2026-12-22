@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The result of a generic library function did not carry the anchors of the arguments that mention its type parameters."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7f"
+section = "5.6"
+source = "popped.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6: the result of pop has the anchors of the elements that the list held, so names is destroyed while kept still refers to it (H0405)."

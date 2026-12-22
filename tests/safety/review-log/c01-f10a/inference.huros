@@ -1,5 +1,7 @@
+constant array of (unsignedinteger8, 2) limits = [100, 200]
+
 function main()
-    constant unsignedinteger8 small = 200
+    constant unsignedinteger8 small = limits[1]
     constant total = small + 50
     constant values = [1, 2, 3]
     for index in 0 until values.length

@@ -1,0 +1,8 @@
+pragma module checks forbid bounds
+
+pragma checks allow bounds
+function integer pick(view of integer values, unsignedinteger index)
+    if index > 0
+        pragma checks forbid bounds
+        return values[index]
+    return values[0]

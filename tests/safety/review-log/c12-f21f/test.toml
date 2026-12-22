@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Where a != b holds, nothing is added."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21f"
+section = "5.10.1"
+source = "unequal.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, conditions: a != b adds nothing where it holds, since an inequality is not a difference constraint (H0701 under pragma checks forbid)."

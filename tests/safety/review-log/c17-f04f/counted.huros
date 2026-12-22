@@ -1,0 +1,21 @@
+pragma layout system
+structure Packets
+    optional of pointer of array of (integer32, 2) type_
+    optional of pointer of array of (integer32, 16) max_entries
+    optional of pointer of unsignedinteger32 key
+    optional of pointer of unsignedinteger64 value
+
+pragma section ".maps"
+variable Packets packets = Packets(type_ = none, max_entries = none, key = none, value = none)
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    ignore(context)
+    variable unsignedinteger32 slot = 0
+    unchecked "helper 1 takes the address of a map and of a key of its key type, and returns the address of the element or zero"
+        constant lookup = foreignfunction of (function optional of pointer of unsignedinteger64 (pointer of Packets,
+                pointer of unsignedinteger32)).fromaddress(1)
+        if constant found = lookup(addressof(packets), addressof(slot))
+            return integer64.truncate(found.load())
+    return 0

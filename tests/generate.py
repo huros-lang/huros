@@ -36,7 +36,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from capabilities import check_availability, library_modules_used, requirements
+from capabilities import CAPABILITIES, check_availability, library_modules_used, requirements
 from cases import (
     CURATED_BASE_FIELDS, NON_HOST_MILESTONE, GenerationError, TestCase, curated_base, program_milestone, refuse_unread_fields, reject_milestone,
     trap_report_pattern, write_case,
@@ -281,6 +281,14 @@ def check_targets(cases: list[TestCase], targets: list[str]) -> None:
             raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
 
 
+def check_requirements(cases: list[TestCase]) -> None:
+    """Every capability that a case requires is a known one, since a case for any other would be skipped on every configuration."""
+    for case in cases:
+        unknown = sorted(set(case.requires) - CAPABILITIES)
+        if unknown:
+            raise GenerationError(f"{case.directory()} requires {', '.join(unknown)}, which decision 0008 does not define")
+
+
 def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
     """Expectations that the specification's blocks cannot carry, such as warnings, set by curated overrides."""
     by_directory = {case.directory(): case for case in cases}
@@ -321,6 +329,7 @@ def generate(root: Path) -> dict[str, int]:
     cases.extend(counterexamples)
     apply_overrides(curated, cases)
     check_targets(cases, accepted_targets(data))
+    check_requirements(cases)
     hidden = hidden_prelude_names(data, blocks)
     for case in cases:
         check_declaration_warnings(case, hidden)

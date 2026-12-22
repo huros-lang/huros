@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Flow facts survived the capture of the compared local by a closure that edits it."
+origin = "documentation/specification/review-log.md, cycle 1, finding 5c"
+section = "5.10.1"
+source = "captured.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, other changes: capturing index in a closure for editing removes the facts about it (H0701 under pragma checks forbid)."

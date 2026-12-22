@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "When editdynamic of I is sendable was unstated: it is not when I requires nothing of its conforming type."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2d"
+section = "6.8"
+source = "unsendable.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: editdynamic of I is sendable only when I requires sendable, so a closure that owns one of countable is not sendable; rule R11 (H0601)."

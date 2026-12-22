@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A write through a pointer from addressof could change the length of a local that the flow facts still described."
+origin = "documentation/specification/review-log.md, cycle 6, finding 1d"
+section = "5.10.1"
+source = "length.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, address exposure: the length of a local whose address is taken is not a term either, so the condition bounds nothing (H0701 under pragma checks forbid)."

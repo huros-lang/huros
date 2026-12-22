@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "What counts as a feature test was undefined: features joined by and do."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3h"
+section = "6.12"
+source = "both.huros"
+requires = ["x64"]
+compiler-warnings = []
+rule = "Section 6.12: a feature test joins simd.supports calls and target.hasfeature terms with and, so it implies every feature that wide needs."

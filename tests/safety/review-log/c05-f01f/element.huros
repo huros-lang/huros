@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    variable boxes = [memory.box of integer (memory.heap, 1), memory.box of integer (memory.heap, 2)]
+    ignore(move boxes[0])
+    print("{boxes[1].contents()}")

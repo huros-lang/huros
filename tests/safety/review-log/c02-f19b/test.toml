@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "Allocation from an arena with an alignment that is not a power of two was unspecified."
+origin = "documentation/specification/review-log.md, cycle 2, finding 19b"
+section = "9.10"
+source = "arena.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+rule = "Section 9.10: every allocator traps with T0007 for an alignment that is not a power of two, the arena included."

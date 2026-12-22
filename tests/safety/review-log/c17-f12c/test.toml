@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "WASI behaviour of process functions without an interface there was undefined: whether they compile."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12c"
+section = "9.26"
+source = "started.huros"
+target = "wasm32-wasip1"
+requires = []
+compiler-warnings = []
+rule = "Section 9.26: spawn, spawnwith and currentdirectory compile on WASI."

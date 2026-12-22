@@ -1,0 +1,30 @@
+import diagnostics
+import hardware
+
+interface signalled of T
+    function signal(T source)
+
+structure Lamp
+    unsignedinteger32 pin
+
+function signal(Lamp source)
+    ignore(source)
+
+function notify(dynamic of signalled target)
+    target.signal()
+
+pragma callingconvention interrupt
+function tick()
+    constant lamp = Lamp(pin = 5)
+    notify(lamp)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

@@ -1,0 +1,11 @@
+pragma entry
+function float64 scaled(float64 value, integer32 factor)
+    return value * float64(factor)
+
+pragma entry
+function integer64 doubled(integer64 value)
+    return value * 2
+
+pragma entry
+function touch()
+    pass

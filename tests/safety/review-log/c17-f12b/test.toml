@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "WASI behaviour of a function that cannot fail and has no interface there was undefined."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12b"
+section = "9.26"
+source = "identified.huros"
+target = "wasm32-wasip1"
+command = "check"
+code = "H0207"
+requires = []
+rule = "Section 9.26: process.identifier is not available on WASI, which has no process identifiers (H0207)."

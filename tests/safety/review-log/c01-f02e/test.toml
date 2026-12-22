@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A variable captured for editing was not in use at the exit of the closure, so what the closure stored there could be changed before it returned."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2e"
+section = "5.8"
+source = "exits.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Section 5.8, implicit uses: a variable captured for editing is used at every exit of the closure, so the view of names that kept holds is live when names is edited (H0402, rule R5)."

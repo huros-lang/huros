@@ -1,0 +1,4 @@
+import diagnostics
+
+function main()
+    print("{diagnostics.backtrace().length}")

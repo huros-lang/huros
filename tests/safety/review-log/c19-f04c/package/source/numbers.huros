@@ -1,0 +1,2 @@
+export function T twice(T value) where T is addable and copyable
+    return value + value

@@ -1,0 +1,7 @@
+function touch(T value) where T is type
+    pass
+
+function main()
+    variable count = 1
+    constant slot = edit count
+    touch of edit integer (move slot)

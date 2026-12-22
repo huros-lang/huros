@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether the conditions of the table of library types cover the allocator of a container was unstated: they cover every type argument."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4b"
+section = "6.8"
+source = "numbers.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: collections.list is sendable only when all its type arguments are, and read memory.arena is not, so a closure that owns the list is not sendable; rule R11 (H0601)."
