@@ -424,7 +424,7 @@ mod tests {
     }
 
     #[test]
-    fn refuses_prelude_names_it_does_not_implement() {
+    fn refuses_names_and_arguments_beyond_the_skeleton() {
         let cases = [
             ("function main()\n    printerror(\"x\")\n", "the prelude's printerror"),
             ("function main()\n    compare(\"a\", \"b\")\n", "the prelude's compare"),
@@ -434,6 +434,7 @@ mod tests {
             ("function main()\n    first(\"a\")\n", "the prelude's first"),
             ("function main()\n    target\n", "a prelude name used as a value"),
             ("function main()\n    print(main)\n", "a function value"),
+            ("function main()\n    print(main())\n", "this argument of print"),
         ];
         for (text, construct) in cases {
             assert_eq!(refused_construct(text), construct, "{text:?}");

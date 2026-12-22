@@ -352,6 +352,36 @@ mod tests {
     }
 
     #[test]
+    fn a_line_continues_after_six_of_the_keywords() {
+        let continuing: Vec<&str> =
+            Keyword::ALL.iter().filter(|keyword| keyword.continues_line()).map(|keyword| keyword.spelling()).collect();
+        assert_eq!(continuing, ["else", "until", "to", "and", "or", "is"]);
+    }
+
+    #[test]
+    fn every_token_reads_as_it_is_written_or_by_its_name() {
+        let string = TokenKind::String(vec![StringPart::Text("a".into())]);
+        for (kind, description) in [
+            (classify_word("function"), "'function'"),
+            (classify_word("bool"), "'boolean'"),
+            (classify_word("int8"), "'integer8'"),
+            (classify_word("uint1"), "'unsignedinteger1'"),
+            (classify_word("total"), "'total'"),
+            (TokenKind::Integer("0x1F".into()), "'0x1F'"),
+            (TokenKind::Float("1.5e3".into()), "'1.5e3'"),
+            (string, "string literal"),
+            (TokenKind::Symbol(Symbol::ShiftLeftAssign), "'<<='"),
+            (TokenKind::Documentation, "documentation"),
+            (TokenKind::Newline, "end of line"),
+            (TokenKind::Indent, "indented block"),
+            (TokenKind::Dedent, "end of block"),
+            (TokenKind::EndOfFile, "end of file"),
+        ] {
+            assert_eq!(Token::new(kind, Span::new(0, 0)).describe(), description);
+        }
+    }
+
+    #[test]
     fn aliases_map_to_their_canonical_words() {
         assert_eq!(classify_word("var"), TokenKind::Keyword(Keyword::Variable));
         assert_eq!(classify_word("float"), TokenKind::Type(ReservedType::Fixed(FixedType::Float64)));

@@ -254,6 +254,15 @@ function main()
     }
 
     #[test]
+    fn renders_a_why_or_a_help_line_without_the_other() {
+        let file = SourceFile::new("a.huros", "function main()\n    x()\n");
+        let diagnostic = || Diagnostic::error("H0201", span_of(&file, 2, 5, 1), "x is not declared");
+        let header = "error H0201 in a.huros at line 2, column 5\n  x is not declared";
+        assert_eq!(diagnostic().with_why("a reason").render(&file), format!("{header}\n\n  why: a reason"));
+        assert_eq!(diagnostic().with_help("a repair").render(&file), format!("{header}\n\n  help: a repair"));
+    }
+
+    #[test]
     fn renders_an_internal_error() {
         assert_eq!(
             internal_error("linker", "ld.lld failed"),

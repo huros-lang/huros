@@ -730,20 +730,13 @@ impl<'a> LineScanner<'a> {
     two digits (Appendix A.1): `digit { [ "_" ] digit }`.
 */
 fn digit_run(bytes: &[u8], from: usize, valid: fn(&u8) -> bool) -> usize {
-    let mut index = from;
-    if !bytes.get(index).is_some_and(valid) {
-        return 0;
+    let mut end = from;
+    while bytes.get(end).is_some_and(valid)
+        || (end > from && bytes.get(end) == Some(&b'_') && bytes.get(end + 1).is_some_and(valid))
+    {
+        end += 1;
     }
-    index += 1;
-    loop {
-        if bytes.get(index).is_some_and(valid) {
-            index += 1;
-        } else if bytes.get(index) == Some(&b'_') && bytes.get(index + 1).is_some_and(valid) {
-            index += 2;
-        } else {
-            return index - from;
-        }
-    }
+    end - from
 }
 
 /// The length of an exponent at `from`: a marker, an optional sign and decimal digits.
@@ -844,6 +837,12 @@ mod tests {
         (position.line, position.column)
     }
 
+    /// The part of `text` that its first diagnostic is about.
+    fn marked_text(text: &str) -> &str {
+        let span = rejection(text).span;
+        &text[span.start..span.end]
+    }
+
     fn identifier(name: &str) -> TokenKind {
         TokenKind::Identifier(name.to_string())
     }
@@ -880,6 +879,21 @@ mod tests {
         let text = "function integer total(integer a,\n        integer b)\n    return a +\n            b\n";
         let newlines = kinds(text).iter().filter(|kind| **kind == TokenKind::Newline).count();
         assert_eq!(newlines, 2);
+    }
+
+    /// The words and symbols of Section 2.2.1, and others, each at the end of a line that holds `x` before it.
+    #[test]
+    fn a_line_continues_after_a_binary_operator_a_comma_and_six_words() {
+        let lines_after = |last: &str| {
+            let kinds = kinds(&format!("x {last}\n    y\n"));
+            kinds.iter().filter(|kind| **kind == TokenKind::Newline).count()
+        };
+        for word in ["and", "or", "to", "until", "else", "is", "+", ",", "=", "<<="] {
+            assert_eq!(lines_after(word), 1, "{word}");
+        }
+        for word in ["not", "of", "as", "in", "if", "match", "y", "1", "\"\"", ".", "~", "()", "[]"] {
+            assert_eq!(lines_after(word), 2, "{word}");
+        }
     }
 
     #[test]
@@ -931,6 +945,8 @@ mod tests {
             ("1.5", TokenKind::Float("1.5".into())),
             ("2.0e-3", TokenKind::Float("2.0e-3".into())),
             ("6e23", TokenKind::Float("6e23".into())),
+            ("1E5", TokenKind::Float("1E5".into())),
+            ("1.5E+3", TokenKind::Float("1.5E+3".into())),
             ("0x1.8p3", TokenKind::Float("0x1.8p3".into())),
             ("0", TokenKind::Integer("0".into())),
         ];
@@ -939,9 +955,27 @@ mod tests {
         }
     }
 
+    /// A point or an exponent belongs to a literal only where the whole form of Appendix A.1 is there.
+    #[test]
+    fn a_numeric_literal_is_the_longest_form_that_is_complete() {
+        for text in ["12.345", "1.50e+10", "0x12.345p6", "0xA.80p-3", "0xF_F.0_1p+10", "1_0.2_5"] {
+            assert_eq!(kinds(&format!("{text}\n"))[0], TokenKind::Float(text.into()), "{text}");
+        }
+        let dot = TokenKind::Symbol(Symbol::Dot);
+        for (text, literal, member) in [
+            ("1.x\n", "1", identifier("x")),
+            ("12.e5\n", "12", identifier("e5")),
+            ("0x1.8\n", "0x1", TokenKind::Integer("8".into())),
+            ("0x1.p3\n", "0x1", identifier("p3")),
+            ("0b1.1\n", "0b1", TokenKind::Integer("1".into())),
+        ] {
+            assert_eq!(kinds(text)[..3], [TokenKind::Integer(literal.into()), dot.clone(), member], "{text:?}");
+        }
+    }
+
     #[test]
     fn malformed_numbers_are_h0010() {
-        for text in ["12x\n", "012\n", "0x\n", "1_\n", "00.5\n", "0_1\n", "0o78\n", "0b12\n"] {
+        for text in ["12x\n", "012\n", "0x\n", "1_\n", "1__0\n", "00.5\n", "0_1\n", "0x_1\n", "0o78\n", "0b12\n"] {
             assert_eq!(error_code(text), "H0010", "{text:?}");
         }
     }
@@ -954,10 +988,18 @@ mod tests {
     }
 
     #[test]
+    fn every_simple_escape_gives_its_character() {
+        let TokenKind::String(parts) = &kinds("\"\\\\\\\"\\n\\r\\t\\0\\{\\}.\"\n")[0] else {
+            panic!("a string literal")
+        };
+        assert_eq!(parts, &[StringPart::Text("\\\"\n\r\t\0{}.".into())]);
+    }
+
+    #[test]
     fn unicode_escapes_stop_at_the_largest_scalar_value() {
         let TokenKind::String(parts) = &kinds("\"\\u{10FFFF}\\u{0}\"\n")[0] else { panic!("a string literal") };
         assert_eq!(parts[0], StringPart::Text("\u{10FFFF}\0".into()));
-        for text in ["\"\\u{110000}\"\n", "\"\\u{D800}\"\n", "\"\\u{DFFF}\"\n", "\"\\u{}\"\n", "\"\\u{1234567}\"\n"] {
+        for text in ["\"\\u{110000}\"\n", "\"\\u{D800}\"\n", "\"\\u{DFFF}\"\n", "\"\\u{}\"\n", "\"\\u{0000041}\"\n"] {
             assert_eq!(error_code(text), "H0017", "{text:?}");
         }
         assert_eq!(error_position("x = \"ab\\u{110000}\"\n"), (1, 8));
@@ -999,39 +1041,57 @@ mod tests {
     }
 
     #[test]
+    fn a_body_may_run_to_the_end_of_the_file() {
+        for end in ["", "\n", "\n\n    \n"] {
+            assert_eq!(kinds(&format!("comment\n    text{end}")), [TokenKind::EndOfFile], "{end:?}");
+            let documentation = kinds(&format!("documentation\n    text{end}"));
+            assert_eq!(documentation, [TokenKind::Documentation, TokenKind::Newline, TokenKind::EndOfFile], "{end:?}");
+        }
+    }
+
+    #[test]
     fn a_tab_indented_line_ends_a_comment_body() {
         assert_eq!(error_code("comment\n\tindented with a tab\n"), "H0004");
         assert_eq!(error_code("function main()\n    comment\n    \ttext\n    pass\n"), "H0004");
         assert!(kinds("comment\n    text\twith a tab\nfunction main()\n    pass\n").contains(&identifier("main")));
     }
 
-    /// The positions of erratum E29, for every lexical code that stage 0 reports.
+    /// The positions of erratum E29, for every lexical code that stage 0 reports, and the text that each one marks.
     #[test]
     fn lexical_errors_are_reported_where_erratum_e29_states() {
-        for (text, code, position) in [
-            ("function main()\r    pass\n", "H0001", (1, 16)),
-            ("function main()\n\tpass\n", "H0002", (2, 1)),
-            ("function main()\n      pass\n", "H0003", (2, 7)),
-            ("comment\nfunction main()\n    pass\n", "H0004", (1, 1)),
-            ("function main() comment\n    pass\n", "H0004", (1, 17)),
-            ("documentation\nfunction main()\n    pass\n", "H0004", (1, 1)),
-            ("function main()\n    if true\n        pass\n  pass\n", "H0005", (4, 3)),
-            ("function main()\n    print(\"{012}\")\n", "H0010", (2, 13)),
-            ("function main()\n    print(\"{12ab}\")\n", "H0010", (2, 13)),
-            ("function main()\n    print(\"a\") $\n", "H0011", (2, 16)),
-            ("function main()\n    print(\"{a\n", "H0013", (2, 14)),
-            ("function main()\n    print(\"abc\n", "H0014", (2, 11)),
-            ("function main()\n    print(\"a}b\")\n", "H0015", (2, 13)),
-            ("function main()\n    print(\"a\u{1}b\")\n", "H0016", (2, 13)),
-            ("function main()\n    print(\"a\\qb\")\n", "H0017", (2, 13)),
-            ("function main()\n    print(\"a{}b\")\n", "H0018", (2, 13)),
-            ("function main()\n    print(\"{1 as}\")\n", "H0019", (2, 17)),
-            ("function main() documentation text\n    pass\n", "H0020", (1, 17)),
-            ("function main())\n    pass\n", "H0021", (1, 16)),
-            ("function main()\n    constant x = 1 +\n    2\n", "H0022", (3, 5)),
-            ("function main()\n    print(\"a\",\n", "H0023", (2, 5)),
+        for (text, code, position, marked) in [
+            ("function main()\r    pass\n", "H0001", (1, 16), "\r"),
+            ("x = 1\r", "H0001", (1, 6), "\r"),
+            ("function main()\n\tpass\n", "H0002", (2, 1), "\t"),
+            ("function main()\n      pass\n", "H0003", (2, 7), "p"),
+            ("comment\nfunction main()\n    pass\n", "H0004", (1, 1), "comment"),
+            ("function main() comment\n    pass\n", "H0004", (1, 17), "comment"),
+            ("documentation\nfunction main()\n    pass\n", "H0004", (1, 1), "documentation"),
+            ("function main()\n    if true\n        pass\n  pass\n", "H0005", (4, 3), "p"),
+            ("function main()\n    print(\"{012}\")\n", "H0010", (2, 13), "012"),
+            ("function main()\n    print(\"{12ab}\")\n", "H0010", (2, 13), "12a"),
+            ("function main()\n    print(\"a\") $\n", "H0011", (2, 16), "$"),
+            ("function main()\n    print(\"{a\n", "H0013", (2, 14), ""),
+            ("function main()\n    print(\"abc\n", "H0014", (2, 11), "\"abc"),
+            ("function main()\n    print(\"a}b\")\n", "H0015", (2, 13), "}"),
+            ("function main()\n    print(\"a\u{1}b\")\n", "H0016", (2, 13), "\u{1}"),
+            ("function main()\n    print(\"a\\qb\")\n", "H0017", (2, 13), "\\q"),
+            ("function main()\n    print(\"a{}b\")\n", "H0018", (2, 13), "{}"),
+            ("function main()\n    print(\"{1 as}\")\n", "H0019", (2, 17), "}"),
+            ("function main() documentation text\n    pass\n", "H0020", (1, 17), "documentation"),
+            ("x = 1 +\n    documentation text\n    2\n", "H0020", (2, 5), "documentation"),
+            ("x = (1,\n    documentation text\n    2)\n", "H0020", (2, 5), "documentation"),
+            ("function main())\n    pass\n", "H0021", (1, 16), ")"),
+            ("function main()\n    constant x = 1 +\n    2\n", "H0022", (3, 5), "2"),
+            ("function main()\n    print(\"a\",\n", "H0023", (2, 5), "p"),
+            (" pass\n", "H0005", (1, 2), "p"),
+            ("x = 0x1 8p3\n", "H0010", (1, 9), "8p"),
+            ("x = é\n", "H0011", (1, 5), "é"),
+            ("x = \"\\x80\"\n", "H0017", (1, 6), "\\x"),
+            ("x = \"\\u{D800}\"\n", "H0017", (1, 6), "\\u{D800}"),
         ] {
             assert_eq!((error_code(text), error_position(text)), (code, position), "{text:?}");
+            assert_eq!(marked_text(text), marked, "{text:?}");
         }
     }
 
@@ -1060,6 +1120,7 @@ mod tests {
             ("x = \"{(a}\"\n", "H0101", (1, 9)),
             ("x = \"{(a} b)}\"\n", "H0101", (1, 9)),
             ("x = \"{[a as hex}\"\n", "H0101", (1, 16)),
+            ("x = \"{f(a) as}\"\n", "H0019", (1, 14)),
         ] {
             assert_eq!((error_code(text), error_position(text)), (code, position), "{text:?}");
         }
@@ -1077,6 +1138,18 @@ mod tests {
         assert!(tokenize(&SourceFile::new("test.huros", "x = \"{a. as 0x1}\"\n")).is_ok());
         assert_eq!(error_position("x = \"{a. as 012}\"\n"), (1, 13));
         assert_eq!(error_position("x = \"{a.012 as hex}\"\n"), (1, 9));
+    }
+
+    /**
+        `as` begins the format specification of a hole once, and only outside the brackets of
+        its expression (erratum E37). The lexer leaves any other `as` to the parser.
+    */
+    #[test]
+    fn as_begins_a_format_specification_once_and_outside_brackets() {
+        for text in ["x = \"{a as hex as}\"\n", "x = \"{(a as)}\"\n", "x = \"{f[a as] as hex}\"\n"] {
+            assert!(tokenize(&SourceFile::new("test.huros", text)).is_ok(), "{text:?}");
+        }
+        assert_eq!((error_code("x = \"{(a as) as}\"\n"), error_position("x = \"{(a as) as}\"\n")), ("H0019", (1, 16)));
     }
 
     #[test]
@@ -1195,6 +1268,14 @@ mod tests {
     }
 
     #[test]
+    fn a_file_may_be_empty_or_begin_with_blank_lines() {
+        for text in ["", "\n", "\r\n", "  \n\n", "    "] {
+            assert_eq!(kinds(text), [TokenKind::EndOfFile], "{text:?}");
+        }
+        assert_eq!(kinds("\n\r\npass\n")[0], TokenKind::Keyword(Keyword::Pass));
+    }
+
+    #[test]
     fn a_byte_order_mark_and_crlf_line_ends_are_accepted() {
         let kinds = kinds("\u{FEFF}function main()\r\n    pass\r\n");
         assert_eq!(kinds[0], TokenKind::Keyword(Keyword::Function));
@@ -1205,8 +1286,17 @@ mod tests {
     fn interpolation_nested_beyond_the_limit_is_refused() {
         let nested = |depth: usize| format!("x = {}a{}\n", "\"{".repeat(depth), "}\"".repeat(depth));
         assert!(tokenize(&SourceFile::new("test.huros", nested(NESTING_LIMIT))).is_ok());
+        let side_by_side = format!("x = \"{}\"\n", "{a}".repeat(NESTING_LIMIT + 1));
+        assert!(
+            tokenize(&SourceFile::new("test.huros", side_by_side)).is_ok(),
+            "holes that are not nested do not count"
+        );
         match tokenize(&SourceFile::new("test.huros", nested(NESTING_LIMIT + 1))) {
-            Err(Failure::NotImplemented(limitation)) => assert_eq!(limitation.phase, PHASE),
+            Err(Failure::NotImplemented(limitation)) => {
+                assert_eq!(limitation.phase, PHASE);
+                let brace = "x = ".len() + "\"{".len() * NESTING_LIMIT + "\"".len();
+                assert_eq!(limitation.span, Some(Span::new(brace, brace + 1)));
+            }
             other => panic!("{other:?}"),
         }
     }

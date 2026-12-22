@@ -183,6 +183,23 @@ mod tests {
         assert!(text.contains(&format!("  call void @\"{main}\"()\n  call void @_H0finish()\n  ret i32 0\n")));
     }
 
+    /// One empty line separates the parts of the text, whether or not the program has text constants.
+    #[test]
+    fn a_program_without_text_has_no_constants() {
+        let mut program = hello();
+        let package = PackageIdentity::single_file_program();
+        let target = &IMPLEMENTED_TARGETS[0];
+        let text_of = |program: &FlowProgram| {
+            emit(&ModuleInput { program, target, source_name: "hello.huros", package: &package, entry: 0 })
+                .expect("the program has no cycle of calls")
+        };
+        assert!(text_of(&program).contains("align 1\n\ndefine internal void"));
+        program.functions[0].blocks[0].statements.clear();
+        let text = text_of(&program);
+        assert!(!text.contains("@huros.text."));
+        assert!(text.contains(&format!("target triple = \"{}\"\n\ndefine internal void", target.triple)), "{text}");
+    }
+
     #[test]
     fn emission_is_deterministic() {
         let program = hello();

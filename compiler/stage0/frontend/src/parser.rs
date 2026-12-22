@@ -23,6 +23,7 @@ pub fn parse(tokens: Vec<Token>) -> Result<Module, Failure> {
 }
 
 struct Parser {
+    /// The tokens of the file. The last one is `EndOfFile`, which no construct consumes.
     tokens: Vec<Token>,
     position: usize,
     /// How many expressions enclose the position.
@@ -31,22 +32,21 @@ struct Parser {
 
 impl Parser {
     fn current(&self) -> &Token {
-        &self.tokens[self.position.min(self.tokens.len() - 1)]
-    }
-
-    fn ahead(&self, distance: usize) -> &Token {
-        &self.tokens[(self.position + distance).min(self.tokens.len() - 1)]
+        &self.tokens[self.position]
     }
 
     fn at(&self, kind: &TokenKind) -> bool {
         &self.current().kind == kind
     }
 
+    /// Whether the token after the current one is `symbol`.
+    fn symbol_follows(&self, symbol: Symbol) -> bool {
+        self.tokens.get(self.position + 1).is_some_and(|token| token.is_symbol(symbol))
+    }
+
     fn advance(&mut self) -> Token {
         let token = self.current().clone();
-        if self.position < self.tokens.len() - 1 {
-            self.position += 1;
-        }
+        self.position += 1;
         token
     }
 
@@ -104,7 +104,7 @@ impl Parser {
         let TokenKind::Identifier(name) = self.current().kind.clone() else {
             return Err(self.refuse("a declared result type"));
         };
-        if !self.ahead(1).is_symbol(Symbol::OpenParenthesis) {
+        if !self.symbol_follows(Symbol::OpenParenthesis) {
             return Err(self.refuse("a declared result type"));
         }
         let name = Identifier { name, span: self.advance().span };
@@ -222,7 +222,7 @@ impl Parser {
             return Ok(arguments);
         }
         loop {
-            if matches!(self.current().kind, TokenKind::Identifier(_)) && self.ahead(1).is_symbol(Symbol::Assign) {
+            if matches!(self.current().kind, TokenKind::Identifier(_)) && self.symbol_follows(Symbol::Assign) {
                 return Err(self.refuse("a named argument"));
             }
             arguments.push(self.expression()?);
@@ -303,22 +303,71 @@ mod tests {
     }
 
     #[test]
-    fn refuses_constructs_beyond_the_skeleton() {
-        let cases = [
+    fn refuses_declarations_beyond_the_skeleton_by_their_names() {
+        for (text, construct) in [
             ("import memory\n", "an import line"),
+            ("from memory import heap\n", "an import line"),
+            ("export structure Point\n    integer x\n", "a structure declaration"),
+            ("enumeration Side\n    left\n", "an enumeration declaration"),
+            ("interface Drawable\n    function draw(Self value)\n", "an interface declaration"),
+            ("type Count = integer\n", "a type declaration"),
+            ("constant limit = 1\n", "a module-level binding"),
+            ("variable count = 1\n", "a module-level binding"),
+            ("foreign function abs(integer32 value)\n", "a foreign declaration"),
+            ("unchecked function peek()\n    pass\n", "an unchecked function"),
+            ("pragma inline always\nfunction main()\n    pass\n", "a pragma line"),
+            ("return\n", "this declaration"),
+            ("main()\n", "a declaration starting at 'main'"),
             ("function integer one()\n    return 1\n", "a declared result type"),
+            ("function Point origin()\n    pass\n", "a declared result type"),
             ("function f(integer x)\n    pass\n", "a function parameter"),
-            ("function main()\n    if true\n        pass\n", "an if statement"),
-            ("function main()\n    print(\"{1}\")\n", "string interpolation"),
-            ("structure Point\n    integer x\n", "a structure declaration"),
-            ("function main()\n    x = \"a\"\n", "an assignment"),
-            ("function main()\n    x += \"a\"\n", "an assignment"),
-            ("function main()\n    print(\"a\") + 1\n", "an operator or expression starting at '+'"),
-            ("function main()\n    print(\"a\" \"b\")\n", "an operator or expression starting at string literal"),
-            ("function main()\n    pass\n    x.y()\n", "member access"),
-        ];
-        for (text, construct) in cases {
+            ("function f() fails Error\n    pass\n", "a take, from, fails or where clause"),
+            ("function f() + 1\n    pass\n", "the syntax starting at '+'"),
+        ] {
             assert_eq!(refused_construct(text), construct, "{text:?}");
+        }
+    }
+
+    #[test]
+    fn refuses_statements_beyond_the_skeleton_by_their_names() {
+        for (statement, construct) in [
+            ("function inner()\n        pass", "a nested function"),
+            ("pragma unroll 4", "a pragma line"),
+            ("if true\n        pass", "an if statement"),
+            ("while true\n        pass", "a while loop"),
+            ("for x in y\n        pass", "a for loop"),
+            ("repeat\n        pass\n    until true", "a repeat loop"),
+            ("match x\n        case none\n            pass", "a match statement"),
+            ("unchecked\n        pass", "an unchecked block"),
+            ("defer print(\"a\")", "a defer statement"),
+            ("constant x = 1", "a binding declaration"),
+            ("variable x = 1", "a binding declaration"),
+            ("return", "a return statement"),
+            ("break", "a loop exit"),
+            ("continue", "a loop exit"),
+            ("fail none", "a fail statement"),
+            ("import memory", "this statement"),
+            ("x = \"a\"", "an assignment"),
+            ("x += \"a\"", "an assignment"),
+        ] {
+            assert_eq!(refused_construct(&format!("function main()\n    {statement}\n")), construct, "{statement:?}");
+        }
+    }
+
+    #[test]
+    fn refuses_expressions_beyond_the_skeleton_by_their_names() {
+        for (expression, construct) in [
+            ("print(\"{1}\")", "string interpolation"),
+            ("print(value = \"a\")", "a named argument"),
+            ("print(\"a\") + 1", "an operator or expression starting at '+'"),
+            ("print(\"a\" \"b\")", "an operator or expression starting at string literal"),
+            ("print(1)", "an expression starting at '1'"),
+            ("print(-x)", "an expression starting at '-'"),
+            ("x.y()", "member access"),
+            ("x[y]", "indexing"),
+            ("list of integer", "type arguments"),
+        ] {
+            assert_eq!(refused_construct(&format!("function main()\n    {expression}\n")), construct, "{expression:?}");
         }
     }
 
