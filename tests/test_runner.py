@@ -1,7 +1,8 @@
 """
 Unit tests of the runner of the conformance suite, tests/run.py: the checks of what a
-compiler and a program write, the selection of cases, and the cases of programs, against a
-stand-in compiler. tests/test_procedures.py tests the toolchain procedures.
+compiler and a program write, the selection of cases, and the cases of programs and the
+command line of the runner, against a stand-in compiler. tests/test_procedures.py and
+tests/test_command_procedures.py test the toolchain procedures.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -9,6 +10,8 @@ Run from the repository root:
 
 from __future__ import annotations
 
+import contextlib
+import io
 import subprocess
 import sys
 import tempfile
@@ -187,6 +190,69 @@ class ProgramTests(StandInCompilerCase):
             """)
         with self.assertRaises(commands.CaseFailure):
             run.run_case(str(with_empty_line), case, HOST, None)
+
+
+class CommandLineTests(StandInCompilerCase):
+    """The runner on a suite of its own: a case that passes, one that fails, one that cannot run here and one of a later milestone."""
+
+    def setUp(self):
+        super().setUp()
+        suite = self.root / "suite"
+        cases = {
+            "lexical/accepted": {"kind": "check", "milestone": 1, "source": "main.huros", "compiler-warnings": []},
+            "lexical/rejected": {"kind": "reject-code", "milestone": 1, "source": "main.huros", "code": "H0001"},
+            "types/elsewhere": {"kind": "check", "milestone": 1, "source": "main.huros", "target": "wasm32-wasip1"},
+            "types/later": {"kind": "check", "milestone": 9, "source": "main.huros"},
+        }
+        for name, fields in cases.items():
+            (suite / name).mkdir(parents=True)
+            write_test_toml(suite / name, fields)
+            (suite / name / "main.huros").write_text("", encoding="utf-8")
+        (suite / "targets").mkdir()
+        for name in (HOST, "renamed"):
+            (suite / "targets" / f"{name}.toml").write_text(f'target = "{HOST}"\ntargets = ["{HOST}"]\n', encoding="utf-8")
+        self.enterContext(mock.patch.object(run, "TESTS", suite))
+        self.compiler = str(write_stand_in(self.root, "sys.exit(0)\n"))
+
+    def runner(self, *options: str) -> tuple[int, str, str]:
+        """The exit status, the standard output and the standard error of the runner with these options."""
+        output, errors = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "argv", ["run.py", *options]), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            try:
+                status = run.main()
+            except SystemExit as stop:
+                status = stop.code
+        return status, output.getvalue(), errors.getvalue()
+
+    def test_a_failure_gives_exit_status_1_and_its_details_in_the_log(self):
+        log = self.root / "suite.log"
+        status, output, _ = self.runner("--compiler", self.compiler, "--milestone", "1", "--log", str(log))
+        failed = "FAIL lexical/rejected: huros check ended with exit status 0, expected exit status 1"
+        skipped = "SKIP types/elsewhere: needs the target wasm32-wasip1"
+        self.assertEqual(status, 1)
+        *lines, summary = output.splitlines()
+        self.assertEqual(lines, [failed, skipped])
+        self.assertRegex(summary, f"^milestone 1, target {HOST}: 1 passed, 1 failed, 1 skipped, of 3 cases in scope ")
+        self.assertEqual(log.read_text(encoding="utf-8").splitlines(), ["PASS lexical/accepted", failed, skipped, summary, ""])
+
+    def test_a_run_without_failures_gives_exit_status_0(self):
+        status, output, _ = self.runner("--compiler", self.compiler, "--filter", "lexical/accepted")
+        self.assertEqual((status, len(output.splitlines())), (0, 1))
+
+    def test_an_invalid_command_line_stops_the_runner_before_any_case(self):
+        missing = str(self.root / "missing" / "file")
+        for options, reason in (
+            ((), "--compiler"),
+            (("--compiler", missing), f"no compiler at {missing}"),
+            (("--compiler", self.compiler, "--target", "missing"), "no target configuration .*missing.toml"),
+            (("--compiler", self.compiler, "--target", "renamed"), f"renamed.toml names the target '{HOST}'"),
+            (("--compiler", self.compiler, "--log", missing), "cannot write the log: .*missing/file"),
+            (("--compiler", self.compiler, "--log", str(self.root)), "cannot write the log: "),
+        ):
+            with self.subTest(options=options):
+                status, output, errors = self.runner(*options)
+                self.assertEqual((status, output), (2, ""))
+                self.assertRegex(errors, reason)
 
 
 if __name__ == "__main__":

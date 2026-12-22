@@ -9,8 +9,9 @@ Usage:
 A case is in scope when its milestone is at most --milestone. A case in scope is
 skipped, and reported with the reason, when it needs a target or a capability that the
 target configuration in tests/targets does not provide, or when its procedure is one that
-the generator checks instead of the runner. Every other case in scope must pass; the exit
-status is 1 when any fails (decision 0008).
+the generator checks instead of the runner. Every other case in scope must pass. The exit
+status is 0 when every one does, 1 when any fails, and 2 when the command line is invalid
+(decision 0008).
 
 Programs are compiled into the default output folder of Section 8.2, compiled in the
 source root, and the compiler's standard error must hold exactly the warnings that the
@@ -23,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import functools
 import os
 import shutil
 import signal
@@ -30,6 +32,7 @@ import sys
 import tempfile
 import time
 import tomllib
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,20 +54,28 @@ class Outcome:
     reason: str = ""
     details: str = ""
 
+    def __str__(self) -> str:
+        return f"{self.status.upper()} {self.case}" + (f": {self.reason}" if self.reason else "")
+
 
 def load_target(identifier: str) -> dict:
+    """The configuration of a target; one that is missing or is not a configuration of the target is a ValueError."""
     path = TESTS / "targets" / f"{identifier}.toml"
     if not path.is_file():
-        raise SystemExit(f"no target configuration {path}")
+        raise ValueError(f"no target configuration {path}")
     with path.open("rb") as stream:
         configuration = tomllib.load(stream)
     if configuration.get("target") != identifier:
-        raise SystemExit(f"{path} names the target {configuration.get('target')!r}")
+        raise ValueError(f"{path} names the target {configuration.get('target')!r}")
     return configuration
 
 
 def discover() -> list[Path]:
     return sorted(path.parent for category in CATEGORIES for path in (TESTS / category).rglob("test.toml"))
+
+
+def case_name(directory: Path) -> str:
+    return str(directory.relative_to(TESTS))
 
 
 def compiler_command(compiler: str, verb: str, source: Path, case: dict) -> list[str]:
@@ -154,8 +165,7 @@ def run_case(compiler: str, directory: Path, target: str, keep: Path | None) -> 
 
 def selection(directory: Path, milestone: int, configuration: dict, filter_text: str) -> tuple[bool, str]:
     """Whether a case is in scope, and the reason to skip it if it cannot run here."""
-    name = str(directory.relative_to(TESTS))
-    if filter_text and filter_text not in name:
+    if filter_text and filter_text not in case_name(directory):
         return False, ""
     with (directory / "test.toml").open("rb") as stream:
         case = tomllib.load(stream)
@@ -171,7 +181,12 @@ def selection(directory: Path, milestone: int, configuration: dict, filter_text:
     return True, ""
 
 
-def main() -> int:
+def parse_options(words: list[str]) -> argparse.Namespace:
+    """
+    The options of the command line, with the resolved path of the compiler, the configuration
+    of the target, and the log emptied, so that a log that cannot be written stops the runner
+    before any case runs. An invalid option ends the runner with exit status 2.
+    """
     arguments = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip())
     arguments.add_argument("--compiler", required=True, help="path of the huros executable under test")
     arguments.add_argument("--milestone", type=int, default=10, help="run the cases of this milestone and every earlier one")
@@ -180,53 +195,74 @@ def main() -> int:
     arguments.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     arguments.add_argument("--log", type=Path, help="write the full log, with the details of failures, to this file")
     arguments.add_argument("--keep", type=Path, help="keep the work directory of every case under this directory")
-    options = arguments.parse_args()
-    compiler = shutil.which(options.compiler) or options.compiler
-    if not Path(compiler).is_file():
-        print(f"no compiler at {options.compiler}", file=sys.stderr)
-        return 2
-    compiler = str(Path(compiler).resolve())
-    configuration = load_target(options.target)
-    outcomes: list[Outcome] = []
+    options = arguments.parse_args(words)
+    compiler = Path(shutil.which(options.compiler) or options.compiler)
+    if not compiler.is_file():
+        arguments.error(f"no compiler at {options.compiler}")
+    options.compiler = str(compiler.resolve())
+    try:
+        options.configuration = load_target(options.target)
+    except ValueError as error:
+        arguments.error(str(error))
+    if options.log:
+        try:
+            options.log.write_text("", encoding="utf-8")
+        except OSError as error:
+            arguments.error(f"cannot write the log: {error}")
+    return options
+
+
+def select_cases(options: argparse.Namespace) -> tuple[list[Path], list[Outcome]]:
+    """The cases in scope that the target's configuration can run, and the outcomes of those that it cannot."""
     selected: list[Path] = []
+    skipped: list[Outcome] = []
     for directory in discover():
-        in_scope, skip_reason = selection(directory, options.milestone, configuration, options.filter)
+        in_scope, skip_reason = selection(directory, options.milestone, options.configuration, options.filter)
         if not in_scope:
             continue
-        name = str(directory.relative_to(TESTS))
         if skip_reason:
-            outcomes.append(Outcome(name, "skip", skip_reason))
+            skipped.append(Outcome(case_name(directory), "skip", skip_reason))
         else:
             selected.append(directory)
-    started = time.monotonic()
+    return selected, skipped
 
-    def attempt(directory: Path) -> Outcome:
-        name = str(directory.relative_to(TESTS))
-        try:
-            run_case(compiler, directory, options.target, options.keep)
-        except CaseFailure as failure:
-            return Outcome(name, "fail", failure.reason, failure.details)
-        return Outcome(name, "pass")
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(options.jobs, 1)) as pool:
-        outcomes.extend(pool.map(attempt, selected))
-    outcomes.sort(key=lambda outcome: outcome.case)
-    counts = {status: sum(1 for outcome in outcomes if outcome.status == status) for status in ("pass", "fail", "skip")}
-    lines = []
-    for outcome in outcomes:
-        line = f"{outcome.status.upper()} {outcome.case}" + (f": {outcome.reason}" if outcome.reason else "")
-        lines.append(line)
-        if outcome.status != "pass":
-            print(line)
-    summary = (
+def attempt(options: argparse.Namespace, directory: Path) -> Outcome:
+    try:
+        run_case(options.compiler, directory, options.target, options.keep)
+    except CaseFailure as failure:
+        return Outcome(case_name(directory), "fail", failure.reason, failure.details)
+    return Outcome(case_name(directory), "pass")
+
+
+def summary_line(options: argparse.Namespace, outcomes: list[Outcome], seconds: float) -> str:
+    counts = Counter(outcome.status for outcome in outcomes)
+    return (
         f"milestone {options.milestone}, target {options.target}: {counts['pass']} passed, {counts['fail']} failed, "
-        f"{counts['skip']} skipped, of {len(outcomes)} cases in scope ({time.monotonic() - started:.1f} s)"
+        f"{counts['skip']} skipped, of {len(outcomes)} cases in scope ({seconds:.1f} s)"
     )
+
+
+def write_log(path: Path, outcomes: list[Outcome], summary: str) -> None:
+    details = [f"--- {outcome.case}\n{outcome.details}" for outcome in outcomes if outcome.status == "fail" and outcome.details]
+    path.write_text("\n".join([*map(str, outcomes), summary, "", *details]) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    options = parse_options(sys.argv[1:])
+    selected, outcomes = select_cases(options)
+    started = time.monotonic()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(options.jobs, 1)) as pool:
+        outcomes.extend(pool.map(functools.partial(attempt, options), selected))
+    summary = summary_line(options, outcomes, time.monotonic() - started)
+    outcomes.sort(key=lambda outcome: outcome.case)
+    for outcome in outcomes:
+        if outcome.status != "pass":
+            print(outcome)
     print(summary)
     if options.log:
-        details = [f"--- {outcome.case}\n{outcome.details}" for outcome in outcomes if outcome.status == "fail" and outcome.details]
-        options.log.write_text("\n".join(lines + [summary, ""] + details) + "\n", encoding="utf-8")
-    return 1 if counts["fail"] else 0
+        write_log(options.log, outcomes, summary)
+    return 1 if any(outcome.status == "fail" for outcome in outcomes) else 0
 
 
 if __name__ == "__main__":
