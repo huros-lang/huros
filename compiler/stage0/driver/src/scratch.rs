@@ -1,8 +1,9 @@
 /*!
-    A private directory in the system's temporary folder for the files of one build that
-    the build folder of Section 8.2 has no place for: the runtime support library's IR and
-    object (decision 0007). A build that succeeds removes it with `remove`, which returns a
-    failure; one that stops earlier removes it when it is dropped.
+    A directory in the system's temporary folder for the files of one build that the build
+    folder of Section 8.2 has no place for: the IR of the program, and the IR and the object
+    of the runtime support library (decision 0007). Only the user who builds can open it. A
+    build that succeeds removes it with `remove`, which returns a failure; one that stops
+    earlier removes it when it is dropped.
 */
 
 use crate::output::print_error;
@@ -25,6 +26,22 @@ const CREATION_ATTEMPTS: u32 = 64;
 */
 static NEXT_NAME: AtomicU32 = AtomicU32::new(0);
 
+/// The permissions of the directory on Unix systems, whose temporary folder every user shares.
+#[cfg(unix)]
+const OWNER_ONLY: u32 = 0o700;
+
+#[cfg(unix)]
+fn create_private_directory(path: &Path) -> io::Result<()> {
+    use std::os::unix::fs::DirBuilderExt;
+    fs::DirBuilder::new().mode(OWNER_ONLY).create(path)
+}
+
+/// On other systems, which are Windows alone, each user has a temporary folder of their own.
+#[cfg(not(unix))]
+fn create_private_directory(path: &Path) -> io::Result<()> {
+    fs::create_dir(path)
+}
+
 #[derive(Debug)]
 pub struct ScratchDirectory {
     path: PathBuf,
@@ -39,7 +56,7 @@ impl ScratchDirectory {
         for _ in 0..CREATION_ATTEMPTS {
             let number = NEXT_NAME.fetch_add(1, Ordering::Relaxed);
             let path = parent.join(format!("huros-stage0-{process}-{number}"));
-            match fs::create_dir(&path) {
+            match create_private_directory(&path) {
                 Ok(()) => return Ok(Self { path, present: true }),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(error) => return Err(error),
@@ -95,6 +112,16 @@ mod tests {
         drop(scratch);
         assert!(!path.exists());
         second.remove().expect("an empty directory can be removed");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn only_its_owner_can_open_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = ScratchDirectory::create().expect("the temporary folder is writable");
+        let permissions = fs::metadata(scratch.path()).expect("the directory exists").permissions();
+        assert_eq!(permissions.mode() & 0o777, OWNER_ONLY);
+        scratch.remove().expect("an empty directory can be removed");
     }
 
     /**

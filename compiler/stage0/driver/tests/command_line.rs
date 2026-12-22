@@ -24,6 +24,27 @@ const LARGE_OUTPUT_LINES: usize = 3000;
 const CALL_CHAIN_LENGTH: usize = 1_000_000;
 const LARGE_OUTPUT_TEXT: &str =
     "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890";
+/// The stems of the source files whose executables would be named like a folder of the build (erratum E21).
+const BUILD_FOLDER_NAMES: [&str; 2] = ["modules", "reports"];
+/**
+    A shell script that runs the program given to it and leaves the number of write calls
+    that the program made in the file `writes`. The counters of a process in `/proc/self/io`
+    include those of the children that it has waited for, and the shell writes nothing itself
+    between the two readings.
+*/
+const COUNT_WRITES: &str = "\
+set -e
+count() {
+    while read -r name value; do
+        if [ \"$name\" = syscw: ]; then writes=$value; fi
+    done < /proc/self/io
+}
+count
+before=$writes
+\"$1\"
+count
+echo $((writes - before)) > writes
+";
 
 /// A directory of one test, empty when the test starts and removed when it ends.
 struct Work {
@@ -164,24 +185,34 @@ fn output_folders_follow_section_8_2() {
 }
 
 /**
-    On a terminal, the runtime takes the path that writes each line when it ends (Section
-    9.2). The program runs under `script` of util-linux, which gives it a pseudo-terminal as
-    standard output and copies what arrives there, with the terminal's carriage returns.
+    A program writes each line when it ends on a terminal, and otherwise everything at once
+    when `main` returns (Section 9.2). `script` of util-linux gives the program a
+    pseudo-terminal as standard output and copies what arrives there, with the terminal's
+    carriage returns.
 */
 #[test]
-fn a_program_on_a_terminal_prints_every_line() {
+fn a_program_writes_line_by_line_only_on_a_terminal() {
     let work = Work::new("terminal");
     work.write("lines.huros", b"function main()\n    print(\"first\")\n    print(\"second\")\n");
+    work.write("count.sh", COUNT_WRITES.as_bytes());
     assert_status(&work.huros(&["compile", "lines.huros"]), 0);
-    let output = Command::new("script")
-        .args(["--quiet", "--return", "--command"])
-        .arg(work.executable("lines"))
-        .arg("/dev/null")
-        .stdin(Stdio::null())
-        .output()
-        .expect("the script utility of util-linux runs");
-    assert_status(&output, 0);
-    assert_eq!(text(&output.stdout), "first\r\nsecond\r\n");
+    let counted = format!("sh count.sh compiled/{HOST}/debug/lines");
+    let cases = [
+        ("sh", &["-c", &counted][..], "first\nsecond\n", "1\n"),
+        ("script", &["--quiet", "--return", "--command", &counted, "/dev/null"], "first\r\nsecond\r\n", "2\n"),
+    ];
+    for (command, arguments, printed, writes) in cases {
+        let output = Command::new(command)
+            .args(arguments)
+            .current_dir(&work.path)
+            .stdin(Stdio::null())
+            .output()
+            .expect("the system has a shell and the script utility");
+        assert_status(&output, 0);
+        assert_eq!(text(&output.stdout), printed, "{command}");
+        let counted = fs::read_to_string(work.path.join("writes")).expect("the script leaves its count");
+        assert_eq!(counted, writes, "{command}");
+    }
 }
 
 #[test]
@@ -367,11 +398,16 @@ fn a_file_name_that_is_not_utf8_is_an_invalid_command_line() {
 
 #[test]
 fn an_executable_named_like_a_build_folder_is_an_invalid_command_line() {
-    let work = Work::new("collision");
-    work.write("modules.huros", HELLO.as_bytes());
-    assert_status(&work.huros(&["compile", "modules.huros"]), 2);
-    assert!(!work.path.join("compiled").exists());
-    assert_status(&work.huros(&["compile", "modules.huros", "--emit", "object"]), 0);
+    for name in BUILD_FOLDER_NAMES {
+        let work = Work::new(&format!("collision-{name}"));
+        let source = format!("{name}.huros");
+        work.write(&source, HELLO.as_bytes());
+        let output = work.huros(&["compile", &source]);
+        assert_status(&output, 2);
+        assert!(text(&output.stderr).contains("erratum E21"), "{}", text(&output.stderr));
+        assert!(!work.path.join("compiled").exists());
+        assert_status(&work.huros(&["compile", &source, "--emit", "object"]), 0);
+    }
 }
 
 #[test]
@@ -483,14 +519,19 @@ fn an_invalid_command_line_comes_before_any_refusal() {
 fn commands_that_stage_0_does_not_implement_are_validated_first() {
     let work = Work::new("unimplemented");
     work.write("hello.huros", HELLO.as_bytes());
-    work.write("modules.huros", HELLO.as_bytes());
+    for name in BUILD_FOLDER_NAMES {
+        let source = format!("{name}.huros");
+        work.write(&source, HELLO.as_bytes());
+        let output = work.huros(&["run", &source]);
+        assert_status(&output, 2);
+        assert!(text(&output.stderr).contains("erratum E21"), "{}", text(&output.stderr));
+    }
     for arguments in [
         &["run", "--jobs", "0"][..],
         &["fetch", "--color", "blue"],
         &["test", "hello.huros", "--target", "bogus"],
         &["test", "hello.huros", "--documentation", "maybe"],
         &["run", "missing.huros"],
-        &["run", "modules.huros"],
         &["new"],
         &["format", "--output", "build"],
     ] {
@@ -509,11 +550,14 @@ fn commands_that_stage_0_does_not_implement_are_validated_first() {
 #[test]
 fn an_executable_named_like_a_build_folder_is_refused_for_every_target() {
     let work = Work::new("everytarget");
-    work.write("modules.huros", HELLO.as_bytes());
-    assert_status(&work.huros(&["compile", "modules.huros", "--target", "aarch64-unknown-linux-gnu"]), 2);
-    let output = work.huros(&["compile", "modules.huros", "--target", "x86_64-pc-windows-msvc"]);
-    assert_status(&output, 4);
-    assert!(first_line(&output.stderr).contains("the target x86_64-pc-windows-msvc"), "{}", text(&output.stderr));
+    for name in BUILD_FOLDER_NAMES {
+        let source = format!("{name}.huros");
+        work.write(&source, HELLO.as_bytes());
+        assert_status(&work.huros(&["compile", &source, "--target", "aarch64-unknown-linux-gnu"]), 2);
+        let output = work.huros(&["compile", &source, "--target", "x86_64-pc-windows-msvc"]);
+        assert_status(&output, 4);
+        assert!(first_line(&output.stderr).contains("the target x86_64-pc-windows-msvc"), "{}", text(&output.stderr));
+    }
 }
 
 #[test]
