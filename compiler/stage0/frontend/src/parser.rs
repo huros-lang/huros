@@ -397,6 +397,8 @@ mod tests {
     fn expressions_nested_beyond_the_limit_are_refused() {
         let nested = |depth: usize| format!("function main()\n    {}\"x\"{}\n", "f(".repeat(depth), ")".repeat(depth));
         assert!(parse_text(&nested(NESTING_LIMIT - 1)).is_ok());
+        let side_by_side = format!("function main()\n{}", "    f(\"x\")\n".repeat(NESTING_LIMIT + 1));
+        assert!(parse_text(&side_by_side).is_ok(), "expressions that are not nested do not count");
         assert_eq!(
             refused_construct(&nested(NESTING_LIMIT)),
             format!("an expression nested in more than {NESTING_LIMIT} expressions")
