@@ -11,6 +11,7 @@
 */
 
 use crate::NESTING_LIMIT;
+use crate::brackets::OpenBrackets;
 use crate::token::{Keyword, StringPart, Symbol, Token, TokenKind, classify_word};
 use base::diagnostic::{Diagnostic, Failure, Limitation};
 use base::source::{SourceFile, Span};
@@ -131,7 +132,7 @@ fn logical_lines(text: &str, lines: &[PhysicalLine]) -> Result<Vec<LogicalLine>,
         next: 0,
         logical: Vec::new(),
         pending: None,
-        bracket_depth: 0,
+        open_brackets: OpenBrackets::default(),
         continued_by_bracket: false,
     };
     while joiner.next < lines.len() {
@@ -152,7 +153,7 @@ struct Joiner<'a> {
     logical: Vec<LogicalLine>,
     /// A logical line that continues on the next physical line.
     pending: Option<LogicalLine>,
-    bracket_depth: usize,
+    open_brackets: OpenBrackets,
     continued_by_bracket: bool,
 }
 
@@ -196,7 +197,7 @@ impl Joiner<'_> {
             return Ok(false);
         }
         if text.is_empty() {
-            if self.bracket_depth > 0 {
+            if self.open_brackets.innermost().is_some() {
                 return Err(reject("H0004", word, "a multi-line comment cannot start inside brackets"));
             }
             let (next, body_lines) = indented_body(self.text, self.lines, self.next, indent);
@@ -254,14 +255,7 @@ impl Joiner<'_> {
                 _ => false,
             });
         for token in &tokens {
-            if token.is_symbol(Symbol::OpenParenthesis) || token.is_symbol(Symbol::OpenBracket) {
-                self.bracket_depth += 1;
-            } else if token.is_symbol(Symbol::CloseParenthesis) || token.is_symbol(Symbol::CloseBracket) {
-                self.bracket_depth = self
-                    .bracket_depth
-                    .checked_sub(1)
-                    .ok_or_else(|| reject("H0021", token.span, "a closing bracket without an opening bracket"))?;
-            }
+            self.open_brackets.follow(token)?;
         }
         let current = match self.pending.take() {
             None => LogicalLine { indent, start, tokens },
@@ -277,7 +271,7 @@ impl Joiner<'_> {
                 open
             }
         };
-        self.continued_by_bracket = self.bracket_depth > 0;
+        self.continued_by_bracket = self.open_brackets.innermost().is_some();
         if self.continued_by_bracket || continued_by_operator {
             self.pending = Some(current);
         } else {
@@ -320,7 +314,18 @@ fn indented_body(text: &str, lines: &[PhysicalLine], from: usize, indent: usize)
     (index, body_lines)
 }
 
+/**
+    Produces the token stream with its layout tokens (Section 2.2). No block encloses the
+    first logical line, so any indentation there is H0005 (erratum E36).
+*/
 fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, Failure> {
+    if let Some(first) = logical.first().filter(|line| line.indent > 0) {
+        return Err(reject(
+            "H0005",
+            Span::new(first.start, first.start + 1),
+            "the first line of a file, after any comments and blank lines, must not be indented",
+        ));
+    }
     let mut stack = vec![0];
     let mut stream = Vec::new();
     for line in logical {
@@ -380,7 +385,9 @@ fn disallowed_character(character: char) -> String {
             symbols.join(", ")
         )
     } else {
-        format!("the character '{character}' (U+{code:04X}) may appear only inside strings, comments and documentation")
+        format!(
+            "the character '{character}' (U+{code:04X}) may appear only in the text of strings, comments and documentation"
+        )
     }
 }
 
@@ -453,14 +460,13 @@ impl<'a> LineScanner<'a> {
         consumed, and returns whether the hole holds any token. The expression of a hole is
         code (Section 2.9.5), so the characters between its tokens follow Section 2.1 as on
         any line, and `comment` and `documentation` begin nothing inside a string literal
-        (Section 2.3, rule 1). A hole whose first token is `as` has no expression, which the
-        grammar of Appendix A.1 rejects with H0101 in the parser, so its format
-        specification is checked only once an expression precedes it.
+        (Section 2.3, rule 1). The brackets of the expression are matched within the hole
+        (erratum E37), and `as` begins the format specification only where none is open.
     */
     fn scan_hole(&mut self) -> Result<bool, Failure> {
         let mut tokens: Vec<Token> = Vec::new();
         let mut format_at: Option<usize> = None;
-        let mut depth: usize = 0;
+        let mut open_brackets = OpenBrackets::default();
         loop {
             let Some(character) = self.peek() else {
                 return Err(self.error("H0013", 0, "interpolation hole is not closed on this line"));
@@ -468,18 +474,18 @@ impl<'a> LineScanner<'a> {
             let start = self.position;
             match character {
                 ' ' => self.position += 1,
-                '}' if depth == 0 => {
-                    let has_expression = format_at.unwrap_or(tokens.len()) > 0;
-                    if has_expression && format_at == Some(tokens.len()) {
-                        return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
-                    }
+                '}' => {
+                    self.check_hole_end(&open_brackets, tokens.len(), format_at)?;
                     self.position += 1;
                     return Ok(format_at.is_some() || !tokens.is_empty());
                 }
                 'A'..='Z' | 'a'..='z' | '_' => {
                     let word = self.take_word();
                     let kind = classify_word(word);
-                    if depth == 0 && format_at.is_none() && kind == TokenKind::Keyword(Keyword::As) {
+                    if kind == TokenKind::Keyword(Keyword::As)
+                        && format_at.is_none()
+                        && open_brackets.innermost().is_none()
+                    {
                         format_at = Some(tokens.len());
                         continue;
                     }
@@ -493,15 +499,37 @@ impl<'a> LineScanner<'a> {
                 '"' => tokens.push(self.scan_string()?),
                 _ => {
                     let token = self.scan_symbol()?;
-                    if token.is_symbol(Symbol::OpenParenthesis) || token.is_symbol(Symbol::OpenBracket) {
-                        depth += 1;
-                    } else if token.is_symbol(Symbol::CloseParenthesis) || token.is_symbol(Symbol::CloseBracket) {
-                        depth = depth.saturating_sub(1);
+                    if format_at.is_none() {
+                        open_brackets.follow(&token)?;
                     }
                     tokens.push(token);
                 }
             }
         }
+    }
+
+    /**
+        Checks that a hole of `tokens` tokens may end at the brace at the position. A bracket
+        that is still open leaves its expression incomplete, so the brace is an unexpected
+        token (erratum E37). A hole whose first token is `as` has no expression, which the
+        grammar of Appendix A.1 rejects with H0101 in the parser, so its format
+        specification is checked only when an expression precedes it.
+    */
+    fn check_hole_end(
+        &self,
+        open_brackets: &OpenBrackets,
+        tokens: usize,
+        format_at: Option<usize>,
+    ) -> Result<(), Failure> {
+        if let Some(open) = open_brackets.innermost() {
+            let message = format!("the interpolation hole ends before its open bracket '{open}' is closed");
+            return Err(self.error("H0101", 1, message));
+        }
+        let has_expression = format_at.unwrap_or(tokens) > 0;
+        if has_expression && format_at == Some(tokens) {
+            return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
+        }
+        Ok(())
     }
 
     fn take_word(&mut self) -> &'a str {
@@ -993,6 +1021,50 @@ mod tests {
         }
     }
 
+    #[test]
+    fn an_indented_first_line_is_h0005() {
+        for (text, position) in [
+            (" function main()\n     pass\n", (1, 2)),
+            ("    function main()\n        pass\n", (1, 5)),
+            ("comment text\n\n        function main()\n            pass\n", (3, 9)),
+            ("    documentation text\nfunction main()\n    pass\n", (1, 5)),
+        ] {
+            assert_eq!((error_code(text), error_position(text)), ("H0005", position), "{text:?}");
+        }
+        assert!(kinds("    comment text\nfunction main()\n    pass\n").contains(&identifier("main")));
+    }
+
+    #[test]
+    fn brackets_match_by_kind_in_lines_and_within_holes() {
+        for (text, code, position) in [
+            ("x = [1, 2)\n", "H0021", (1, 10)),
+            ("x = (1]\n    )\n", "H0021", (1, 7)),
+            ("x = (\n1]\n", "H0021", (2, 2)),
+            ("x = \"{a)}\"\n", "H0021", (1, 8)),
+            ("x = \"{(a]}\"\n", "H0021", (1, 9)),
+            ("x = (\"{a)}\"\n", "H0021", (1, 9)),
+            ("x = \"{(a}\"\n", "H0101", (1, 9)),
+            ("x = \"{(a} b)}\"\n", "H0101", (1, 9)),
+            ("x = \"{[a as hex}\"\n", "H0101", (1, 16)),
+        ] {
+            assert_eq!((error_code(text), error_position(text)), (code, position), "{text:?}");
+        }
+        for text in ["x = ([1], (2))\n", "x = (\"{f([a], (b)) as hex}\"\n    )\n"] {
+            assert!(tokenize(&SourceFile::new("test.huros", text)).is_ok(), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_line_that_ends_inside_nested_literals_is_about_the_innermost() {
+        for (text, code, position) in [
+            ("x = \"{a\"\n", "H0014", (1, 8)),
+            ("x = \"{a + \"b\n", "H0014", (1, 11)),
+            ("x = \"{a + \"b {c\n", "H0013", (1, 16)),
+        ] {
+            assert_eq!((error_code(text), error_position(text)), (code, position), "{text:?}");
+        }
+    }
+
     /**
         Section 2.2.1 continues a logical line only when the physical line holds a token
         before its final operator, so a line that holds only an operator ends its logical
@@ -1027,7 +1099,9 @@ mod tests {
         assert_eq!(alone.message, "the character '!' (U+0021) begins no symbol here; Section 2.10 uses it only in !=");
         assert_eq!(kinds("x = y != z\n")[3], TokenKind::Symbol(Symbol::NotEqual));
         assert!(
-            rejection("x = 1 $ 2\n").message.ends_with("may appear only inside strings, comments and documentation")
+            rejection("x = 1 $ 2\n")
+                .message
+                .ends_with("may appear only in the text of strings, comments and documentation")
         );
     }
 
@@ -1077,7 +1151,7 @@ mod tests {
         );
         assert_eq!(
             rejection("x = é\n").message,
-            "the character 'é' (U+00E9) may appear only inside strings, comments and documentation"
+            "the character 'é' (U+00E9) may appear only in the text of strings, comments and documentation"
         );
     }
 

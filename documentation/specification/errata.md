@@ -275,10 +275,10 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 - **Location**: pages 14 to 23 and 132; Sections 2.1 to 2.9 and 8.13; erratum E14.
 - **Problem**: Every diagnostic of Section 8.13 names a line and a column, but no rule of Chapter 2 says where its lexical codes are reported, and no Compiler diagnostic block of the specification shows one. A carriage return, an unclosed string literal or a misplaced comment can be reported at different positions by two conforming compilers; the reference grammar validator in `tools/hurosparse.py` reports some of them at the start of their line and others at its end.
-- **Resolution**: A lexical diagnostic is reported at the first character of what the rule concerns. H0001 at the carriage return, H0002 at the tab, H0011 at the character, H0015 at the closing brace, H0016 at the control character and H0021 at the closing bracket. H0004 and H0020 at the word comment or documentation, H0010 at the first character of the literal, H0014 at the opening quotation mark, H0017 at the backslash of the escape, H0018 at the opening brace of the hole, and H0019 at the first character of the format specification, or where it would begin when it is empty. H0003, H0005 and H0022 at the first token of their line, and H0023 at the first token of the logical line that the end of the file leaves open. H0013 at the end of the line, where the closing brace of the hole is missing. H0024 at the name that a parameter field gives, or at the word fails of a fails field (erratum E25).
+- **Resolution**: A lexical diagnostic is reported at the first character of what the rule concerns. H0001 at the carriage return, H0002 at the tab, H0011 at the character, H0015 at the closing brace, H0016 at the control character and H0021 at the closing bracket. H0004 and H0020 at the word comment or documentation, H0010 at the first character of the literal, H0014 at the opening quotation mark, H0017 at the backslash of the escape, H0018 at the opening brace of the hole, and H0019 at the first token that the grammar of a format specification (Appendix A.1) does not allow, which is the closing brace of the hole when the specification is empty or ends before the number that `width`, `fixed` or `precision` needs. H0003, H0005 and H0022 at the first token of their line, and H0023 at the first token of the logical line that the end of the file leaves open. H0013 at the end of the line, where the closing brace of the hole is missing. A line that ends inside several string literals and holes gives one diagnostic, about the innermost of them: H0014 for a string literal, H0013 for a hole. H0024 at the name that a parameter field gives, or at the word fails of a fails field (erratum E25).
 - **Goal**: G3 (one program, one diagnostic, at one position, on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 2, finding 18.
-- **Implemented in**: milestone 1 (every code but H0024) and milestone 4 (H0024).
+- **Implemented in**: milestone 1 (every code but H0024, with H0019 only for an empty format specification and H0020 only for documentation that shares its line with other tokens or stands in a continued line), milestone 2 (H0019 for every other format specification) and milestone 4 (H0020 for documentation that no declaration follows, and H0024).
 
 ## E30. The positions of diagnostics about names, declarations and calls
 
@@ -333,3 +333,21 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G6 (a vendored package builds on every system, whatever its repository's attributes say).
 - **Origin**: implementation team, while writing the vendor case of the conformance suite; checked with git 2.43.0.
 - **Implemented in**: milestone 4 (`embedfile`) and milestone 8 (the content hash and the vendor folder).
+
+## E36. The code of an indented first line
+
+- **Location**: pages 14, 132 and 326; Section 2.2 (rule 2), Section 8.13 (`H0003` and `H0005`) and the layout procedure of Appendix A.1.
+- **Problem**: Rule 2 of Section 2.2 gives the first logical line of a file indentation zero, but no code for a file that breaks it. H0003 covers a block indented by another amount than four spaces, and the first line follows no block header. The layout procedure produces INDENT for a line indented four spaces more than the previous one, and the first line has none. The reference grammar validator in `tools/hurosparse.py` reports H0101 when the indentation is four spaces and H0003 for any other amount.
+- **Resolution**: A first logical line whose indentation is not zero is error H0005, whatever the amount, reported at its first token: no block encloses the line, so its indentation matches none.
+- **Goal**: G3 (one mistake, one code, whatever the number of spaces).
+- **Origin**: implementation team, while planning milestone 2.
+- **Implemented in**: milestone 1.
+
+## E37. Which opening bracket a closing bracket closes
+
+- **Location**: pages 14, 22, 132 and 325; Sections 2.2.1, 2.9.5 and 8.13 (`H0021`), and the production `interpolation` of Appendix A.1.
+- **Problem**: H0021 is "a closing bracket without an opening bracket", and line ends are ignored while a bracket "is still open" (Section 2.2.1), but the specification does not say whether a closing bracket can close an opening bracket of the other kind. In `[1, 2)` the parenthesis is H0021 if it cannot and an unexpected token, H0101, if it can, and the next line continues this one in the first reading only. Nor does it say whether the brackets of the expression in an interpolation hole are matched in the hole alone, or what the closing brace of `"{(a}"` is. The reference grammar validator in `tools/hurosparse.py` counts both kinds together, and reports that brace as a character that may not appear outside string literals, H0011, although it stands in one.
+- **Resolution**: A closing bracket closes the innermost open bracket, which must be of its own kind. A closing bracket for which no bracket is open, or whose innermost open bracket is of the other kind, is error H0021, reported at the closing bracket. The brackets of the expression in an interpolation hole are matched within the hole. The first closing brace outside the string literals of that expression ends the hole; when a bracket of the expression is open there, the brace is an unexpected token, error H0101, reported at the brace.
+- **Goal**: G3 (the diagnostic names the bracket or brace that shows the mistake, not a later line or the end of the file).
+- **Origin**: implementation team, while planning milestone 2.
+- **Implemented in**: milestone 1.

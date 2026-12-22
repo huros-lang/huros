@@ -10,7 +10,7 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 
 1. Stage 0 follows the PDF and the errata wherever the validator differs from them, and the differential tests of milestone 2 expect each difference listed below. A difference found later is added here, with its input, before the tests accept it.
 2. Lexical diagnostics are reported where erratum E29 states, which the PDF leaves open; the validator reports several of them elsewhere, as item 4 lists.
-3. The validator differs on these inputs, each checked on the commit that adds its row by running stage 0's `huros check` and the validator's `parse_source` on the input; the rows from `comment` with a tab-indented body onwards were found by the differential fuzzing of implementation review cycle 5, and those of the member numbers with an underscore by implementation review cycle 6:
+3. The validator differs on these inputs, each checked on the commit that adds its row by running stage 0's `huros check` and the validator's `parse_source` on the input; the rows from `comment` with a tab-indented body onwards were found by the differential fuzzing of implementation review cycle 5, those of the member numbers with an underscore by implementation review cycle 6, and those of the first line, the brackets and `"{as}"` while planning milestone 2:
 
 | Input | PDF and errata | Stage 0 | Validator |
 |---|---|---|---|
@@ -31,8 +31,13 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 | `1é` | H0011 at `é`: a letter is an ASCII letter (Section 2.5), so the literal is not followed by a letter, and `é` may not appear outside comments, documentation and string literals (Section 2.1) | H0011 at `é` | H0010 at `1` |
 | `é` outside a string literal | H0011 (Section 2.1) | H0011 at `é` | ends with `AttributeError` |
 | a hole whose first token is `as`, such as `"{as hex}"` or `"{as as}"` | H0101 at `as`: the hole is not empty, so it is not H0018 (Section 2.9.5), but the grammar requires an expression before `as` (Appendix A.1) | the lexer accepts the hole; the parser refuses string interpolation with exit status 4 until milestone 3, which reports H0101 | ends with `IndexError` |
+| a hole that holds only `as`, `"{as}"` | H0101 at `as`, for the same reason | as for the row above | H0019 at `as` |
+| an indented first logical line, such as `function main()` after four spaces or two | H0005: no block encloses it (Section 2.2, rule 2, and erratum E36) | H0005 at the first token | H0101 at column 1 for four spaces, H0003 at the first token for any other amount |
+| a closing bracket whose innermost open bracket is of the other kind, such as `[1, 2)` | H0021 (erratum E37) | H0021 at the closing bracket | H0101 at that bracket, or H0021 at a later one that then closes nothing, as in `(1]` followed by a line that holds `)` |
+| a closing bracket in a hole that no bracket of the hole opens, such as `"{a)}"` | H0021: the brackets of a hole are matched within it (erratum E37) | H0021 at the bracket | H0011 at the closing brace |
+| a hole that ends inside an open bracket, such as `"{(a}"` | H0101: the brace ends the hole (erratum E37) | H0101 at the brace | H0011 at the brace |
 
-4. The validator reports these codes at other positions than erratum E29: H0001 at column 1 of line 1, wherever the carriage return stands; H0004 for a trailing comment without text, and H0020 for documentation after other tokens, at column 1 of their line; H0014 at the end of the line rather than at the opening quotation mark; and H0019 for an empty format specification at the word `as` rather than where the specification would begin.
+4. The validator reports these codes at other positions than erratum E29: H0001 at column 1 of line 1, wherever the carriage return stands; H0004 for a trailing comment without text, and H0020 for documentation after other tokens, at the first token of their line rather than at the word; H0014 at the end of the line rather than at the opening quotation mark; and H0019 for an empty format specification at the word `as` rather than where the specification would begin.
 
 ## Consequences
 
@@ -41,4 +46,4 @@ Status: accepted in milestone 1. Origin: implementation team, after implementati
 
 ## Goals and sections
 
-G3; Sections 2.1 to 2.9, 8.13 and Appendices A.1 and A.3; errata E18 and E29.
+G3; Sections 2.1 to 2.9, 8.13 and Appendices A.1 and A.3; errata E18, E29, E36 and E37.

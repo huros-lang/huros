@@ -5,6 +5,7 @@
 */
 
 pub mod ast;
+mod brackets;
 pub mod check;
 pub mod cycles;
 pub mod lexer;
