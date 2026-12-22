@@ -5,6 +5,7 @@ origin = "Sections 8.8, 8.11 and 8.12 and erratum E35; review log cycle 9, findi
 section = "8.11"
 source = "package"
 requires = []
+executable-files = ["repositories/released/1.0.0/data/notes"]
 fetch-status = 0
 procedure = "fetch"
 

@@ -456,9 +456,9 @@ category = "toolchain"
 kind = "toolchain"
 milestone = 8
 origin = "Section 7.10 and erratum E6; review log cycle 21, finding 6"
-title = "An exported generic function of a dependency calls a function that its module does not export"
+title = "An exported generic function and an exported inline function of a dependency call functions that their module does not export"
 procedure = "package-run"
-stdout = "42\n"
+stdout = "42 8\n"
 
 [case.files]
 "package/huros.toml" = '''
@@ -470,10 +470,10 @@ version = "1.0.0"
 helpers = { path = "../dependency" }
 '''
 "package/source/main.huros" = '''
-from helpers.library import twice
+from helpers.library import doubled, twice
 
 function main()
-    print("{twice(21)}")
+    print("{twice(21)} {doubled(4)}")
 '''
 "dependency/huros.toml" = '''
 [package]
@@ -487,6 +487,13 @@ export function T twice(T value) where T is addable and copyable
 
 function T combine(T first, T second) where T is addable and copyable
     return first + second
+
+pragma inline always
+export function integer doubled(integer value)
+    return scaled(value, 2)
+
+function scaled(integer value, integer factor)
+    return value * factor
 '''
 
 [[case]]
@@ -1639,8 +1646,9 @@ export function integer firstof(view of integer values)
 # Section 8.11, vendored operation: a folder is named by the release, the tag or the first
 # twelve digits of the commit, and a dependency in a local directory is not copied. Every
 # hash is that of the bytes that git stores, though git converts line endings when it checks
-# files out, and erratum E35 leaves the .gitattributes file of tagged out of both. The vendor
-# folder is then the only copy, and a changed file in it is H1005.
+# files out, without the mode of the executable file of released, and erratum E35 leaves the
+# .gitattributes file of tagged out of both. The vendor folder is then the only copy, and a
+# changed file in it is H1005.
 
 [[case]]
 id = "fetch-vendor"
@@ -1651,6 +1659,7 @@ milestone = 8
 origin = "Sections 8.8, 8.11 and 8.12 and erratum E35; review log cycle 9, finding 16, and cycle 16, finding 4"
 title = "The vendor folder holds every git dependency under a name of its selection, with the bytes that git stores, and builds verify it"
 procedure = "fetch"
+executable-files = ["repositories/released/1.0.0/data/notes"]
 lock = '''
 # Written by huros fetch. Edit the manifest instead of this file.
 version = 1
@@ -1781,6 +1790,9 @@ kind = "library"
 "repositories/released/1.0.0/source/library.huros" = '''
 export function integer releasedvalue()
     return 30
+'''
+"repositories/released/1.0.0/data/notes" = '''
+The commit holds this file with the mode of an executable.
 '''
 "repositories/released/1.1.0/huros.toml" = '''
 [package]

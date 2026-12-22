@@ -1,7 +1,7 @@
 """
 The procedures of the toolchain cases (decision 0008). Each runs the compiler in the case's
 package, with HUROS_CACHE set to an empty folder of the case's own and with a git
-configuration that converts line endings.
+configuration of its own that converts line endings.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from commands import (
 )
 from dependency_procedures import procedure_audit, procedure_content_hash, procedure_fetch
 from expectations import compare_stdout, expect_accepted, expect_first_error
+from git_commands import git_environment
 from object_files import archive_symbols, dwarf_version
 from packages import content_hash, package_files
 from unchecked_reports import PACKAGE_CONTENT, check_unchecked_lines, unchecked_report
@@ -26,9 +27,9 @@ GENERATOR_PROCEDURES = {
 Procedures that the generator performs on the case's data when it writes the case, so the
 runner reports the case as skipped with this reason (decision 0008).
 """
-LINE_ENDING_CONVERSION = ("core.autocrlf", "true")
+LINE_ENDING_CONVERSION = {"core.autocrlf": "true"}
 """
-The setting that the compiler's own git commands see in every toolchain case: it converts
+The setting that the compiler's own git commands have in every toolchain case: it converts
 line endings in a checkout, which changes neither a content hash nor a vendored file, since
 both are made of the bytes that git stores (Section 8.11).
 """
@@ -149,18 +150,11 @@ PROCEDURES = {
 }
 
 
-def converting_line_endings(environment: dict[str, str]) -> dict[str, str]:
-    """An environment whose git commands also have LINE_ENDING_CONVERSION, after the settings that GIT_CONFIG_COUNT already gives."""
-    index = int(environment.get("GIT_CONFIG_COUNT", "0"))
-    key, value = LINE_ENDING_CONVERSION
-    return {**environment, "GIT_CONFIG_COUNT": str(index + 1), f"GIT_CONFIG_KEY_{index}": key, f"GIT_CONFIG_VALUE_{index}": value}
-
-
 def run_toolchain(compiler: str, case: dict, directory: Path, work: Path) -> None:
     procedure = PROCEDURES.get(case.get("procedure", ""))
     if procedure is None:
         raise CaseFailure(f"the runner has no procedure {case.get('procedure')!r}")
     cache = work / "cache"
     cache.mkdir()
-    environment = converting_line_endings({**os.environ, "HUROS_CACHE": str(cache)})
+    environment = git_environment({**os.environ, "HUROS_CACHE": str(cache)}, LINE_ENDING_CONVERSION)
     procedure(compiler, case, directory, work / case["source"], environment)

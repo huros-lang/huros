@@ -18,7 +18,7 @@ from unchecked_reports import PACKAGE_CONTENT, UNSPECIFIED_FIELD
 REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
 RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{shortcommit:", "{content:")
-UNHASHABLE_PATH_FIELDS = ("symbolic-links", "undecodable-paths")
+SPECIAL_FILE_FIELDS = ("symbolic-links", "undecodable-paths", "executable-files")
 UNCHECKED_REASON = re.compile(r'^ *unchecked "((?:[^"\\]|\\.)*)"$')
 # The escapes of one character of Section 2.9.4, which the reasons of audit cases may use.
 STRING_ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t", "0": "\0", "{": "{", "}": "}"}
@@ -70,9 +70,9 @@ def check_placeholders(identifier: str, where: str, text: str, kinds: set[str], 
             raise GenerationError(f"fetch case {identifier}: {where} may not hold {match.group(0)}")
 
 
-def unhashable_paths(entry: dict, files: dict[str, str]) -> dict[str, list[str]]:
-    """The fields of a fetch case that list files whose commit no content hash covers, each file one of a release and no manifest."""
-    fields = {name: entry[name] for name in UNHASHABLE_PATH_FIELDS if name in entry}
+def special_files(entry: dict, files: dict[str, str]) -> dict[str, list[str]]:
+    """The fields of a fetch case that list the files a commit holds in a way of its own, each file one of a release and no manifest."""
+    fields = {name: entry[name] for name in SPECIAL_FILE_FIELDS if name in entry}
     for path in (path for paths in fields.values() for path in paths):
         if path not in files or not path.startswith("repositories/") or Path(path).name == "huros.toml":
             raise GenerationError(f"fetch case {entry['id']}: {path} is not a file of a release other than a manifest")
@@ -105,7 +105,7 @@ def fetch_expectations(entry: dict, case: TestCase) -> None:
     """
     identifier = entry["id"]
     releases, packages = fetch_releases(identifier, case.files)
-    case.extra.update(unhashable_paths(entry, case.files))
+    case.extra.update(special_files(entry, case.files))
     for relative, content in case.files.items():
         if Path(relative).name == "huros.toml":
             kinds = {"repository"} if relative.startswith("repositories/") else {"repository", "commit"}

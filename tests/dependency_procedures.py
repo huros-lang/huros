@@ -12,8 +12,9 @@ from pathlib import Path
 
 from commands import COMPILE_TIMEOUT_SECONDS, DEPENDENCY_FAILURE_STATUS, CaseFailure, decode, execute, expect_status
 from expectations import expect_first_error, read_text, text_diff
+from git_commands import git
 from packages import (
-    MANIFEST, VENDOR_DIRECTORY, UnhashablePaths, build_repositories, check_vendor_folder, content_hash, git, package_files, substitute,
+    MANIFEST, VENDOR_DIRECTORY, SpecialFiles, build_repositories, check_vendor_folder, content_hash, package_files, substitute,
 )
 from unchecked_reports import PACKAGE_CONTENT, check_unchecked_lines, unchecked_report
 
@@ -91,11 +92,12 @@ def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, e
     unchecked report of the package.
     """
     work = package.parent
-    unhashable = UnhashablePaths(
+    special = SpecialFiles(
         links={work / name for name in case.get("symbolic-links", [])},
         undecodable={work / name for name in case.get("undecodable-paths", [])},
+        executables={work / name for name in case.get("executable-files", [])},
     )
-    commits, contents = build_repositories(work, unhashable)
+    commits, contents = build_repositories(work, special)
     for manifest in package.rglob(MANIFEST):
         manifest.write_text(substitute(read_text(manifest), work, commits, contents), encoding="utf-8", newline="\n")
     vendored = {substitute(folder, work, commits, contents): contents[name] for folder, name in case.get("vendored", {}).items()}

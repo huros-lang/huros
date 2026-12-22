@@ -358,14 +358,14 @@ class RefusedEntryTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(cases.GenerationError):
                 dependency_cases.fetched_unchecked_lines({"id": "case", "unchecked": [{**item, **change}]}, lock, files)
 
-    def test_a_path_that_cannot_be_hashed_is_a_file_of_a_release_and_no_manifest(self):
+    def test_a_file_that_a_commit_holds_in_a_way_of_its_own_is_one_of_a_release_and_no_manifest(self):
         files = {"package/notes": "", "repositories/alpha/1.0.0/notes": "", "repositories/alpha/1.0.0/huros.toml": ""}
         entry = {"id": "case", "symbolic-links": ["repositories/alpha/1.0.0/notes"]}
-        self.assertEqual(dependency_cases.unhashable_paths(entry, files), {"symbolic-links": ["repositories/alpha/1.0.0/notes"]})
-        for field in dependency_cases.UNHASHABLE_PATH_FIELDS:
+        self.assertEqual(dependency_cases.special_files(entry, files), {"symbolic-links": ["repositories/alpha/1.0.0/notes"]})
+        for field in dependency_cases.SPECIAL_FILE_FIELDS:
             for path in ("package/notes", "repositories/alpha/1.0.0/missing", "repositories/alpha/1.0.0/huros.toml"):
                 with self.subTest(field=field, path=path), self.assertRaises(cases.GenerationError):
-                    dependency_cases.unhashable_paths({"id": "case", field: [path]}, files)
+                    dependency_cases.special_files({"id": "case", field: [path]}, files)
 
     def test_only_a_program_that_runs_has_an_output_and_an_exit_status(self):
         findings = {(1, 1): review_log.Finding("Blocking", "6.3", "A finding.", "Fixed.")}

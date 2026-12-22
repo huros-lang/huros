@@ -3,3 +3,10 @@ export function T twice(T value) where T is addable and copyable
 
 function T combine(T first, T second) where T is addable and copyable
     return first + second
+
+pragma inline always
+export function integer doubled(integer value)
+    return scaled(value, 2)
+
+function scaled(integer value, integer factor)
+    return value * factor

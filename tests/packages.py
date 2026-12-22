@@ -13,7 +13,8 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from commands import COMPILE_TIMEOUT_SECONDS, CaseFailure, decode, execute, expect_status
+from commands import CaseFailure, decode
+from git_commands import git, git_bytes
 
 MANIFEST = "huros.toml"
 VENDOR_DIRECTORY = "vendor"
@@ -34,30 +35,8 @@ or in that directory.
 """
 SYMBOLIC_LINK_MODE = "120000"
 REGULAR_FILE_MODE = "100644"
+EXECUTABLE_FILE_MODE = "100755"
 INVALID_UTF8_BYTE = b"\xff"
-GIT_SETTINGS = [
-    "-c", "user.name=Huros conformance suite",
-    "-c", "user.email=suite@huros.invalid",
-    "-c", "commit.gpgsign=false",
-    "-c", "tag.gpgsign=false",
-    "-c", "core.autocrlf=false",
-    "-c", "init.defaultBranch=main",
-]
-"""
-The settings of the git commands of the content-hash and fetch procedures, which make their
-commits and tags whatever the user's git configuration says: the content hash covers the
-files alone (Section 8.11), so neither the identity nor the time changes the result.
-"""
-
-
-def git_bytes(arguments: list[str], cwd: Path, standard_input: bytes | None = None) -> bytes:
-    result = execute(["git", *GIT_SETTINGS, *arguments], cwd, COMPILE_TIMEOUT_SECONDS, standard_input=standard_input)
-    expect_status(result, f"git {arguments[0]}", 0)
-    return result.stdout
-
-
-def git(arguments: list[str], cwd: Path, standard_input: bytes | None = None) -> str:
-    return decode(git_bytes(arguments, cwd, standard_input), "git output").strip()
 
 
 def content_hash(files: dict[str, bytes]) -> str:
@@ -147,34 +126,39 @@ def stage_blob(repository: Path, mode: str, content: bytes, path: bytes) -> None
 
 
 @dataclass
-class UnhashablePaths:
+class SpecialFiles:
     """
-    The files of a fetch case's releases that a commit holds as what no package may contain
-    (Section 8.11): each file of links as a symbolic link to the path that the file gives, and
-    each file of undecodable under its path with a byte appended that UTF-8 does not have.
-    They reach the commit through git's index, so the case's directory and the repository's
-    working tree hold only files that every file system has.
+    The files of a fetch case's releases that a commit holds in a way of its own (Section
+    8.11): each file of links as a symbolic link to the path that the file gives, each file of
+    undecodable under its path with a byte appended that UTF-8 does not have, and each file of
+    executables with the mode of an executable. No content hash covers a package with a file of
+    the first two kinds, and none depends on the third. They reach the commit through git's
+    index, so the case's directory and the repository's working tree hold only files that
+    every file system has.
     """
 
     links: set[Path]
     undecodable: set[Path]
+    executables: set[Path]
 
-    def in_release(self, release: Path) -> bool:
+    def prevent_hash(self, release: Path) -> bool:
         return any(path.is_relative_to(release) for path in self.links | self.undecodable)
 
     def stage(self, release: Path, repository: Path) -> None:
-        for path in sorted(self.links | self.undecodable):
+        for path in sorted(self.links | self.undecodable | self.executables):
             if not path.is_relative_to(release):
                 continue
             name = path.relative_to(release).as_posix()
             if path in self.links:
                 stage_blob(repository, SYMBOLIC_LINK_MODE, path.read_bytes().strip(), name.encode("utf-8"))
+            elif path in self.executables:
+                stage_blob(repository, EXECUTABLE_FILE_MODE, path.read_bytes(), name.encode("utf-8"))
             else:
                 git(["rm", "--quiet", "--cached", "--", name], repository)
                 stage_blob(repository, REGULAR_FILE_MODE, path.read_bytes(), name.encode("utf-8") + INVALID_UTF8_BYTE)
 
 
-def build_repositories(work: Path, unhashable: UnhashablePaths) -> tuple[dict[str, str], dict[str, str]]:
+def build_repositories(work: Path, special: SpecialFiles) -> tuple[dict[str, str], dict[str, str]]:
     """
     Commits each release of repositories/NAME/RELEASE to a new git repository git/NAME, in the
     order of the versions, and tags it vRELEASE (Section 8.11). Returns the commit of each
@@ -191,11 +175,11 @@ def build_repositories(work: Path, unhashable: UnhashablePaths) -> tuple[dict[st
             key = f"{releases.name}@{release.name}"
             replace_working_tree(release, repository, work)
             git(["add", "--all"], repository)
-            unhashable.stage(release, repository)
+            special.stage(release, repository)
             git(["commit", "--quiet", "--message", f"Release {release.name}"], repository)
             git(["tag", f"v{release.name}"], repository)
             commits[key] = git(["rev-parse", "HEAD"], repository)
-            if unhashable.in_release(release):
+            if special.prevent_hash(release):
                 continue
             for manifest in release.rglob(MANIFEST):
                 folder = PurePosixPath(manifest.parent.relative_to(release).as_posix())

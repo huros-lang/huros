@@ -1,6 +1,6 @@
 kind = "toolchain"
 milestone = 8
-title = "An exported generic function of a dependency calls a function that its module does not export"
+title = "An exported generic function and an exported inline function of a dependency call functions that their module does not export"
 origin = "Section 7.10 and erratum E6; review log cycle 21, finding 6"
 section = "7.10"
 source = "package"

@@ -23,7 +23,7 @@ PROCEDURE_FIELDS = {
     "compile-output": {"profile", "output", *OUTPUT_PROPERTIES},
     "targets-list": {"targets"},
     "unchecked-report": {"unchecked-lines"},
-    "fetch": {"lock", "code", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths"},
+    "fetch": {"lock", "code", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths", "executable-files"},
     "audit": {"dependency", "unchecked"},
 }
 """The fields that the entry of a package may give for each procedure, beside those of PACKAGE_FIELDS."""

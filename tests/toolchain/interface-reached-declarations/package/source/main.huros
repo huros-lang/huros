@@ -1,4 +1,4 @@
-from helpers.library import twice
+from helpers.library import doubled, twice
 
 function main()
-    print("{twice(21)}")
+    print("{twice(21)} {doubled(4)}")

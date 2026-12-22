@@ -1,8 +1,9 @@
 """
 Unit tests of the toolchain procedures of the conformance suite's runner,
-tests/procedures.py and tests/dependency_procedures.py, against stand-in compilers. For the
-procedures that fetch dependencies, the stand-in is tests/stand_in_resolver.py.
-tests/test_command_procedures.py tests the procedures that check the commands of huros.
+tests/procedures.py and tests/dependency_procedures.py, against stand-in compilers, and of
+the git commands of tests/git_commands.py. For the procedures that fetch dependencies, the
+stand-in is tests/stand_in_resolver.py. tests/test_command_procedures.py tests the procedures
+that check the commands of huros.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -23,6 +24,7 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 
 import commands  # noqa: E402
+import git_commands  # noqa: E402
 import packages  # noqa: E402
 import procedures  # noqa: E402
 import run  # noqa: E402
@@ -54,20 +56,82 @@ AUDIT_STAND_IN = """
         sys.exit(0)
     assert sys.argv[1] == "compile", sys.argv
     audit = "sha256:" + hashlib.sha256("".join(line + "\\n" for line in lines).encode()).hexdigest()
-    if dependency.get("audit", audit) != audit and not os.environ.get("IGNORE_AUDIT"):
+    if dependency.get("audit", audit) != audit:
         sys.stderr.write("error H0807 in huros.toml at line 6, column 9\\n")
         sys.exit(3)
 """
 
 
 class GitSettingTests(unittest.TestCase):
-    def test_the_line_ending_setting_follows_the_settings_that_the_environment_gives(self):
-        alone = procedures.converting_line_endings({"PATH": "/bin"})
-        self.assertEqual(alone, {"PATH": "/bin", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "true"})
-        given = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.proxy", "GIT_CONFIG_VALUE_0": "proxy.invalid"}
-        both = procedures.converting_line_endings(given)
-        self.assertEqual({**both, "GIT_CONFIG_COUNT": "1"}, {**given, "GIT_CONFIG_KEY_1": "core.autocrlf", "GIT_CONFIG_VALUE_1": "true"})
-        self.assertEqual(both["GIT_CONFIG_COUNT"], "2")
+    """No git setting of the user, the system or the environment reaches the git commands of the suite or of the compiler."""
+
+    # One user's configuration for each way in which git lets it change what a commit holds or whether it is made.
+    CONFIGURATIONS = {
+        "a hook that refuses every commit": "[core]\n\thooksPath = {hooks}\n",
+        "ignored files": "[core]\n\texcludesFile = {ignore}\n",
+        "attributes with a filter": '[core]\n\tattributesFile = {attributes}\n[filter "upper"]\n\tclean = tr a-z A-Z\n',
+        "converted line endings": "[core]\n\tautocrlf = input\n",
+        "signed commits and tags": "[commit]\n\tgpgSign = true\n[tag]\n\tgpgSign = true\n[gpg]\n\tprogram = false\n",
+        "new repositories with a hook": "[init]\n\ttemplateDir = {template}\n",
+    }
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.paths = {name: self.root / name for name in ("hooks", "ignore", "attributes", "template")}
+        for hooks in (self.paths["hooks"], self.paths["template"] / "hooks"):
+            hooks.mkdir(parents=True)
+            (hooks / "pre-commit").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+            (hooks / "pre-commit").chmod(0o755)
+        self.paths["ignore"].write_text("*.huros\n", encoding="utf-8")
+        self.paths["attributes"].write_text("*.huros filter=upper\n", encoding="utf-8")
+
+    def built(self, name: str, **variables: str) -> tuple[int, dict[str, str]]:
+        """The length of the commit and the content hash that a release gets under these variables, in a home folder of its own."""
+        work = self.root / name
+        release = work / "repositories" / "alpha" / "1.0.0"
+        (release / "source").mkdir(parents=True)
+        (release / "huros.toml").write_text('[package]\nname = "alpha"\nversion = "1.0.0"\n', encoding="utf-8")
+        (release / "source" / "library.huros").write_bytes(b"export function f()\r\n    pass\r\n")
+        kept = {key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "XDG_"))}
+        with mock.patch.dict(os.environ, {**kept, "HOME": str(self.root / "empty"), **variables}, clear=True):
+            commits, contents = packages.build_repositories(work, packages.SpecialFiles(set(), set(), set()))
+        return len(commits["alpha@1.0.0"]), contents
+
+    def test_nothing_of_the_machine_changes_the_commits_of_a_release(self):
+        expected = self.built("plain")
+        self.assertEqual(expected[0], 40)
+        environments = {}
+        for name, text in self.CONFIGURATIONS.items():
+            home = self.root / name.replace(" ", "-")
+            home.mkdir()
+            (home / ".gitconfig").write_text(text.format(**self.paths), encoding="utf-8")
+            environments[f"{name}, of the user"] = {"HOME": str(home)}
+            environments[f"{name}, of the system"] = {"GIT_CONFIG_SYSTEM": str(home / ".gitconfig")}
+        for name, text in (("ignore", "*.huros\n"), ("attributes", "*.huros text eol=lf\n")):
+            home = self.root / f"home-{name}"
+            (home / ".config" / "git").mkdir(parents=True)
+            (home / ".config" / "git" / name).write_text(text, encoding="utf-8")
+            environments[f"the file {name} that git reads without a setting"] = {"HOME": str(home)}
+        environments |= {
+            "a setting of the environment": {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.hooksPath", "GIT_CONFIG_VALUE_0": str(self.paths["hooks"])},
+            "another repository": {"GIT_DIR": str(self.root / "elsewhere")},
+            "another hash function": {"GIT_DEFAULT_HASH": "sha256"},
+            "another template": {"GIT_TEMPLATE_DIR": str(self.paths["template"])},
+        }
+        for index, (name, variables) in enumerate(environments.items()):
+            with self.subTest(environment=name):
+                self.assertEqual(self.built(f"work-{index}", **variables), expected)
+
+    def test_an_environment_of_git_has_the_settings_given_and_no_other(self):
+        given = {"PATH": "/bin", "GIT_DIR": "/elsewhere", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.proxy", "GIT_CONFIG_VALUE_0": "proxy.invalid"}
+        self.assertEqual(git_commands.git_environment(given, {"core.autocrlf": "true"}), {
+            "PATH": "/bin", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull, "GIT_ATTR_NOSYSTEM": "1", "GIT_TEMPLATE_DIR": "",
+            "GIT_CONFIG_COUNT": "3", "GIT_CONFIG_KEY_0": "core.excludesFile", "GIT_CONFIG_VALUE_0": os.devnull,
+            "GIT_CONFIG_KEY_1": "core.attributesFile", "GIT_CONFIG_VALUE_1": os.devnull,
+            "GIT_CONFIG_KEY_2": "core.autocrlf", "GIT_CONFIG_VALUE_2": "true",
+        })
 
     def test_releases_are_ordered_by_the_numbers_of_their_versions(self):
         releases = [Path("alpha/1.10.0"), Path("alpha/1.2.0"), Path("alpha/0.9.0")]
@@ -142,14 +206,21 @@ class ProcedureTests(StandInCompilerCase):
             sys.exit({status})
             """
         case = TESTS / "toolchain" / "manifest-every-field"
-        run.run_case(str(write_stand_in(self.root, body.replace("{status}", "3"))), case, HOST, None)
-        with self.assertRaisesRegex(commands.CaseFailure, "huros check --offline ended with exit status 1"):
-            run.run_case(str(write_stand_in(self.root, body.replace("{status}", "1"))), case, HOST, None)
+        body = body.replace("{status}", "3")
+        run.run_case(str(write_stand_in(self.root, body)), case, HOST, None)
+        faults = {
+            "huros check --offline ended with exit status 1": ("sys.exit(3)", "sys.exit(1)"),
+            "the first error is not H1006 in huros.toml": ("error H1006 in huros.toml", "error H1007 in huros.toml"),
+            "is not H1006 in huros.toml": ("error H1006 in huros.toml", "error H1006 in shared/huros.toml"),
+        }
+        for reason, (old, new) in faults.items():
+            self.assertEqual(body.count(old), 1)
+            with self.subTest(fault=new), self.assertRaisesRegex(commands.CaseFailure, reason):
+                run.run_case(str(write_stand_in(self.root, body.replace(old, new))), case, HOST, None)
 
     def test_package_run_compares_the_output_of_huros_run(self):
         compiler = write_stand_in(self.root, """
             assert sys.argv[1:4] == ["run", "--profile", "custom"], sys.argv
-            assert os.environ["HUROS_CACHE"].endswith("cache")
             print("checked 0")
             """)
         directory = self.case_directory(
@@ -222,6 +293,9 @@ class ProcedureTests(StandInCompilerCase):
         faults = {
             "files with the line endings of a checkout": (
                 ('"cat-file", "blob"', '"cat-file", "--filters"'), "the lockfile is not expected.lock"),
+            "the mode of an executable in its package's hash": (
+                ('self.git("cat-file", "blob"', '(b"100755" if description.startswith(b"100755") else b"") + self.git("cat-file", "blob"'),
+                "the lockfile is not expected.lock"),
             "the attributes files of packages in their hashes": (
                 ('name != ".gitattributes" and ', ""), "the lockfile is not expected.lock"),
             "the attributes files of packages beside its own": (
@@ -232,6 +306,7 @@ class ProcedureTests(StandInCompilerCase):
             "a folder named by the branch": (('lock.get("tag") or', 'lock.get("tag") or lock.get("branch") or'), "the vendor folder holds .*branched-main"),
             "files other than the package's": (("destination.write_bytes(content)", 'destination.write_bytes(content + b"\\n")'), "have the content hash"),
             "a build that verifies nothing": (('fail("H1005")', "pass"), "huros compile after a vendored file changed ended with exit status 0"),
+            "another code for a changed file": (('fail("H1005")', 'fail("H1006")'), "the first error is not H1005"),
             "a build that needs the repositories": (
                 ("        verify_vendor_folder()\n", "        fetch(vendor=False)\n"), "huros compile from the vendor folder ended with exit status 1"),
         }
@@ -258,13 +333,33 @@ class ProcedureTests(StandInCompilerCase):
     def test_the_audit_procedure_needs_h0807_after_the_dependency_changes(self):
         case = TESTS / "toolchain" / "audit-covers-the-whole-package"
         run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, HOST, None)
-        with mock.patch.dict(os.environ, {"IGNORE_AUDIT": "1"}):
-            with self.assertRaises(commands.CaseFailure):
-                run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, HOST, None)
-        unescaped = AUDIT_STAND_IN.replace("found.group(1)]", "found.group(1).replace('\\\\t', '\\t')]")
-        self.assertNotEqual(unescaped, AUDIT_STAND_IN)
-        with self.assertRaises(commands.CaseFailure):
-            run.run_case(str(write_stand_in(self.root, unescaped)), case, HOST, None)
+        faults = {
+            "huros compile after the dependency changed ended with exit status 0": ('dependency.get("audit", audit) != audit', "False"),
+            "huros compile with the audit value of the report ended with exit status 3": ('dependency.get("audit", audit) != audit', '"audit" in dependency'),
+            "the first error is not H0807": ("error H0807 in", "error H0808 in"),
+            "has 8 fields": ("found.group(1)]", "found.group(1).replace('\\\\t', '\\t')]"),
+        }
+        for reason, (old, new) in faults.items():
+            self.assertEqual(AUDIT_STAND_IN.count(old), 1)
+            with self.subTest(fault=reason), self.assertRaisesRegex(commands.CaseFailure, reason):
+                run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN.replace(old, new))), case, HOST, None)
+
+    def test_the_compiler_has_an_empty_cache_and_only_the_git_settings_of_the_suite(self):
+        settings = ["core.excludesfile=/dev/null", "core.attributesfile=/dev/null", "core.autocrlf=true"]
+        compiler = write_stand_in(self.root, f"""
+            import subprocess
+            assert os.listdir(os.environ["HUROS_CACHE"]) == [], os.environ["HUROS_CACHE"]
+            assert os.path.dirname(os.environ["HUROS_CACHE"]) == os.path.dirname(os.getcwd()), os.getcwd()
+            settings = subprocess.run(["git", "config", "--list"], capture_output=True, check=True, text=True).stdout
+            assert settings.splitlines() == {settings!r}, settings
+            """)
+        directory = self.case_directory({"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "package-run"},
+                                        {"package/huros.toml": "[package]\n"})
+        home = self.root / "home"
+        home.mkdir()
+        (home / ".gitconfig").write_text("[http]\n\tproxy = proxy.invalid\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"HOME": str(home), "HUROS_CACHE": str(self.root)}):
+            run.run_case(str(compiler), directory, HOST, None)
 
     def test_an_unknown_procedure_fails(self):
         directory = self.case_directory({"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "unknown"},
