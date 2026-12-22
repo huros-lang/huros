@@ -6,22 +6,19 @@ configuration that converts line endings.
 
 from __future__ import annotations
 
-import hashlib
 import os
-import shutil
-import tomllib
+import re
 from pathlib import Path
 
-from commands import COMPILE_TIMEOUT_SECONDS, DEPENDENCY_FAILURE_STATUS, RUN_TIMEOUT_SECONDS, CaseFailure, decode, execute, expect_status
-from expectations import compare_stdout, expect_accepted, expect_first_error, read_text, text_diff
-from packages import (
-    DEPENDENCY_CONTENT, MANIFEST, UNSPECIFIED_FIELD, VENDOR_DIRECTORY, UnhashablePaths, build_repositories, check_vendor_folder, content_hash,
-    git, package_files, substitute,
+from commands import (
+    COMPILE_TIMEOUT_SECONDS, DEPENDENCY_FAILURE_STATUS, RUN_TIMEOUT_SECONDS, CaseFailure, decode, execute, expect_status, target_options,
 )
+from dependency_procedures import procedure_audit, procedure_content_hash, procedure_fetch
+from expectations import compare_stdout, expect_accepted, expect_first_error
+from object_files import archive_symbols, dwarf_version
+from packages import content_hash, package_files
+from unchecked_reports import PACKAGE_CONTENT, check_unchecked_lines, unchecked_report
 
-LOCKFILE = "huros.lock"
-# The fields of a line of the unchecked report, which tabs separate (Section 8.5).
-UNCHECKED_REPORT_FIELDS = ("package", "version", "file", "line", "kind", "content hash", "reason")
 GENERATOR_PROCEDURES = {
     "lockfile-canonical": "the generator checks the canonical order of the lockfile; the lockfile writer's tests compare their output with it",
 }
@@ -35,6 +32,14 @@ The setting that the compiler's own git commands see in every toolchain case: it
 line endings in a checkout, which changes neither a content hash nor a vendored file, since
 both are made of the bytes that git stores (Section 8.11).
 """
+# A target identifier of Section 8.10, or a word, in a line of huros targets, whatever punctuation stands around it.
+LISTED_WORD = re.compile(r"[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_]+)*")
+SHOWN_OUTPUT_BYTES = 200
+
+
+def profile_options(case: dict) -> list[str]:
+    """The options that give a command the profile of a case, when the case names one."""
+    return ["--profile", case["profile"]] if "profile" in case else []
 
 
 def procedure_report_checks(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -54,166 +59,91 @@ def procedure_manifest_reads(compiler: str, case: dict, directory: Path, package
     expect_first_error(decode(result.stderr, "compiler standard error"), "H1006", "huros.toml")
 
 
-def procedure_content_hash(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+def procedure_command_statuses(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """
-    The package, committed to a local git repository, is fetched as a dependency of another
-    package, and the lockfile records the content hash that the case gives (Section 8.11).
+    Each command line of the case's command-statuses, split at its spaces, ends with the exit
+    status given for it (Section 8.8). They run in the order of the case, for its target.
     """
-    git(["init", "--quiet"], package)
-    git(["add", "--all"], package)
-    git(["commit", "--quiet", "--message", "The package of the content-hash vector"], package)
-    commit = git(["rev-parse", "HEAD"], package)
-    with (package / MANIFEST).open("rb") as stream:
-        name = tomllib.load(stream)["package"]["name"]
-    consumer = package.parent / "consumer"
-    (consumer / "source").mkdir(parents=True)
-    (consumer / MANIFEST).write_text(
-        f'[package]\nname = "consumer"\nversion = "1.0.0"\n\n[dependencies]\n'
-        f'{name} = {{ git = "{package.resolve().as_uri()}", commit = "{commit}" }}\n',
-        encoding="utf-8",
-    )
-    (consumer / "source" / "main.huros").write_text("function main()\n    pass\n", encoding="utf-8")
-    result = execute([compiler, "fetch", "--color", "never"], consumer, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(result, "huros fetch", 0)
-    try:
-        with (consumer / LOCKFILE).open("rb") as stream:
-            entries = tomllib.load(stream).get("package", [])
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
-    recorded = [entry.get("content") for entry in entries if entry.get("name") == name]
-    if recorded != [case["content-hash"]]:
-        raise CaseFailure(f"the lockfile records the content hashes {recorded} for {name}, expected {case['content-hash']}")
-
-
-def check_lockfile(written: Path, expected: str) -> None:
-    """The lockfile that huros fetch wrote is the expected text byte for byte."""
-    try:
-        actual = written.read_bytes().decode("utf-8")
-    except (OSError, UnicodeDecodeError) as error:
-        raise CaseFailure(f"huros fetch wrote no lockfile that can be read: {error}") from error
-    if actual != expected:
-        raise CaseFailure("the lockfile is not expected.lock", text_diff(expected, actual, LOCKFILE))
-
-
-def check_vendored_build(compiler: str, package: Path, folder: str, environment: dict[str, str]) -> None:
-    """
-    huros compile builds the package from the vendor folder when neither the repositories nor
-    a cached copy exist, and stops with H1005 once a file of a vendored package has changed
-    (Section 8.11), with the exit status of a dependency that could not be verified.
-    """
-    shutil.rmtree(package.parent / "git")
-    cache = Path(environment["HUROS_CACHE"])
-    shutil.rmtree(cache)
-    cache.mkdir()
-    built = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(built, "huros compile from the vendor folder", 0)
-    with (package / VENDOR_DIRECTORY / folder / MANIFEST).open("ab") as manifest:
-        manifest.write(b"\n")
-    changed = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(changed, "huros compile after a vendored file changed", DEPENDENCY_FAILURE_STATUS)
-    expect_first_error(decode(changed.stderr, "compiler standard error"), "H1005", None)
-
-
-def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
-    """
-    The releases of the case's repositories are committed to local git repositories, and
-    huros fetch resolves the package's dependencies (Sections 8.11 and 8.12). It exits with
-    the case's fetch-status; then its first error has the case's code, or, for a case without
-    a code, the lockfile it writes is expected.lock byte for byte. A case with vendored, which
-    names each vendor folder and the package whose files it holds, runs huros fetch --vendor,
-    and the vendor folder is checked too. In a case with unchecked-lines, they are the
-    unchecked report of the package.
-    """
-    work = package.parent
-    unhashable = UnhashablePaths(
-        links={work / name for name in case.get("symbolic-links", [])},
-        undecodable={work / name for name in case.get("undecodable-paths", [])},
-    )
-    commits, contents = build_repositories(work, unhashable)
-    for manifest in package.rglob(MANIFEST):
-        manifest.write_text(substitute(read_text(manifest), work, commits, contents), encoding="utf-8", newline="\n")
-    vendored = {substitute(folder, work, commits, contents): contents[name] for folder, name in case.get("vendored", {}).items()}
-    options = ["--vendor"] if vendored else []
-    result = execute([compiler, "fetch", *options, "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(result, "huros fetch", case["fetch-status"])
-    if "code" in case:
-        expect_first_error(decode(result.stderr, "compiler standard error"), case["code"], None)
-        return
-    check_lockfile(package / LOCKFILE, substitute(read_text(directory / "expected.lock"), work, commits, contents))
-    if "unchecked-lines" in case:
-        expected = [substitute(line, work, commits, contents) for line in case["unchecked-lines"]]
-        check_unchecked_lines(unchecked_report(compiler, package, environment), expected)
-    if vendored:
-        check_vendor_folder(package / VENDOR_DIRECTORY, vendored)
-        check_vendored_build(compiler, package, min(vendored), environment)
-
-
-def unchecked_report(compiler: str, package: Path, environment: dict[str, str]) -> list[str]:
-    """The lines that huros check --report unchecked writes for a package."""
-    result = execute([compiler, "check", "--report", "unchecked", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(result, "huros check --report unchecked", 0)
-    return decode(result.stdout, "standard output").removesuffix("\n").split("\n")
-
-
-def check_unchecked_lines(lines: list[str], expected: list[str]) -> None:
-    """The lines of an unchecked report have the fields of the expected lines, in order, and any text for UNSPECIFIED_FIELD."""
-    if len(lines) != len(expected):
-        raise CaseFailure(f"the unchecked report has {len(lines)} lines, expected {len(expected)}", "\n".join(lines))
-    for line, expected_line in zip(lines, expected):
-        fields = line.split("\t")
-        if len(fields) != len(UNCHECKED_REPORT_FIELDS):
-            raise CaseFailure(f"a line of the unchecked report has {len(fields)} fields, Section 8.5 gives {len(UNCHECKED_REPORT_FIELDS)}", line)
-        wrong = [
-            name for name, field, expected_field in zip(UNCHECKED_REPORT_FIELDS, fields, expected_line.split("\t"))
-            if expected_field not in (field, UNSPECIFIED_FIELD)
-        ]
-        if wrong:
-            raise CaseFailure(f"a line of the unchecked report has another {' and '.join(wrong)}", f"expected {expected_line!r}\nactual   {line!r}")
-
-
-def procedure_audit(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
-    """
-    huros check --report unchecked lists the items of the dependency in the folder dependency
-    as the case's unchecked-lines give them (Sections 5.11 and 8.5). The audit value of those
-    lines, appended to the last table of the package's manifest, [dependencies.NAME], lets
-    huros compile build the package; once the files of change replace the dependency's, the
-    build stops with H0807 and the case's audit-status.
-    """
-    dependency = package.parent / "dependency"
-    lines = [line for line in unchecked_report(compiler, package, environment) if line.split("\t", 1)[0] == case["dependency"]]
-    content = content_hash(package_files(dependency))
-    check_unchecked_lines(lines, [line.replace(DEPENDENCY_CONTENT, content, 1) for line in case["unchecked-lines"]])
-    audit = "sha256:" + hashlib.sha256("".join(f"{line}\n" for line in lines).encode("utf-8")).hexdigest()
-    with (package / MANIFEST).open("a", encoding="utf-8", newline="\n") as manifest:
-        manifest.write(f'audit = "{audit}"\n')
-    built = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(built, "huros compile with the audit value of the report", 0)
-    shutil.copytree(package.parent / "change", dependency, dirs_exist_ok=True)
-    changed = execute([compiler, "compile", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
-    expect_status(changed, "huros compile after the dependency changed", case["audit-status"])
-    expect_first_error(decode(changed.stderr, "compiler standard error"), "H0807", None)
-
-
-def procedure_test_passes(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
-    """huros test compiles and runs the package's tests and documentation examples, and all pass."""
-    result = execute([compiler, "test", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment)
-    expect_status(result, "huros test", 0)
+    for line, status in case["command-statuses"].items():
+        command, *arguments = line.split(" ")
+        full = [compiler, command, "--color", "never", *target_options(case), *arguments]
+        expect_status(execute(full, package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment), f"huros {line}", status)
 
 
 def procedure_package_run(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """huros run, with the profile that the case names, runs the package and prints the expected output."""
-    profile = ["--profile", case["profile"]] if "profile" in case else []
-    result = execute([compiler, "run", *profile, "--color", "never"], package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment)
+    command = [compiler, "run", *profile_options(case), "--color", "never"]
+    result = execute(command, package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment)
     expect_status(result, "huros run", 0)
     compare_stdout(case, directory, decode(result.stdout, "standard output"))
+
+
+def check_output(case: dict, written: bytes) -> None:
+    """The bytes of the file that huros compile wrote have what the case gives of them."""
+    if "output-pattern" in case and not re.match(case["output-pattern"].encode("utf-8"), written):
+        raise CaseFailure(f"{case['output']} does not begin as {case['output-pattern']}", repr(written[:SHOWN_OUTPUT_BYTES]))
+    if "archive-symbols" in case:
+        symbols = sorted(archive_symbols(written))
+        if symbols != sorted(case["archive-symbols"]):
+            raise CaseFailure(f"the index of {case['output']} has the symbols {symbols}, expected {sorted(case['archive-symbols'])}")
+    if "dwarf-version" in case:
+        version = dwarf_version(written)
+        if version != case["dwarf-version"]:
+            raise CaseFailure(f"the debug information of {case['output']} has the DWARF version {version}, expected {case['dwarf-version']}")
+
+
+def procedure_compile_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros compile, for the case's target and with its profile, accepts the package and writes
+    the file output (Section 8.2), which begins as output-pattern describes, is a static
+    archive with the archive-symbols, or is a Windows executable with the dwarf-version.
+    """
+    command = [compiler, "compile", *target_options(case), *profile_options(case), "--color", "never"]
+    expect_accepted(execute(command, package, COMPILE_TIMEOUT_SECONDS, environment), "huros compile", case)
+    try:
+        written = (package / case["output"]).read_bytes()
+    except OSError as error:
+        raise CaseFailure(f"huros compile succeeded but {case['output']} cannot be read: {error}") from error
+    check_output(case, written)
+
+
+def procedure_targets_list(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros targets prints one line for each target of the case, with its identifier and the
+    word hosted or freestanding (Sections 8.7 and 8.10), and no other line.
+    """
+    result = execute([compiler, "targets", "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
+    expect_status(result, "huros targets", 0)
+    systems = {target: system for system in ("hosted", "freestanding") for target in case[f"{system}-targets"]}
+    listed = []
+    for line in decode(result.stdout, "standard output").splitlines():
+        words = LISTED_WORD.findall(line)
+        targets = [word for word in words if word in systems]
+        if len(targets) != 1 or [word for word in words if word in systems.values()] != [systems[targets[0]]]:
+            raise CaseFailure("a line of huros targets does not give one target of Section 8.10 and whether it is hosted or freestanding", line)
+        listed += targets
+    if sorted(listed) != sorted(systems):
+        missing = sorted(systems.keys() - set(listed))
+        repeated = sorted({target for target in listed if listed.count(target) > 1})
+        raise CaseFailure(f"huros targets leaves out {missing} and repeats {repeated}")
+
+
+def procedure_unchecked_report(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """huros check --report unchecked, for the case's target, writes the case's unchecked-lines, with the content hash of the package."""
+    content = content_hash(package_files(package))
+    lines = unchecked_report(compiler, package, environment, *target_options(case))
+    check_unchecked_lines(lines, [line.replace(PACKAGE_CONTENT, content, 1) for line in case["unchecked-lines"]])
 
 
 PROCEDURES = {
     "report-checks": procedure_report_checks,
     "manifest-reads": procedure_manifest_reads,
-    "content-hash": procedure_content_hash,
-    "test-passes": procedure_test_passes,
+    "command-statuses": procedure_command_statuses,
     "package-run": procedure_package_run,
+    "compile-output": procedure_compile_output,
+    "targets-list": procedure_targets_list,
+    "unchecked-report": procedure_unchecked_report,
+    "content-hash": procedure_content_hash,
     "fetch": procedure_fetch,
     "audit": procedure_audit,
 }

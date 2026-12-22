@@ -7,5 +7,5 @@ source = "handlerstack.huros"
 target = "thumbv7em-none-eabihf"
 command = "compile"
 code = "H0811"
-requires = ["atomics64"]
+requires = []
 rule = "Section 6.13: a trap handler that could need more stack than the trap stack, 1 KiB by default, is H0811, reported once code is generated (Section 7.4); block takes 4 KiB."

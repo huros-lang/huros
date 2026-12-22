@@ -7,5 +7,5 @@ source = "applied.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0809"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 6.12, GPU: kernel code may not call through a function value (H0809)."

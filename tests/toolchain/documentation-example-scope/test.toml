@@ -5,4 +5,7 @@ origin = "Section 8.4 and erratum E9; review log cycle 21, finding 9"
 section = "8.4"
 source = "package"
 requires = []
-procedure = "test-passes"
+procedure = "command-statuses"
+
+[command-statuses]
+"test" = 0

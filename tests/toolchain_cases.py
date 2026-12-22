@@ -7,13 +7,39 @@ from __future__ import annotations
 
 import tomllib
 
-from cases import GenerationError, TestCase, checked_relative_path, curated_base
+from cases import CURATED_BASE_FIELDS, GenerationError, TestCase, checked_relative_path, curated_base, refuse_unread_fields
+from command_cases import (
+    OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, targets_list_expectations, unchecked_report_expectations,
+)
 from dependency_cases import audit_expectations, fetch_expectations
 from packages import content_hash
 from specification import Block, parse_program
 
+PACKAGE_FIELDS = {*CURATED_BASE_FIELDS, "target", "procedure", "files"}
+PROCEDURE_FIELDS = {
+    "manifest-reads": set(),
+    "package-run": {"profile", "stdout"},
+    "command-statuses": {"command-statuses"},
+    "compile-output": {"profile", "output", *OUTPUT_PROPERTIES},
+    "targets-list": {"targets"},
+    "unchecked-report": {"unchecked-lines"},
+    "fetch": {"lock", "code", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths"},
+    "audit": {"dependency", "unchecked"},
+}
+"""The fields that the entry of a package may give for each procedure, beside those of PACKAGE_FIELDS."""
+EXPECTATIONS = {
+    "command-statuses": command_status_expectations,
+    "compile-output": compile_output_expectations,
+    "targets-list": targets_list_expectations,
+    "unchecked-report": unchecked_report_expectations,
+    "fetch": fetch_expectations,
+    "audit": audit_expectations,
+}
+"""What checks the fields of a procedure and sets them in its case; the other procedures take them as they are."""
+
 
 def content_hash_case(entry: dict) -> TestCase:
+    refuse_unread_fields("curated case content-hash-vector", entry, {*CURATED_BASE_FIELDS, "content-hash"}, "the vector of Section 8.11")
     manifest = '[package]\nname = "hello"\nversion = "1.0.0"\n'
     main = 'function main()\n    print("hello")\n'
     files = {"huros.toml": manifest.encode(), "source/main.huros": main.encode()}
@@ -65,7 +91,15 @@ def manifest_case(entry: dict, blocks: list[Block]) -> TestCase:
     return curated_package_case({**entry, "files": files})
 
 
+def targets_list_case(entry: dict, data: dict) -> TestCase:
+    """The package in which huros targets lists every target identifier of the matrix."""
+    if "targets" in entry:
+        raise GenerationError(f"curated case {entry['id']} gives the target identifiers that Section 8.10 gives")
+    return curated_package_case({**entry, "targets": accepted_targets(data)})
+
+
 def report_checks_case(entry: dict, blocks: list[Block], cases: list[TestCase]) -> TestCase:
+    refuse_unread_fields("curated case report-checks", entry, {*CURATED_BASE_FIELDS, "manifest", "library", "parse"}, "the report of Section 8.5")
     forbid = next((case for case in cases if case.identifier == "example-forbid-1"), None)
     if forbid is None:
         raise GenerationError("the rejected sample of Section 5.12 that report-checks uses is missing")
@@ -105,6 +139,11 @@ def curated_package_case(entry: dict) -> TestCase:
     """
     case = curated_base(entry)
     case.source = "package"
+    case.target = entry.get("target", "")
+    procedure = entry["procedure"]
+    if procedure not in PROCEDURE_FIELDS:
+        raise GenerationError(f"curated case {entry['id']} names the procedure {procedure}, which decision 0008 does not have")
+    refuse_unread_fields(f"curated case {entry['id']}", entry, PACKAGE_FIELDS | PROCEDURE_FIELDS[procedure], f"the procedure {procedure}")
     if "package/huros.toml" not in entry["files"]:
         raise GenerationError(f"curated case {entry['id']} has no manifest package/huros.toml")
     for relative, content in entry["files"].items():
@@ -112,13 +151,11 @@ def curated_package_case(entry: dict) -> TestCase:
         if relative.endswith(".huros"):
             parse_program(f"curated case {entry['id']}", content)
         case.files[checked_relative_path(entry["id"], relative)] = content
-    case.extra["procedure"] = entry["procedure"]
+    case.extra["procedure"] = procedure
     if "profile" in entry:
         case.extra["profile"] = entry["profile"]
     if "stdout" in entry:
         case.stdout = entry["stdout"]
-    if entry["procedure"] == "fetch":
-        fetch_expectations(entry, case)
-    elif entry["procedure"] == "audit":
-        audit_expectations(entry, case)
+    if procedure in EXPECTATIONS:
+        EXPECTATIONS[procedure](entry, case)
     return case

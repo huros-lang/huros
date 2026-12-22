@@ -7,5 +7,5 @@ source = "barrier.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0801"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 9.20: gpu.barrier is an unchecked function, so calling it outside an unchecked context is H0801 (Section 5.11)."

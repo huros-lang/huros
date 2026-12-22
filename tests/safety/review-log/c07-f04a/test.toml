@@ -7,5 +7,5 @@ source = "label.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0408"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 6.12: a kernel module has no result region, so an allocation in it is H0408."

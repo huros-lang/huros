@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 8
+title = "A library is libNAME.a, whose symbols are those of its exported functions and of its functions with pragma linkname"
+origin = "Section 8.2, the library kind of --emit, with errata E11 and E13; review log cycle 12, finding 17"
+section = "8.2"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+archive-symbols = ["_H16ceb448b88b05df8b15greeter.library5greet", "greeter_version"]
+output = "compiled/x86_64-unknown-linux-gnu/debug/libgreeter.a"
+procedure = "compile-output"

@@ -7,5 +7,5 @@ source = "options.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0809"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 6.8: kernel parameters are views of shareable types, plain copyable values and outputviews; Options is not plain, since a boolean is not, so it is H0809."

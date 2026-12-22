@@ -33,15 +33,15 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from commands import COMPILE_TIMEOUT_SECONDS, RUN_TIMEOUT_SECONDS, CaseFailure, decode, describe_status, execute
+from commands import (
+    COMPILE_TIMEOUT_SECONDS, DEFAULT_PROFILE, OUTPUT_FOLDER, RUN_TIMEOUT_SECONDS, CaseFailure, decode, describe_status, execute, target_options,
+)
 from expectations import compare_output, expect_accepted, expect_first_error, read_text, text_diff
 from procedures import GENERATOR_PROCEDURES, run_toolchain
 
 TESTS = Path(__file__).resolve().parent
 CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 EXPECTED_FILES = ("test.toml", "expected.stdout", "expected.stderr", "expected.diagnostic", "expected.lock")
-OUTPUT_FOLDER = "compiled"
-DEFAULT_PROFILE = "debug"
 
 
 @dataclass
@@ -68,10 +68,7 @@ def discover() -> list[Path]:
 
 
 def compiler_command(compiler: str, verb: str, source: Path, case: dict) -> list[str]:
-    command = [compiler, verb, str(source), "--color", "never"]
-    if case.get("target"):
-        command += ["--target", case["target"]]
-    return command
+    return [compiler, verb, str(source), "--color", "never", *target_options(case)]
 
 
 def executable_name(source: Path) -> str:
@@ -166,7 +163,7 @@ def selection(directory: Path, milestone: int, configuration: dict, filter_text:
         return False, ""
     if case.get("procedure") in GENERATOR_PROCEDURES:
         return True, GENERATOR_PROCEDURES[case["procedure"]]
-    if case.get("target") and case["target"] not in configuration.get("targets", []):
+    if "target" in case and case["target"] not in configuration.get("targets", []):
         return True, f"needs the target {case['target']}"
     missing = [item for item in case.get("requires", []) if item not in configuration.get("capabilities", [])]
     if missing:

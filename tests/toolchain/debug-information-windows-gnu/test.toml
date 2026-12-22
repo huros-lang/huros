@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 10
+title = "An executable for a Windows target in the gnu environment carries DWARF version 5"
+origin = "Section 7.7, the Windows targets in the gnu environment; review log cycle 5, finding 18"
+section = "7.7"
+source = "package"
+target = "x86_64-pc-windows-gnu"
+requires = []
+dwarf-version = 5
+output = "compiled/x86_64-pc-windows-gnu/debug/greeter.exe"
+procedure = "compile-output"

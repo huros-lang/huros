@@ -7,5 +7,5 @@ source = "refill.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0810"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 3.7: a function with the ptxkernel calling convention is called only by the driver, so a direct call of one is H0810."

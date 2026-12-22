@@ -11,7 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from capabilities import library_modules_used, requirements
-from cases import NON_HOST_MILESTONE, GenerationError, TestCase, checked_relative_path, program_milestone, reject_milestone, trap_report_pattern
+from cases import (
+    NON_HOST_MILESTONE, GenerationError, TestCase, checked_relative_path, program_milestone, refuse_unread_fields, reject_milestone, trap_report_pattern,
+)
 from specification import SPECIFICATION, HurosSyntaxError, parse_source
 
 REVIEW_LOG = SPECIFICATION / "review-log.md"
@@ -26,8 +28,17 @@ CASE_DISPOSITIONS = {"program": "is rejected with ", "accepted": "is accepted", 
 The dispositions of the entries whose program is a case of its own, each with what the
 coverage page says of the program, before its code.
 """
-# The fields of an entry that only a run disposition may give; stdout-repeat is how many times the output repeats stdout.
-RUN_FIELDS = ("stdout", "stdout-repeat", "stderr", "exit-status")
+ENTRY_FIELDS = {"cycle", "finding", "part", "summary", "disposition"}
+PROGRAM_FIELDS = {"rule", "source", "program", "manifest", "files", "target", "requires", "milestone"}
+DISPOSITION_FIELDS = {
+    "program": {*PROGRAM_FIELDS, "code", "command", "file"},
+    "accepted": {*PROGRAM_FIELDS, "compiler-warnings"},
+    "run": {*PROGRAM_FIELDS, "compiler-warnings", "stdout", "stdout-repeat", "stderr", "exit-status"},
+    "trap": {*PROGRAM_FIELDS, "compiler-warnings", "code", "trap-report"},
+    "sample": {"covered_by"},
+    "none": {"reason"},
+}
+"""The fields that an entry may give for each disposition, beside those of ENTRY_FIELDS."""
 COVERAGE_INTRODUCTION = """\
 # Dispositions of the specification's review log
 
@@ -113,8 +124,6 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
         case.milestone = reject_milestone(case.code, uses_library)
     else:
         case.milestone = program_milestone(case.kind, "safety", uses_library)
-    if disposition != "run" and any(name in entry for name in RUN_FIELDS):
-        raise GenerationError(f"counterexample {identifier}: only a run case gives {', '.join(RUN_FIELDS)}")
     if disposition == "run":
         case.stdout = entry["stdout"] * entry.get("stdout-repeat", 1)
         case.stderr = entry.get("stderr", "")
@@ -132,7 +141,8 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
                 case.stderr_pattern = trap_report_pattern(entry["trap-report"], Path(entry["source"]).name, case.code)
             except GenerationError as error:
                 raise GenerationError(f"counterexample {identifier}: {error}") from error
-    case.requires = sorted(set(requirements(parser, program, catalog, case.kind)) | set(entry.get("requires", [])))
+    needed = [] if case.target else requirements(parser, program, catalog, case.kind)
+    case.requires = sorted({*needed, *entry.get("requires", [])})
     if "manifest" in entry:
         case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
         case.files[f"package/{entry['source']}"] = program
@@ -152,7 +162,7 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
 
 
 def check_counterexample_entries(entries: list[dict], findings: dict[tuple[int, int], Finding]) -> None:
-    """Every entry has an identifier and a known disposition of its own, and every finding of the log has an entry."""
+    """Every entry has an identifier of its own, a known disposition and only its fields, and every finding of the log has an entry."""
     seen: set[str] = set()
     for entry in entries:
         identifier = counterexample_identifier(entry)
@@ -161,8 +171,10 @@ def check_counterexample_entries(entries: list[dict], findings: dict[tuple[int, 
         seen.add(identifier)
         if (entry["cycle"], entry["finding"]) not in findings:
             raise GenerationError(f"counterexample {identifier} names a finding that the review log does not have")
-        if entry["disposition"] not in (*CASE_DISPOSITIONS, "sample", "none"):
-            raise GenerationError(f"counterexample {identifier} has an unknown disposition {entry['disposition']}")
+        disposition = entry["disposition"]
+        if disposition not in DISPOSITION_FIELDS:
+            raise GenerationError(f"counterexample {identifier} has an unknown disposition {disposition}")
+        refuse_unread_fields(f"counterexample {identifier}", entry, ENTRY_FIELDS | DISPOSITION_FIELDS[disposition], f"the disposition {disposition}")
     unaccounted = sorted(findings.keys() - {(entry["cycle"], entry["finding"]) for entry in entries})
     if unaccounted:
         listed = ", ".join(f"cycle {cycle} finding {finding}" for cycle, finding in unaccounted)

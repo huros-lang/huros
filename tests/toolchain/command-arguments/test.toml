@@ -1,0 +1,36 @@
+kind = "toolchain"
+milestone = 1
+title = "An unknown command is invalid, and so is a command line that gives a command what it does not take"
+origin = "Sections 8.1 to 8.7, the source, name or paths and the options that each command takes; review log cycle 1, finding 16, and cycle 18, finding 13"
+section = "8.1"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"build" = 2
+"new" = 2
+"new greeter extra" = 2
+"new greeter --target x86_64-unknown-linux-gnu" = 2
+"compile source/main.huros source/other.huros" = 2
+"compile --output" = 2
+"compile --target x86_64-linux" = 2
+"compile --emit binary" = 2
+"compile --report sizes" = 2
+"compile --filter text" = 2
+"compile --jobs many" = 2
+"run --target x86_64-unknown-linux-gnu" = 2
+"run --emit object" = 2
+"test --output build" = 2
+"test --documentation maybe" = 2
+"check --emit object" = 2
+"check --profile release" = 2
+"format --profile release" = 2
+"document --report checks" = 2
+"fetch source/main.huros" = 2
+"fetch --target x86_64-unknown-linux-gnu" = 2
+"clean --output build" = 2
+"targets source" = 2
+"targets --target x86_64-unknown-linux-gnu" = 2
+"languageserver source" = 2
+"languageserver --profile debug" = 2

@@ -32,13 +32,6 @@ folder of a branch or commit dependency; and {content:NAME@RELEASE} or
 {content:NAME@RELEASE/DIRECTORY}, the content hash of the package at the root of that release
 or in that directory.
 """
-UNSPECIFIED_FIELD = "{any}"
-"""
-Stands in an expected line of the unchecked report for a field that Section 8.5 leaves open:
-the spelling of the kind of an item, and the version of a path dependency.
-"""
-# Stands in an expected line of an audit case for the content hash of the dependency.
-DEPENDENCY_CONTENT = "{content}"
 SYMBOLIC_LINK_MODE = "120000"
 REGULAR_FILE_MODE = "100644"
 INVALID_UTF8_BYTE = b"\xff"

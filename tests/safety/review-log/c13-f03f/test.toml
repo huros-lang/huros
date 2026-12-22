@@ -7,5 +7,5 @@ source = "relayed.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0810"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 3.7: a function that satisfies an interface requirement may not have the ptxkernel calling convention (H0810)."

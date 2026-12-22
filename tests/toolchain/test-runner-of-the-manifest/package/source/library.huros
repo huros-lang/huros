@@ -1,0 +1,6 @@
+import process
+import testing
+
+pragma test
+function runsthroughtherunner()
+    testing.expectequal(process.environment("SUITE_RUNNER") else "absent", "present")

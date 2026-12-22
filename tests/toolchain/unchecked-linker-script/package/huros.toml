@@ -1,0 +1,6 @@
+[package]
+name = "board"
+version = "1.0.0"
+
+[build]
+linkerscript = "boards/board.ld"

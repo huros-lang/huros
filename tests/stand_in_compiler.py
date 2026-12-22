@@ -11,22 +11,13 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from cases import toml_string
+from cases import FieldValue, toml_document
 
 HOST = "x86_64-unknown-linux-gnu"
 
 
-def write_test_toml(directory: Path, fields: dict) -> None:
-    lines = []
-    for key, value in fields.items():
-        if isinstance(value, list):
-            rendered = "[" + ", ".join(toml_string(item) for item in value) + "]"
-        elif isinstance(value, str):
-            rendered = toml_string(value)
-        else:
-            rendered = str(value)
-        lines.append(f"{key} = {rendered}")
-    (directory / "test.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+def write_test_toml(directory: Path, fields: dict[str, FieldValue]) -> None:
+    (directory / "test.toml").write_text(toml_document(fields), encoding="utf-8")
 
 
 def write_executable(folder: Path, script: str) -> Path:

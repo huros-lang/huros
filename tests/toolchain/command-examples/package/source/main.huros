@@ -1,0 +1,5 @@
+import process
+
+function main()
+    constant arguments = process.arguments()
+    assert(arguments.length == 3 and arguments[1] == "--port" and arguments[2] == "8080")

@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 10
+title = "An executable for a freestanding target is named after its package, with the extension .elf"
+origin = "Section 8.2, the output folder of a freestanding target; review log cycle 7, finding 11"
+section = "8.2"
+source = "package"
+target = "aarch64-unknown-none"
+requires = []
+output = "compiled/aarch64-unknown-none/release/greeter.elf"
+output-pattern = "\\x7fELF\\x02\\x01[\\s\\S]{10}[\\x02\\x03]\\x00\\xb7\\x00"
+procedure = "compile-output"
+profile = "release"

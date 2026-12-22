@@ -12,7 +12,8 @@ from pathlib import Path
 
 from cases import GenerationError, TestCase
 from commands import DEPENDENCY_FAILURE_STATUS
-from packages import DEPENDENCY_CONTENT, PLACEHOLDER, UNSPECIFIED_FIELD
+from packages import PLACEHOLDER
+from unchecked_reports import PACKAGE_CONTENT, UNSPECIFIED_FIELD
 
 REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
 RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
@@ -208,7 +209,7 @@ def audit_expectations(entry: dict, case: TestCase) -> None:
             raise GenerationError(f"audit case {identifier}: {relative} replaces no file of the dependency")
     case.extra["dependency"] = name
     case.extra["unchecked-lines"] = [
-        unchecked_line(identifier, case.files, "dependency", item, name, UNSPECIFIED_FIELD, DEPENDENCY_CONTENT) for item in entry["unchecked"]
+        unchecked_line(identifier, case.files, "dependency", item, name, UNSPECIFIED_FIELD, PACKAGE_CONTENT) for item in entry["unchecked"]
     ]
     # Erratum E32: H0807 ends the command with exit status 3.
     case.extra["audit-status"] = DEPENDENCY_FAILURE_STATUS

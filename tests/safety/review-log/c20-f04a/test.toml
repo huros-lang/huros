@@ -7,5 +7,5 @@ source = "counter.huros"
 target = "bpfel-unknown-none"
 command = "check"
 code = "H0207"
-requires = ["atomics64"]
+requires = []
 rule = "Section 9.11: an 8-bit atomic is not available on BPF targets (H0207)."

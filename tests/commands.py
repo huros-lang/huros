@@ -1,6 +1,6 @@
 """
-The commands that the conformance suite runs, for the compiler, its programs and git, and
-the failure that ends a case.
+The commands that the conformance suite runs, for the compiler, its programs and git, where
+huros compile writes, and the failure that ends a case.
 """
 
 from __future__ import annotations
@@ -12,6 +12,9 @@ from pathlib import Path
 COMPILE_TIMEOUT_SECONDS = 300
 RUN_TIMEOUT_SECONDS = 60
 DEPENDENCY_FAILURE_STATUS = 3
+# The folder in the source root that holds a folder for each target and profile compiled, and the profile that commands use without --profile.
+OUTPUT_FOLDER = "compiled"
+DEFAULT_PROFILE = "debug"
 
 
 class CaseFailure(Exception):
@@ -30,6 +33,11 @@ def describe_status(returncode: int) -> str:
         except ValueError:
             return f"signal {-returncode}"
     return f"exit status {returncode}"
+
+
+def target_options(case: dict) -> list[str]:
+    """The options that give a command the target of a case, when the case names one."""
+    return ["--target", case["target"]] if "target" in case else []
 
 
 def execute(

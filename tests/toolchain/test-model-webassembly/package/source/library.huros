@@ -1,0 +1,10 @@
+pragma test
+function returns()
+    assert(doubled(21) == 42)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+function integer doubled(integer value)
+    return value * 2

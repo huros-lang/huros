@@ -1,0 +1,29 @@
+kind = "toolchain"
+milestone = 8
+title = "The example invocations of Chapter 8 that need no other target, dependency or editor succeed"
+origin = "Sections 8.2 to 8.7, the command lines of the Command line blocks; review log cycle 1, finding 16"
+section = "8.1"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"compile" = 0
+"compile source/main.huros --output build" = 0
+"compile --report checks --report unchecked" = 0
+"run -- --port 8080" = 0
+"run --profile release examples/server.huros -- --verbose" = 0
+"test" = 0
+"test --filter parsesnumbers --documentation off" = 0
+"check --report checks" = 0
+"format" = 0
+"format source/net --check" = 0
+"format --canonical" = 0
+"document" = 0
+"document --output site/reference" = 0
+"new greeter" = 0
+"new textformat --library" = 0
+"fetch" = 0
+"fetch --vendor" = 0
+"clean" = 0
+"targets" = 0

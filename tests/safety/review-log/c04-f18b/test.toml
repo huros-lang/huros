@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "The stack that freestanding targets keep for reporting a stack overflow was not specified."
+origin = "documentation/specification/review-log.md, cycle 4, finding 18b"
+section = "6.13"
+source = "exhaustion.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: the trap path of a stack overflow switches to a separate trap stack, so the trap handler runs, and receives the code of T0006, although the program's stack is exhausted."

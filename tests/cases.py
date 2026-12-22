@@ -12,6 +12,10 @@ from pathlib import Path
 NON_HOST_MILESTONE = 10
 TRAP_REPORT = re.compile(r"^trap (T[0-9]{4}) in (\S+) at line ")
 TRAP_REPORT_FIELDS = {"{line}": "[0-9]+", "{column}": "[0-9]+", "{function}": "[A-Za-z_][A-Za-z0-9_]*"}
+CURATED_BASE_FIELDS = {"id", "category", "kind", "milestone", "title", "origin", "section"}
+"""The fields that every [[case]] entry of tests/curated.toml gives."""
+FieldValue = str | int | list[str] | dict[str, str | int]
+"""What a field of a test.toml holds: a text, a number, a list of texts, or a table of texts and numbers."""
 
 
 class GenerationError(Exception):
@@ -41,13 +45,21 @@ class TestCase:
     stderr_pattern: str = ""
     diagnostic: str | None = None
     compiler_warnings: list[str] = field(default_factory=list)
-    extra: dict[str, str | int | list[str]] = field(default_factory=dict)
+    extra: dict[str, FieldValue] = field(default_factory=dict)
 
     def directory(self) -> str:
         return f"{self.category}/{self.identifier}"
 
 
+def refuse_unread_fields(owner: str, entry: dict, read: set[str], reader: str) -> None:
+    """Refuses an entry of tests/curated.toml with a field that nothing reads, since its case would check less than the entry says."""
+    unread = sorted(entry.keys() - read)
+    if unread:
+        raise GenerationError(f"{owner} gives {', '.join(unread)}, which {reader} does not read")
+
+
 def curated_base(entry: dict) -> TestCase:
+    """The case of an entry with its CURATED_BASE_FIELDS."""
     return TestCase(
         identifier=entry["id"],
         category=entry["category"],
@@ -119,45 +131,46 @@ def toml_string(value: str) -> str:
     return '"' + "".join(escaped) + '"'
 
 
-def test_toml(case: TestCase) -> str:
-    fields: list[tuple[str, object]] = [
-        ("kind", case.kind),
-        ("milestone", case.milestone),
-        ("title", case.title),
-        ("origin", case.origin),
-    ]
-    optional = [
-        ("section", case.section),
-        ("source", case.source),
-        ("target", case.target),
-        ("command", case.command if case.kind == "reject-code" else ""),
-        ("code", case.code),
-    ]
-    fields.extend((key, value) for key, value in optional if value)
-    fields.append(("requires", case.requires))
-    if case.kind in ("check", "run", "trap"):
-        fields.append(("compiler-warnings", case.compiler_warnings))
-    if case.kind in ("run", "trap"):
-        fields.append(("stdout", "exact" if case.stdout is not None else "any"))
-        fields.append(("stderr", case.stderr_mode))
-        if case.stderr_mode == "pattern":
-            fields.append(("stderr-pattern", case.stderr_pattern))
-    elif case.stdout is not None:
-        fields.append(("stdout", "exact"))
-    for key in sorted(case.extra):
-        fields.append((key, case.extra[key]))
-    lines = []
-    for key, value in fields:
-        if isinstance(value, int):
-            rendered = str(value)
-        elif isinstance(value, list):
-            rendered = "[" + ", ".join(toml_string(item) for item in value) + "]"
-        elif isinstance(value, dict):
-            rendered = "{ " + ", ".join(f"{toml_string(name)} = {toml_string(item)}" for name, item in value.items()) + " }"
-        else:
-            rendered = toml_string(value)
-        lines.append(f"{key} = {rendered}")
+def toml_value(value: str | int | list[str]) -> str:
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, list):
+        return "[" + ", ".join(toml_string(item) for item in value) + "]"
+    return toml_string(value)
+
+
+def toml_document(fields: dict[str, FieldValue]) -> str:
+    """The TOML text of these fields, in their order, except that each field that holds a table follows those that hold none."""
+    lines = [f"{key} = {toml_value(value)}" for key, value in fields.items() if not isinstance(value, dict)]
+    for key, table in fields.items():
+        if isinstance(table, dict):
+            lines += ["", f"[{key}]"]
+            lines += [f"{toml_string(name)} = {toml_value(value)}" for name, value in table.items()]
     return "\n".join(lines) + "\n"
+
+
+def test_toml(case: TestCase) -> str:
+    fields: dict[str, FieldValue] = {"kind": case.kind, "milestone": case.milestone, "title": case.title, "origin": case.origin}
+    optional = {
+        "section": case.section,
+        "source": case.source,
+        "target": case.target,
+        "command": case.command if case.kind == "reject-code" else "",
+        "code": case.code,
+    }
+    fields.update({key: value for key, value in optional.items() if value})
+    fields["requires"] = case.requires
+    if case.kind in ("check", "run", "trap"):
+        fields["compiler-warnings"] = case.compiler_warnings
+    if case.kind in ("run", "trap"):
+        fields["stdout"] = "exact" if case.stdout is not None else "any"
+        fields["stderr"] = case.stderr_mode
+        if case.stderr_mode == "pattern":
+            fields["stderr-pattern"] = case.stderr_pattern
+    elif case.stdout is not None:
+        fields["stdout"] = "exact"
+    fields.update(sorted(case.extra.items()))
+    return toml_document(fields)
 
 
 def write_case(case: TestCase, root: Path) -> None:

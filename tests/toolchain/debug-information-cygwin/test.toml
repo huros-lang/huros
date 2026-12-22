@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 10
+title = "An executable for Cygwin carries DWARF version 5"
+origin = "Section 7.7, x86_64-pc-cygwin, with erratum E31; review log cycle 5, finding 18"
+section = "7.7"
+source = "package"
+target = "x86_64-pc-cygwin"
+requires = []
+dwarf-version = 5
+output = "compiled/x86_64-pc-cygwin/debug/greeter.exe"
+procedure = "compile-output"

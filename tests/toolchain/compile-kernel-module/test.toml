@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 10
+title = "A kernel module declares no entry function and no trap handler, and compiles to a PTX text file"
+origin = "Sections 6.12, 6.13 and 8.2, with erratum E16; review log cycle 4, finding 17"
+section = "8.2"
+source = "package"
+target = "nvptx64-nvidia-cuda"
+requires = []
+output = "compiled/nvptx64-nvidia-cuda/debug/kernels.ptx"
+output-pattern = "(?://[^\\n]*\\n|\\s)*\\.version [0-9]+\\.[0-9]+\\s[\\s\\S]*\\.entry\\s"
+procedure = "compile-output"

@@ -156,12 +156,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E16. Compiling a program that declares no main
 
-- **Location**: pages 6, 94, 117 and 133; Sections 1.3, 6.3, 8.1 and 8.13 (`H0323`).
-- **Problem**: `huros compile` of a single-file program, or of an executable package, produces an executable whose entry is `main` (Section 6.3) or, on a freestanding target, the function with `pragma entry` (Section 6.12). The specification gives no diagnostic for a file that declares none: `H0323` covers an entry function whose signature is wrong, not a missing one. Meanwhile `huros check` must accept a file without `main`: the rejected programs of Section 5.12 that declare none, such as `firsttwo.huros`, produce exactly one diagnostic, about something else.
-- **Resolution**: `huros compile` of a single-file program, or of an executable package, whose main module declares no function `main` on a hosted target, or no function with `pragma entry` on a freestanding target, is error H0323, reported at line 1, column 1 of that module. `huros check` does not require an entry function: it checks a file that declares none as a module, as the rejected programs of Section 5.12 show.
+- **Location**: pages 6, 94, 104, 106, 117, 125 and 133; Sections 1.3, 6.3, 6.12, 8.1, 8.9 and 8.13 (`H0323`).
+- **Problem**: `huros compile` of a single-file program, or of an executable package, produces an executable whose entry is `main` (Section 6.3) or, on a freestanding target, the function with `pragma entry` (Sections 6.12 and 8.9), although a kernel module for nvptx64-nvidia-cuda, which is a freestanding target too, has no entry function (Section 6.12). The specification gives no diagnostic for a file that declares none: `H0323` covers an entry function whose signature is wrong, not a missing one. Meanwhile `huros check` must accept a file without `main`: the rejected programs of Section 5.12 that declare none, such as `firsttwo.huros`, produce exactly one diagnostic, about something else.
+- **Resolution**: `huros compile` of a single-file program, or of an executable package, whose main module declares no function `main` on a hosted target, or no function with `pragma entry` on a freestanding target other than nvptx64-nvidia-cuda, is error H0323, reported at line 1, column 1 of that module. A kernel module needs no entry function (Section 6.12). `huros check` does not require an entry function: it checks a file that declares none as a module, as the rejected programs of Section 5.12 show.
 - **Goal**: G3: the command that needs an entry says so with a code, and checking stays possible for any module.
-- **Origin**: implementation, milestone 1: `huros compile` must do something with a file without `main`.
-- **Implemented in**: milestone 1.
+- **Origin**: implementation, milestone 1: `huros compile` must do something with a file without `main`; for kernel modules, implementation review of milestone 1, cycle 6, finding 1.
+- **Implemented in**: milestone 1 (hosted targets) and milestone 10 (freestanding targets).
 
 ## E17. A source file that is not valid UTF-8
 

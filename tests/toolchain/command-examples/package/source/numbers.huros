@@ -1,0 +1,16 @@
+import strings
+import testing
+
+documentation
+    Returns twice a number.
+    parameter value the number
+    example
+        print("{doubled(21)}")
+    output
+        42
+export function integer doubled(integer value)
+    return value * 2
+
+pragma test
+function parsesnumbers()
+    testing.expectequal(must strings.parseinteger("42"), 42)

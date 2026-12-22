@@ -7,5 +7,5 @@ source = "floor.huros"
 target = "bpfel-unknown-none"
 command = "check"
 code = "H0207"
-requires = ["atomics64"]
+requires = []
 rule = "Section 9.11: atomics.minimum is not available on BPF targets (H0207)."

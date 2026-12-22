@@ -7,9 +7,9 @@ The conformance suite of Section 10.1: accepted programs with their exact expect
 | `lexical/`, `syntax/`, `types/`, `safety/`, `semantics/`, `library/`, `toolchain/` | one directory per case | `generate.py` |
 | `targets/` | how cases run on each target, and the capabilities each target provides | hand |
 | `curated.toml` | programs and packages the specification describes in prose only, overrides of generated cases, and a disposition for every finding of the specification's review log | hand |
-| `generate.py` | the generator, with its modules `cases.py`, `specification.py`, `capabilities.py`, `declaration_warnings.py`, `toolchain_cases.py`, `dependency_cases.py` and `review_log.py` | hand |
-| `run.py` | the runner, with its modules `commands.py`, `expectations.py`, `procedures.py` and `packages.py` | hand |
-| `test_generator.py`, `test_runner.py`, `test_procedures.py` | the unit tests of the generator, of the runner and of its toolchain procedures | hand |
+| `generate.py` | the generator, with its modules `cases.py`, `specification.py`, `capabilities.py`, `declaration_warnings.py`, `toolchain_cases.py`, `command_cases.py`, `dependency_cases.py` and `review_log.py` | hand |
+| `run.py` | the runner, with its modules `commands.py`, `expectations.py`, `procedures.py`, `dependency_procedures.py`, `object_files.py`, `packages.py` and `unchecked_reports.py` | hand |
+| `test_generator.py`, `test_runner.py`, `test_procedures.py`, `test_command_procedures.py` | the unit tests of the generator, of the runner and of its toolchain procedures | hand |
 | `stand_in_compiler.py`, `stand_in_resolver.py` | what those tests run in place of a compiler; the resolver is a second implementation of the dependency rules | hand |
 
 Generate the suite, or check that the committed suite is current:

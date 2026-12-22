@@ -1,0 +1,7 @@
+[package]
+name = "runners"
+version = "1.0.0"
+kind = "library"
+
+[runners]
+"x86_64-unknown-linux-musl" = "env SUITE_RUNNER=present {executable}"

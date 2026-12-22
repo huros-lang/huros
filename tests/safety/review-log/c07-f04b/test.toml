@@ -7,5 +7,5 @@ source = "total.huros"
 target = "nvptx64-nvidia-cuda"
 command = "check"
 code = "H0809"
-requires = ["gpu-host"]
+requires = []
 rule = "Section 6.12, GPU: kernel code, a kernel and every function it calls, may not recurse (H0809)."

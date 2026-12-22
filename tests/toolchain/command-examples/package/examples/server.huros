@@ -1,0 +1,5 @@
+import process
+
+function main()
+    constant arguments = process.arguments()
+    assert(arguments.length == 2 and arguments[1] == "--verbose")

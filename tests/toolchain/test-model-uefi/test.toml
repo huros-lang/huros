@@ -1,0 +1,13 @@
+kind = "toolchain"
+milestone = 10
+title = "On UEFI, a test that returns passes and a test that traps fails"
+origin = "Sections 6.12 and 8.4, the harness that writes to the firmware's console; review log cycle 2, finding 24, and cycle 5, finding 10"
+section = "8.4"
+source = "package"
+target = "x86_64-unknown-uefi"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1

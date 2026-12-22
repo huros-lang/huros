@@ -7,5 +7,5 @@ source = "reached.huros"
 target = "thumbv6m-none-eabi"
 command = "check"
 code = "H0207"
-requires = ["atomics64"]
+requires = []
 rule = "Section 9.11: an atomic operation of an emulated width in a function that the non-maskable interrupt's handler reaches is error H0207, which effect summaries decide."

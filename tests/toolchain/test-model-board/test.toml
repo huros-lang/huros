@@ -1,0 +1,13 @@
+kind = "toolchain"
+milestone = 10
+title = "On a freestanding board, a test that returns passes and a test that traps fails"
+origin = "Sections 8.4 and 9.5, the harness on the reference board that the support package's runner emulates; review log cycle 2, finding 24"
+section = "8.4"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1

@@ -7,4 +7,9 @@ source = "package"
 requires = []
 fetch-status = 0
 procedure = "fetch"
-vendored = { "branched-{shortcommit:branched@1.1.0}" = "branched@1.1.0", "pinned-{shortcommit:pinned@1.0.0}" = "pinned@1.0.0", "released-1.0.0" = "released@1.0.0", "tagged-v2.0.0" = "tagged@2.0.0" }
+
+[vendored]
+"branched-{shortcommit:branched@1.1.0}" = "branched@1.1.0"
+"pinned-{shortcommit:pinned@1.0.0}" = "pinned@1.0.0"
+"released-1.0.0" = "released@1.0.0"
+"tagged-v2.0.0" = "tagged@2.0.0"

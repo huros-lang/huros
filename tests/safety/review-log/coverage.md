@@ -144,7 +144,7 @@ Blocking, 8.1 to 8.11. Several commands had no flag table or example invocation.
 
 Resolution: Every command has a flag table, or a statement that it has none, and example invocations.
 
-- No program: Several commands had no flag table or example invocation. The finding concerns the documentation of the commands' options in Chapter 8, not a program.
+- Covered by `toolchain/command-arguments`, `toolchain/command-examples`: Several commands had no flag table or example invocation.
 
 ## Cycle 1, finding 17
 
@@ -215,7 +215,7 @@ Non-blocking, 8.8. The vendor rule did not cover WASI identifiers.
 
 Resolution: Stated.
 
-- No program: The vendor rule of target identifiers did not cover WASI. The finding concerns the spelling of target identifiers in Section 8.10, not a program.
+- Covered by `toolchain/targets-list`: The vendor rule of target identifiers did not cover WASI.
 
 ## Cycle 1, finding 25
 
@@ -495,7 +495,7 @@ Non-blocking, 8.4. Test runners for other targets were undefined.
 
 Resolution: Defined through the `runners` manifest table and support package defaults.
 
-- No program: Test runners for other targets were undefined. The finding concerns the runners table of the manifest and the default runners that support packages record, toolchain configuration that changes no program's meaning.
+- Covered by `toolchain/test-runner-of-the-manifest`, `toolchain/test-model-board`: Test runners for other targets were undefined.
 
 ## Cycle 2, finding 25
 
@@ -843,7 +843,7 @@ Non-blocking, 8.10. The environment omission rule was contradicted by examples.
 
 Resolution: Default environments are named.
 
-- No program: The environment omission rule was contradicted by examples. The finding concerns the spelling of target identifiers in Section 8.10, not a program.
+- Covered by `toolchain/targets-list`: The environment omission rule was contradicted by examples.
 
 ## Cycle 4, finding 16
 
@@ -859,7 +859,8 @@ Non-blocking, 6.13, 8.2. Kernel traps, kernel trap handlers and PTX output were 
 
 Resolution: Specified.
 
-- No program: Kernel traps, kernel trap handlers and PTX output were unspecified. The resolution specifies traps in kernels and in kernel trap handlers, which run on a GPU or in an operating system kernel that no host of the suite provides, and the PTX file that huros compile writes, an output of the toolchain.
+- Covered by `toolchain/compile-kernel-module`: Whether a kernel module has a trap handler, and the PTX file that huros compile writes for it, were unspecified.
+- No program: What a trap in a kernel does was unspecified. A trap in a kernel ends the launch, which the host program learns of from gpu.synchronize; a launch needs a GPU, which no host of the suite provides.
 
 ## Cycle 4, finding 18
 
@@ -868,7 +869,7 @@ Non-blocking, 6.13. Reporting a stack overflow needs stack space that was not sp
 Resolution: Alternate stacks on hosted targets and a reserve below the limit elsewhere.
 
 - Covered by `semantics/trap-T0006-stack`: Reporting a stack overflow needs stack space that was not specified.
-- No program: The reserve of freestanding targets for reporting a stack overflow was not specified. The reserve below a freestanding stack limit is stack that the trap path uses while it writes its report, which no program can read or measure; only the report itself is observable.
+- `safety/review-log/c04-f18b` runs: The stack that freestanding targets keep for reporting a stack overflow was not specified.
 
 ## Cycle 4, finding 19
 
@@ -939,7 +940,7 @@ Resolution: A trap during the trap path or handler never calls the handler again
 
 - `safety/review-log/c05-f05a` is rejected with H0811: A trap inside the trap handler could run past the end of the stack through recursion.
 - `safety/review-log/c05-f05b` is rejected with H0811: A trap handler could call through a function value, whose stack use is unknown.
-- No program: A trap inside the trap handler called the handler again. The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path itself traps; a hosted program has no handler in which to trap, and a stopped processor gives a test nothing to observe.
+- No program: A trap inside the trap handler called the handler again. The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path or the handler traps. A hosted program has no handler in which to trap, and on a board only the end of the output would show the loop, after which huros test waits for nothing (Section 8.4).
 - Covered by `safety/review-log/c06-f02b`: A trap handler could need more stack than the trap path keeps for it.
 
 ## Cycle 5, finding 6
@@ -989,7 +990,8 @@ Resolution: 6.12 defines a model for each: exported entry functions with scalar 
 - `safety/review-log/c05-f10e` is rejected with H0812: BPF programs had no rule for calls through function values.
 - `safety/review-log/c05-f10f` is rejected with H0812: BPF programs had no stack limit.
 - Covered by `safety/review-log/c01-f21b`: A freestanding program without a trap handler had no code.
-- No program: The traps and test models of WebAssembly without a system, BPF, UEFI and GPU kernels were unspecified. The behaviour of a trap and of a test there needs a WebAssembly runtime, a BPF loader, UEFI firmware or a GPU to run it, which no host of the suite provides.
+- Covered by `toolchain/test-model-webassembly`, `toolchain/test-model-bpf`, `toolchain/test-model-uefi`: The traps and test models of WebAssembly without a system, BPF and UEFI were unspecified.
+- Covered by `toolchain/compile-kernel-module`, `safety/review-log/c07-f04a`, `safety/review-log/c07-f04b`, `safety/review-log/c07-f04c`: The program model of GPU kernel modules was not stated with those of the other targets.
 
 ## Cycle 5, finding 11
 
@@ -1055,7 +1057,7 @@ Non-blocking, 7.7. Debug information for the Windows `gnu` targets and Cygwin wa
 
 Resolution: DWARF version 5.
 
-- No program: Debug information for the Windows gnu targets and Cygwin was unspecified. The finding concerns the debug information that the compiler writes for some Windows targets, not what a program means.
+- Covered by `toolchain/debug-information-windows-gnu`, `toolchain/debug-information-cygwin`: Debug information for the Windows gnu targets and Cygwin was unspecified.
 
 ## Cycle 5, finding 19
 
@@ -1292,7 +1294,7 @@ Non-blocking, 8.2. The output tree named a freestanding executable `firmware.elf
 
 Resolution: `greeter.elf`.
 
-- No program: The output tree named a freestanding executable firmware.elf. The finding concerns the text of the document, not what a program means.
+- Covered by `toolchain/compile-freestanding-executable`: The output tree named a freestanding executable firmware.elf.
 
 ## Cycle 7, finding 12
 
@@ -1452,7 +1454,8 @@ Non-blocking, 2.9.6, 3.4.3, 9.5, 9.11. Two samples lacked output, the example co
 
 Resolution: Outputs were added, the convention for machine-dependent examples is stated, and the local was renamed. A scan found no other shadowing.
 
-- No program: Two samples lacked output, the example convention was incomplete, and an example shadowed order. The finding concerns the completeness of samples, which are all tested with their outputs.
+- Covered by `lexical/character-literals-1`, `syntax/access-markers-1`: Two samples lacked output.
+- No program: The convention for examples without an output was incomplete, and an example shadowed order. The convention says what the document prints beside an example, and a local renamed in an example changes nothing that it does.
 
 ## Cycle 8, finding 14
 
@@ -1622,7 +1625,7 @@ Non-blocking, 8.10. Two target naming rules contradicted identifiers in the matr
 
 Resolution: Freestanding Thumb targets omit the vendor, and the simulator is the default x86-64 Apple mobile environment.
 
-- No program: Two target naming rules contradicted identifiers in the matrix. The finding concerns the spelling of target identifiers in Section 8.10, not a program.
+- Covered by `toolchain/targets-list`: Two target naming rules contradicted identifiers in the matrix.
 
 ## Cycle 9, finding 16
 
@@ -1831,7 +1834,7 @@ Non-blocking, 8.10. The naming rule did not produce `x86_64-apple-watchos-sim`.
 
 Resolution: The exception is stated.
 
-- No program: The naming rule did not produce x86_64-apple-watchos-sim. The finding concerns the spelling of target identifiers in Section 8.10, not a program.
+- Covered by `toolchain/targets-list`: The naming rule did not produce x86_64-apple-watchos-sim.
 
 ## Cycle 11, finding 11
 
@@ -1896,7 +1899,7 @@ Non-blocking, 1.3, 5.12.19. Output blocks mixed standard error into standard out
 
 Resolution: A separate Standard error block kind holds the trap report.
 
-- No program: Output blocks mixed standard error into standard output. The finding concerns the kinds of blocks the document shows; the suite compares the two streams separately.
+- Covered by `safety/example-overflow-1`: Output blocks mixed standard error into standard output.
 
 ## Cycle 12, finding 8
 
@@ -1979,7 +1982,7 @@ Non-blocking, 8.2. The output of `--emit library` was unspecified.
 
 Resolution: A static archive, named per target, with its exported symbols stated.
 
-- No program: The output of --emit library was unspecified. The finding concerns the archive that huros compile --emit library writes, a toolchain output, not what a program means.
+- Covered by `toolchain/compile-library`, `toolchain/compile-library-windows`: The output of --emit library was unspecified.
 
 ## Cycle 12, finding 18
 
@@ -2160,7 +2163,8 @@ Non-blocking, 5.2, 5.11, 8.9. Replacement linker scripts and start-up code were 
 
 Resolution: They are listed in the audit report and covered by A1.
 
-- No program: Replacement linker scripts and start-up code were not audited. The resolution lists replaced linker scripts and start-up code in the unchecked report, a report of the toolchain whose lines for them have no line number or reason that Section 8.5 defines, and covers them by assumption A1, which no test can check.
+- Covered by `toolchain/unchecked-linker-script`, `toolchain/unchecked-startup-code`: Replacement linker scripts and start-up code were not listed in the audit report.
+- No program: No assumption covered replacement linker scripts and start-up code. Assumption A1 now covers them, and an assumption is what the guarantee rests on without a check.
 
 ## Cycle 13, finding 16
 
@@ -2708,7 +2712,7 @@ Non-blocking, 8.1. Not every command takes a source.
 
 Resolution: Each command's argument is stated.
 
-- No program: Not every command takes a source. The finding concerns the documentation of the commands in Section 8.1.
+- Covered by `toolchain/command-arguments`: Not every command takes a source.
 
 ## Cycle 18, finding 14
 

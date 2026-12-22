@@ -7,5 +7,5 @@ source = "framed.huros"
 target = "thumbv7em-none-eabihf"
 command = "compile"
 code = "H0701"
-requires = ["atomics64"]
+requires = []
 rule = "Sections 3.7 and 5.10.2: pragma checks forbid stack covers the stack comparison at a function's entry, which a freestanding function with a frame always has (H0701)."

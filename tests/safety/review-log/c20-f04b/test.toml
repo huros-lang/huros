@@ -7,5 +7,5 @@ source = "hits.huros"
 target = "bpfel-unknown-none"
 command = "check"
 code = "H0207"
-requires = ["atomics64"]
+requires = []
 rule = "Section 9.11: on the BPF targets only 32-bit and 64-bit atomics are available (H0207)."

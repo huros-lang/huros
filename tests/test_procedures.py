@@ -1,7 +1,8 @@
 """
 Unit tests of the toolchain procedures of the conformance suite's runner,
-tests/procedures.py and tests/packages.py, against stand-in compilers. For the procedures
-that fetch dependencies, the stand-in is tests/stand_in_resolver.py.
+tests/procedures.py and tests/dependency_procedures.py, against stand-in compilers. For the
+procedures that fetch dependencies, the stand-in is tests/stand_in_resolver.py.
+tests/test_command_procedures.py tests the procedures that check the commands of huros.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -144,13 +145,6 @@ class ProcedureTests(StandInCompilerCase):
         run.run_case(str(write_stand_in(self.root, body.replace("{status}", "3"))), case, HOST, None)
         with self.assertRaisesRegex(commands.CaseFailure, "huros check --offline ended with exit status 1"):
             run.run_case(str(write_stand_in(self.root, body.replace("{status}", "1"))), case, HOST, None)
-
-    def test_test_passes_needs_every_test_to_pass(self):
-        case = TESTS / "toolchain" / "documentation-example-scope"
-        body = 'assert sys.argv[1] == "test", sys.argv\nsys.exit({status})\n'
-        run.run_case(str(write_stand_in(self.root, body.format(status=0))), case, HOST, None)
-        with self.assertRaisesRegex(commands.CaseFailure, "huros test ended with exit status 1"):
-            run.run_case(str(write_stand_in(self.root, body.format(status=1))), case, HOST, None)
 
     def test_package_run_compares_the_output_of_huros_run(self):
         compiler = write_stand_in(self.root, """

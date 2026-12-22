@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 10
+title = "The unchecked report lists start-up code that replaces the support package's"
+origin = "Sections 5.11, 8.5 and 8.9; review log cycle 13, finding 15"
+section = "8.5"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+procedure = "unchecked-report"
+unchecked-lines = ["board\t{any}\t{any}\t{any}\t{any}\t{content}\t{any}"]

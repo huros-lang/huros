@@ -27,11 +27,11 @@
 #   trap      a program written from the finding that traps with the code given;
 #   sample    the finding's program is another case of the suite, named in covered_by by
 #             its directory under tests/;
-#   none      the finding changes no program's meaning: it concerns the document's text, its
-#             external claims, the CI description, or a toolchain report, output or
-#             configuration; or it concerns a behaviour that no test can produce, such as
-#             one that rests on an assumption or on an obligation of unchecked code; reason
-#             says which.
+#   none      the finding changes neither what a program means nor what a command of the
+#             toolchain does: it concerns the document's text, its external claims or the CI
+#             description; or it concerns a behaviour that no test can produce or observe,
+#             such as one that needs a GPU, or that rests on an assumption or on an
+#             obligation of unchecked code; reason says which.
 
 # The walking skeleton: the program of the content-hash test vector of Section 8.11.
 
@@ -422,7 +422,10 @@ kind = "toolchain"
 milestone = 8
 origin = "Section 8.4 and erratum E9; review log cycle 21, finding 9"
 title = "A documentation example calls a function that its module does not export"
-procedure = "test-passes"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"test" = 0
 
 [case.files]
 "package/huros.toml" = '''
@@ -514,6 +517,599 @@ function check(integer value)
 
 function main()
     check(0)
+'''
+
+# The commands of the toolchain: their command lines, the files that huros compile writes,
+# the list of targets, the unchecked report of a package, and how huros test runs the tests
+# of each kind of target.
+
+[[case]]
+id = "command-arguments"
+section = "8.1"
+category = "toolchain"
+kind = "toolchain"
+milestone = 1
+origin = "Sections 8.1 to 8.7, the source, name or paths and the options that each command takes; review log cycle 1, finding 16, and cycle 18, finding 13"
+title = "An unknown command is invalid, and so is a command line that gives a command what it does not take"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"build" = 2
+"new" = 2
+"new greeter extra" = 2
+"new greeter --target x86_64-unknown-linux-gnu" = 2
+"compile source/main.huros source/other.huros" = 2
+"compile --output" = 2
+"compile --target x86_64-linux" = 2
+"compile --emit binary" = 2
+"compile --report sizes" = 2
+"compile --filter text" = 2
+"compile --jobs many" = 2
+"run --target x86_64-unknown-linux-gnu" = 2
+"run --emit object" = 2
+"test --output build" = 2
+"test --documentation maybe" = 2
+"check --emit object" = 2
+"check --profile release" = 2
+"format --profile release" = 2
+"document --report checks" = 2
+"fetch source/main.huros" = 2
+"fetch --target x86_64-unknown-linux-gnu" = 2
+"clean --output build" = 2
+"targets source" = 2
+"targets --target x86_64-unknown-linux-gnu" = 2
+"languageserver source" = 2
+"languageserver --profile debug" = 2
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+"package/source/other.huros" = '''
+function main()
+    print("other")
+'''
+
+[[case]]
+id = "command-examples"
+section = "8.1"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.2 to 8.7, the command lines of the Command line blocks; review log cycle 1, finding 16"
+title = "The example invocations of Chapter 8 that need no other target, dependency or editor succeed"
+procedure = "command-statuses"
+
+# The programs fail unless they receive the arguments that follow -- in the invocations of huros run.
+
+[case.command-statuses]
+"compile" = 0
+"compile source/main.huros --output build" = 0
+"compile --report checks --report unchecked" = 0
+"run -- --port 8080" = 0
+"run --profile release examples/server.huros -- --verbose" = 0
+"test" = 0
+"test --filter parsesnumbers --documentation off" = 0
+"check --report checks" = 0
+"format" = 0
+"format source/net --check" = 0
+"format --canonical" = 0
+"document" = 0
+"document --output site/reference" = 0
+"new greeter" = 0
+"new textformat --library" = 0
+"fetch" = 0
+"fetch --vendor" = 0
+"clean" = 0
+"targets" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.2.0"
+'''
+"package/source/main.huros" = '''
+import process
+
+function main()
+    constant arguments = process.arguments()
+    assert(arguments.length == 3 and arguments[1] == "--port" and arguments[2] == "8080")
+'''
+"package/source/numbers.huros" = '''
+import strings
+import testing
+
+documentation
+    Returns twice a number.
+    parameter value the number
+    example
+        print("{doubled(21)}")
+    output
+        42
+export function integer doubled(integer value)
+    return value * 2
+
+pragma test
+function parsesnumbers()
+    testing.expectequal(must strings.parseinteger("42"), 42)
+'''
+"package/source/net/ports.huros" = '''
+documentation
+    Returns the port of a server whose command line gives none.
+export function unsignedinteger16 defaultport()
+    return 8080
+'''
+"package/examples/server.huros" = '''
+import process
+
+function main()
+    constant arguments = process.arguments()
+    assert(arguments.length == 2 and arguments[1] == "--verbose")
+'''
+
+[[case]]
+id = "compile-library"
+section = "8.2"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.2, the library kind of --emit, with errata E11 and E13; review log cycle 12, finding 17"
+title = "A library is libNAME.a, whose symbols are those of its exported functions and of its functions with pragma linkname"
+procedure = "compile-output"
+target = "x86_64-unknown-linux-gnu"
+output = "compiled/x86_64-unknown-linux-gnu/debug/libgreeter.a"
+# The digits are those of the SHA-256 hash of the package's identity, "path+.\n\n1\n" (errata E11 and E13).
+archive-symbols = ["_H16ceb448b88b05df8b15greeter.library5greet", "greeter_version"]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+export function string greet(string name)
+    return decorated(name)
+
+function string decorated(string name)
+    return "Hello {name}"
+
+pragma linkname "greeter_version"
+pragma callingconvention system
+function integer32 version()
+    return 1
+'''
+
+[[case]]
+id = "compile-library-windows"
+section = "8.2"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Section 8.2, the library kind of --emit, with errata E11 and E13; review log cycle 12, finding 17"
+title = "A library for Windows is NAME.lib, with the same symbols"
+procedure = "compile-output"
+target = "x86_64-pc-windows-msvc"
+output = "compiled/x86_64-pc-windows-msvc/debug/greeter.lib"
+archive-symbols = ["_H16ceb448b88b05df8b15greeter.library5greet", "greeter_version"]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+export function string greet(string name)
+    return decorated(name)
+
+function string decorated(string name)
+    return "Hello {name}"
+
+pragma linkname "greeter_version"
+pragma callingconvention system
+function integer32 version()
+    return 1
+'''
+
+[[case]]
+id = "compile-freestanding-executable"
+section = "8.2"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Section 8.2, the output folder of a freestanding target; review log cycle 7, finding 11"
+title = "An executable for a freestanding target is named after its package, with the extension .elf"
+procedure = "compile-output"
+target = "aarch64-unknown-none"
+profile = "release"
+output = "compiled/aarch64-unknown-none/release/greeter.elf"
+# The header of a 64-bit little-endian ELF file, whose type is 2 or 3 for an executable, and 1 for an
+# object file, and whose machine is 183, AArch64.
+output-pattern = '\x7fELF\x02\x01[\s\S]{10}[\x02\x03]\x00\xb7\x00'
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+import diagnostics
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[case]]
+id = "compile-kernel-module"
+section = "8.2"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.12, 6.13 and 8.2, with erratum E16; review log cycle 4, finding 17"
+title = "A kernel module declares no entry function and no trap handler, and compiles to a PTX text file"
+procedure = "compile-output"
+target = "nvptx64-nvidia-cuda"
+output = "compiled/nvptx64-nvidia-cuda/debug/kernels.ptx"
+# Comments, the version directive, which every PTX module begins with, and somewhere after it a kernel.
+output-pattern = '(?://[^\n]*\n|\s)*\.version [0-9]+\.[0-9]+\s[\s\S]*\.entry\s'
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "kernels"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function scale(view of float32 input, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = input[gpu.globalindex()] * 2.0
+'''
+
+[[case]]
+id = "debug-information-windows-gnu"
+section = "7.7"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Section 7.7, the Windows targets in the gnu environment; review log cycle 5, finding 18"
+title = "An executable for a Windows target in the gnu environment carries DWARF version 5"
+procedure = "compile-output"
+target = "x86_64-pc-windows-gnu"
+output = "compiled/x86_64-pc-windows-gnu/debug/greeter.exe"
+dwarf-version = 5
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+
+[[case]]
+id = "debug-information-cygwin"
+section = "7.7"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Section 7.7, x86_64-pc-cygwin, with erratum E31; review log cycle 5, finding 18"
+title = "An executable for Cygwin carries DWARF version 5"
+procedure = "compile-output"
+target = "x86_64-pc-cygwin"
+output = "compiled/x86_64-pc-cygwin/debug/greeter.exe"
+dwarf-version = 5
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+
+[[case]]
+id = "targets-list"
+section = "8.10"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.7 and 8.10; review log cycle 1, finding 24, cycle 4, finding 15, cycle 9, finding 15, and cycle 11, finding 10"
+title = "huros targets lists every target identifier, and whether the target is hosted or freestanding"
+# The generator takes the identifiers from the data of the target matrix.
+procedure = "targets-list"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+
+[[case]]
+id = "unchecked-linker-script"
+section = "8.5"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 5.11, 8.5 and 8.9; review log cycle 13, finding 15"
+title = "The unchecked report lists a linker script that replaces the support package's"
+procedure = "unchecked-report"
+target = "thumbv7em-none-eabihf"
+unchecked-lines = ["board\t{any}\tboards/board.ld\t{any}\t{any}\t{content}\t{any}"]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "board"
+version = "1.0.0"
+
+[build]
+linkerscript = "boards/board.ld"
+'''
+"package/boards/board.ld" = '''
+MEMORY
+{
+    flash (rx) : ORIGIN = 0x08000000, LENGTH = 1024K
+    ram (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+'''
+"package/source/main.huros" = '''
+import diagnostics
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[case]]
+id = "unchecked-startup-code"
+section = "8.5"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 5.11, 8.5 and 8.9; review log cycle 13, finding 15"
+title = "The unchecked report lists start-up code that replaces the support package's"
+procedure = "unchecked-report"
+target = "thumbv7em-none-eabihf"
+unchecked-lines = ["board\t{any}\t{any}\t{any}\t{any}\t{content}\t{any}"]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "board"
+version = "1.0.0"
+
+[build]
+startup = "none"
+'''
+"package/source/main.huros" = '''
+import diagnostics
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[case]]
+id = "test-runner-of-the-manifest"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 8.4 and 8.9, the runners table; review log cycle 2, finding 24"
+title = "The tests of another target run through the command line that the runners table gives for it"
+procedure = "command-statuses"
+target = "x86_64-unknown-linux-musl"
+
+[case.command-statuses]
+"test" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "runners"
+version = "1.0.0"
+kind = "library"
+
+[runners]
+"x86_64-unknown-linux-musl" = "env SUITE_RUNNER=present {executable}"
+'''
+"package/source/library.huros" = '''
+import process
+import testing
+
+pragma test
+function runsthroughtherunner()
+    testing.expectequal(process.environment("SUITE_RUNNER") else "absent", "present")
+'''
+
+[[case]]
+id = "test-model-webassembly"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.12 and 8.4, the harness module that Node runs; review log cycle 2, finding 24, and cycle 5, finding 10"
+title = "On WebAssembly without a system, a test that returns passes and a test that traps fails"
+procedure = "command-statuses"
+target = "wasm32-unknown-unknown"
+
+[case.command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "models"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+pragma test
+function returns()
+    assert(doubled(21) == 42)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+function integer doubled(integer value)
+    return value * 2
+'''
+
+[[case]]
+id = "test-model-bpf"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.12 and 8.4, the program that the kernel's test-run facility runs; review log cycle 2, finding 24, and cycle 5, finding 10"
+title = "On BPF, a test that returns passes and a test that traps fails"
+procedure = "command-statuses"
+target = "bpfel-unknown-none"
+
+[case.command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "models"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+pragma test
+function returns()
+    assert(doubled(21) == 42)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+function integer doubled(integer value)
+    return value * 2
+'''
+
+[[case]]
+id = "test-model-uefi"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.12 and 8.4, the harness that writes to the firmware's console; review log cycle 2, finding 24, and cycle 5, finding 10"
+title = "On UEFI, a test that returns passes and a test that traps fails"
+procedure = "command-statuses"
+target = "x86_64-unknown-uefi"
+
+[case.command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "models"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+pragma test
+function returns()
+    assert(doubled(21) == 42)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+function integer doubled(integer value)
+    return value * 2
+'''
+
+[[case]]
+id = "test-model-board"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 8.4 and 9.5, the harness on the reference board that the support package's runner emulates; review log cycle 2, finding 24"
+title = "On a freestanding board, a test that returns passes and a test that traps fails"
+procedure = "command-statuses"
+target = "thumbv7em-none-eabihf"
+
+[case.command-statuses]
+"test --filter returns" = 0
+"test --filter traps" = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "models"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+pragma test
+function returns()
+    assert(doubled(21) == 42)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+function integer doubled(integer value)
+    return value * 2
 '''
 
 # Dependency resolution, run by the fetch procedure of decision 0008. Each release of a
@@ -2668,9 +3264,17 @@ covered_by = ["safety/review-log/c01-f21b"]
 cycle = 5
 finding = 10
 part = "h"
-summary = "The traps and test models of WebAssembly without a system, BPF, UEFI and GPU kernels were unspecified."
-disposition = "none"
-reason = "The behaviour of a trap and of a test there needs a WebAssembly runtime, a BPF loader, UEFI firmware or a GPU to run it, which no host of the suite provides."
+summary = "The traps and test models of WebAssembly without a system, BPF and UEFI were unspecified."
+disposition = "sample"
+covered_by = ["toolchain/test-model-webassembly", "toolchain/test-model-bpf", "toolchain/test-model-uefi"]
+
+[[counterexample]]
+cycle = 5
+finding = 10
+part = "i"
+summary = "The program model of GPU kernel modules was not stated with those of the other targets."
+disposition = "sample"
+covered_by = ["toolchain/compile-kernel-module", "safety/review-log/c07-f04a", "safety/review-log/c07-f04b", "safety/review-log/c07-f04c"]
 
 [[counterexample]]
 cycle = 6
@@ -4618,8 +5222,8 @@ covered_by = ["toolchain/manifest-every-field", "toolchain/lockfile-canonical"]
 cycle = 1
 finding = 16
 summary = "Several commands had no flag table or example invocation."
-disposition = "none"
-reason = "The finding concerns the documentation of the commands' options in Chapter 8, not a program."
+disposition = "sample"
+covered_by = ["toolchain/command-arguments", "toolchain/command-examples"]
 
 [[counterexample]]
 cycle = 1
@@ -4811,8 +5415,8 @@ function main()
 cycle = 1
 finding = 24
 summary = "The vendor rule of target identifiers did not cover WASI."
-disposition = "none"
-reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+disposition = "sample"
+covered_by = ["toolchain/targets-list"]
 
 [[counterexample]]
 cycle = 1
@@ -5332,8 +5936,8 @@ covered_by = ["semantics/hardware-3"]
 cycle = 2
 finding = 24
 summary = "Test runners for other targets were undefined."
-disposition = "none"
-reason = "The finding concerns the runners table of the manifest and the default runners that support packages record, toolchain configuration that changes no program's meaning."
+disposition = "sample"
+covered_by = ["toolchain/test-runner-of-the-manifest", "toolchain/test-model-board"]
 
 [[counterexample]]
 cycle = 2
@@ -5939,8 +6543,8 @@ reason = "The finding concerns the CI chapter."
 cycle = 4
 finding = 15
 summary = "The environment omission rule was contradicted by examples."
-disposition = "none"
-reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+disposition = "sample"
+covered_by = ["toolchain/targets-list"]
 
 [[counterexample]]
 cycle = 4
@@ -5969,9 +6573,18 @@ function main()
 [[counterexample]]
 cycle = 4
 finding = 17
-summary = "Kernel traps, kernel trap handlers and PTX output were unspecified."
+part = "a"
+summary = "Whether a kernel module has a trap handler, and the PTX file that huros compile writes for it, were unspecified."
+disposition = "sample"
+covered_by = ["toolchain/compile-kernel-module"]
+
+[[counterexample]]
+cycle = 4
+finding = 17
+part = "b"
+summary = "What a trap in a kernel does was unspecified."
 disposition = "none"
-reason = "The resolution specifies traps in kernels and in kernel trap handlers, which run on a GPU or in an operating system kernel that no host of the suite provides, and the PTX file that huros compile writes, an output of the toolchain."
+reason = "A trap in a kernel ends the launch, which the host program learns of from gpu.synchronize; a launch needs a GPU, which no host of the suite provides."
 
 [[counterexample]]
 cycle = 4
@@ -5985,9 +6598,51 @@ covered_by = ["semantics/trap-T0006-stack"]
 cycle = 4
 finding = 18
 part = "b"
-summary = "The reserve of freestanding targets for reporting a stack overflow was not specified."
-disposition = "none"
-reason = "The reserve below a freestanding stack limit is stack that the trap path uses while it writes its report, which no program can read or measure; only the report itself is observable."
+summary = "The stack that freestanding targets keep for reporting a stack overflow was not specified."
+disposition = "run"
+rule = "Section 6.13: the trap path of a stack overflow switches to a separate trap stack, so the trap handler runs, and receives the code of T0006, although the program's stack is exhausted."
+source = "exhaustion.huros"
+target = "thumbv7em-none-eabihf"
+program = '''
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+function integer depth(integer level)
+    return depth(level + 1) + 1
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    ignore(depth(0))
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    if information.code == 6
+        report("the stack is exhausted")
+    while true
+        hardware.waitforinterrupt()
+'''
+stdout = "the stack is exhausted\n"
 
 [[counterexample]]
 cycle = 4
@@ -6076,7 +6731,7 @@ finding = 5
 part = "c"
 summary = "A trap inside the trap handler called the handler again."
 disposition = "none"
-reason = "The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path itself traps; a hosted program has no handler in which to trap, and a stopped processor gives a test nothing to observe."
+reason = "The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path or the handler traps. A hosted program has no handler in which to trap, and on a board only the end of the output would show the loop, after which huros test waits for nothing (Section 8.4)."
 
 [[counterexample]]
 cycle = 5
@@ -6217,8 +6872,8 @@ reason = "The finding concerns the CI chapter."
 cycle = 5
 finding = 18
 summary = "Debug information for the Windows gnu targets and Cygwin was unspecified."
-disposition = "none"
-reason = "The finding concerns the debug information that the compiler writes for some Windows targets, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/debug-information-windows-gnu", "toolchain/debug-information-cygwin"]
 
 [[counterexample]]
 cycle = 5
@@ -6514,8 +7169,8 @@ covered_by = ["library/gpu/asargument", "library/gpu/launch"]
 cycle = 7
 finding = 11
 summary = "The output tree named a freestanding executable firmware.elf."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/compile-freestanding-executable"]
 
 [[counterexample]]
 cycle = 7
@@ -6654,9 +7309,18 @@ covered_by = ["library/standard-interfaces-4", "syntax/loops-1"]
 [[counterexample]]
 cycle = 8
 finding = 13
-summary = "Two samples lacked output, the example convention was incomplete, and an example shadowed order."
+part = "a"
+summary = "Two samples lacked output."
+disposition = "sample"
+covered_by = ["lexical/character-literals-1", "syntax/access-markers-1"]
+
+[[counterexample]]
+cycle = 8
+finding = 13
+part = "b"
+summary = "The convention for examples without an output was incomplete, and an example shadowed order."
 disposition = "none"
-reason = "The finding concerns the completeness of samples, which are all tested with their outputs."
+reason = "The convention says what the document prints beside an example, and a local renamed in an example changes nothing that it does."
 
 [[counterexample]]
 cycle = 8
@@ -6964,8 +7628,8 @@ reason = "The finding concerns the text of the document, not what a program mean
 cycle = 9
 finding = 15
 summary = "Two target naming rules contradicted identifiers in the matrix."
-disposition = "none"
-reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+disposition = "sample"
+covered_by = ["toolchain/targets-list"]
 
 [[counterexample]]
 cycle = 9
@@ -7175,8 +7839,8 @@ function main()
 cycle = 11
 finding = 10
 summary = "The naming rule did not produce x86_64-apple-watchos-sim."
-disposition = "none"
-reason = "The finding concerns the spelling of target identifiers in Section 8.10, not a program."
+disposition = "sample"
+covered_by = ["toolchain/targets-list"]
 
 [[counterexample]]
 cycle = 11
@@ -7228,8 +7892,8 @@ covered_by = ["toolchain/report-checks"]
 cycle = 12
 finding = 7
 summary = "Output blocks mixed standard error into standard output."
-disposition = "none"
-reason = "The finding concerns the kinds of blocks the document shows; the suite compares the two streams separately."
+disposition = "sample"
+covered_by = ["safety/example-overflow-1"]
 
 [[counterexample]]
 cycle = 12
@@ -7408,8 +8072,8 @@ covered_by = ["library/math/constants", "library/target/constants", "library/has
 cycle = 12
 finding = 17
 summary = "The output of --emit library was unspecified."
-disposition = "none"
-reason = "The finding concerns the archive that huros compile --emit library writes, a toolchain output, not what a program means."
+disposition = "sample"
+covered_by = ["toolchain/compile-library", "toolchain/compile-library-windows"]
 
 [[counterexample]]
 cycle = 12
@@ -7752,9 +8416,18 @@ covered_by = ["toolchain/profile-defaults"]
 [[counterexample]]
 cycle = 13
 finding = 15
-summary = "Replacement linker scripts and start-up code were not audited."
+part = "a"
+summary = "Replacement linker scripts and start-up code were not listed in the audit report."
+disposition = "sample"
+covered_by = ["toolchain/unchecked-linker-script", "toolchain/unchecked-startup-code"]
+
+[[counterexample]]
+cycle = 13
+finding = 15
+part = "b"
+summary = "No assumption covered replacement linker scripts and start-up code."
 disposition = "none"
-reason = "The resolution lists replaced linker scripts and start-up code in the unchecked report, a report of the toolchain whose lines for them have no line number or reason that Section 8.5 defines, and covers them by assumption A1, which no test can check."
+reason = "Assumption A1 now covers them, and an assumption is what the guarantee rests on without a check."
 
 [[counterexample]]
 cycle = 13
@@ -8901,8 +9574,8 @@ reason = "The finding concerns the order in which the compiler computes effect s
 cycle = 18
 finding = 13
 summary = "Not every command takes a source."
-disposition = "none"
-reason = "The finding concerns the documentation of the commands in Section 8.1."
+disposition = "sample"
+covered_by = ["toolchain/command-arguments"]
 
 [[counterexample]]
 cycle = 18

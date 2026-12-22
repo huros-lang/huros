@@ -1,0 +1,13 @@
+documentation
+    Returns the greeting for a name.
+    parameter name the person to greet
+export function string greet(string name)
+    return decorated(name)
+
+function string decorated(string name)
+    return "Hello {name}"
+
+pragma linkname "greeter_version"
+pragma callingconvention system
+function integer32 version()
+    return 1

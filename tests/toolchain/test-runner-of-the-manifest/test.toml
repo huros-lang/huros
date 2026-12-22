@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 10
+title = "The tests of another target run through the command line that the runners table gives for it"
+origin = "Sections 8.4 and 8.9, the runners table; review log cycle 2, finding 24"
+section = "8.4"
+source = "package"
+target = "x86_64-unknown-linux-musl"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test" = 0

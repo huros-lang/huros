@@ -37,13 +37,17 @@ import tomllib
 from pathlib import Path
 
 from capabilities import check_availability, library_modules_used, requirements
-from cases import NON_HOST_MILESTONE, GenerationError, TestCase, curated_base, program_milestone, reject_milestone, trap_report_pattern, write_case
+from cases import (
+    CURATED_BASE_FIELDS, NON_HOST_MILESTONE, GenerationError, TestCase, curated_base, program_milestone, refuse_unread_fields, reject_milestone,
+    trap_report_pattern, write_case,
+)
+from command_cases import accepted_targets
 from declaration_warnings import check_declaration_warnings, hidden_prelude_names
 from review_log import counterexample_cases
 from specification import (
     SAMPLE_LANGUAGES, Block, HurosSyntaxError, build, chapter_blocks, generators, highlight, parse_program, parse_source, parse_statements,
 )
-from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case
+from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case, targets_list_case
 
 TESTS = Path(__file__).resolve().parent
 CURATED = TESTS / "curated.toml"
@@ -57,6 +61,8 @@ DIAGNOSTIC_HEAD = re.compile(r"^error (H[0-9]{4}) in (\S+\.huros) at line [0-9]+
 TRAP_HEAD = re.compile(r"^trap (T[0-9]{4}) in (\S+\.huros) at line ")
 FREESTANDING_HARNESS_TARGET = "thumbv7em-none-eabihf"
 GPU_TARGET = "nvptx64-nvidia-cuda"
+CURATED_PROGRAM_FIELDS = {"run": {"stdout"}, "trap": {"code", "trap-report"}}
+"""The fields that the entry of a curated program may give for each kind, beside those of every entry, source and program."""
 
 
 def parse_sample(language: str, code: str):
@@ -218,17 +224,21 @@ def library_cases(data: dict, catalog: dict, sections: dict[str, str]) -> list[T
 
 
 def curated_program_case(entry: dict, catalog: dict) -> TestCase:
+    """A program that prints its stdout and nothing else, or that traps."""
     program = entry["program"].lstrip("\n")
     parser = parse_program(f"curated case {entry['id']}", program)
     case = curated_base(entry)
+    if case.kind not in CURATED_PROGRAM_FIELDS:
+        raise GenerationError(f"curated case {entry['id']} is of the kind {case.kind}, and a curated program runs or traps")
+    fields = {*CURATED_BASE_FIELDS, "source", "program"} | CURATED_PROGRAM_FIELDS[case.kind]
+    refuse_unread_fields(f"curated case {entry['id']}", entry, fields, f"a program of the kind {case.kind}")
     case.source = entry["source"]
     case.files[case.source] = program
     case.requires = requirements(parser, program, catalog, case.kind)
-    if "stdout" in entry:
+    if case.kind == "run":
         case.stdout = entry["stdout"]
-        case.stderr = ""
         case.stderr_mode = "empty"
-    if case.kind == "trap":
+    else:
         case.code = entry["code"]
         case.stdout = ""
         case.stderr_mode = "pattern"
@@ -264,6 +274,13 @@ def harness_case(sections: dict[str, str]) -> TestCase:
     return case
 
 
+def check_targets(cases: list[TestCase], targets: list[str]) -> None:
+    """Every target that a case names is one of the matrix, since a case for any other would be skipped on every configuration."""
+    for case in cases:
+        if case.target and case.target not in targets:
+            raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
+
+
 def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
     """Expectations that the specification's blocks cannot carry, such as warnings, set by curated overrides."""
     by_directory = {case.directory(): case for case in cases}
@@ -292,6 +309,8 @@ def generate(root: Path) -> dict[str, int]:
             cases.append(report_checks_case(entry, blocks, cases))
         elif entry["id"] == "manifest-every-field":
             cases.append(manifest_case(entry, blocks))
+        elif entry["id"] == "targets-list":
+            cases.append(targets_list_case(entry, data))
         elif "procedure" in entry:
             cases.append(curated_package_case(entry))
         else:
@@ -301,6 +320,7 @@ def generate(root: Path) -> dict[str, int]:
     counterexamples, coverage = counterexample_cases(curated, catalog, directories)
     cases.extend(counterexamples)
     apply_overrides(curated, cases)
+    check_targets(cases, accepted_targets(data))
     hidden = hidden_prelude_names(data, blocks)
     for case in cases:
         check_declaration_warnings(case, hidden)

@@ -49,4 +49,4 @@ python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone
 
 ## Status
 
-Milestone 1: the walking skeleton. Stage 0 checks a module of functions without parameters whose bodies call each other and print string literals, and compiles it on `x86_64-unknown-linux-gnu` when no function reaches a cycle of calls. It refuses every other construct, documentation included, with exit status 4 (decisions 0010 and 0011). The plan of milestones is in `documentation/implementation-review-log.md`.
+Milestone 1: the walking skeleton. Stage 0 checks the command line of every command, and implements `huros check` and `huros compile` for a module of functions without parameters whose bodies call each other and print string literals, which it compiles on `x86_64-unknown-linux-gnu` when no function reaches a cycle of calls. It refuses every other command and construct, documentation included, with exit status 4 (decisions 0010 to 0012). The plan of milestones is in `documentation/implementation-review-log.md`.
