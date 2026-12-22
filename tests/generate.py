@@ -29,198 +29,29 @@ from __future__ import annotations
 
 import argparse
 import filecmp
-import re
 import shutil
 import sys
 import tempfile
 import tomllib
+from collections import Counter
 from pathlib import Path
 
-from capabilities import CAPABILITIES, check_availability, library_modules_used, requirements
-from cases import (
-    CURATED_BASE_FIELDS, NON_HOST_MILESTONE, GenerationError, TestCase, curated_base, program_milestone, refuse_unread_fields, reject_milestone,
-    trap_report_pattern, write_case,
-)
+from capabilities import CAPABILITIES, check_availability, requirements
+from cases import CURATED_BASE_FIELDS, GenerationError, TestCase, curated_base, expected_trap_pattern, refuse_unread_fields, write_case
 from command_cases import accepted_targets
 from declaration_warnings import check_declaration_warnings, hidden_prelude_names
+from library_cases import harness_case, library_cases
 from review_log import counterexample_cases
-from specification import (
-    SAMPLE_LANGUAGES, Block, HurosSyntaxError, build, chapter_blocks, generators, highlight, parse_program, parse_source, parse_statements,
-)
+from sample_cases import chapter_cases
+from specification import Block, build, chapter_blocks, generators, parse_program
 from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case, targets_list_case
 
 TESTS = Path(__file__).resolve().parent
 CURATED = TESTS / "curated.toml"
 GENERATED_CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
-CHAPTER_CATEGORY = {
-    "01": "semantics", "02": "lexical", "03": "syntax", "04": "types", "05": "safety",
-    "06": "semantics", "07": "semantics", "08": "toolchain", "09": "library", "12": "syntax",
-}
-ATTACHED_LANGUAGES = ("output", "stderr", "diagnostic")
-DIAGNOSTIC_HEAD = re.compile(r"^error (H[0-9]{4}) in (\S+\.huros) at line [0-9]+, column [0-9]+$")
-TRAP_HEAD = re.compile(r"^trap (T[0-9]{4}) in (\S+\.huros) at line ")
-FREESTANDING_HARNESS_TARGET = "thumbv7em-none-eabihf"
-GPU_TARGET = "nvptx64-nvidia-cuda"
+COVERAGE_PAGE = "safety/review-log/coverage.md"
 CURATED_PROGRAM_FIELDS = {"run": {"stdout"}, "trap": {"code", "trap-report"}}
 """The fields that the entry of a curated program may give for each kind, beside those of every entry, source and program."""
-
-
-def parse_sample(language: str, code: str):
-    """Parses a sample with the reference validator, as the PDF build does."""
-    parse = parse_statements if language.endswith("fragment") else parse_source
-    try:
-        return parse(code)
-    except HurosSyntaxError as error:
-        raise GenerationError(f"a sample does not parse: {error}\n{code}") from error
-
-
-def wrap_statements(code: str) -> str:
-    """Huros statements become the body of main (Section 1.3)."""
-    body = "\n".join("    " + line if line.strip() else line for line in code.rstrip("\n").split("\n"))
-    return f"function main()\n{body}\n"
-
-
-def sample_requirements(code: str) -> tuple[str, list[str]]:
-    """The target a chapter sample needs, and the capabilities it needs beyond a hosted target."""
-    if re.search(r"^pragma entry\b|^pragma callingconvention interrupt\b", code, re.MULTILINE):
-        return FREESTANDING_HARNESS_TARGET, []
-    if re.search(r"\btarget\.architecture == x64\b", code):
-        return "", ["x64"]
-    return "", []
-
-
-def chapter_cases(blocks: list[Block], catalog: dict) -> list[TestCase]:
-    cases: list[TestCase] = []
-    previous_file = ""
-    for index, block in enumerate(blocks):
-        if block.language not in SAMPLE_LANGUAGES:
-            if block.language not in ATTACHED_LANGUAGES:
-                previous_file = ""
-            continue
-        attached: dict[str, Block] = {}
-        for following in blocks[index + 1:]:
-            if following.chapter != block.chapter or following.language not in ATTACHED_LANGUAGES:
-                break
-            attached[following.language] = following
-        category = CHAPTER_CATEGORY[block.chapter[:2]]
-        parser = parse_sample(block.language, block.code)
-        uses_library = bool(library_modules_used(parser, catalog))
-        origin = f"documentation/specification/source/chapters/{block.chapter}:{block.line}"
-        identifier = f"{block.heading}-{block.ordinal}"
-        case = TestCase(
-            identifier=identifier,
-            category=category,
-            kind="",
-            milestone=0,
-            title=block.title,
-            origin=origin,
-            section=block.section,
-        )
-        if block.language.startswith("huros-reject"):
-            if "diagnostic" not in attached:
-                raise GenerationError(f"{origin}: a rejected sample has no diagnostic")
-            diagnostic = attached["diagnostic"].code
-            if not diagnostic.endswith("\n") or diagnostic.endswith("\n\n"):
-                raise GenerationError(f"{origin}: the diagnostic does not end its last line with one line feed")
-            match = DIAGNOSTIC_HEAD.match(diagnostic.split("\n", 1)[0])
-            if not match:
-                raise GenerationError(f"{origin}: the diagnostic does not start with the format of Section 8.13")
-            case.kind = "reject"
-            case.code = match.group(1)
-            case.source = match.group(2)
-            case.diagnostic = diagnostic
-            case.milestone = reject_milestone(case.code, uses_library)
-            program = block.code if block.language == "huros-reject" else wrap_statements(block.code)
-            case.files[case.source] = program
-            previous_file = case.source
-            cases.append(case)
-            continue
-        program = block.code if block.language == "huros" else wrap_statements(block.code)
-        is_program = block.language == "huros-fragment" or bool(highlight.PROGRAM_ENTRY.search(block.code))
-        case.target, case.requires = sample_requirements(block.code)
-        output = attached.get("output")
-        error = attached.get("stderr")
-        if is_program and (output or error):
-            trap = error is not None and TRAP_HEAD.match(error.code)
-            case.kind = "trap" if trap else "run"
-            case.stdout = output.code if output else ""
-            case.stderr = error.code if error else ""
-            # Erratum E22: a Standard error block shows a trap report without its backtrace.
-            case.stderr_mode = ("prefix" if trap else "exact") if error else "empty"
-            case.source = trap.group(2) if trap else (previous_file or "sample.huros")
-            if trap:
-                case.code = trap.group(1)
-        else:
-            if output or error:
-                raise GenerationError(f"{origin}: a module fragment has an output block")
-            case.kind = "check"
-            case.source = previous_file or "sample.huros"
-        case.milestone = program_milestone(case.kind, category, uses_library)
-        if case.target:
-            case.milestone = NON_HOST_MILESTONE
-        else:
-            needed = requirements(parser, block.code, catalog, case.kind)
-            case.requires = sorted(set(case.requires) | set(needed))
-        case.files[case.source] = program
-        previous_file = ""
-        cases.append(case)
-    return cases
-
-
-def library_cases(data: dict, catalog: dict, sections: dict[str, str]) -> list[TestCase]:
-    cases: list[TestCase] = []
-    for module in data["stdlib"]["modules"]:
-        name = module["name"]
-        section = sections.get(f"library-{name}")
-        if not section:
-            raise GenerationError(f"the PDF has no section for the {name} module")
-        seen: dict[str, int] = {}
-        entries = []
-        if module.get("constants"):
-            entries.append({
-                "name": "constants",
-                "example": module["constants_example"],
-                "imports": module.get("constants_imports", []),
-                "output": module.get("constants_output"),
-            })
-        entries.extend(module.get("functions") or [])
-        for entry in entries:
-            seen[entry["name"]] = seen.get(entry["name"], 0) + 1
-            identifier = entry["name"] if seen[entry["name"]] == 1 else f"{entry['name']}-{seen[entry['name']]}"
-            program = generators.example_program(module, entry)
-            parser = parse_program(f"library {name}.{entry['name']}: example", program)
-            case = TestCase(
-                identifier=f"{name}/{identifier}",
-                category="library",
-                kind="run",
-                milestone=7,
-                title=f"{name}.{entry['name']}",
-                origin=f"documentation/specification/source/data, module {name}, entry {entry['name']} #{seen[entry['name']]}",
-                section=section,
-                source="example.huros",
-            )
-            case.files[case.source] = program
-            for key in ("output", "stderr"):
-                value = entry.get(key)
-                if value is not None and not value.endswith("\n"):
-                    raise GenerationError(f"library {name}.{entry['name']}: {key} does not end with a line feed")
-            if entry.get("output") is not None or entry.get("stderr") is not None:
-                case.stdout = entry.get("output") or ""
-                case.stderr = entry.get("stderr") or ""
-                case.stderr_mode = "exact" if entry.get("stderr") else "empty"
-            if entry.get("harness") == "freestanding":
-                case.target = FREESTANDING_HARNESS_TARGET
-            elif not entry.get("example"):
-                case.kind = "check"
-                case.target = GPU_TARGET if name == "gpu" else FREESTANDING_HARNESS_TARGET
-            if not case.target:
-                case.requires = requirements(parser, program, catalog, case.kind)
-                if name == "gpu" and "embedfile(" in program:
-                    case.requires.append("nvptx")
-            if case.target or "nvptx" in case.requires:
-                case.milestone = NON_HOST_MILESTONE
-            cases.append(case)
-    return cases
 
 
 def curated_program_case(entry: dict, catalog: dict) -> TestCase:
@@ -242,51 +73,23 @@ def curated_program_case(entry: dict, catalog: dict) -> TestCase:
         case.code = entry["code"]
         case.stdout = ""
         case.stderr_mode = "pattern"
-        # Without a report template, as for a trap inside a library function, only the code is pinned.
-        case.stderr_pattern = f"^trap {case.code} "
-        if "trap-report" in entry:
-            try:
-                case.stderr_pattern = trap_report_pattern(entry["trap-report"], case.source, case.code)
-            except GenerationError as error:
-                raise GenerationError(f"curated case {entry['id']}: {error}") from error
+        case.stderr_pattern = expected_trap_pattern(f"curated case {entry['id']}", entry)
     return case
 
 
-def harness_case(sections: dict[str, str]) -> TestCase:
-    """The freestanding harness program of Section 9.5, which the PDF renders from generators.py."""
-    program = generators.FREESTANDING_HARNESS
-    parse_program("the freestanding harness", program)
-    section = sections.get("library-conventions")
-    if not section:
-        raise GenerationError("the PDF has no section for the conventions of the reference")
-    case = TestCase(
-        identifier="freestanding-harness",
-        category="library",
-        kind="check",
-        milestone=NON_HOST_MILESTONE,
-        title="The harness that runs freestanding examples on the reference board",
-        origin="documentation/specification/tools/generators.py, FREESTANDING_HARNESS",
-        section=section,
-        source="harness.huros",
-        target=FREESTANDING_HARNESS_TARGET,
-    )
-    case.files[case.source] = program
-    return case
-
-
-def check_targets(cases: list[TestCase], targets: list[str]) -> None:
-    """Every target that a case names is one of the matrix, since a case for any other would be skipped on every configuration."""
-    for case in cases:
-        if case.target and case.target not in targets:
-            raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
-
-
-def check_requirements(cases: list[TestCase]) -> None:
-    """Every capability that a case requires is a known one, since a case for any other would be skipped on every configuration."""
-    for case in cases:
-        unknown = sorted(set(case.requires) - CAPABILITIES)
-        if unknown:
-            raise GenerationError(f"{case.directory()} requires {', '.join(unknown)}, which decision 0008 does not define")
+def curated_case(entry: dict, data: dict, blocks: list[Block], catalog: dict, samples: list[TestCase]) -> TestCase:
+    """The case of a [[case]] entry: a vector of the specification, a package that a procedure checks, or a program."""
+    if entry["id"] == "content-hash-vector":
+        return content_hash_case(entry)
+    if entry["id"] == "report-checks":
+        return report_checks_case(entry, blocks, samples)
+    if entry["id"] == "manifest-every-field":
+        return manifest_case(entry, blocks)
+    if entry["id"] == "targets-list":
+        return targets_list_case(entry, data)
+    if "procedure" in entry:
+        return curated_package_case(entry)
+    return curated_program_case(entry, catalog)
 
 
 def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
@@ -301,45 +104,38 @@ def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
         case.compiler_warnings = list(entry["compiler-warnings"])
 
 
+def check_case(case: TestCase, targets: list[str], hidden: frozenset[str]) -> None:
+    """
+    Refuses a case that every configuration would skip, since its target is none of the matrix
+    or it requires a capability that none has, and one without its declaration warnings.
+    """
+    if case.target and case.target not in targets:
+        raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
+    unknown = sorted(set(case.requires) - CAPABILITIES)
+    if unknown:
+        raise GenerationError(f"{case.directory()} requires {', '.join(unknown)}, which decision 0008 does not define")
+    check_declaration_warnings(case, hidden)
+
+
 def generate(root: Path) -> dict[str, int]:
+    """Writes the suite below the root, and counts its cases by their kinds."""
     data = build.load_data()
     check_availability(data)
     catalog = generators.library_catalog(data)
     blocks, sections = chapter_blocks(data)
-    cases = chapter_cases(blocks, catalog)
-    cases.extend(library_cases(data, catalog, sections))
-    cases.append(harness_case(sections))
     curated = tomllib.loads(CURATED.read_text(encoding="utf-8"))
-    for entry in curated["case"]:
-        if entry["id"] == "content-hash-vector":
-            cases.append(content_hash_case(entry))
-        elif entry["id"] == "report-checks":
-            cases.append(report_checks_case(entry, blocks, cases))
-        elif entry["id"] == "manifest-every-field":
-            cases.append(manifest_case(entry, blocks))
-        elif entry["id"] == "targets-list":
-            cases.append(targets_list_case(entry, data))
-        elif "procedure" in entry:
-            cases.append(curated_package_case(entry))
-        else:
-            cases.append(curated_program_case(entry, catalog))
-    cases.append(lockfile_case(blocks))
-    directories = {case.directory() for case in cases}
-    counterexamples, coverage = counterexample_cases(curated, catalog, directories)
-    cases.extend(counterexamples)
+    samples = chapter_cases(blocks, catalog)
+    cases = [*samples, *library_cases(data, catalog, sections), harness_case(sections), lockfile_case(blocks)]
+    cases += [curated_case(entry, data, blocks, catalog, samples) for entry in curated["case"]]
+    counterexamples, coverage = counterexample_cases(curated, catalog, {case.directory() for case in cases})
+    cases += counterexamples
     apply_overrides(curated, cases)
-    check_targets(cases, accepted_targets(data))
-    check_requirements(cases)
-    hidden = hidden_prelude_names(data, blocks)
+    targets, hidden = accepted_targets(data), hidden_prelude_names(data, blocks)
     for case in cases:
-        check_declaration_warnings(case, hidden)
+        check_case(case, targets, hidden)
         write_case(case, root)
-    (root / "safety" / "review-log").mkdir(parents=True, exist_ok=True)
-    (root / "safety" / "review-log" / "coverage.md").write_text(coverage, encoding="utf-8", newline="\n")
-    counts: dict[str, int] = {}
-    for case in cases:
-        counts[case.kind] = counts.get(case.kind, 0) + 1
-    return counts
+    (root / COVERAGE_PAGE).write_text(coverage, encoding="utf-8", newline="\n")
+    return Counter(case.kind for case in cases)
 
 
 def tree_files(root: Path) -> set[Path]:

@@ -95,41 +95,54 @@ def vendored_folders(entry: dict, lock: str, releases: dict[str, set[str]], pack
     return folders
 
 
-def fetch_expectations(entry: dict, case: TestCase) -> None:
-    """
-    Checks the repositories and placeholders of a fetch case and sets its outcome (decision
-    0008). Placeholders stand only in manifests, where those of a release name repositories
-    only, in the expected lockfile and in the names of vendor folders. The case gives either
-    that lockfile, which huros fetch writes with exit status 0, or the code of its first error
-    and its exit status.
-    """
-    identifier = entry["id"]
-    releases, packages = fetch_releases(identifier, case.files)
-    case.extra.update(special_files(entry, case.files))
-    for relative, content in case.files.items():
+def check_files(identifier: str, files: dict[str, str], releases: dict[str, set[str]], packages: set[str]) -> None:
+    """Placeholders stand only in the manifests of a fetch case, and those of a release name repositories only."""
+    for relative, content in files.items():
         if Path(relative).name == "huros.toml":
             kinds = {"repository"} if relative.startswith("repositories/") else {"repository", "commit"}
             check_placeholders(identifier, relative, content, kinds, releases, packages)
         elif any(prefix in content for prefix in PLACEHOLDER_PREFIXES):
             raise GenerationError(f"fetch case {identifier}: {relative} holds a placeholder, which only manifests may hold")
-    if "lock" in entry:
-        if "code" in entry or entry.get("fetch-status", 0) != 0:
-            raise GenerationError(f"fetch case {identifier} gives a lockfile, so huros fetch succeeds")
-        lock = entry["lock"].lstrip("\n")
-        check_placeholders(identifier, "its lockfile", lock, {"repository", "commit", "content"}, releases, packages)
-        case.files["expected.lock"] = lock
-        case.extra["fetch-status"] = 0
-        if "vendored" in entry:
-            case.extra["vendored"] = vendored_folders(entry, lock, releases, packages)
-        if "unchecked" in entry:
-            case.extra["unchecked-lines"] = fetched_unchecked_lines(entry, lock, case.files)
-        return
+
+
+def expect_lockfile(entry: dict, case: TestCase, releases: dict[str, set[str]], packages: set[str]) -> None:
+    """Sets the lockfile that huros fetch writes with exit status 0, the vendor folder and the unchecked report."""
+    identifier = entry["id"]
+    if "code" in entry or "fetch-status" in entry:
+        raise GenerationError(f"fetch case {identifier} gives a lockfile, so huros fetch succeeds")
+    lock = entry["lock"].lstrip("\n")
+    check_placeholders(identifier, "its lockfile", lock, {"repository", "commit", "content"}, releases, packages)
+    case.files["expected.lock"] = lock
+    case.extra["fetch-status"] = 0
+    if "vendored" in entry:
+        case.extra["vendored"] = vendored_folders(entry, lock, releases, packages)
+    if "unchecked" in entry:
+        case.extra["unchecked-lines"] = fetched_unchecked_lines(entry, lock, case.files)
+
+
+def expect_failure(entry: dict, case: TestCase) -> None:
+    """Sets the code of the first error of huros fetch and its exit status."""
+    identifier = entry["id"]
     if "vendored" in entry or "unchecked" in entry:
         raise GenerationError(f"fetch case {identifier} has vendor folders or an unchecked report but no lockfile")
     if "code" not in entry or entry.get("fetch-status", 0) == 0:
         raise GenerationError(f"fetch case {identifier} needs a lockfile, or a code and an exit status other than 0")
     case.code = entry["code"]
     case.extra["fetch-status"] = entry["fetch-status"]
+
+
+def fetch_expectations(entry: dict, case: TestCase) -> None:
+    """
+    Checks the repositories and placeholders of a fetch case and sets its outcome (decision
+    0008): the lockfile that huros fetch writes, or the code of its first error.
+    """
+    releases, packages = fetch_releases(entry["id"], case.files)
+    case.extra.update(special_files(entry, case.files))
+    check_files(entry["id"], case.files, releases, packages)
+    if "lock" in entry:
+        expect_lockfile(entry, case, releases, packages)
+    else:
+        expect_failure(entry, case)
 
 
 def plain_string_value(text: str) -> str:
@@ -165,9 +178,9 @@ def unchecked_line(identifier: str, files: dict[str, str], folder: str, item: di
     The line of the unchecked report for an unchecked block of the package in a folder of the
     case (Section 8.5), with the reason that its line of the source gives.
     """
-    source = files.get(f"{folder}/{item['file']}", "").split("\n")
-    match = UNCHECKED_REASON.match(source[item["line"] - 1]) if 0 < item["line"] <= len(source) else None
-    if match is None:
+    lines = dict(enumerate(files.get(f"{folder}/{item['file']}", "").split("\n"), start=1))
+    match = UNCHECKED_REASON.match(lines.get(item["line"], ""))
+    if not match:
         raise GenerationError(f"case {identifier}: line {item['line']} of {folder}/{item['file']} is not an unchecked block with its reason")
     reason = report_field(plain_string_value(match.group(1)))
     return "\t".join((package, version, item["file"], str(item["line"]), UNSPECIFIED_FIELD, content, reason))
@@ -186,7 +199,7 @@ def fetched_unchecked_lines(entry: dict, lock: str, files: dict[str, str]) -> li
         if content not in locked:
             raise GenerationError(f"fetch case {entry['id']}: its lockfile has no package {item['package']}")
         table = locked[content]
-        folder = "repositories/" + item["package"].replace("@", "/", 1)
+        folder = "repositories/" + item["package"].replace("@", "/")
         lines.append(unchecked_line(entry["id"], files, folder, item, table["name"], table.get("selected", table["commit"]), content))
     return lines
 

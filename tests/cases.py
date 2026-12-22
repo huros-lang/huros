@@ -7,11 +7,39 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from enum import IntEnum
 from pathlib import Path
 
-NON_HOST_MILESTONE = 10
+
+class Milestone(IntEnum):
+    """The milestones whose phases decide the generated cases (decision 0008)."""
+
+    LEXER = 2
+    PARSER = 3
+    TYPES = 4
+    SAFETY = 5
+    PROGRAMS = 6
+    LIBRARY = 7
+    TOOLCHAIN = 8
+    TARGETS = 10
+
+
+CODE_MILESTONES = {
+    0: Milestone.LEXER, 1: Milestone.PARSER, 2: Milestone.TYPES, 3: Milestone.TYPES, 4: Milestone.SAFETY, 5: Milestone.SAFETY, 6: Milestone.SAFETY,
+    7: Milestone.SAFETY, 8: Milestone.SAFETY, 9: Milestone.TYPES, 10: Milestone.TOOLCHAIN,
+}
+"""The milestone that reports the codes of each hundred, so 4 stands for H0400 to H0499 (Section 8.13)."""
+FLOW_CODE_OF_TYPES = "H0328"
+"""The one code of H0300 to H0399 that the first flow analysis reports (Section 7.4)."""
+FREESTANDING_TARGET = "thumbv7em-none-eabihf"
+"""The target of the reference board, on which the freestanding programs of the specification run (Section 9.5)."""
 TRAP_REPORT = re.compile(r"^trap (T[0-9]{4}) in (\S+) at line ")
 TRAP_REPORT_FIELDS = {"{line}": "[0-9]+", "{column}": "[0-9]+", "{function}": "[A-Za-z_][A-Za-z0-9_]*"}
+CONTROL_CHARACTERS = (*range(0x20), 0x7F)
+TOML_ESCAPES = str.maketrans({
+    **{code: f"\\u{code:04X}" for code in CONTROL_CHARACTERS}, "\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t",
+})
+"""The escapes of the characters that a basic string of TOML cannot hold as they are."""
 CURATED_BASE_FIELDS = {"id", "category", "kind", "milestone", "title", "origin", "section"}
 """The fields that every [[case]] entry of tests/curated.toml gives."""
 FieldValue = str | int | list[str] | dict[str, str | int]
@@ -75,7 +103,7 @@ def checked_relative_path(identifier: str, relative: str) -> str:
     """A path of a case's file, which must stay inside the case's directory."""
     parts = Path(relative).parts
     if Path(relative).is_absolute() or not parts or ".." in parts:
-        raise GenerationError(f"curated case {identifier} names the file {relative!r}, outside its directory")
+        raise GenerationError(f"case {identifier} names the file {relative!r}, outside its directory")
     return relative
 
 
@@ -92,43 +120,38 @@ def trap_report_pattern(report: str, source: str, code: str) -> str:
     return "^" + "".join(TRAP_REPORT_FIELDS.get(part, re.escape(part)) for part in parts) + "$"
 
 
+def expected_trap_pattern(owner: str, entry: dict) -> str:
+    """
+    The regular expression for the first line of the trap report of an entry's program. Without
+    a template, as for a trap inside a library function, only the code is pinned.
+    """
+    if "trap-report" not in entry:
+        return f"^trap {entry['code']} "
+    try:
+        return trap_report_pattern(entry["trap-report"], Path(entry["source"]).name, entry["code"])
+    except GenerationError as error:
+        raise GenerationError(f"{owner}: {error}") from error
+
+
 def reject_milestone(code: str, uses_library: bool) -> int:
     """
-    The milestone whose phase reports a code (decision 0008): lexical codes in 2, syntax
-    codes in 3, name and type codes in 4, flow codes in 5, manifest codes in 8. A program
-    that needs the declarations of the standard library is never earlier than 5.
+    The milestone whose phase reports a code (decision 0008). A program that needs the
+    declarations of the standard library is never earlier than the safety rules, whose worked
+    examples need them.
     """
-    group = int(code[1:]) // 100
-    milestone = {0: 2, 1: 3, 2: 4, 3: 4, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 4, 10: 8}[group]
-    if code == "H0328":
-        milestone = 5  # reported by the first flow analysis (Section 7.4)
-    if uses_library:
-        milestone = max(milestone, 5)
-    return milestone
+    milestone = Milestone.SAFETY if code == FLOW_CODE_OF_TYPES else CODE_MILESTONES[int(code[1:]) // 100]
+    return max(milestone, Milestone.SAFETY) if uses_library else milestone
 
 
 def program_milestone(kind: str, category: str, uses_library: bool) -> int:
-    if kind == "check":
-        return 7 if uses_library else 5
-    return 7 if uses_library or category == "library" else 6
+    """The milestone that first accepts a program, or runs it."""
+    if uses_library or (kind != "check" and category == "library"):
+        return Milestone.LIBRARY
+    return Milestone.SAFETY if kind == "check" else Milestone.PROGRAMS
 
 
 def toml_string(value: str) -> str:
-    escaped = []
-    for character in value:
-        if character == "\\":
-            escaped.append("\\\\")
-        elif character == '"':
-            escaped.append('\\"')
-        elif character == "\n":
-            escaped.append("\\n")
-        elif character == "\t":
-            escaped.append("\\t")
-        elif ord(character) < 0x20 or ord(character) == 0x7F:
-            escaped.append(f"\\u{ord(character):04X}")
-        else:
-            escaped.append(character)
-    return '"' + "".join(escaped) + '"'
+    return '"' + value.translate(TOML_ESCAPES) + '"'
 
 
 def toml_value(value: str | int | list[str]) -> str:
@@ -180,7 +203,7 @@ def write_case(case: TestCase, root: Path) -> None:
     directory.mkdir(parents=True)
     (directory / "test.toml").write_text(test_toml(case), encoding="utf-8", newline="\n")
     for relative, content in case.files.items():
-        path = directory / relative
+        path = directory / checked_relative_path(case.directory(), relative)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
     expected = {"expected.stdout": case.stdout, "expected.stderr": case.stderr, "expected.diagnostic": case.diagnostic}

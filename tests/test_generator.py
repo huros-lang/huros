@@ -1,5 +1,8 @@
 """
-Unit tests of the generator of the conformance suite, tests/generate.py and its modules.
+Unit tests of the generator of the conformance suite, tests/generate.py, and of the programs
+it takes from the specification, tests/specification.py, tests/sample_cases.py and
+tests/library_cases.py. tests/test_cases.py, tests/test_review_log.py and
+tests/test_toolchain_cases.py test its other modules.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -7,7 +10,9 @@ Run from the repository root:
 
 from __future__ import annotations
 
-import hashlib
+import contextlib
+import io
+import os
 import re
 import sys
 import tempfile
@@ -22,272 +27,319 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capabilities  # noqa: E402
 import cases  # noqa: E402
 import command_cases  # noqa: E402
-import declaration_warnings  # noqa: E402
-import dependency_cases  # noqa: E402
 import generate  # noqa: E402
-import review_log  # noqa: E402
+import library_cases  # noqa: E402
+import sample_cases  # noqa: E402
 import specification  # noqa: E402
-import toolchain_cases  # noqa: E402
-
-NEGATION_REPORT = "trap T0002 in negation.huros at line 2, column {column}, in function flip"
 
 
-class TrapReportPatternTests(unittest.TestCase):
-    def test_the_pattern_matches_the_report_that_the_template_describes(self):
-        pattern = cases.trap_report_pattern(NEGATION_REPORT, "negation.huros", "T0002")
-        self.assertRegex("trap T0002 in negation.huros at line 2, column 12, in function flip", pattern)
+class SuiteWritingTests(unittest.TestCase):
+    """What the generator writes into tests/, and how it compares a fresh generation with it."""
 
-    def test_the_dot_of_the_file_name_is_literal(self):
-        pattern = cases.trap_report_pattern(NEGATION_REPORT, "negation.huros", "T0002")
-        self.assertNotRegex("trap T0002 in negationXhuros at line 2, column 12, in function flip", pattern)
-        self.assertNotRegex("trap T0002 in negation\\.huros at line 2, column 12, in function flip", pattern)
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.tests = Path(folder.name)
+        self.generated = {"safety/first/test.toml": "first", "types/second/test.toml": "second"}
 
-    def test_the_fixed_parts_are_pinned(self):
-        pattern = cases.trap_report_pattern(NEGATION_REPORT, "negation.huros", "T0002")
-        self.assertNotRegex("trap T0002 in negation.huros at line 3, column 12, in function flip", pattern)
-        self.assertNotRegex("trap T0002 in negation.huros at line 2, column 12, in function main", pattern)
-        self.assertNotRegex("trap T0002 in negation.huros at line 2, column 12, in function flip extra", pattern)
+    def write(self, path: Path, content: str) -> None:
+        """Writes a file with a fixed time, so that only its content can tell it from another of its size."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        os.utime(path, (0, 0))
 
-    def test_every_field_stands_for_its_kind_of_value(self):
-        template = "trap T0006 in stack.huros at line {line}, column {column}, in function {function}"
-        pattern = cases.trap_report_pattern(template, "stack.huros", "T0006")
-        self.assertRegex("trap T0006 in stack.huros at line 2, column 11, in function depth", pattern)
-        self.assertNotRegex("trap T0006 in stack.huros at line two, column 11, in function depth", pattern)
+    def generation(self, root: Path) -> dict[str, int]:
+        for path, content in self.generated.items():
+            self.write(root / path, content)
+        return {"run": 1, "check": len(self.generated) - 1}
 
-    def test_a_report_with_another_code_or_file_is_refused(self):
-        with self.assertRaises(cases.GenerationError):
-            cases.trap_report_pattern(NEGATION_REPORT, "negation.huros", "T0003")
-        with self.assertRaises(cases.GenerationError):
-            cases.trap_report_pattern(NEGATION_REPORT, "other.huros", "T0002")
-        with self.assertRaises(cases.GenerationError):
-            cases.trap_report_pattern("error H0201 in negation.huros", "negation.huros", "T0002")
+    def run_generator(self, *words: str) -> tuple[int, str, str]:
+        output, errors = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(generate, "TESTS", self.tests), mock.patch.object(generate, "generate", self.generation),
+            mock.patch.object(sys, "argv", ["generate.py", *words]), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors),
+        ):
+            status = generate.main()
+        return status, output.getvalue(), errors.getvalue()
 
-    def test_every_curated_template_gives_a_pattern_that_matches_its_report(self):
-        curated = tomllib.loads(generate.CURATED.read_text(encoding="utf-8"))
-        entries = [entry for entry in curated["case"] + curated["counterexample"] if "trap-report" in entry]
-        self.assertGreaterEqual(len(entries), 12)
-        sample = {"{line}": "7", "{column}": "3", "{function}": "main"}
-        for entry in entries:
-            report = entry["trap-report"]
-            pattern = cases.trap_report_pattern(report, Path(entry["source"]).name, entry["code"])
-            line = re.sub(r"\{line\}|\{column\}|\{function\}", lambda field: sample[field.group(0)], report)
-            with self.subTest(report=report):
-                self.assertRegex(line, pattern)
+    def files(self) -> dict[str, str]:
+        return {path.relative_to(self.tests).as_posix(): path.read_text(encoding="utf-8") for path in self.tests.rglob("*") if path.is_file()}
 
+    def test_a_generation_replaces_the_generated_directories_and_no_other(self):
+        written_by_hand = {"targets/host.toml": "host", "curated.toml": "curated"}
+        for path, content in {**written_by_hand, "safety/stale/test.toml": "stale", "library/stale.toml": "stale"}.items():
+            self.write(self.tests / path, content)
+        self.assertEqual(self.run_generator(), (0, "wrote 2 cases (1 check, 1 run)\n", ""))
+        self.assertEqual(self.files(), {**self.generated, **written_by_hand})
+        self.assertEqual({path.name for path in self.tests.iterdir() if path.is_dir()}, {*generate.GENERATED_CATEGORIES, "targets"})
 
-class TomlWritingTests(unittest.TestCase):
-    def test_strings_round_trip_through_a_toml_parser(self):
-        for value in ["plain", 'quote " and backslash \\', "line\nfeed\ttab", "control \x01 and \x7f", "\u00e9\uFFFD"]:
-            with self.subTest(value=value):
-                self.assertEqual(tomllib.loads(f"key = {cases.toml_string(value)}")["key"], value)
+    def test_a_check_names_every_difference_and_writes_nothing(self):
+        self.run_generator()
+        self.assertEqual(self.run_generator("--check"), (0, "tests/ matches a fresh generation (1 check, 1 run)\n", ""))
+        self.write(self.tests / "types/second/test.toml", "SECOND")
+        self.write(self.tests / "types/stale.toml", "stale")
+        self.generated["lexical/third/test.toml"] = "third"
+        before = self.files()
+        self.assertEqual(self.run_generator("--check"), (1, "", textwrap.dedent("""\
+            missing: tests/lexical/third/test.toml
+            not generated: tests/types/stale.toml
+            differs: tests/types/second/test.toml
+            tests/ differs from a fresh generation in 3 files; run python3 tests/generate.py
+            """)))
+        self.assertEqual(self.files(), before)
 
-    def test_tables_lists_and_numbers_of_a_case_round_trip(self):
-        extra = {
-            "vendored": {"alpha-{shortcommit:alpha@1.0.0}": "alpha@1.0.0"},
-            "command-statuses": {"new": 2, 'run -- "a"': 0},
-            "symbolic-links": ["a/b", 'c "d"'],
-            "dwarf-version": 5,
-            "procedure": "fetch",
-        }
-        case = cases.TestCase(
-            identifier="example", category="toolchain", kind="toolchain", milestone=8, title="A title", origin="here", source="package", extra=extra,
-        )
-        fields = tomllib.loads(cases.test_toml(case))
-        self.assertEqual({name: fields[name] for name in extra}, extra)
-        self.assertEqual((fields["source"], fields["requires"]), ("package", []))
-
-    def test_a_case_round_trips_through_its_test_toml(self):
-        case = cases.TestCase(
-            identifier="example", category="safety", kind="trap", milestone=6, title="A title", origin="here",
-            section="6.13", source="example.huros", code="T0007", requires=["hosted"],
-            stderr_mode="pattern", stderr_pattern="^trap T0007 ", extra={"rule": "Section 6.13"},
-        )
-        fields = tomllib.loads(cases.test_toml(case))
-        self.assertEqual(fields["kind"], "trap")
-        self.assertEqual(fields["code"], "T0007")
-        self.assertEqual(fields["requires"], ["hosted"])
-        self.assertEqual(fields["stdout"], "any")
-        self.assertEqual(fields["stderr-pattern"], "^trap T0007 ")
-        self.assertEqual(fields["rule"], "Section 6.13")
+    def test_a_generation_that_fails_or_cannot_be_written_gives_status_1(self):
+        for error in (cases.GenerationError("a reason"), specification.build.BuildError("a reason")):
+            with self.subTest(error=type(error).__name__), mock.patch.object(self, "generation", side_effect=error):
+                self.assertEqual(self.run_generator(), (1, "", "generation failed: a reason\n"))
+        self.write(self.tests / "lexical", "a file where a directory belongs")
+        status, output, errors = self.run_generator()
+        self.assertEqual((status, output), (1, ""))
+        self.assertRegex(errors, "^cannot replace tests/lexical: .*Not a directory")
 
 
-class ReviewLogTests(unittest.TestCase):
-    LOG = textwrap.dedent("""\
-        # Review log
+class ChapterTests(unittest.TestCase):
+    """The fenced blocks and the section numbers of the chapters, tests/specification.py."""
 
-        ## Cycle 1
+    CHAPTERS = {
+        "00-preface.md": "# Preface {#preface .unnumbered}\n\n## Use {#use}\n",
+        "01-first.md": textwrap.dedent("""\
+            # First {#first}
 
-        | # | Severity | Section | Finding | Resolution |
-        |---|---|---|---|---|
-        | 1 | Blocking | 2.1 | One. | Fixed. |
-        | 2 | Non-blocking | 2.2 | Two. | Fixed. |
+            ```huros
+            function main()
+            # Not a heading {#none}
+            ```
 
-        ## Summary
+            ## Rules {#rules}
 
-        | 9 | Blocking | 9.9 | Not a finding of a cycle. | None. |
+            <!-- generate: table -->
 
-        ## Cycle 2
+            ### Values {#values}
 
-        | 1 | Blocking | 3.1 | Three. | Fixed. |
-        """)
+            ```
+            plain
+            ```
 
-    def test_the_findings_of_every_cycle_table_are_read(self):
+            ```output
+            line
+            ```
+
+            ### Places {#places}
+
+            ## Notes {#notes .unnumbered}
+
+            ## Limits {#limits}
+
+            #### Skipping {#skipping}
+
+            ### Sizes {#sizes}
+            """),
+        "02-second.md": "# Second {#second}\n\n#### Deep {#deep}\n\n## Rules {#second-rules}\n",
+        "91-grammar.md": "# Grammar {#grammar .appendix}\n\n## Tokens {#tokens}\n",
+        "92-index.md": "# Index {#index .appendix}\n",
+    }
+
+    def read(self, generated: str) -> tuple[list[specification.Block], dict[str, str]]:
         with tempfile.TemporaryDirectory() as folder:
-            log = Path(folder) / "review-log.md"
-            log.write_text(self.LOG, encoding="utf-8")
-            with mock.patch.object(review_log, "REVIEW_LOG", log):
-                findings = review_log.review_log_findings()
-        self.assertEqual(list(findings), [(1, 1), (1, 2), (2, 1)])
-        self.assertEqual(findings[(1, 2)], review_log.Finding("Non-blocking", "2.2", "Two.", "Fixed."))
+            for name, text in self.CHAPTERS.items():
+                (Path(folder) / name).write_text(text, encoding="utf-8")
+            producers = {"table": lambda data: generated}
+            with mock.patch.object(specification, "CHAPTERS", Path(folder)), mock.patch.dict(specification.generators.PRODUCERS, producers):
+                return specification.chapter_blocks({})
 
-    def test_a_log_without_findings_or_with_a_row_of_other_cells_is_refused(self):
-        for text in ("# Review log\n", "## Cycle 1\n\n| 1 | Blocking | 2.1 | One. | Two. | Fixed. |\n"):
-            with self.subTest(text=text), tempfile.TemporaryDirectory() as folder:
-                log = Path(folder) / "review-log.md"
-                log.write_text(text, encoding="utf-8")
-                with mock.patch.object(review_log, "REVIEW_LOG", log), self.assertRaises(cases.GenerationError):
-                    review_log.review_log_findings()
+    def test_headings_are_numbered_as_in_the_pdf(self):
+        _, sections = self.read("a table\n")
+        self.assertEqual(sections, {
+            "preface": "", "use": "", "first": "1", "rules": "1.1", "values": "1.1.1", "places": "1.1.2", "notes": "", "limits": "1.2",
+            "skipping": "1.2.0.1", "sizes": "1.2.1", "second": "2", "deep": "2.0.0.1", "second-rules": "2.1", "grammar": "A", "tokens": "A.1",
+            "index": "B",
+        })
 
-    def test_the_coverage_page_quotes_every_finding_and_lists_its_entries(self):
-        findings = {
-            (1, 1): review_log.Finding("Blocking", "2.1", "One and two.", "Both fixed."),
-            (1, 2): review_log.Finding("Non-blocking", "2.2", "Three.", "Fixed."),
-        }
-        entries = [
-            {"cycle": 1, "finding": 1, "part": "a", "summary": "One.", "disposition": "program", "code": "H0301"},
-            {"cycle": 1, "finding": 1, "part": "b", "summary": "Two.", "disposition": "none", "reason": "No program shows it."},
-            {"cycle": 1, "finding": 2, "summary": "Three.", "disposition": "sample", "covered_by": ["types/a", "types/b"]},
-        ]
-        case = cases.TestCase(identifier="review-log/c01-f01a", category="safety", kind="reject-code", milestone=4, title="One.", origin="here")
-        page = review_log.coverage_page(findings, entries, {"c01-f01a": case})
-        self.assertEqual(page.removeprefix(review_log.COVERAGE_INTRODUCTION), textwrap.dedent("""
-            ## Cycle 1, finding 1
+    def test_a_block_has_its_line_in_the_source_and_its_place_below_its_heading(self):
+        blocks, _ = self.read("a table\nof three\nlines\n")
+        first = {"chapter": "01-first.md", "section": "1", "heading": "first", "title": "First"}
+        values = {"chapter": "01-first.md", "section": "1.1.1", "heading": "values", "title": "Values"}
+        self.assertEqual(blocks, [
+            specification.Block("huros", "function main()\n# Not a heading {#none}\n", line=3, ordinal=1, **first),
+            specification.Block("text", "plain\n", line=14, ordinal=1, **values),
+            specification.Block("output", "line\n", line=18, ordinal=2, **values),
+        ])
 
-            Blocking, 2.1. One and two.
+    def test_a_generated_section_adds_no_block(self):
+        with self.assertRaisesRegex(cases.GenerationError, "01-first.md: generated sections added or removed fenced blocks"):
+            self.read("```\nadded\n```\n")
 
-            Resolution: Both fixed.
 
-            - `safety/review-log/c01-f01a` is rejected with H0301: One.
-            - No program: Two. No program shows it.
+class SampleTests(unittest.TestCase):
+    """The cases of the chapters' samples, tests/sample_cases.py."""
 
-            ## Cycle 1, finding 2
+    PROGRAM = "function main()\n    pass\n"
+    MODULE = "function f()\n    pass\n"
+    DIAGNOSTIC = "error H0401 in moved.huros at line 3, column 11\n  a message\n"
+    TRAP = "trap T0003 in division.huros at line 2, column 12, in function main\n"
 
-            Non-blocking, 2.2. Three.
+    def block(self, language: str, code: str, **place) -> specification.Block:
+        fields = {"chapter": "05-safety.md", "line": 7, "section": "5.4", "heading": "moves", "title": "Moves", "ordinal": 1, **place}
+        return specification.Block(language=language, code=code, **fields)
 
-            Resolution: Fixed.
+    def sample(self, language: str, code: str, **expected: str) -> cases.TestCase:
+        blocks = [self.block(language, code), *(self.block(name, text) for name, text in expected.items())]
+        (case,) = sample_cases.chapter_cases(blocks, {})
+        return case
 
-            - Covered by `types/a`, `types/b`: Three.
-            """))
+    def test_a_rejected_sample_has_the_code_the_file_and_the_text_of_its_diagnostic(self):
+        case = self.sample("huros-reject", self.PROGRAM, diagnostic=self.DIAGNOSTIC)
+        self.assertEqual((case.kind, case.code, case.diagnostic, case.milestone), ("reject", "H0401", self.DIAGNOSTIC, 5))
+        self.assertEqual((case.source, case.files), ("moved.huros", {"moved.huros": self.PROGRAM}))
+        self.assertEqual((case.directory(), case.section, case.title), ("safety/moves-1", "5.4", "Moves"))
+        self.assertEqual(case.origin, "documentation/specification/source/chapters/05-safety.md:7")
+        statements = self.sample("huros-reject-fragment", "pass\n", diagnostic=self.DIAGNOSTIC)
+        self.assertEqual(statements.files, {"moved.huros": self.PROGRAM})
 
-    def test_entries_have_distinct_identifiers_known_dispositions_and_cover_every_finding(self):
-        findings = {(1, 1): review_log.Finding("Blocking", "2.1", "One.", "Fixed."), (1, 2): review_log.Finding("Blocking", "2.2", "Two.", "Fixed.")}
-        first, second = ({"cycle": 1, "finding": finding, "disposition": "none"} for finding in (1, 2))
-        review_log.check_counterexample_entries([first, second], findings)
+    def test_a_rejected_sample_without_a_diagnostic_of_section_8_13_is_refused(self):
         refused = {
-            "is listed twice": [first, first, second],
-            "names a finding that the review log does not have": [first, second, {**first, "finding": 3}],
-            "has an unknown disposition": [first, {**second, "disposition": "skipped"}],
-            "gives covered_by, which the disposition none does not read": [first, {**second, "covered_by": ["types/a"]}],
-            "without a disposition in tests/curated.toml: cycle 1 finding 2": [first],
+            "a rejected sample has no diagnostic": {},
+            "does not end its last line with one line feed": {"diagnostic": self.DIAGNOSTIC.rstrip("\n")},
+            "does not start with the format of Section 8.13": {"diagnostic": "error H0401 at line 3\n"},
         }
-        for reason, entries in refused.items():
-            with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, reason):
-                review_log.check_counterexample_entries(entries, findings)
+        for reason, expected in refused.items():
+            with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, f"05-safety.md:7: .*{reason}"):
+                self.sample("huros-reject", self.PROGRAM, **expected)
+        with self.assertRaisesRegex(cases.GenerationError, "does not end its last line with one line feed"):
+            self.sample("huros-reject", self.PROGRAM, diagnostic=self.DIAGNOSTIC + "\n")
 
-    def test_identifiers_name_the_cycle_the_finding_and_the_part(self):
-        self.assertEqual(review_log.counterexample_identifier({"cycle": 4, "finding": 12, "part": "b"}), "c04-f12b")
-        self.assertEqual(review_log.counterexample_identifier({"cycle": 21, "finding": 1}), "c21-f01")
+    def test_an_accepted_sample_is_checked_runs_or_traps_as_its_blocks_say(self):
+        failure = "error: no input\n"
+        kinds = {
+            ("check", "any", None, None, 5): {},
+            ("run", "empty", "line\n", "", 6): {"output": "line\n"},
+            ("run", "exact", "", failure, 6): {"stderr": failure},
+            ("run", "exact", "line\n", failure, 6): {"output": "line\n", "stderr": failure},
+            ("trap", "prefix", "line\n", self.TRAP, 6): {"output": "line\n", "stderr": self.TRAP},
+        }
+        for expected, blocks in kinds.items():
+            for language, code in (("huros", self.PROGRAM), ("huros-fragment", "pass\n")):
+                with self.subTest(blocks=blocks, language=language):
+                    case = self.sample(language, code, **blocks)
+                    self.assertEqual((case.kind, case.stderr_mode, case.stdout, case.stderr, case.milestone), expected)
+                    source, code = ("division.huros", "T0003") if case.kind == "trap" else ("sample.huros", "")
+                    self.assertEqual((case.source, case.files, case.code), (source, {source: self.PROGRAM}, code))
+        with self.assertRaisesRegex(cases.GenerationError, "05-safety.md:7: a module fragment has an output block"):
+            self.sample("huros", self.MODULE, output="line\n")
+        with self.assertRaisesRegex(cases.GenerationError, "05-safety.md:7: an accepted sample has a diagnostic"):
+            self.sample("huros", self.PROGRAM, diagnostic=self.DIAGNOSTIC)
+
+    def test_the_correction_of_a_rejected_sample_stands_in_its_file(self):
+        rejected = [self.block("huros-reject", self.PROGRAM), self.block("diagnostic", self.DIAGNOSTIC)]
+        correction = self.block("huros", self.MODULE, ordinal=2)
+        for between, source in (([], "moved.huros"), ([self.block("console", "huros check\n")], "sample.huros"), ([correction], "sample.huros")):
+            with self.subTest(between=between):
+                self.assertEqual(sample_cases.chapter_cases([*rejected, *between, correction], {})[-1].source, source)
+
+    def test_a_block_says_what_the_sample_directly_before_it_does(self):
+        output = self.block("output", "line\n")
+        program = self.block("huros", self.PROGRAM)
+        for between in (self.block("text", "a table\n"), self.block("huros", self.PROGRAM, ordinal=2), None):
+            following = [between, output] if between else [self.block("output", "line\n", chapter="06-semantics.md")]
+            with self.subTest(between=between):
+                self.assertEqual(sample_cases.chapter_cases([program, *following], {})[0].kind, "check")
+
+    def test_a_sample_that_does_not_parse_is_refused(self):
+        for language in ("huros", "huros-fragment"):
+            with self.subTest(language=language), self.assertRaisesRegex(cases.GenerationError, "a sample does not parse: "):
+                self.sample(language, "function function\n")
+
+    def test_statements_become_the_body_of_main(self):
+        self.assertEqual(sample_cases.wrap_statements("pass\n\nif true\n    pass\n"), "function main()\n    pass\n\n    if true\n        pass\n")
+
+    def test_a_sample_says_which_target_or_architecture_it_needs(self):
+        entry = "pragma entry\nfunction never reset()\n    while true\n        pass\n"
+        handler = "pragma callingconvention interrupt\nfunction tick()\n    pass\n"
+        for code in (entry, handler):
+            with self.subTest(code=code):
+                case = self.sample("huros", code)
+                self.assertEqual((case.target, case.requires, case.milestone), ("thumbv7em-none-eabihf", [], 10))
+        condition = "function main()\n    if target.architecture == x64\n        pass\n"
+        case = self.sample("huros", condition, output="")
+        self.assertEqual((case.target, case.requires, case.milestone), ("", ["hosted", "x64"], 6))
 
 
-class RequirementTests(unittest.TestCase):
-    def parse(self, program: str):
-        return specification.parse_source(program)
+class LibraryExampleTests(unittest.TestCase):
+    """The cases of the examples of Chapter 9, tests/library_cases.py."""
 
-    def test_a_program_that_runs_needs_a_hosted_target(self):
-        program = 'function main()\n    print("hello")\n'
-        self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "run"), ["hosted"])
-        self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "check"), [])
+    ENTRY = {"name": "area", "example": "pass\n", "output": "area\n"}
 
-    def test_a_program_without_a_parse_needs_only_what_its_kind_needs(self):
-        self.assertEqual(capabilities.requirements(None, "", {}, "trap"), ["hosted"])
+    def cases(self, *entries: dict, name: str = "mathematics", **fields) -> list[cases.TestCase]:
+        module = {"name": name, "functions": list(entries), **fields}
+        return library_cases.library_cases({"stdlib": {"modules": [module]}}, {}, {f"library-{name}": "9.6"})
 
-    def test_functions_are_found_through_their_module_an_alias_or_a_direct_import(self):
-        qualified = "import process\n\nfunction main()\n    print(\"{process.identifier()}\")\n"
-        aliased = "import process as system\n\nfunction main()\n    print(\"{system.identifier()}\")\n"
-        direct = "from filesystem import setmode\n\nfunction main()\n    pass\n"
-        self.assertEqual(capabilities.functions_used(self.parse(qualified), qualified), {("process", "identifier")})
-        self.assertEqual(capabilities.functions_used(self.parse(aliased), aliased), {("process", "identifier")})
-        self.assertEqual(capabilities.functions_used(self.parse(direct), direct), {("filesystem", "setmode")})
+    def test_an_entry_runs_its_example_and_a_second_one_of_its_name_has_a_number(self):
+        first, second = self.cases(self.ENTRY, {**self.ENTRY, "output": "line\n"})
+        self.assertEqual((first.directory(), second.directory()), ("library/mathematics/area", "library/mathematics/area-2"))
+        self.assertEqual((first.kind, first.milestone, first.section, first.title), ("run", 7, "9.6", "mathematics.area"))
+        self.assertEqual(first.files, {"example.huros": "import mathematics\n\nfunction main()\n    pass\n"})
+        self.assertEqual(second.origin, "documentation/specification/source/data, module mathematics, entry area #2")
 
-    def test_the_specification_still_has_the_availability_lines_that_requirements_rest_on(self):
-        capabilities.check_availability(specification.build.load_data())
+    def test_the_constants_of_a_module_share_one_example(self):
+        constants = {"constants": [{"name": "pi"}], "constants_example": "pass\n", "constants_imports": ["text"], "constants_output": "line\n"}
+        case, _ = self.cases(self.ENTRY, **constants)
+        self.assertEqual([case.identifier for case in self.cases(**constants)], ["mathematics/constants"])
+        self.assertEqual((case.directory(), case.stdout), ("library/mathematics/constants", "line\n"))
+        self.assertEqual(case.files, {"example.huros": "import mathematics\nimport text\n\nfunction main()\n    pass\n"})
 
-    def test_a_changed_availability_line_is_refused(self):
-        data = {"stdlib": {"modules": [{"name": name, "availability": ""} for name in capabilities.MODULE_REQUIREMENTS]}}
-        with self.assertRaises(cases.GenerationError):
-            capabilities.check_availability(data)
+    def test_an_entry_fixes_both_streams_or_leaves_both_open(self):
+        modes = {
+            ("any", None, None): {"output": None},
+            ("empty", "line\n", ""): {"output": "line\n"},
+            ("exact", "", "error\n"): {"output": None, "stderr": "error\n"},
+        }
+        for expected, fields in modes.items():
+            with self.subTest(fields=fields):
+                (case,) = self.cases({**self.ENTRY, **fields})
+                self.assertEqual((case.stderr_mode, case.stdout, case.stderr), expected)
+        for key in ("output", "stderr"):
+            refusal = f"library mathematics.area: {key} does not end with a line feed"
+            with self.subTest(key=key), self.assertRaisesRegex(cases.GenerationError, refusal):
+                self.cases({**self.ENTRY, key: "line"})
 
+    def test_an_example_for_another_target_belongs_to_the_last_milestone(self):
+        declaration = {"name": "area", "declarations": "function f()\n    pass\n"}
+        targets = {
+            ("run", "thumbv7em-none-eabihf"): self.cases({**self.ENTRY, "harness": "freestanding"}),
+            ("check", "thumbv7em-none-eabihf"): self.cases(declaration),
+            ("check", "nvptx64-nvidia-cuda"): self.cases(declaration, name="gpu"),
+        }
+        for expected, (case,) in targets.items():
+            with self.subTest(expected=expected):
+                self.assertEqual((case.kind, case.target, case.milestone, case.requires), (*expected, 10, []))
+        embedding = {**self.ENTRY, "example": 'print("{embedfile("kernel.o").length}")\n'}
+        for name, requires, milestone in (("gpu", ["hosted", "nvptx"], 10), ("mathematics", ["hosted"], 7)):
+            with self.subTest(module=name):
+                (case,) = self.cases(embedding, name=name)
+                self.assertEqual((case.target, case.requires, case.milestone), ("", requires, milestone))
 
-class DeclarationWarningTests(unittest.TestCase):
-    """The warnings that errata E19 and E23 require, which the generator checks for every accepted program."""
+    def test_a_module_without_entries_has_no_case(self):
+        self.assertEqual(library_cases.library_cases({"stdlib": {"modules": [{"name": "text"}]}}, {}, {"library-text": "9.7"}), [])
 
-    @classmethod
-    def setUpClass(cls):
-        data = specification.build.load_data()
-        blocks, _ = specification.chapter_blocks(data)
-        cls.hidden = declaration_warnings.hidden_prelude_names(data, blocks)
+    def test_the_harness_is_a_program_that_the_reference_board_accepts(self):
+        case = library_cases.harness_case({"library-conventions": "9.5"})
+        self.assertEqual((case.directory(), case.kind, case.target), ("library/freestanding-harness", "check", "thumbv7em-none-eabihf"))
+        self.assertEqual((case.milestone, case.section, case.source), (10, "9.5", "harness.huros"))
+        self.assertEqual(case.files, {"harness.huros": specification.generators.FREESTANDING_HARNESS})
+        with (
+            mock.patch.object(specification.generators, "FREESTANDING_HARNESS", "function function\n"),
+            self.assertRaisesRegex(cases.GenerationError, "the freestanding harness"),
+        ):
+            library_cases.harness_case({"library-conventions": "9.5"})
 
-    def case(self, program: str, warnings: list[str]) -> cases.TestCase:
-        return cases.TestCase(
-            identifier="case", category="safety", kind="check", milestone=5, title="", origin="",
-            source="sample.huros", files={"sample.huros": program}, compiler_warnings=warnings,
-        )
-
-    def test_a_module_level_declaration_of_a_builtin_name_needs_w0205(self):
-        program = "function replace(edit T place, take T value) where T is type\n    place = move value\n"
-        with self.assertRaises(cases.GenerationError):
-            declaration_warnings.check_declaration_warnings(self.case(program, []), self.hidden)
-        declaration_warnings.check_declaration_warnings(self.case(program, ["W0205 in sample.huros at line 1, column 10"]), self.hidden)
-
-    def test_every_kind_of_module_level_declaration_is_found(self):
-        program = (
-            "export structure order\n    integer rank\n\n"
-            "constant array of (unsignedinteger8, 2) trap = [1, 2]\n\n"
-            "constant (less, greater) = (1, 2)\n\n"
-            "function Match()\n    pass\n"
-        )
-        expected = [
-            "W0205 in sample.huros at line 1, column 18",
-            "W0205 in sample.huros at line 4, column 41",
-            "W0205 in sample.huros at line 6, column 11",
-            "W0205 in sample.huros at line 6, column 17",
-            "W0101 in sample.huros at line 8, column 10",
-        ]
-        self.assertEqual(declaration_warnings.declaration_warnings(program, "sample.huros", self.hidden)[0], expected)
-
-    def test_a_name_declared_in_a_body_needs_a_warning_at_one_of_its_places(self):
-        program = "function main()\n    constant int1 = 1\n    print(\"{int1}\")\n"
-        with self.assertRaises(cases.GenerationError):
-            declaration_warnings.check_declaration_warnings(self.case(program, []), self.hidden)
-        with self.assertRaises(cases.GenerationError):
-            declaration_warnings.check_declaration_warnings(self.case(program, ["W0102 in sample.huros at line 2, column 5"]), self.hidden)
-        declaration_warnings.check_declaration_warnings(self.case(program, ["W0102 in sample.huros at line 2, column 14"]), self.hidden)
-
-    def test_warnings_are_listed_in_the_order_of_their_positions(self):
-        program = "function trap()\n    pass\n\nfunction assert()\n    pass\n"
-        ordered = ["W0205 in sample.huros at line 1, column 10", "W0205 in sample.huros at line 4, column 10"]
-        declaration_warnings.check_declaration_warnings(self.case(program, ordered), self.hidden)
-        with self.assertRaises(cases.GenerationError):
-            declaration_warnings.check_declaration_warnings(self.case(program, ordered[::-1]), self.hidden)
-
+    def test_a_module_or_harness_without_a_section_is_refused(self):
+        with self.assertRaisesRegex(cases.GenerationError, "the PDF has no section for the text module"):
+            library_cases.library_cases({"stdlib": {"modules": [{"name": "text"}]}}, {}, {"library-mathematics": "9.6"})
+        with self.assertRaisesRegex(cases.GenerationError, "the PDF has no section for the conventions of the reference"):
+            library_cases.harness_case({})
 
 class CuratedInputTests(unittest.TestCase):
-    def test_paths_must_stay_inside_the_case(self):
-        self.assertEqual(cases.checked_relative_path("case", "package/source/main.huros"), "package/source/main.huros")
-        for path in ("../outside.huros", "/absolute.huros", "", "package/../../outside"):
-            with self.subTest(path=path), self.assertRaises(cases.GenerationError):
-                cases.checked_relative_path("case", path)
-
     def test_overrides_set_warnings_and_nothing_else(self):
         case = cases.TestCase(identifier="sample-1", category="library", kind="check", milestone=5, title="", origin="")
         override = {"case": "library/sample-1", "reason": "an erratum", "compiler-warnings": ["W0205 in a.huros at line 1, column 1"]}
@@ -317,100 +369,6 @@ class CuratedInputTests(unittest.TestCase):
             with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, reason):
                 generate.curated_program_case({**entry, **fields}, {})
 
-
-class RefusedEntryTests(unittest.TestCase):
-    """The curated entries that the generator refuses, since the runner could not check what they state."""
-
-    LOCK = 'content = "{content:alpha@1.0.0}"\ncontent = "{content:beta@2.0.0}"\n'
-    RELEASES = {"alpha": {"1.0.0"}, "beta": {"2.0.0"}}
-    PACKAGES = {"alpha@1.0.0", "beta@2.0.0"}
-
-    def vendored(self, folders: dict[str, str]) -> dict[str, str]:
-        return dependency_cases.vendored_folders({"id": "case", "vendored": folders}, self.LOCK, self.RELEASES, self.PACKAGES)
-
-    def test_vendor_folders_are_those_of_the_packages_with_a_content_hash(self):
-        folders = {"alpha-1.0.0": "alpha@1.0.0", "beta-{shortcommit:beta@2.0.0}": "beta@2.0.0"}
-        self.assertEqual(self.vendored(folders), folders)
-        refused = (
-            {"alpha-1.0.0": "alpha@1.0.0"},
-            {**folders, "gamma-1.0.0": "gamma@1.0.0"},
-            {"alpha-1.0.0": "alpha@1.0.0", "beta-{shortcommit:beta@3.0.0}": "beta@2.0.0"},
-            {"alpha-1.0.0": "alpha@1.0.0", "beta-{commit:beta@2.0.0}": "beta@2.0.0"},
-        )
-        for folders in refused:
-            with self.subTest(folders=folders), self.assertRaises(cases.GenerationError):
-                self.vendored(folders)
-
-    def test_an_item_of_an_unchecked_report_is_an_unchecked_block_of_a_locked_package(self):
-        files = {"repositories/alpha/1.0.0/source/library.huros": 'function first()\n    unchecked "a\\ttab"\n        pass\n'}
-        lock = textwrap.dedent("""
-            [[package]]
-            name = "alpha"
-            commit = "{commit:alpha@1.0.0}"
-            content = "{content:alpha@1.0.0}"
-            """)
-        item = {"package": "alpha@1.0.0", "file": "source/library.huros", "line": 2}
-        expected = "alpha\t{commit:alpha@1.0.0}\tsource/library.huros\t2\t{any}\t{content:alpha@1.0.0}\ta\\ttab"
-        self.assertEqual(dependency_cases.fetched_unchecked_lines({"id": "case", "unchecked": [item]}, lock, files), [expected])
-        selected = lock.replace('commit = "', 'selected = "1.0.0"\ncommit = "')
-        self.assertIn("alpha\t1.0.0\t", dependency_cases.fetched_unchecked_lines({"id": "case", "unchecked": [item]}, selected, files)[0])
-        for change in ({"package": "beta@1.0.0"}, {"file": "source/main.huros"}, {"line": 1}, {"line": 0}, {"line": 9}):
-            with self.subTest(change=change), self.assertRaises(cases.GenerationError):
-                dependency_cases.fetched_unchecked_lines({"id": "case", "unchecked": [{**item, **change}]}, lock, files)
-
-    def test_a_file_that_a_commit_holds_in_a_way_of_its_own_is_one_of_a_release_and_no_manifest(self):
-        files = {"package/notes": "", "repositories/alpha/1.0.0/notes": "", "repositories/alpha/1.0.0/huros.toml": ""}
-        entry = {"id": "case", "symbolic-links": ["repositories/alpha/1.0.0/notes"]}
-        self.assertEqual(dependency_cases.special_files(entry, files), {"symbolic-links": ["repositories/alpha/1.0.0/notes"]})
-        for field in dependency_cases.SPECIAL_FILE_FIELDS:
-            for path in ("package/notes", "repositories/alpha/1.0.0/missing", "repositories/alpha/1.0.0/huros.toml"):
-                with self.subTest(field=field, path=path), self.assertRaises(cases.GenerationError):
-                    dependency_cases.special_files({"id": "case", field: [path]}, files)
-
-    def test_only_a_program_that_runs_has_an_output_and_an_exit_status(self):
-        findings = {(1, 1): review_log.Finding("Blocking", "6.3", "A finding.", "Fixed.")}
-        entry = {
-            "cycle": 1, "finding": 1, "summary": "A summary.", "rule": "Section 6.3: a rule.", "source": "main.huros",
-            "program": "function main()\n    pass\n",
-        }
-        result = {"stdout": "line\n", "stdout-repeat": 3, "exit-status": 1, "stderr": "error: no input\n"}
-        ran = {**entry, **result, "disposition": "run"}
-        review_log.check_counterexample_entries([ran], findings)
-        case = review_log.counterexample_case(ran, "c01-f01", "here", {})
-        self.assertEqual((case.stdout, case.extra["exit-status"], case.stderr_mode, case.stderr), ("line\nline\nline\n", 1, "exact", "error: no input\n"))
-        for name, value in result.items():
-            for disposition in ("program", "accepted", "trap"):
-                reason = f"gives {name}, which the disposition {disposition} does not read"
-                with self.subTest(field=name, disposition=disposition), self.assertRaisesRegex(cases.GenerationError, reason):
-                    review_log.check_counterexample_entries([{**entry, name: value, "disposition": disposition}], findings)
-
-    def test_a_program_for_a_target_needs_only_the_capabilities_that_its_entry_gives(self):
-        entry = {
-            "cycle": 1, "finding": 1, "summary": "A summary.", "rule": "Section 9.11: a rule.", "source": "main.huros", "disposition": "accepted",
-            "program": "import atomics\n\nvariable atomics.atomic of integer64 total = atomics.atomic of integer64 (0)\n",
-        }
-        catalog = {"atomics": {}}
-        self.assertEqual(review_log.counterexample_case(entry, "c01-f01", "here", catalog).requires, ["atomics64"])
-        board = {**entry, "target": "thumbv7em-none-eabihf"}
-        self.assertEqual(review_log.counterexample_case(board, "c01-f01", "here", catalog).requires, [])
-        self.assertEqual(review_log.counterexample_case({**board, "requires": ["posix"]}, "c01-f01", "here", catalog).requires, ["posix"])
-
-    def test_a_program_that_requires_wasi_does_not_need_what_wasi_lacks(self):
-        entry = {
-            "cycle": 1, "finding": 1, "summary": "A summary.", "rule": "Section 9.26: a rule.", "source": "main.huros", "disposition": "run",
-            "program": 'import process\n\nfunction main()\n    ignore(process.spawn("ls", []))\n', "stdout": "",
-        }
-        for stated, expected in (([], ["hosted", "processes"]), (["posix"], ["hosted", "posix", "processes"]), (["wasi"], ["hosted", "wasi"])):
-            with self.subTest(stated=stated):
-                case = review_log.counterexample_case({**entry, "requires": stated}, "c01-f01", "here", {"process": {}})
-                self.assertEqual(case.requires, expected)
-
-    def test_every_case_requires_known_capabilities(self):
-        fields = {"identifier": "example", "category": "toolchain", "kind": "toolchain", "milestone": 10, "title": "A title", "origin": "here"}
-        generate.check_requirements([cases.TestCase(**fields), cases.TestCase(**fields, requires=["hosted", "wasi"])])
-        with self.assertRaisesRegex(cases.GenerationError, "toolchain/example requires wasip1, which decision 0008 does not define"):
-            generate.check_requirements([cases.TestCase(**fields, requires=["hosted", "wasip1"])])
-
     def test_the_known_capabilities_are_those_of_decision_0008_and_include_those_of_every_configuration(self):
         decision = (generate.TESTS.parent / "documentation" / "decisions" / "0008-conformance-suite.md").read_text(encoding="utf-8")
         rows = decision.split("| Capability | Meaning |\n", 1)[1].split("\n\n", 1)[0].splitlines()[1:]
@@ -419,129 +377,40 @@ class RefusedEntryTests(unittest.TestCase):
             with self.subTest(configuration=path.name):
                 self.assertLessEqual(set(tomllib.loads(path.read_text(encoding="utf-8"))["capabilities"]), capabilities.CAPABILITIES)
 
-    def test_every_case_names_a_target_of_the_matrix_or_none(self):
+
+class CaseCheckTests(unittest.TestCase):
+    """What the generator refuses in any case, so that no configuration skips it and it lists its warnings."""
+
+    FIELDS = {"identifier": "example", "category": "safety", "kind": "check", "milestone": 10, "title": "A title", "origin": "here"}
+
+    def test_a_case_needs_a_target_of_the_matrix_known_capabilities_and_its_warnings(self):
         targets = command_cases.accepted_targets(specification.build.load_data())
-        fields = {"identifier": "example", "category": "toolchain", "kind": "toolchain", "milestone": 10, "title": "A title", "origin": "here"}
-        generate.check_targets([cases.TestCase(**fields), cases.TestCase(**fields, target="wasm32-unknown-unknown")], targets)
-        with self.assertRaisesRegex(cases.GenerationError, "names the target wasm32-unknown, which Section 8.10 does not accept"):
-            generate.check_targets([cases.TestCase(**fields, target="wasm32-unknown")], targets)
-
-    def test_the_manifest_of_section_8_9_is_not_given_by_its_case(self):
-        block = specification.Block(
-            language="toml", code="[package]\n", chapter="08-toolchain.md", line=1, section="8.9", heading="", title="", ordinal=1,
-        )
-        entry = {
-            "id": "manifest-every-field", "category": "toolchain", "kind": "toolchain", "milestone": 8, "title": "A title",
-            "origin": "here", "section": "8.9", "procedure": "manifest-reads", "files": {"package/huros.toml": "[package]\n"},
+        for fields in ({}, {"target": "wasm32-unknown-unknown"}, {"requires": ["hosted", "wasi"]}):
+            with self.subTest(fields=fields):
+                generate.check_case(cases.TestCase(**self.FIELDS, **fields), targets, frozenset())
+        refused = {
+            "safety/example names the target wasm32-unknown, which Section 8.10 does not accept": {"target": "wasm32-unknown"},
+            "safety/example requires gpu, wasip1, which decision 0008 does not define": {"requires": ["wasip1", "hosted", "gpu"]},
+            "safety/example lists the warnings": {"source": "a.huros", "files": {"a.huros": "function trap()\n    pass\n"}},
         }
-        with self.assertRaisesRegex(cases.GenerationError, "gives the manifest that Section 8.9 gives"):
-            toolchain_cases.manifest_case(entry, [block])
-        case = toolchain_cases.manifest_case({**entry, "files": {"package/source/main.huros": "function main()\n    pass\n"}}, [block])
-        self.assertEqual(case.files["package/huros.toml"], "[package]\n")
+        for reason, fields in refused.items():
+            with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, f"^{reason}"):
+                generate.check_case(cases.TestCase(**self.FIELDS, **fields), targets, frozenset({"trap"}))
 
-
-class ToolchainEntryTests(unittest.TestCase):
-    """What the generator takes from the entry of a toolchain case, and what it refuses."""
-
-    ENTRY = {
-        "id": "example", "category": "toolchain", "kind": "toolchain", "milestone": 8, "title": "A title", "origin": "here", "section": "8.1",
-        "files": {"package/huros.toml": "[package]\n"},
-    }
-
-    def case(self, **fields) -> cases.TestCase:
-        return toolchain_cases.curated_package_case({**self.ENTRY, **fields})
-
-    def assert_refused(self, reason: str, **fields) -> None:
-        with self.subTest(reason=reason, fields=fields), self.assertRaisesRegex(cases.GenerationError, reason):
-            self.case(**fields)
-
-    def test_a_field_that_no_procedure_reads_is_refused(self):
-        self.assertEqual(self.case(procedure="package-run", profile="small", stdout="line\n").extra, {"procedure": "package-run", "profile": "small"})
-        self.assert_refused("names the procedure test-passes, which decision 0008 does not have", procedure="test-passes")
-        self.assert_refused("gives profile, stdout, which the procedure command-statuses does not read",
-                            procedure="command-statuses", **{"command-statuses": {"test": 0}}, profile="small", stdout="line\n")
-        self.assert_refused("gives fetch_status, which the procedure fetch does not read", procedure="fetch", fetch_status=3)
-
-    def test_a_vector_of_the_specification_refuses_what_it_does_not_read_or_gives_itself(self):
-        curated = tomllib.loads(generate.CURATED.read_text(encoding="utf-8"))
-        entries = {entry["id"]: entry for entry in curated["case"]}
-        with self.assertRaisesRegex(cases.GenerationError, "gives profile, which the vector of Section 8.11 does not read"):
-            toolchain_cases.content_hash_case({**entries["content-hash-vector"], "profile": "small"})
-        with self.assertRaisesRegex(cases.GenerationError, "gives stdout, which the report of Section 8.5 does not read"):
-            toolchain_cases.report_checks_case({**entries["report-checks"], "stdout": ""}, [], [])
-        data = specification.build.load_data()
-        self.assertEqual(len(toolchain_cases.targets_list_case(entries["targets-list"], data).extra["hosted-targets"]), 92)
-        with self.assertRaisesRegex(cases.GenerationError, "gives the target identifiers that Section 8.10 gives"):
-            toolchain_cases.targets_list_case({**entries["targets-list"], "targets": ["wasm32-wasip1"]}, data)
-
-    def test_a_command_line_has_words_and_an_exit_status_of_section_8_8(self):
-        statuses = {"new": 2, "run -- --port 8080": 0}
-        self.assertEqual(self.case(procedure="command-statuses", **{"command-statuses": statuses}).extra["command-statuses"], statuses)
-        self.assert_refused("gives no command line", procedure="command-statuses", **{"command-statuses": {}})
-        for line, status in (("", 0), (" new", 2), ("new  greeter", 0), ("new ", 2), ("new\tgreeter", 0), ("new", 5), ("new", -6)):
-            self.assert_refused("is not a command line and a status of Section 8.8", procedure="command-statuses", **{"command-statuses": {line: status}})
-
-    def test_an_output_is_a_file_of_its_target_and_profile_with_one_property(self):
-        fields = {"procedure": "compile-output", "target": "aarch64-unknown-none", "output": "compiled/aarch64-unknown-none/debug/example.elf"}
-        case = self.case(**fields, **{"output-pattern": "\\x7fELF"})
-        self.assertEqual((case.target, case.extra["output"], case.extra["output-pattern"]), (fields["target"], fields["output"], "\\x7fELF"))
-        release = {**fields, "profile": "release", "output": "compiled/aarch64-unknown-none/release/example.elf"}
-        self.assertEqual(self.case(**release, **{"dwarf-version": 5}).extra["dwarf-version"], 5)
-        changes = (
-            {"profile": "release"}, {"target": "x86_64-unknown-none"}, {"target": "", "output": "compiled//debug/example.elf"},
-            {"output": "compiled/aarch64-unknown-none/example.elf"}, {"output": "example.elf"},
-        )
-        for change in changes:
-            self.assert_refused("is not a file below the folder of the case's target and profile", **{**fields, **change, "dwarf-version": 5})
-        self.assert_refused("outside its directory", **{**fields, "output": "compiled/aarch64-unknown-none/debug/../../../../secret", "dwarf-version": 5})
-        for properties in ({}, {"dwarf-version": 5, "archive-symbols": ["entry"]}):
-            self.assert_refused("does not give one of output-pattern, archive-symbols, dwarf-version", **fields, **properties)
-
-    def test_a_line_of_an_unchecked_report_has_the_fields_of_section_8_5(self):
-        line = "board\t{any}\tboards/board.ld\t{any}\t{any}\t{content}\t{any}"
-        self.assertEqual(self.case(procedure="unchecked-report", **{"unchecked-lines": [line]}).extra["unchecked-lines"], [line])
-        for wrong in (line.removesuffix("\t{any}"), line + "\t", ""):
-            self.assert_refused("has not the 7 fields of Section 8.5", procedure="unchecked-report", **{"unchecked-lines": [line, wrong]})
-
-    def test_every_target_of_the_matrix_is_hosted_or_freestanding(self):
-        """The freestanding targets are those that Section 8.10 lists, and the rule refuses an identifier that fits both kinds or neither."""
-        targets = command_cases.accepted_targets(specification.build.load_data())
-        self.assertEqual((len(targets), len(set(targets))), (118, 118))
-        listed = re.compile(r"-none(?:-|$)|-uefi$|-cuda$|^(?:wasm32|wasm64)-unknown-unknown$")
-        freestanding = [target for target in targets if not command_cases.is_hosted(target)]
-        self.assertEqual(freestanding, [target for target in targets if listed.search(target)])
-        for target in ("x86_64", "x86_64-unknown", "riscv64gc-unknown-plan9", "x86_64-linux-none"):
-            with self.subTest(target=target), self.assertRaises(cases.GenerationError):
-                command_cases.is_hosted(target)
-
-    def test_the_symbols_of_a_library_begin_with_the_hash_of_its_package_identity(self):
-        """Errata E11 and E13, for a root package of version 1: its source, its directory and its compatibility line."""
-        digits = hashlib.sha256(b"path+.\n\n1\n").hexdigest()[:16]
-        module, name = "greeter.library", "greet"
-        expected = f"_H16{digits}{len(module)}{module}{len(name)}{name}"
-        curated = tomllib.loads(generate.CURATED.read_text(encoding="utf-8"))
-        libraries = [entry for entry in curated["case"] if "archive-symbols" in entry]
-        self.assertEqual({entry["id"] for entry in libraries}, {"compile-library", "compile-library-windows"})
-        for entry in libraries:
-            with self.subTest(case=entry["id"]):
-                self.assertEqual(entry["archive-symbols"], [expected, "greeter_version"])
-
-    def test_every_command_line_of_chapter_8_is_a_case_or_needs_what_a_package_alone_lacks(self):
-        data = specification.build.load_data()
-        blocks, _ = specification.chapter_blocks(data)
-        shown = [
-            line.removeprefix("huros ") for block in blocks if block.language == "console" and block.chapter.startswith("08-")
-            for line in block.code.splitlines()
-        ]
-        lacking = {
-            "compile --target aarch64-unknown-linux-musl --profile release", "check --target aarch64-unknown-none --report unchecked --report layout",
-            "compile --target thumbv7em-none-eabihf --profile small --emit executable --emit assembly",
-            "test --target thumbv7em-none-eabihf --profile small", "fetch --update textformat", "languageserver",
-        }
-        curated = tomllib.loads(generate.CURATED.read_text(encoding="utf-8"))
-        (examples,) = (entry["command-statuses"] for entry in curated["case"] if entry["id"] == "command-examples")
-        self.assertEqual(sorted(shown), sorted([*examples, *lacking]))
-        self.assertEqual(set(examples.values()), {0})
+    def test_a_generation_checks_the_availability_lines_and_every_case(self):
+        with tempfile.TemporaryDirectory() as folder:
+            counterexample = cases.TestCase(**self.FIELDS, target="wasm32-unknown")
+            with (
+                mock.patch.object(generate, "library_cases", return_value=[]),
+                mock.patch.object(generate, "counterexample_cases", return_value=([counterexample], "")),
+                self.assertRaisesRegex(cases.GenerationError, "safety/example names the target wasm32-unknown"),
+            ):
+                generate.generate(Path(folder))
+            with (
+                mock.patch.object(specification.build, "load_data", return_value={"stdlib": {"modules": []}}),
+                self.assertRaisesRegex(cases.GenerationError, "the availability line of atomics changed"),
+            ):
+                generate.generate(Path(folder))
 
 
 if __name__ == "__main__":

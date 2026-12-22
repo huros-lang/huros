@@ -6,6 +6,7 @@ which every accepted case must list (decision 0008).
 from __future__ import annotations
 
 import re
+from itertools import takewhile
 from pathlib import Path
 
 from cases import GenerationError, TestCase
@@ -57,39 +58,29 @@ def hidden_prelude_names(data: dict, blocks: list[Block]) -> frozenset[str]:
 
 def warning_candidate(word: str) -> str:
     """
-    The warning that a declaration named `word` gets (erratum E19): W0101 when it differs
-    from a reserved word only in letter case, W0102 when it has the form of a sized type name
-    with an invalid width, and nothing otherwise.
+    The warning that a declaration of the name `word`, which is no reserved word itself, gets
+    (erratum E19): W0101 when it differs from a reserved word only in letter case, W0102 when
+    it has the form of a sized type name, whose width is then invalid, and nothing otherwise.
     """
-    lowered = word.lower()
-    if lowered != word and classify_word(lowered, 1, 1).kind != "name":
+    if classify_word(word.lower(), 1, 1).kind != "name":
         return "W0101"
-    if SIZED_TYPE_FORM.fullmatch(word) and classify_word(word, 1, 1).kind == "name":
-        return "W0102"
-    return ""
-
-
-def is_op(token, symbol: str) -> bool:
-    return token.kind == "op" and token.value == symbol
+    return "W0102" if SIZED_TYPE_FORM.fullmatch(word) else ""
 
 
 def declared_names(line: list) -> list:
-    """The name tokens that one module-level logical line declares (Section 3.2)."""
-    words = [token for token in line if not (token.kind == "keyword" and token.value in DECLARATION_MODIFIERS)]
-    if not words or words[0].kind != "keyword":
+    """The name tokens that one module-level logical line of a valid program declares (Section 3.2)."""
+    keyword, *rest = (token for token in line if token.value not in DECLARATION_MODIFIERS)
+    if keyword.kind == "doc":
         return []
-    keyword, rest = words[0].value, words[1:]
-    if keyword == "function":
-        return [token for token, after in zip(rest, rest[1:]) if token.kind == "name" and is_op(after, "(")][:1]
-    if keyword in ("structure", "enumeration", "interface", "type"):
-        return rest[:1] if rest and rest[0].kind == "name" else []
-    if keyword not in ("constant", "variable"):
+    if keyword.value == "function":
+        return [token for token, after in zip(rest, rest[1:]) if token.kind == "name" and after.value == "("][:1]
+    if keyword.value in ("structure", "enumeration", "interface", "type"):
+        return rest[:1]
+    if keyword.value not in ("constant", "variable"):
         return []
-    if rest and is_op(rest[0], "("):
-        closing = next((index for index, token in enumerate(rest) if is_op(token, ")")), len(rest))
-        return [token for token in rest[1:closing] if token.kind == "name"]
-    target = rest[:next((index for index, token in enumerate(rest) if is_op(token, "=")), len(rest))]
-    return [token for token in target if token.kind == "name"][-1:]
+    target = list(takewhile(lambda token: token.value != "=", rest))
+    names = [token for token in target if token.kind == "name"]
+    return names if target[0].value == "(" else names[-1:]
 
 
 def module_declarations(tokens: list) -> list:
@@ -102,7 +93,7 @@ def module_declarations(tokens: list) -> list:
             depth += 1 if token.kind == "indent" else -1
         elif depth > 0:
             continue
-        elif token.kind in ("newline", "eof"):
+        elif token.kind == "newline":
             names.extend(declared_names(line))
             line = []
         else:
@@ -149,14 +140,14 @@ def check_declaration_warnings(case: TestCase, hidden: frozenset[str]) -> None:
     if case.kind not in ("check", "run", "trap") or case.source not in case.files:
         return
     module_level, elsewhere = declaration_warnings(case.files[case.source], Path(case.source).name, hidden)
-    listed = [warning for warning in case.compiler_warnings if warning.split(" ", 1)[0] in DECLARATION_WARNINGS]
+    listed = [warning for warning in case.compiler_warnings if warning.partition(" ")[0] in DECLARATION_WARNINGS]
     places = {place: name for name, found in elsewhere.items() for place in found}
     others = [warning for warning in listed if warning not in module_level]
     covered = {places.get(header_position(warning)) for warning in others}
     problems = []
     if [warning for warning in listed if warning in module_level] != module_level:
         problems.append(f"the warnings {module_level} of its module-level declarations")
-    if None in covered or covered != set(elsewhere):
+    if covered != set(elsewhere):
         problems.append(f"one warning at a place of each of {sorted(elsewhere)}")
     if sorted(listed, key=lambda warning: header_position(warning)[1:]) != listed:
         problems.append("the order of their positions")

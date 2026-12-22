@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import tomllib
 
-from cases import CURATED_BASE_FIELDS, GenerationError, TestCase, checked_relative_path, curated_base, refuse_unread_fields
+from cases import CURATED_BASE_FIELDS, GenerationError, Milestone, TestCase, curated_base, refuse_unread_fields
 from command_cases import (
     OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, targets_list_expectations, unchecked_report_expectations,
 )
@@ -15,6 +15,11 @@ from dependency_cases import audit_expectations, fetch_expectations
 from packages import content_hash
 from specification import Block, parse_program
 
+CONTENT_HASH_VECTOR = {
+    "huros.toml": '[package]\nname = "hello"\nversion = "1.0.0"\n',
+    "source/main.huros": 'function main()\n    print("hello")\n',
+}
+"""The files of the content-hash test vector, which Section 8.11 describes in prose."""
 PACKAGE_FIELDS = {*CURATED_BASE_FIELDS, "target", "procedure", "files"}
 PROCEDURE_FIELDS = {
     "manifest-reads": set(),
@@ -40,17 +45,11 @@ EXPECTATIONS = {
 
 def content_hash_case(entry: dict) -> TestCase:
     refuse_unread_fields("curated case content-hash-vector", entry, {*CURATED_BASE_FIELDS, "content-hash"}, "the vector of Section 8.11")
-    manifest = '[package]\nname = "hello"\nversion = "1.0.0"\n'
-    main = 'function main()\n    print("hello")\n'
-    files = {"huros.toml": manifest.encode(), "source/main.huros": main.encode()}
-    sizes = [len(content) for content in files.values()]
-    if sizes != [43, 35]:
-        raise GenerationError(f"the content-hash vector files are {sizes} bytes long, Section 8.11 says 43 and 35")
-    computed = content_hash(files)
+    computed = content_hash({path: content.encode("utf-8") for path, content in CONTENT_HASH_VECTOR.items()})
     if computed != entry["content-hash"]:
         raise GenerationError(f"the content hash of the vector is {computed}, Section 8.11 says {entry['content-hash']}")
     case = curated_base(entry)
-    case.files = {f"package/{path}": content.decode() for path, content in files.items()}
+    case.files = {f"package/{path}": content for path, content in CONTENT_HASH_VECTOR.items()}
     case.source = "package"
     case.extra["content-hash"] = computed
     case.extra["procedure"] = "content-hash"
@@ -62,15 +61,14 @@ def lockfile_case(blocks: list[Block]) -> TestCase:
     if len(lock) != 1:
         raise GenerationError(f"expected one lockfile sample, found {len(lock)}")
     text = lock[0].code
-    entries = tomllib.loads(text)["package"]
-    keys = [(entry["source"], entry.get("directory") is not None, entry.get("directory", ""), entry["line"]) for entry in entries]
-    if keys != sorted(keys, key=lambda key: (key[0].encode(), key[1], key[2].encode(), key[3].encode())):
+    keys = [[entry.get(name, "").encode("utf-8") for name in ("source", "directory", "line")] for entry in tomllib.loads(text)["package"]]
+    if keys != sorted(keys):
         raise GenerationError("the lockfile sample of Section 8.12 is not in the canonical order")
     return TestCase(
         identifier="lockfile-canonical",
         category="toolchain",
         kind="toolchain",
-        milestone=8,
+        milestone=Milestone.TOOLCHAIN,
         title="The canonical text of the lockfile of Section 8.12",
         origin=f"documentation/specification/source/chapters/{lock[0].chapter}:{lock[0].line}",
         section=lock[0].section,
@@ -114,8 +112,8 @@ def report_checks_case(entry: dict, blocks: list[Block], cases: list[TestCase]) 
     if len(outputs) != 1:
         raise GenerationError("expected one output block after the huros check --report checks command")
     parse = entry["parse"]
-    parse_lines = parse.split("\n")
-    if len(parse_lines) < 41 or parse_lines[40].find("count + width") != 19:
+    from_line_41 = parse.split("\n")[40:]
+    if not from_line_41 or from_line_41[0].find("count + width") != 19:
         raise GenerationError("parse.huros must have count + width at line 41, column 20")
     for name, text in (("increases.huros", rest), ("parse.huros", parse), ("library.huros", entry["library"])):
         parse_program(f"report-checks: {name}", text)
@@ -150,7 +148,7 @@ def curated_package_case(entry: dict) -> TestCase:
         content = content.lstrip("\n")
         if relative.endswith(".huros"):
             parse_program(f"curated case {entry['id']}", content)
-        case.files[checked_relative_path(entry["id"], relative)] = content
+        case.files[relative] = content
     case.extra["procedure"] = procedure
     if "profile" in entry:
         case.extra["profile"] = entry["profile"]

@@ -11,9 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from capabilities import library_modules_used, requirements, with_stated_requirements
-from cases import (
-    NON_HOST_MILESTONE, GenerationError, TestCase, checked_relative_path, program_milestone, refuse_unread_fields, reject_milestone, trap_report_pattern,
-)
+from cases import GenerationError, Milestone, TestCase, expected_trap_pattern, program_milestone, refuse_unread_fields, reject_milestone
 from specification import SPECIFICATION, HurosSyntaxError, parse_source
 
 REVIEW_LOG = SPECIFICATION / "review-log.md"
@@ -22,12 +20,11 @@ REVIEW_ROW = re.compile(r"^\| ([0-9]+) \| (.*) \|$")
 FINDING_CELLS = 4
 RULE_SECTION = re.compile(r"\b(?:Sections?|Appendix) ((?:[0-9]+|A)(?:\.[0-9]+)*)")
 CYCLE_HEADING = re.compile(r"^## Cycle ([0-9]+)$")
-LEXICAL_OR_SYNTAX = re.compile(r"^H0[01][0-9]{2}$")
-CASE_DISPOSITIONS = {"program": "is rejected with ", "accepted": "is accepted", "run": "runs", "trap": "traps with "}
-"""
-The dispositions of the entries whose program is a case of its own, each with what the
-coverage page says of the program, before its code.
-"""
+CATEGORY = "safety"
+CASE_KINDS = {"program": "reject-code", "accepted": "check", "run": "run", "trap": "trap"}
+"""The dispositions of the entries whose program is a case of its own, each with the kind of the case."""
+CASE_RESULTS = {"program": "is rejected with ", "accepted": "is accepted", "run": "runs", "trap": "traps with "}
+"""What the coverage page says of the program of each of these dispositions, before its code."""
 ENTRY_FIELDS = {"cycle", "finding", "part", "summary", "disposition"}
 PROGRAM_FIELDS = {"rule", "source", "program", "manifest", "files", "target", "requires", "milestone"}
 DISPOSITION_FIELDS = {
@@ -86,78 +83,83 @@ def counterexample_identifier(entry: dict) -> str:
 
 def check_program(identifier: str, program: str, code: str = "") -> object | None:
     """
-    Parses a counterexample program with the reference validator. A program rejected with a
-    lexical or syntax code may be rejected by the validator, but only with that code.
+    Parses a counterexample program with the reference validator, which reports only lexical
+    and syntax codes. It may reject a program whose entry gives the same code, which then has
+    no parse.
     """
     try:
         return parse_source(program)
     except HurosSyntaxError as error:
-        if LEXICAL_OR_SYNTAX.match(code) and error.code == code:
+        if error.code == code:
             return None
         raise GenerationError(f"counterexample {identifier} does not parse: {error}") from error
 
 
-def counterexample_case(entry: dict, identifier: str, location: str, catalog: dict) -> TestCase:
-    """The test case of a counterexample with a program: rejected, accepted, run or trapping."""
-    disposition = entry["disposition"]
-    program = entry["program"].lstrip("\n")
-    parser = check_program(identifier, program, entry.get("code", ""))
-    uses_library = parser is not None and bool(library_modules_used(parser, catalog))
-    case = TestCase(
-        identifier=f"review-log/{identifier}",
-        category="safety",
-        kind={"program": "reject-code", "accepted": "check", "run": "run", "trap": "trap"}[disposition],
-        milestone=0,
-        title=entry["summary"],
-        origin=f"documentation/specification/review-log.md, {location}",
-        target=entry.get("target", ""),
-        compiler_warnings=list(entry.get("compiler-warnings", [])),
-        extra={"rule": entry["rule"]},
-    )
-    cited = RULE_SECTION.search(entry["rule"])
+def cited_section(identifier: str, rule: str) -> str:
+    """The first section that the rule of a counterexample cites."""
+    cited = RULE_SECTION.search(rule)
     if not cited:
         raise GenerationError(f"counterexample {identifier} has a rule that cites no section")
-    case.section = cited.group(1)
-    if disposition == "program":
-        case.code = entry["code"]
+    return cited.group(1)
+
+
+def counterexample_milestone(entry: dict, kind: str, uses_library: bool) -> int:
+    """The milestone whose phase decides the case, or the later one that its package, its target or the entry needs."""
+    decides = reject_milestone(entry["code"], uses_library) if kind == "reject-code" else program_milestone(kind, CATEGORY, uses_library)
+    package = Milestone.TOOLCHAIN if "manifest" in entry else 0
+    target = Milestone.TARGETS if "target" in entry else 0
+    return max(decides, package, target, entry.get("milestone", 0))
+
+
+def set_result(case: TestCase, entry: dict) -> None:
+    """How the program of an entry is rejected, what it writes and how it ends."""
+    if case.kind == "reject-code":
         case.command = entry.get("command", "check")
-        case.milestone = reject_milestone(case.code, uses_library)
-    else:
-        case.milestone = program_milestone(case.kind, "safety", uses_library)
-    if disposition == "run":
+    elif case.kind == "run":
         case.stdout = entry["stdout"] * entry.get("stdout-repeat", 1)
         case.stderr = entry.get("stderr", "")
         case.stderr_mode = "exact" if case.stderr else "empty"
         if "exit-status" in entry:
             case.extra["exit-status"] = entry["exit-status"]
-    elif disposition == "trap":
-        # Without a report template, as for a trap inside a library function, only the code is pinned.
-        case.stdout = None
+    elif case.kind == "trap":
         case.stderr_mode = "pattern"
-        case.stderr_pattern = f"^trap {entry['code']} "
-        case.code = entry["code"]
-        if "trap-report" in entry:
-            try:
-                case.stderr_pattern = trap_report_pattern(entry["trap-report"], Path(entry["source"]).name, case.code)
-            except GenerationError as error:
-                raise GenerationError(f"counterexample {identifier}: {error}") from error
-    needed = [] if case.target else requirements(parser, program, catalog, case.kind)
-    case.requires = with_stated_requirements(needed, entry.get("requires", []))
-    if "manifest" in entry:
-        case.files["package/huros.toml"] = entry["manifest"].lstrip("\n")
-        case.files[f"package/{entry['source']}"] = program
-        case.source = "package"
-        case.extra["file"] = entry.get("file", Path(entry["source"]).name)
-        case.milestone = max(case.milestone, 8)
-    else:
+        case.stderr_pattern = expected_trap_pattern(f"counterexample {counterexample_identifier(entry)}", entry)
+
+
+def set_files(case: TestCase, entry: dict, program: str) -> None:
+    """The program and the further files of an entry, which lie in the folder package when the entry gives a manifest."""
+    files = {entry["source"]: program, **{path: content.lstrip("\n") for path, content in entry.get("files", {}).items()}}
+    if "manifest" not in entry:
         case.source = entry["source"]
-        case.files[case.source] = program
-    base = "package/" if "manifest" in entry else ""
-    for relative, content in entry.get("files", {}).items():
-        case.files[f"{base}{checked_relative_path(identifier, relative)}"] = content.lstrip("\n")
-    if case.target:
-        case.milestone = NON_HOST_MILESTONE
-    case.milestone = max(case.milestone, entry.get("milestone", 0))
+        case.files = files
+        return
+    case.source = "package"
+    case.files = {f"package/{path}": content for path, content in {"huros.toml": entry["manifest"].lstrip("\n"), **files}.items()}
+    case.extra["file"] = entry.get("file", Path(entry["source"]).name)
+
+
+def counterexample_case(entry: dict, identifier: str, location: str, catalog: dict) -> TestCase:
+    """The test case of a counterexample with a program: rejected, accepted, run or trapping."""
+    program = entry["program"].lstrip("\n")
+    parser = check_program(identifier, program, entry.get("code", ""))
+    kind = CASE_KINDS[entry["disposition"]]
+    case = TestCase(
+        identifier=f"review-log/{identifier}",
+        category=CATEGORY,
+        kind=kind,
+        milestone=counterexample_milestone(entry, kind, parser is not None and bool(library_modules_used(parser, catalog))),
+        title=entry["summary"],
+        origin=f"documentation/specification/review-log.md, {location}",
+        section=cited_section(identifier, entry["rule"]),
+        target=entry.get("target", ""),
+        code=entry.get("code", ""),
+        compiler_warnings=list(entry.get("compiler-warnings", [])),
+        extra={"rule": entry["rule"]},
+    )
+    needed = [] if case.target else requirements(parser, program, catalog, kind)
+    case.requires = with_stated_requirements(needed, entry.get("requires", []))
+    set_result(case, entry)
+    set_files(case, entry, program)
     return case
 
 
@@ -184,7 +186,7 @@ def check_counterexample_entries(entries: list[dict], findings: dict[tuple[int, 
 def coverage_line(entry: dict, case: TestCase | None) -> str:
     """What the suite has for an entry: the case of its program, the cases that cover it, or the reason it has none."""
     if case is not None:
-        return f"- `{case.directory()}` {CASE_DISPOSITIONS[entry['disposition']]}{entry.get('code', '')}: {entry['summary']}"
+        return f"- `{case.directory()}` {CASE_RESULTS[entry['disposition']]}{entry.get('code', '')}: {entry['summary']}"
     if entry["disposition"] == "sample":
         return f"- Covered by {', '.join(f'`{covered}`' for covered in entry['covered_by'])}: {entry['summary']}"
     return f"- No program: {entry['summary']} {entry['reason']}"
@@ -212,7 +214,7 @@ def counterexample_cases(curated: dict, catalog: dict, directories: set[str]) ->
     check_counterexample_entries(entries, findings)
     cases = {}
     for entry in entries:
-        if entry["disposition"] in CASE_DISPOSITIONS:
+        if entry["disposition"] in CASE_KINDS:
             identifier = counterexample_identifier(entry)
             location = f"cycle {entry['cycle']}, finding {entry['finding']}{entry.get('part', '')}"
             cases[identifier] = counterexample_case(entry, identifier, location, catalog)
