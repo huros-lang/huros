@@ -214,3 +214,46 @@ Reviewed commit 1ffa7f1. **Verdict:** no sign-off, with 2 blocking and 6 non-blo
 - `tests/run.py --milestone 1`: 1 passed of 1.
 - `tests/run.py --milestone 10`: 6 passed, 546 failed and 34 skipped of 586. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (531 in the parser, 13 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (30), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
 - The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
+
+### Milestone 1, cycle 6
+
+Reviewed commit c459ba5. **Verdict:** no sign-off, with 1 blocking and 9 non-blocking findings. The report is kept in the cycle's snapshot folder. The reviewer reproduced every result of the test log, rechecked the resolutions of cycle 5, and compared stage 0 with the reference validator on 9,000 generated files and with two models of the milestone's rules on 4,500 generated programs.
+
+| # | Severity | Location | Finding | Resolution |
+|---|---|---|---|---|
+| 1 | Blocking | `tests/curated.toml`, `coverage.md` | Programs of the specification's review log for H0321, H0809 and H0415 were missing, and curated summaries left out the parts of findings that had no program, so the coverage page did not show the gaps. | Every finding was read again, text and resolution, against its entries. A finding that names several rules, codes or behaviours has one entry for each, and the summaries of its entries together say everything that it says (decision 0008). The 345 findings have 536 entries instead of 365: 204 rejected programs, 50 accepted ones, 66 with a fixed output, 5 that trap, 113 covered by other cases, and 98 without a program, each with its reason. Every program that the finding asks for is there, and H0011, H0309, H0318 and H0321, H0404, H0415, H0416 and H0809 are new among the codes. Seventeen findings lost the disposition `none`: thirteen of them, about what the commands of `huros` accept and write, have toolchain cases with four new procedures of the runner (`command-statuses`, `compile-output`, `targets-list`, `unchecked-report`) or the vendor folder of `fetch`. `coverage.md` quotes every finding with its resolution above its entries, so a missing part shows there. |
+| 2 | Non-blocking | decision 0013 | Member numbers with an underscore, on which stage 0 and the validator differ, were not listed. | Rows for an underscore that does not separate two digits or follows a first digit 0, and for one that separates digits, each rerun on both tools; the two rows of member numbers that existed name their whole class. |
+| 3 | Non-blocking | `driver/tests/command_line.rs` | The terminal test passed whether or not the runtime took the terminal path. | The test counts the program's write calls, from `/proc/self/io`: one for each line on a pseudo-terminal, and one for all of the output into a pipe. With the terminal path switched off in the runtime, it fails. |
+| 4 | Non-blocking | `driver/tests/command_line.rs` | No test covered the name `reports` of erratum E21. | The three tests of E21 run with both names, for `compile` and `run`. |
+| 5 | Non-blocking | the stand-in of the fetch procedure | The stand-in left its clones in the temporary folder and kept one selection for each repository and directory, not for each compatibility line as erratum E7 states. | `tests/stand_in_resolver.py`, a program of its own that shares no code with the runner or the generator, keeps its clones in a temporary directory that it removes, and selects for each repository and compatibility line. Decision 0008 names the kinds of dependency that it serves, and it stops at any other. |
+| 6 | Non-blocking | `errata.md` E23 | The example `result == less` is an expression that the specification rejects. | The example is `result is less`. |
+| 7 | Non-blocking | `errata.md` E27 | The goal did not describe the resolution. | The goal says what the resolution does: the header of a function decides alone whether the function may be on a cycle of calls. |
+| 8 | Non-blocking | `toolchain/manifest-every-field` | The case had two errors, and nothing fixes which a compiler reports first. | The package has its main module and every file that the manifest names, and the path dependency `shared` stands beside it, so H1006 for the dependencies from git is the only error. |
+| 9 | Non-blocking | `safety/review-log/c18-f07` | The program broke a second rule. | `pair` is declared with `where T is type`; the case is `c18-f07a`. |
+| 10 | Non-blocking | `driver/src/scratch.rs`, decision 0007 | The private temporary directory could be read by every user. | It is created with mode 0700 on Unix systems, which a unit test checks; decision 0007 and the module's documentation say who can open it. |
+
+**Errata from this work**: E33 gives the code of coercing an editing closure to an erased function type, E34 the line that a failing `main` writes, and E35 leaves a package's own `.gitattributes` files out of its content hash and its vendor folder. E32 covers H1008 for a package fetched from git. E16 no longer asks a kernel module, which has no entry function (Section 6.12), for one.
+
+**Also fixed**:
+
+- Git could convert the line endings of the suite's files on a system configured to, so the repository has a `.gitattributes` file that forbids it, which decision 0005 records, and the runner runs every toolchain procedure under a git configuration that converts line endings, so that a compiler that hashes a converted checkout fails.
+- The generator refuses an entry of `tests/curated.toml` with a field that nothing reads, and a case for a target that Section 8.10 does not list, since either would check less than it says.
+- A log that the runner could not write ended it with a traceback after every case had run. An invalid command line now ends it with exit status 2 before any case runs.
+- `tests/generate.py`, `tests/run.py` and `tests/test_scripts.py` mixed several concerns. Each is split into modules with one concern each (decision 0008), in a commit that changes neither the generated suite nor the outcome of a case.
+
+**Open for milestone 10**: `gpu.launch` starts a kernel by its name in the source (Section 9.20), while Section 7.5 and erratum E11 give a kernel without `pragma linkname` a symbol that only contains that name, and no rule says which functions a kernel module holds. Both need an erratum before kernel modules are implemented; no case of the suite depends on the answers.
+
+**Fixed in** 7496b66 (stage 0), 7033232 (the suite and the errata), 7699626 (the split of the scripts), 89e15d4 (the toolchain cases and E16), c1b0603 (the runner's command line) and the commit that adds this entry (the records).
+
+**Verification**, with rustc 1.100.1, LLVM 23.1.7 and Python 3.13.18; the cycle 7 snapshot holds the full log:
+
+- The em dash step of the workflow: no file holds the character; the tables of `lint.py` equal those of d45bd33.
+- `cargo fmt --check` and `cargo clippy --all-targets --locked -- --deny warnings`: no findings.
+- `cargo test --locked`: 129 tests passed: base 14, frontend 56, flow 1, backend 14, driver 21 unit tests and 23 integration tests.
+- `cargo build --release --locked`: success.
+- `python3 -m unittest test_hurosparse`: 46 tests passed.
+- `python3 -m unittest discover -s tests -p "test_*.py"`: 87 tests passed.
+- `python3 tests/generate.py --check`: the suite matches a fresh generation of 768 cases (92 check, 24 reject, 204 reject-code, 399 run, 31 toolchain, 18 trap).
+- `tests/run.py --milestone 1`: 2 passed of 2.
+- `tests/run.py --milestone 10`: 8 passed, 678 failed and 82 skipped of 768. Every failure is an exit status 4 refusal of a construct, command or option beyond milestone 1 (651 in the parser, 25 in the driver, 2 in the checker); no case is accepted or rejected wrongly. The skips are cases for other targets (78), cases that need `nvptx` or `windows` (3), and the lockfile case, which the generator checks.
+- The walking skeleton compiled in two directories gives byte-identical executables and objects, and the build folder holds the executable and `modules/hello.o`.
