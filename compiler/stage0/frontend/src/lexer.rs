@@ -391,6 +391,32 @@ fn disallowed_character(character: char) -> String {
     }
 }
 
+/// What an interpolation hole holds (Section 2.9.5).
+#[derive(Default)]
+struct Hole {
+    expression: Vec<Token>,
+    /// The tokens after `as`, once it is read.
+    format: Option<Vec<Token>>,
+    /// The brackets that the expression opens and has not closed (erratum E37).
+    open_brackets: OpenBrackets,
+}
+
+impl Hole {
+    /// The tokens of the part that is being read.
+    fn tokens(&mut self) -> &mut Vec<Token> {
+        self.format.as_mut().unwrap_or(&mut self.expression)
+    }
+
+    /// Whether `as` begins the format specification here: once, and outside brackets.
+    fn may_begin_format(&self) -> bool {
+        self.format.is_none() && self.open_brackets.innermost().is_none()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.expression.is_empty() && self.format.is_none()
+    }
+}
+
 /// Scans the tokens of one physical line, or of one interpolation hole.
 struct LineScanner<'a> {
     text: &'a str,
@@ -456,17 +482,13 @@ impl<'a> LineScanner<'a> {
     }
 
     /**
-        Checks the tokens of an interpolation hole, up to its closing brace, which is
-        consumed, and returns whether the hole holds any token. The expression of a hole is
-        code (Section 2.9.5), so the characters between its tokens follow Section 2.1 as on
-        any line, and `comment` and `documentation` begin nothing inside a string literal
-        (Section 2.3, rule 1). The brackets of the expression are matched within the hole
-        (erratum E37), and `as` begins the format specification only where none is open.
+        Reads an interpolation hole up to its closing brace, which is consumed. The expression
+        of a hole is code (Section 2.9.5), so the characters between its tokens follow Section
+        2.1 as on any line, and `comment` and `documentation` begin nothing inside a string
+        literal (Section 2.3, rule 1).
     */
-    fn scan_hole(&mut self) -> Result<bool, Failure> {
-        let mut tokens: Vec<Token> = Vec::new();
-        let mut format_at: Option<usize> = None;
-        let mut open_brackets = OpenBrackets::default();
+    fn scan_hole(&mut self) -> Result<Hole, Failure> {
+        let mut hole = Hole::default();
         loop {
             let Some(character) = self.peek() else {
                 return Err(self.error("H0013", 0, "interpolation hole is not closed on this line"));
@@ -475,58 +497,50 @@ impl<'a> LineScanner<'a> {
             match character {
                 ' ' => self.position += 1,
                 '}' => {
-                    self.check_hole_end(&open_brackets, tokens.len(), format_at)?;
+                    self.check_hole_end(&hole)?;
                     self.position += 1;
-                    return Ok(format_at.is_some() || !tokens.is_empty());
+                    return Ok(hole);
                 }
                 'A'..='Z' | 'a'..='z' | '_' => {
-                    let word = self.take_word();
-                    let kind = classify_word(word);
-                    if kind == TokenKind::Keyword(Keyword::As)
-                        && format_at.is_none()
-                        && open_brackets.innermost().is_none()
-                    {
-                        format_at = Some(tokens.len());
-                        continue;
+                    let kind = classify_word(self.take_word());
+                    if kind == TokenKind::Keyword(Keyword::As) && hole.may_begin_format() {
+                        hole.format = Some(Vec::new());
+                    } else {
+                        hole.tokens().push(Token::new(kind, Span::new(start, self.position)));
                     }
-                    tokens.push(Token::new(kind, Span::new(start, self.position)));
                 }
                 '0'..='9' => {
-                    let last = tokens.last();
-                    let token = self.scan_number(last)?;
-                    tokens.push(token);
+                    let number = self.scan_number(hole.tokens().last())?;
+                    hole.tokens().push(number);
                 }
-                '"' => tokens.push(self.scan_string()?),
+                '"' => {
+                    let string = self.scan_string()?;
+                    hole.tokens().push(string);
+                }
                 _ => {
-                    let token = self.scan_symbol()?;
-                    if format_at.is_none() {
-                        open_brackets.follow(&token)?;
+                    let symbol = self.scan_symbol()?;
+                    if hole.format.is_none() {
+                        hole.open_brackets.follow(&symbol)?;
                     }
-                    tokens.push(token);
+                    hole.tokens().push(symbol);
                 }
             }
         }
     }
 
     /**
-        Checks that a hole of `tokens` tokens may end at the brace at the position. A bracket
-        that is still open leaves its expression incomplete, so the brace is an unexpected
-        token (erratum E37). A hole whose first token is `as` has no expression, which the
-        grammar of Appendix A.1 rejects with H0101 in the parser, so its format
-        specification is checked only when an expression precedes it.
+        Checks that a hole may end at the brace at the position. A bracket that is still open
+        leaves its expression incomplete, so the brace is an unexpected token (erratum E37). A
+        hole whose first token is `as` has no expression, which the grammar of Appendix A.1
+        rejects with H0101 in the parser, so its format specification is checked only when an
+        expression precedes it.
     */
-    fn check_hole_end(
-        &self,
-        open_brackets: &OpenBrackets,
-        tokens: usize,
-        format_at: Option<usize>,
-    ) -> Result<(), Failure> {
-        if let Some(open) = open_brackets.innermost() {
+    fn check_hole_end(&self, hole: &Hole) -> Result<(), Failure> {
+        if let Some(open) = hole.open_brackets.innermost() {
             let message = format!("the interpolation hole ends before its open bracket '{open}' is closed");
             return Err(self.error("H0101", 1, message));
         }
-        let has_expression = format_at.unwrap_or(tokens) > 0;
-        if has_expression && format_at == Some(tokens) {
+        if !hole.expression.is_empty() && hole.format.as_ref().is_some_and(Vec::is_empty) {
             return Err(self.error("H0019", 1, "the format specification after 'as' is empty"));
         }
         Ok(())
@@ -645,9 +659,9 @@ impl<'a> LineScanner<'a> {
         }
         self.position += 1;
         self.hole_depth += 1;
-        let holds_tokens = self.scan_hole();
+        let hole = self.scan_hole();
         self.hole_depth -= 1;
-        if !holds_tokens? {
+        if hole?.is_empty() {
             return Err(reject("H0018", Span::new(hole_start, self.position), "the interpolation hole is empty"));
         }
         Ok(())
@@ -1052,6 +1066,17 @@ mod tests {
         for text in ["x = ([1], (2))\n", "x = (\"{f([a], (b)) as hex}\"\n    )\n"] {
             assert!(tokenize(&SourceFile::new("test.huros", text)).is_ok(), "{text:?}");
         }
+    }
+
+    /**
+        Digits form a member number only immediately after `.` (Appendix A.1), so a number
+        after `as` never is one, whatever ends the expression before it.
+    */
+    #[test]
+    fn a_number_in_a_format_specification_is_not_a_member_number() {
+        assert!(tokenize(&SourceFile::new("test.huros", "x = \"{a. as 0x1}\"\n")).is_ok());
+        assert_eq!(error_position("x = \"{a. as 012}\"\n"), (1, 13));
+        assert_eq!(error_position("x = \"{a.012 as hex}\"\n"), (1, 9));
     }
 
     #[test]
