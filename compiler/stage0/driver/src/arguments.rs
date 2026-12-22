@@ -354,6 +354,9 @@ impl Parser {
                 Ok(())
             }
             Some(argument) if syntax.name == "--output" => {
+                if argument.is_empty() {
+                    return Err(UsageError("--output needs the name of a directory, not an empty one".to_string()));
+                }
                 self.arguments.output = Some(PathBuf::from(argument));
                 Ok(())
             }
@@ -541,6 +544,13 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_output_directory_is_rejected() {
+        for command in ["compile", "run", "document"] {
+            assert!(Arguments::parse([command.into(), "--output".into(), OsString::new()]).is_err(), "{command}");
+        }
+    }
+
+    #[test]
     fn rejects_text_arguments_that_are_not_text() {
         for words in [
             vec![invalid_word()],
@@ -561,6 +571,7 @@ mod tests {
             "build",
             "compile --output",
             "check --output build",
+            "check --cpu native",
             "compile --emit binary",
             "compile --report everything",
             "compile one.huros two.huros",

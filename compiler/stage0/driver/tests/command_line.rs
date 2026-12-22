@@ -18,6 +18,11 @@ const HUROS: &str = env!("CARGO_BIN_EXE_huros");
 const HOST: &str = "x86_64-unknown-linux-gnu";
 const HELLO: &str = "function main()\n    print(\"hello\")\n";
 
+/// How the driver's part of a message of exit status 4 begins (decisions 0010 to 0012).
+const DRIVER_ERROR: &str = "internal error in huros 0.1.0 stage 0, phase driver: ";
+/// The longest name of a file, on the file systems of Linux and of the other host systems.
+const FILE_NAME_BYTES: usize = 255;
+
 /// Lines of the program whose output is larger than both the runtime's buffer and a pipe.
 const LARGE_OUTPUT_LINES: usize = 3000;
 /// Calls in a chain whose syntax tree, built whole, would overflow the compiler's stack when dropped.
@@ -128,6 +133,13 @@ fn files_below(root: &Path) -> Vec<String> {
     found
 }
 
+/// Asserts that the driver refused a construct as not implemented yet.
+#[track_caller]
+fn assert_refused(output: &Output, construct: &str) {
+    assert_status(output, 4);
+    assert_eq!(text(&output.stderr), format!("{DRIVER_ERROR}{construct} is not implemented yet\n"));
+}
+
 fn large_output_program() -> String {
     format!("function main()\n{}", format!("    print(\"{LARGE_OUTPUT_TEXT}\")\n").repeat(LARGE_OUTPUT_LINES))
 }
@@ -182,6 +194,78 @@ fn output_folders_follow_section_8_2() {
     assert_eq!(files_below(&work.path.join("sub/compiled")), built(&["debug", "release", "small"]));
     assert_eq!(files_below(&work.path.join("out")), built(&["debug", "small"]));
     assert!(!work.path.join("compiled").exists(), "the working directory holds no output folder");
+}
+
+/**
+    A program's name may be as long as the name of a file may be, with every kind of output,
+    and may be a name that the compiler gives to a file of its own.
+*/
+#[test]
+fn every_name_of_a_source_file_can_be_compiled() {
+    let work = Work::new("names");
+    let longest = "n".repeat(FILE_NAME_BYTES - ".huros".len());
+    for stem in [longest.as_str(), "runtime", "program"] {
+        let source = format!("{stem}.huros");
+        work.write(&source, format!("function main()\n    print(\"{stem}\")\n").as_bytes());
+        for kind in ["executable", "object", "assembly", "llvm"] {
+            let output = work.huros(&["compile", &source, "--emit", kind]);
+            assert_status(&output, 0);
+        }
+        let run = Command::new(work.executable(stem)).output().expect("the executable runs");
+        assert_eq!(text(&run.stdout), format!("{stem}\n"));
+    }
+}
+
+/// A new build takes the place of an executable that is running, which its process keeps.
+#[test]
+fn an_executable_that_is_running_is_replaced() {
+    let work = Work::new("running");
+    work.write("large.huros", large_output_program().as_bytes());
+    assert_status(&work.huros(&["compile", "large.huros"]), 0);
+    let mut child = Command::new(work.executable("large")).stdout(Stdio::piped()).spawn().expect("the executable runs");
+    let mut reader = child.stdout.take().expect("standard output is piped");
+    let mut start = [0u8; 1];
+    reader.read_exact(&mut start).expect("the program writes, and then waits for the pipe to be read");
+    work.write("large.huros", HELLO.as_bytes());
+    assert_status(&work.huros(&["compile", "large.huros"]), 0);
+    let mut rest = Vec::new();
+    reader.read_to_end(&mut rest).expect("the first program goes on");
+    assert!(child.wait().expect("the first program ends").success());
+    assert_eq!(start.len() + rest.len(), (LARGE_OUTPUT_TEXT.len() + 1) * LARGE_OUTPUT_LINES);
+    let run = Command::new(work.executable("large")).output().expect("the executable runs");
+    assert_eq!(text(&run.stdout), "hello\n");
+}
+
+/// Something other than an executable in its place is an internal error that names it, and stays as it is.
+#[test]
+fn a_folder_in_the_place_of_the_executable_is_not_replaced() {
+    let work = Work::new("occupied");
+    work.write("hello.huros", HELLO.as_bytes());
+    let place = work.executable("hello");
+    fs::create_dir_all(&place).expect("the work directory is writable");
+    fs::write(place.join("notes"), b"kept").expect("the work directory is writable");
+    let output = work.huros(&["compile", "hello.huros"]);
+    assert_status(&output, 4);
+    let expected = format!("{DRIVER_ERROR}cannot replace compiled/{HOST}/debug/hello: ");
+    assert!(text(&output.stderr).starts_with(&expected), "{}", text(&output.stderr));
+    assert_eq!(files_below(&place), ["notes"]);
+}
+
+/// The temporary directory of a build is gone when it ends, however it ends (decisions 0007 and 0012).
+#[test]
+fn a_build_leaves_nothing_in_the_temporary_folder() {
+    let work = Work::new("scratch");
+    let temporary = work.path.join("temporary");
+    fs::create_dir(&temporary).expect("the work directory is writable");
+    work.write("hello.huros", HELLO.as_bytes());
+    work.write("exported.huros", b"export function ping()\n    ping()\n\nfunction main()\n    ping()\n");
+    for (source, status) in [("hello.huros", 0), ("exported.huros", 4)] {
+        let mut command = work.command(&[OsStr::new("compile"), OsStr::new(source)]);
+        let output = command.env("TMPDIR", &temporary).output().expect("huros runs");
+        assert_status(&output, status);
+        assert_eq!(files_below(&temporary), [""; 0], "{source}");
+        assert_eq!(fs::read_dir(&temporary).expect("the folder is readable").count(), 0, "{source}");
+    }
 }
 
 /**
@@ -261,25 +345,41 @@ fn exit_statuses_follow_section_8_8() {
         &["compile", "missing.huros"],
         &["compile", "hello.huros", "--profile", "fast"],
         &["compile", "hello.huros", "--output"],
+        &["compile", "hello.huros", "--output", ""],
+        &["run", "hello.huros", "--output", ""],
+        &["document", "hello.huros", "--output", ""],
         &["check", "hello.huros", "--target", "x86_64-unknown-plan9"],
         &["check", "hello.huros", "--jobs", "0"],
     ] {
         assert_status(&work.huros(arguments), 2);
     }
-    for arguments in [
-        &["run", "hello.huros"][..],
-        &["compile", "hello.huros", "--color", "always"],
-        &["check", "hello.huros", "--locked"],
-        &["check", "hello.huros", "--target", "thumbv7em-none-eabihf"],
+    assert_eq!(files_below(&work.path), ["hello.huros", "unknown.huros"]);
+}
+
+/// The driver refuses, by its name, everything that decisions 0010 and 0011 leave out, and writes nothing.
+#[test]
+fn what_stage_0_leaves_out_is_refused_by_its_name() {
+    let work = Work::new("refusals");
+    work.write("hello.huros", HELLO.as_bytes());
+    fs::create_dir(work.path.join("package")).expect("the work directory is writable");
+    work.write("package/huros.toml", b"[package]\nname = \"sample\"\nversion = \"1.0.0\"\n");
+    let before = files_below(&work.path);
+    for (arguments, construct) in [
+        (&["run", "hello.huros"][..], "the command run"),
+        (&["compile", "hello.huros", "--color", "always"], "coloured diagnostics (--color always)"),
+        (&["check", "hello.huros", "--locked"], "the --locked option"),
+        (&["compile", "hello.huros", "--report", "checks"], "the --report option"),
+        (&["check", "hello.huros", "--report", "layout"], "the --report option"),
+        (&["compile", "hello.huros", "--cpu", "x86-64-v3"], "the --cpu option"),
+        (&["compile", "hello.huros", "--emit", "library"], "--emit library"),
+        (&["compile", "hello.huros", "--emit", "executable", "--emit", "interface"], "--emit interface"),
+        (&["check", "package"], "compiling a package"),
+        (&["check", "hello.huros", "--target", "thumbv7em-none-eabihf"], "the target thumbv7em-none-eabihf"),
+        (&["compile", "hello.huros", "--target", HOST, "--target", "wasm32-wasip1"], "the target wasm32-wasip1"),
     ] {
-        let output = work.huros(arguments);
-        assert_status(&output, 4);
-        assert!(
-            first_line(&output.stderr).starts_with("internal error in huros 0.1.0 stage 0, phase driver: "),
-            "{}",
-            text(&output.stderr)
-        );
+        assert_refused(&work.huros(arguments), construct);
     }
+    assert_eq!(files_below(&work.path), before);
 }
 
 #[test]
@@ -554,9 +654,13 @@ fn an_executable_named_like_a_build_folder_is_refused_for_every_target() {
         let source = format!("{name}.huros");
         work.write(&source, HELLO.as_bytes());
         assert_status(&work.huros(&["compile", &source, "--target", "aarch64-unknown-linux-gnu"]), 2);
-        let output = work.huros(&["compile", &source, "--target", "x86_64-pc-windows-msvc"]);
-        assert_status(&output, 4);
-        assert!(first_line(&output.stderr).contains("the target x86_64-pc-windows-msvc"), "{}", text(&output.stderr));
+        let windows = "x86_64-pc-windows-msvc";
+        assert_refused(&work.huros(&["compile", &source, "--target", windows]), &format!("the target {windows}"));
+        for targets in [[windows, HOST], [HOST, windows]] {
+            let output = work.huros(&["compile", &source, "--target", targets[0], "--target", targets[1]]);
+            assert_status(&output, 2);
+            assert!(text(&output.stderr).contains("erratum E21"), "{}", text(&output.stderr));
+        }
     }
 }
 

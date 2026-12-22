@@ -1,9 +1,9 @@
 /*!
     A directory in the system's temporary folder for the files of one build that the build
-    folder of Section 8.2 has no place for: the IR of the program, and the IR and the object
-    of the runtime support library (decision 0007). Only the user who builds can open it. A
-    build that succeeds removes it with `remove`, which returns a failure; one that stops
-    earlier removes it when it is dropped.
+    folder of Section 8.2 has no place for (decision 0007): the IR of the program, the IR and
+    the object of the runtime support library, and the linked executable until it is copied
+    to its place. Only the user who builds can open it. A build that succeeds removes it with
+    `remove`, which returns a failure; one that stops earlier removes it when it is dropped.
 */
 
 use crate::output::print_error;
@@ -42,6 +42,10 @@ fn create_private_directory(path: &Path) -> io::Result<()> {
     fs::create_dir(path)
 }
 
+fn directory_name(process: u32, number: u32) -> String {
+    format!("huros-stage0-{process}-{number}")
+}
+
 #[derive(Debug)]
 pub struct ScratchDirectory {
     path: PathBuf,
@@ -51,11 +55,14 @@ pub struct ScratchDirectory {
 
 impl ScratchDirectory {
     pub fn create() -> io::Result<Self> {
-        let parent = std::env::temp_dir();
+        Self::create_in(&std::env::temp_dir())
+    }
+
+    fn create_in(parent: &Path) -> io::Result<Self> {
         let process = std::process::id();
         for _ in 0..CREATION_ATTEMPTS {
             let number = NEXT_NAME.fetch_add(1, Ordering::Relaxed);
-            let path = parent.join(format!("huros-stage0-{process}-{number}"));
+            let path = parent.join(directory_name(process, number));
             match create_private_directory(&path) {
                 Ok(()) => return Ok(Self { path, present: true }),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
@@ -136,6 +143,30 @@ mod tests {
         let second = ScratchDirectory::create().expect("the temporary folder is writable");
         assert_ne!(second.path(), path);
         second.remove().expect("an empty directory can be removed");
+    }
+
+    /// Names that directories of an earlier process with the same number left behind are passed over.
+    #[test]
+    fn a_name_that_is_taken_is_passed_over() {
+        const LEFT_BEHIND: u32 = 8;
+        let folder = ScratchDirectory::create().expect("the temporary folder is writable");
+        let next = NEXT_NAME.load(Ordering::Relaxed);
+        for number in next..next + LEFT_BEHIND {
+            let taken = folder.path().join(directory_name(std::process::id(), number));
+            fs::create_dir(taken).expect("the new folder is empty");
+        }
+        for _ in 0..=LEFT_BEHIND {
+            ScratchDirectory::create_in(folder.path()).expect("a later name is free");
+        }
+        folder.remove().expect("the folder can be removed");
+    }
+
+    #[test]
+    fn a_folder_that_does_not_exist_is_reported_at_once() {
+        let folder = ScratchDirectory::create().expect("the temporary folder is writable");
+        let missing = ScratchDirectory::create_in(&folder.path().join("missing"));
+        assert_eq!(missing.expect_err("the folder does not exist").kind(), io::ErrorKind::NotFound);
+        folder.remove().expect("the folder can be removed");
     }
 
     /// Puts a file where the directory was, so that removing it fails.

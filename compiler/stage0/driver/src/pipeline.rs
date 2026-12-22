@@ -19,6 +19,7 @@ use frontend::lexer::tokenize;
 use frontend::parser::parse;
 use std::ffi::OsStr;
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 /// The exit statuses of Section 8.8.
@@ -129,13 +130,15 @@ struct SourcePath<'a> {
         the executable (Section 8.2).
     */
     stem: &'a str,
-    /// The directory that contains the file.
-    source_root: PathBuf,
+    /// The directory that contains the file, empty for a file that the command line names without one.
+    source_root: &'a Path,
 }
 
 /// What `huros compile` builds.
 #[derive(Debug)]
 struct Build<'a> {
+    /// The name of the executable and of the module's files, which is the file name without its extension.
+    stem: &'a str,
     targets: Vec<&'static Target>,
     profile: &'a str,
     emit: Vec<EmitKind>,
@@ -204,7 +207,7 @@ pub fn run(command: Implemented, arguments: &Arguments) -> Result<(), Stop> {
         Implemented::Check => Ok(reporter.print(&checked.warnings, &file)?),
         Implemented::Compile => {
             let output = arguments.output.clone().unwrap_or_else(|| source.source_root.join(OUTPUT_FOLDER));
-            compile(&Build { targets, profile, emit, output }, &file, source.stem, checked, &reporter)
+            compile(&Build { stem: source.stem, targets, profile, emit, output }, &file, checked, &reporter)
         }
     }
 }
@@ -271,10 +274,7 @@ fn source(source: Option<&Path>) -> Result<Source<'_>, Stop> {
         )));
     };
     let bytes = fs::read(path).map_err(|error| Stop::Usage(format!("cannot read {}: {error}", path.display())))?;
-    let source_root = match path.parent() {
-        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
-        _ => PathBuf::from("."),
-    };
+    let source_root = path.parent().unwrap_or(Path::new(""));
     Ok(Source::File(SourcePath { bytes, name, stem, source_root }))
 }
 
@@ -373,13 +373,7 @@ fn front(file: &SourceFile, module_path: &str, reporter: &Reporter) -> Result<Ch
     }
 }
 
-fn compile(
-    build: &Build<'_>,
-    file: &SourceFile,
-    stem: &str,
-    checked: Checked,
-    reporter: &Reporter,
-) -> Result<(), Stop> {
+fn compile(build: &Build<'_>, file: &SourceFile, checked: Checked, reporter: &Reporter) -> Result<(), Stop> {
     let Some(entry) = checked.program.main() else {
         // Erratum E16, printed among the warnings in the order of positions.
         let mut diagnostics = checked.warnings;
@@ -395,33 +389,62 @@ fn compile(
     let package = PackageIdentity::single_file_program();
     let scratch = scratch_directory()?;
     for target in &build.targets {
-        let directory = build.output.join(target.identifier).join(build.profile);
-        let modules = directory.join(MODULES_FOLDER);
-        create_directory(&modules)?;
         let input = ModuleInput { program: &flow, target, source_name: file.name(), package: &package, entry };
-        let text = emit(&input).map_err(|limitation| Stop::NotImplemented(limitation.render(Some(file))))?;
-        let ir = scratch.path().join(format!("{stem}-{}.{LLVM_EXTENSION}", target.identifier));
-        write_file(&ir, &text)?;
-        if build.emit.contains(&EmitKind::Llvm) {
-            write_file(&modules.join(format!("{stem}.{LLVM_EXTENSION}")), &text)?;
-        }
-        if build.emit.contains(&EmitKind::Assembly) {
-            let assembly = modules.join(format!("{stem}.{ASSEMBLY_EXTENSION}"));
-            tools.compile(target, &ir, &assembly, OutputKind::Assembly)?;
-        }
-        if !build.emit.contains(&EmitKind::Object) && !build.emit.contains(&EmitKind::Executable) {
-            continue;
-        }
-        let object = modules.join(format!("{stem}{}", target.object_extension));
-        tools.compile(target, &ir, &object, OutputKind::Object)?;
-        if build.emit.contains(&EmitKind::Executable) {
-            let runtime = build_runtime(&tools, target, scratch.path())?;
-            let executable = directory.join(format!("{stem}{}", executable_extension(target.identifier)));
-            tools.link(target, &[object, runtime], &executable)?;
-        }
+        let ir = emit(&input).map_err(|limitation| Stop::NotImplemented(limitation.render(Some(file))))?;
+        write_outputs(build, target, &ir, &tools, scratch.path())?;
     }
     let scratch_path = scratch.path().to_path_buf();
     scratch.remove().map_err(|error| file_error("remove the temporary directory", &scratch_path, &error))
+}
+
+/**
+    Writes the outputs of the build for one target (Section 8.2) from the program's LLVM IR.
+    The names of the files in the scratch directory do not hold the program's name, which can
+    be as long as the name of a file may be.
+*/
+fn write_outputs(build: &Build<'_>, target: &Target, ir: &str, tools: &Tools, scratch: &Path) -> Result<(), Stop> {
+    let stem = build.stem;
+    let directory = build.output.join(target.identifier).join(build.profile);
+    let modules = directory.join(MODULES_FOLDER);
+    create_directory(&modules)?;
+    let program = scratch.join(format!("program-{}.{LLVM_EXTENSION}", target.identifier));
+    write_file(&program, ir)?;
+    if build.emit.contains(&EmitKind::Llvm) {
+        write_file(&modules.join(format!("{stem}.{LLVM_EXTENSION}")), ir)?;
+    }
+    if build.emit.contains(&EmitKind::Assembly) {
+        let assembly = modules.join(format!("{stem}.{ASSEMBLY_EXTENSION}"));
+        tools.compile(target, &program, &assembly, OutputKind::Assembly)?;
+    }
+    if !build.emit.contains(&EmitKind::Object) && !build.emit.contains(&EmitKind::Executable) {
+        return Ok(());
+    }
+    let object = modules.join(format!("{stem}{}", target.object_extension));
+    tools.compile(target, &program, &object, OutputKind::Object)?;
+    if build.emit.contains(&EmitKind::Executable) {
+        let runtime = build_runtime(tools, target, scratch)?;
+        let extension = executable_extension(target.identifier);
+        let linked = scratch.join(format!("program-{}{extension}", target.identifier));
+        tools.link(target, &[object, runtime], &linked)?;
+        place_executable(&linked, &directory.join(format!("{stem}{extension}")))?;
+    }
+    Ok(())
+}
+
+/**
+    Copies a linked executable from the scratch directory to its place in the build folder.
+    The linker does not write it there, because it first writes a file whose name is that of
+    its output and eleven bytes more, which a long name leaves no room for. An executable of
+    an earlier build is removed, not overwritten, since a system refuses to write into one
+    that is running.
+*/
+fn place_executable(linked: &Path, executable: &Path) -> Result<(), Stop> {
+    match fs::remove_file(executable) {
+        Err(error) if error.kind() != ErrorKind::NotFound => return Err(file_error("replace", executable, &error)),
+        _ => {}
+    }
+    fs::copy(linked, executable).map_err(|error| file_error("write", executable, &error))?;
+    Ok(())
 }
 
 fn scratch_directory() -> Result<ScratchDirectory, Stop> {
