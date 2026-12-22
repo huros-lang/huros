@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "Integers whose width is not a whole number of bytes counted as plain."
+title = "Plain types included integers whose width is not a whole number of bytes, so checked reinterpretation could create invalid integers."
 origin = "documentation/specification/review-log.md, cycle 3, finding 6"
 section = "5.11"
 source = "width.huros"

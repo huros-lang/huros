@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Patterns had no wildcard."
+origin = "documentation/specification/review-log.md, cycle 9, finding 7b"
+section = "3.6"
+source = "wildcard.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.6: inside parentheses _ matches anything and binds nothing, so a pattern may hold it twice."

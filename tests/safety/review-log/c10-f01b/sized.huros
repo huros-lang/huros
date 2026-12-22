@@ -1,0 +1,12 @@
+interface sized of T
+    function unsignedinteger size(T value)
+
+function unsignedinteger size(editview of integer values)
+    return values.length
+
+function describe(take T value) where T is sized
+    print("{size(value)}")
+
+function main()
+    variable numbers = [1, 2, 3]
+    describe of editview of integer (edit numbers)

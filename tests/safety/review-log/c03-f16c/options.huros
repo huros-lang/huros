@@ -1,0 +1,10 @@
+import gpu
+
+structure Options
+    boolean flipped
+    float32 factor
+
+pragma callingconvention ptxkernel
+export function scale(view of float32 input, take gpu.outputview of float32 output, Options options)
+    constant slot = output.mine()
+    slot = input[0] * options.factor

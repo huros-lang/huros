@@ -220,7 +220,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 ## E23. The names that warning W0205 covers
 
 - **Location**: pages 17, 31, 136 and 138 to 153; Sections 2.5, 3.4.2, 8.13 (`W0205`), 9.2, 9.4 and 9.5.
-- **Problem**: W0205 reports a module-level declaration that hides "a prelude function, type or constant other than a member of an interface". The prelude declares nothing it calls a constant, though the variants `less`, `equal` and `greater` of its enumeration `order` are written as bare names, as in `result == less`. The members of sequences, pointers, foreign function values and `formatter` (Sections 9.2 and 9.4) are prelude functions, but member syntax reaches them through the module that declares the receiver's type before any name in scope (Section 3.4.2), so a declaration of the same name changes only plain calls; the harness of the freestanding examples of the reference (Section 9.5) names its entry function `start`, a member of views. The forms of Table 4, such as `checked`, are builtins that are not ordinary functions. The specification does not say which of these names the warning covers.
+- **Problem**: W0205 reports a module-level declaration that hides "a prelude function, type or constant other than a member of an interface". The prelude declares nothing it calls a constant, though the variants `less`, `equal` and `greater` of its enumeration `order` are written as bare names, as in `result is less`. The members of sequences, pointers, foreign function values and `formatter` (Sections 9.2 and 9.4) are prelude functions, but member syntax reaches them through the module that declares the receiver's type before any name in scope (Section 3.4.2), so a declaration of the same name changes only plain calls; the harness of the freestanding examples of the reference (Section 9.5) names its entry function `start`, a member of views. The forms of Table 4, such as `checked`, are builtins that are not ordinary functions. The specification does not say which of these names the warning covers.
 - **Resolution**: W0205 covers the names of the prelude's types and interfaces (the composite type constructors, order, formatter and the prelude interfaces of Section 9.4), of its builtin functions and forms (Table 4), and of the variants less, equal and greater of order, which are the prelude's constants. It does not cover the members of sequences, pointers, foreign function values and formatter (Sections 9.2 and 9.4), properties included, which member syntax reaches through their types, the functions that satisfy the requirements of the prelude interfaces (equals, compare, format, debugformat, begin, next, beginedit, nextedit, consume, nextowned, add, subtract, multiply, divide, remainder and negate), which are interface members, the variants present, success and failure of optional and outcome, which are written in patterns, or the compile-time target module. Every one of these names is still found by name lookup in the prelude (Section 6.9).
 - **Goal**: G3 (one warning for exactly the declarations that change what a prelude name means in their module).
 - **Origin**: implementation review of milestone 1, cycle 1, finding 9.
@@ -258,7 +258,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Location**: pages 24, 45 and 133; Sections 3.2.1, 4.18 (rule 6) and 8.13 (`H0303`).
 - **Problem**: Rule 6 of Section 4.18 requires a function that is part of a recursive cycle of calls within its module to state its result type (H0303), "because its type would otherwise depend on itself". In an exported function, an interface member and a foreign function, the same rule makes an omitted result type mean nothing, and it is "never inferred", so the type of such a function never depends on itself; the requirement as written covers these functions all the same.
 - **Resolution**: In an exported function, an interface member and a foreign function, an omitted result type states the result type nothing, so such a function in a recursive cycle of calls is not error H0303. Every other function of a recursive cycle of calls within its module whose result type is omitted is error H0303, reported at its name.
-- **Goal**: G3 (the rule rejects exactly the functions whose type would depend on itself).
+- **Goal**: G3 (the header of a function decides alone: one that fixes its result type, stated or, in these three kinds of function, omitted, may be on a cycle of calls, and one whose result type is inferred may not, whatever the other functions of the cycle state).
 - **Origin**: implementation review of milestone 1, cycle 2, finding 1.
 - **Implemented in**: milestone 1 (functions without parameters, whose cycles stage 0 finds in the module) and milestone 4 (every function).
 
@@ -300,9 +300,36 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E32. The exit status of an error about a dependency
 
-- **Location**: pages 67, 123 to 125, 128, 135 and 136; Sections 5.11, 8.8, 8.9, 8.11 and 8.13 (`H0807`, `H1001`, `H1002`, `H1003`), and erratum E8.
-- **Problem**: Section 8.8 gives exit status 1 when "the program has errors" and exit status 3 when "a dependency could not be resolved, fetched or verified". An error in the manifest of a dependency fits both: H1001, H1002 and H1003 there, the H1003 of erratum E8 for a path dependency that leaves the repository of a package fetched from git included, are errors in a file of the program, and the dependency cannot be resolved. So does H0807, which fails the build when a dependency's unchecked report differs from the audit value that the depending package's manifest records (Section 5.11): the dependency cannot be verified as audited. The status is how a build script tells an error in its own code from a dependency that needs attention.
-- **Resolution**: A command that stops at an error in the manifest of a dependency, H1001, H1002 or H1003, the H1003 of erratum E8 included, or at error H0807, ends with exit status 3. An error in the root package's own manifest ends with exit status 1 wherever it stands, in a dependency entry or at the package name of erratum E21, and so does an error in the sources of any package.
+- **Location**: pages 67, 123 to 125, 128, 135 and 136; Sections 5.11, 8.8, 8.9, 8.11 and 8.13 (`H0807`, `H1001`, `H1002`, `H1003`, `H1008`), and erratum E8.
+- **Problem**: Section 8.8 gives exit status 1 when "the program has errors" and exit status 3 when "a dependency could not be resolved, fetched or verified". An error in the manifest of a dependency fits both: H1001, H1002 and H1003 there, the H1003 of erratum E8 for a path dependency that leaves the repository of a package fetched from git included, are errors in a file of the program, and the dependency cannot be resolved. So does H1008 for a package fetched from git that holds a symbolic link or a path that is not valid UTF-8, whose files cannot be hashed and so cannot be verified, and H0807, which fails the build when a dependency's unchecked report differs from the audit value that the depending package's manifest records (Section 5.11): the dependency cannot be verified as audited. The status is how a build script tells an error in its own code from a dependency that needs attention.
+- **Resolution**: A command that stops at an error in the manifest of a dependency, H1001, H1002 or H1003, the H1003 of erratum E8 included, at error H1008 for a package fetched from git, or at error H0807, ends with exit status 3. An error in the root package's own manifest ends with exit status 1 wherever it stands, in a dependency entry or at the package name of erratum E21, and so does an error in the sources of any package.
 - **Goal**: G3 (one status for one failure on every conforming compiler) and G6 (builds that tell a changed dependency from an error in their own code).
-- **Origin**: implementation review of milestone 1, cycle 4, finding 2, and cycle 5, finding 4.
+- **Origin**: implementation review of milestone 1, cycle 4, finding 2, cycle 5, finding 4, and cycle 6, finding 1.
 - **Implemented in**: milestone 8.
+
+## E33. The code of coercing an editing closure to an erased function type
+
+- **Location**: pages 42, 47, 95 and 135; Sections 4.12, 4.19, 6.5 and 8.13 (`H0418`).
+- **Problem**: Section 4.12 says that only a closure that is not an editing closure can be coerced to its erased form, and Section 6.5 that an editing closure cannot be coerced to an erased function type, but neither gives a code. Section 6.5 and the catalogue give H0418 for a consuming closure coerced in the same way, and a coercion that does not exist is also a type mismatch, H0301, so two compilers can report one program with different codes.
+- **Resolution**: Coercing an editing closure to an erased function type is error H0418, as it is for a consuming closure.
+- **Goal**: G3 (one program, one code, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 6, finding 1.
+- **Implemented in**: milestone 5.
+
+## E34. The line that a failing main writes
+
+- **Location**: page 94; Section 6.3.
+- **Problem**: When `main` fails with an error whose type is printable, the program "writes error: followed by the error's text to standard error". The text does not say whether anything stands between the colon and the error's text, or whether a line feed ends the line, so two conforming compilers can write different bytes for one program.
+- **Resolution**: The program writes `error:`, one space, the error's text and one line feed to standard error. When the error's type is not printable, it writes nothing.
+- **Goal**: G3 (one program, one output, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 6, finding 1.
+- **Implemented in**: milestone 6.
+
+## E35. A package's own .gitattributes files
+
+- **Location**: pages 128, 129 and 141; Sections 8.11 and 9.2 (`embedfile`).
+- **Problem**: Section 8.11 says that the line of `vendor/.gitattributes` "turns off every conversion that git can apply when it stores or checks out the vendored files, so their content hashes are the same on every system". Git gives the attributes file nearest to a file the last word, so a `.gitattributes` file inside a vendored package overrides that line for the package's files. With `* text=auto` in it, a checkout under `core.autocrlf=true`, the default of Git for Windows, converts the line endings of the package's files, and every build from the vendor folder then fails with H1005.
+- **Resolution**: A file named `.gitattributes`, in any directory of a package, is left out of the package's content hash, as a directory named `.git` is, and `huros fetch --vendor` does not copy it, so `vendor/.gitattributes` is the only attributes file that applies to the vendored files. Because no hash covers such a file, a build never reads one: `embedfile` treats it as a missing file (H0316).
+- **Goal**: G6 (a vendored package builds on every system, whatever its repository's attributes say).
+- **Origin**: implementation team, while writing the vendor case of the conformance suite; checked with git 2.43.0.
+- **Implemented in**: milestone 4 (`embedfile`) and milestone 8 (the content hash and the vendor folder).

@@ -1,0 +1,11 @@
+function main()
+    if true
+        constant label = "block {1}"
+        defer
+            print("{label} {regionview(3000000, true).length}")
+        defer
+            print("{label} {regionview(3000000, true).length}")
+        defer
+            print("{label} {regionview(3000000, true).length}")
+        print("body")
+    print("after")

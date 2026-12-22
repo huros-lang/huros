@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The wording let a function with a from clause report a fresh error."
+origin = "documentation/specification/review-log.md, cycle 18, finding 8"
+section = "6.3"
+source = "empty.huros"
+command = "check"
+code = "H0415"
+requires = []
+rule = "Section 6.3: in a function with a from clause the anchors of an error value must be static or covered by the clause, so failing with a fresh error is H0415."

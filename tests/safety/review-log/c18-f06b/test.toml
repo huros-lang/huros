@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The method lookup fallback was undefined."
+origin = "documentation/specification/review-log.md, cycle 18, finding 6b"
+section = "3.4.2"
+source = "appended.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 3.4.2: when the module that declares the receiver's type declares a function of that name, the call is resolved among its functions alone, so text's append does not take an integer (H0301)."

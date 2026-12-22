@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Mathematical functions for float128 were unspecified."
+origin = "documentation/specification/review-log.md, cycle 5, finding 19a"
+section = "9.9"
+source = "quadruple.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.9: the functions of math take a float128, whose results software computes; the square root of 2.25 is exact."

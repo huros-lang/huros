@@ -1,0 +1,5 @@
+export function integer firstof(view of integer values)
+    if values.length == 0
+        return 0
+    unchecked "the comparison shows that index 0 is less than values.length"
+        return uncheckedelement(values, 0)

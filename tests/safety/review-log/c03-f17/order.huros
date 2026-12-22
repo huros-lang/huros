@@ -1,0 +1,8 @@
+function order relation(T first, T second) where T is ordered
+    return compare(first, second)
+
+function main()
+    constant zero = 0.0
+    constant nan = zero / zero
+    print("{-zero == zero} {relation(-zero, zero) is less}")
+    print("{nan == nan} {relation(nan, nan) is equal}")

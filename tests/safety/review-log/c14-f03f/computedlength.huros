@@ -1,0 +1,15 @@
+import diagnostics
+
+constant array of (unsignedinteger8, 8) source = [1, 2, 3, 4, 5, 6, 7, 8]
+constant array of (unsignedinteger8, integer.size) bytes = source
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

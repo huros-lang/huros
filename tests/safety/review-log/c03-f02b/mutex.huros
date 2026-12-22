@@ -1,0 +1,4 @@
+import sync
+
+function hold(read sync.mutex of string lock)
+    pass

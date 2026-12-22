@@ -1,0 +1,8 @@
+from branched.library import branchedvalue
+from local.library import localvalue
+from pinned.library import pinnedvalue
+from released.library import releasedvalue
+from tagged.library import taggedvalue
+
+function main()
+    print("{branchedvalue()} {localvalue()} {pinnedvalue()} {releasedvalue()} {taggedvalue()}")

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "BPF programs had no stack limit."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10f"
+section = "6.12"
+source = "largestack.huros"
+target = "bpfel-unknown-none"
+command = "compile"
+code = "H0812"
+requires = []
+rule = "Section 6.12, BPF: a program whose stack use could exceed 512 bytes once its code is generated is H0812; block takes 1024 bytes."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Integer vector shifts were unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10e"
+section = "4.15"
+source = "shifted.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.15: << shifts every lane by one amount, under the rules for scalars."

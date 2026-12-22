@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "The conflict row for regions on threads that foreign code created let G6 win over G1: the runtime created a region on the first fresh value, an implicit allocation with work at thread exit, reachable even from signal handlers."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1a"
+section = "5.7"
+source = "foreignthread.huros"
+code = "T0005"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0005\\ in\\ foreignthread\\.huros\\ at\\ line\\ 9,\\ column\\ [0-9]+,\\ in\\ function\\ run$"
+rule = "Section 5.7: a thread that the program did not create has no region, so outside a function with pragma region an allocation of one byte or more on it traps with T0005."

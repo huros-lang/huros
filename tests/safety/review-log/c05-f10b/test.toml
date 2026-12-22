@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A BPF entry function had no required signature."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10b"
+section = "6.12"
+source = "narrow.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.12, BPF: a program takes the kernel's context as pointer of unsignedinteger8 and returns integer64; another signature is H0323."

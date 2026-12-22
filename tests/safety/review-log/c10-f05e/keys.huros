@@ -1,0 +1,17 @@
+import hashing
+from collections import set
+
+structure Key
+    integer number
+
+function boolean equals(Key first, Key second)
+    return first.number == second.number
+
+documentation
+    Feeds the number of the key.
+    safety none
+unchecked function feed(Key value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function count(read set of Key keys)
+    print("{keys.length}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Same-named functions whose first parameters can match one argument were undefined."
+origin = "documentation/specification/review-log.md, cycle 18, finding 6a"
+section = "6.6"
+source = "size.huros"
+command = "check"
+code = "H0205"
+requires = []
+rule = "Section 6.6: two functions of one module whose first parameter types unify are error H0205."

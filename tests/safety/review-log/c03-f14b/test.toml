@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "pragma checks forbid could not cover stack checks."
+origin = "documentation/specification/review-log.md, cycle 3, finding 14b"
+section = "3.7"
+source = "framed.huros"
+target = "thumbv7em-none-eabihf"
+command = "compile"
+code = "H0701"
+requires = ["atomics64"]
+rule = "Sections 3.7 and 5.10.2: pragma checks forbid stack covers the stack comparison at a function's entry, which a freestanding function with a frame always has (H0701)."

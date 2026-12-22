@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An editing closure could be erased, so its edit capture could be duplicated."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1c"
+section = "6.5"
+source = "erased.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5 and erratum E33: an editing closure cannot be coerced to an erased function type, whose values are copyable (H0418)."

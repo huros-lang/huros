@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "The restriction of identifiers to ASCII was not recorded."
+origin = "documentation/specification/review-log.md, cycle 2, finding 22b"
+section = "2.5"
+source = "accented.huros"
+command = "check"
+code = "H0011"
+requires = []
+rule = "Section 2.5: an identifier holds only ASCII letters, digits and underscores, so the combining diaeresis U+0308 that makes the letter i of this name an ï is H0011."

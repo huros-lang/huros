@@ -1,0 +1,13 @@
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    unsignedinteger8 low
+
+function setboth(edit unsignedinteger32 whole, edit unsignedinteger8 low)
+    whole = 1
+    low = 2
+
+function main()
+    variable word = Word(whole = 5)
+    setboth(edit word.whole, edit word.low)
+    print("{word.whole}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A name could be bound twice in one pattern."
+origin = "documentation/specification/review-log.md, cycle 9, finding 7a"
+section = "3.6"
+source = "pattern.huros"
+command = "check"
+code = "H0205"
+requires = []
+rule = "Section 3.6: a name binds at most once in a pattern (H0205); only _ may repeat."

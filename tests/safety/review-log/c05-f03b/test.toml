@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Registers could be copied, which duplicated a register."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3b"
+section = "4.6"
+source = "duplicate.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0413"
+requires = []
+rule = "Section 4.6: hardware.register is never copyable, because a copy would make a second handle for one register, so it leaves a named place only with move (H0413)."

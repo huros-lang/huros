@@ -1,0 +1,9 @@
+pragma callingconvention system
+function integer32 triple(integer32 value)
+    return value * 3
+
+function integer32 apply(function integer32 (integer32) action, integer32 value)
+    return action(value)
+
+function main()
+    print("{apply(triple, 14)}")

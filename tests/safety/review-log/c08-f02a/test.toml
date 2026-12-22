@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "from clauses were lost through function values, which allowed a use after free."
+origin = "documentation/specification/review-log.md, cycle 8, finding 2a"
+section = "5.6"
+source = "kept.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6: a call through a function value gives its result the anchors of all its arguments, so kept depends on local, which is destroyed while kept is live (H0405)."

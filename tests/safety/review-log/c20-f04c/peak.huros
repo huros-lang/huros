@@ -1,0 +1,8 @@
+import atomics
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    constant peak = atomics.atomic of unsignedinteger64 (0)
+    ignore(peak.maximum(7, atomics.ordering.relaxed))
+    return 0

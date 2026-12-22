@@ -1,0 +1,5 @@
+constant integer first = second + 1
+constant integer second = first + 1
+
+function main()
+    print("{first}")

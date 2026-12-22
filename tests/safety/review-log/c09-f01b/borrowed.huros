@@ -1,0 +1,9 @@
+import memory
+from strings import text
+
+function main()
+    variable owned = text(memory.heap)
+    owned.append("kept")
+    function read text borrow() take owned
+        return read owned
+    print(borrow())

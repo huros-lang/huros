@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that mention an associated type, which is unknown at a dynamic call."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3b"
+section = "4.16"
+source = "producer.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function mentions an associated type cannot be used dynamically (H0327)."

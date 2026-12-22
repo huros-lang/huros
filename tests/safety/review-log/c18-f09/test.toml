@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The text of floating-point values was not exact."
+origin = "documentation/specification/review-log.md, cycle 18, finding 9"
+section = "9.4"
+source = "digits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, text of the built-in types: a float prints its shortest digits, in positional notation for exponents from -5 to 16, and scientific, precision and fixed round to nearest with ties to even."

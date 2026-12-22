@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A match over a subject whose values cannot be listed needed no else."
+origin = "documentation/specification/review-log.md, cycle 18, finding 1b"
+section = "6.4"
+source = "named.huros"
+command = "check"
+code = "H0305"
+requires = []
+rule = "Section 6.4: a match without else over a subject other than enumerations, booleans, optionals, outcomes, tuples and integers is H0305."

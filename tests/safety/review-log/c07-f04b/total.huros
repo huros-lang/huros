@@ -1,0 +1,11 @@
+import gpu
+
+function float32 sum(view of float32 input, unsignedinteger count)
+    if count == 0
+        return 0.0
+    return input[count - 1] + sum(input, count - 1)
+
+pragma callingconvention ptxkernel
+export function total(view of float32 input, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = sum(input, input.length)

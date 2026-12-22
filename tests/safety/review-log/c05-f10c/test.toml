@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "An entry function of WebAssembly without a system had no required signature."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10c"
+section = "6.12"
+source = "bytes.huros"
+target = "wasm32-unknown-unknown"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.12, WebAssembly without a system: the parameters and the result of an entry function are integers, floating-point values or nothing, so a view is H0323."

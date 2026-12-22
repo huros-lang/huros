@@ -1,0 +1,4 @@
+function main()
+    constant integer8 value = -128
+    constant integer8 divisor = -1
+    print("{wrapping(value % divisor)} {saturating(value % divisor)} {checked(value % divisor) else 99}")

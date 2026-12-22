@@ -1,0 +1,16 @@
+import diagnostics
+import hardware
+
+pragma section "vectors"
+constant array of (hardware.handler, 4096) vectors = array of (hardware.handler, 4096) (hardware.defaulthandler())
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

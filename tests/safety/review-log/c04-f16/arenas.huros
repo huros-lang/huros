@@ -1,0 +1,13 @@
+import memory
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    variable unsignedinteger free = 0
+    function measure()
+        free = space.remaining()
+    function idle()
+        pass
+    threads.join(move measure, move idle)
+    print("{free}")

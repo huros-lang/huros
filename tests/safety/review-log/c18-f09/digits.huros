@@ -1,0 +1,5 @@
+function main()
+    print("{2500.0} {0.1} {0.00001} {0.000001}")
+    print("{1e16} {1e17} {1.5e-7} {5e-324}")
+    print("{-0.0} {1.0 / 3.0}")
+    print("{2500.0 as scientific} {1234.5678 as precision 3} {1234.5678 as fixed 2} {0.125 as fixed 2}")

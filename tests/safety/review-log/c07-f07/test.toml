@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Unanchored closures were said to be sendable."
+origin = "documentation/specification/review-log.md, cycle 7, finding 7"
+section = "6.5"
+source = "owner.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.5: an unanchored closure may be sent to another thread only when it is sendable as well, and a closure that owns a memory.shared, which Section 6.8 never makes sendable, is not; rule R11 (H0601)."

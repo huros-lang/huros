@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An unchecked function could satisfy a checked requirement and be called by hashing."
+origin = "documentation/specification/review-log.md, cycle 10, finding 5e"
+section = "6.6"
+source = "keys.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.6: a set calls feed of the interface hashable, which only a function that is not unchecked satisfies, so Key is not hashable (H0308)."

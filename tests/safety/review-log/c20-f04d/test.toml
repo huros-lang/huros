@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "BPF has no atomic minimum."
+origin = "documentation/specification/review-log.md, cycle 20, finding 4d"
+section = "9.11"
+source = "floor.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0207"
+requires = ["atomics64"]
+rule = "Section 9.11: atomics.minimum is not available on BPF targets (H0207)."

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "The owning dynamic box was described inconsistently: when it is unanchored."
+origin = "documentation/specification/review-log.md, cycle 13, finding 10c"
+section = "4.16"
+source = "unanchored.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.16: the box is unanchored when its allocator is and the interface requires its conforming type to be unanchored, so it may be the type of a module-level variable."

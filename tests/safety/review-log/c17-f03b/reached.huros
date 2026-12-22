@@ -1,0 +1,25 @@
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 hits = atomics.atomic of unsignedinteger32 (0)
+
+function count()
+    ignore(hits.add(1, atomics.ordering.relaxed))
+
+pragma callingconvention interrupt
+function nonmaskable()
+    count()
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) vectors = [hardware.handler(nonmaskable)]
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    while true
+        pass

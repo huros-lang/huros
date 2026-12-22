@@ -1,0 +1,6 @@
+pragma region 16
+function report(string text, integer count)
+    print("{text} appears {count} times in the report")
+
+function main()
+    report("a string longer than the region", 3)

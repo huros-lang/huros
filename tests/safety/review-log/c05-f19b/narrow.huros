@@ -1,0 +1,5 @@
+import atomics
+
+function main()
+    constant hits = atomics.atomic of integer24 (0)
+    ignore(hits.load(atomics.ordering.relaxed))

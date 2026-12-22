@@ -8,4 +8,4 @@ requires = []
 audit-status = 3
 dependency = "guarded"
 procedure = "audit"
-unchecked-lines = ["source/library.huros\t5\thasfirst holds:\\tindex 0 is less than values.length"]
+unchecked-lines = ["guarded\t{any}\tsource/library.huros\t5\t{any}\t{content}\thasfirst holds:\\tindex 0 is less than values.length"]

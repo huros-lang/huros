@@ -1,0 +1,5 @@
+import math
+
+function main()
+    constant float128 area = 2.25
+    print("{math.squareroot(area)}")

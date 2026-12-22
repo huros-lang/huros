@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Where continue goes in a repeat loop was unstated."
+origin = "documentation/specification/review-log.md, cycle 18, finding 3b"
+section = "3.3.3"
+source = "resumed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.3: continue in a repeat loop goes to the until condition, which ends this loop at the second iteration."

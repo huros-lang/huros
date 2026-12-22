@@ -1,0 +1,18 @@
+import diagnostics
+import hardware
+from reports.library import describe
+
+pragma callingconvention interrupt
+function tick()
+    describe(1)
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

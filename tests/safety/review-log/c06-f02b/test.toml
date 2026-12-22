@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The trap handler could run past the end of the stack, since its calls could need more than the trap stack."
+origin = "documentation/specification/review-log.md, cycle 6, finding 2b"
+section = "6.13"
+source = "handlerstack.huros"
+target = "thumbv7em-none-eabihf"
+command = "compile"
+code = "H0811"
+requires = ["atomics64"]
+rule = "Section 6.13: a trap handler that could need more stack than the trap stack, 1 KiB by default, is H0811, reported once code is generated (Section 7.4); block takes 4 KiB."

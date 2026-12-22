@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An atomic accepted a pointer to an anchored type, so a store through a read loan could escape rule R6."
+origin = "documentation/specification/review-log.md, cycle 3, finding 2h"
+section = "9.11"
+source = "atomic.huros"
+command = "check"
+code = "H0308"
+requires = ["atomics64"]
+rule = "Section 9.11: an atomic holds a pointer only to an unanchored type, and string is anchored; erratum E15 (H0308)."

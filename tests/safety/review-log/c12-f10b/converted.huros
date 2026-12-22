@@ -1,0 +1,7 @@
+pragma callingconvention system
+function integer32 answer()
+    return 42
+
+function main()
+    constant foreignfunction of (function integer32 ()) callback = answer
+    ignore(callback)

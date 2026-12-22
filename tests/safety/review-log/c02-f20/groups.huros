@@ -1,0 +1,23 @@
+import unicode
+
+function string group(unicode.category category)
+    match category
+        case uppercaseletter or lowercaseletter or titlecaseletter or modifierletter or otherletter
+            return "letter"
+        case nonspacingmark or spacingmark or enclosingmark
+            return "mark"
+        case decimalnumber or letternumber or othernumber
+            return "number"
+        case connectorpunctuation or dashpunctuation or openpunctuation or closepunctuation
+            return "punctuation"
+        case initialpunctuation or finalpunctuation or otherpunctuation
+            return "punctuation"
+        case mathsymbol or currencysymbol or modifiersymbol or othersymbol
+            return "symbol"
+        case spaceseparator or lineseparator or paragraphseparator
+            return "separator"
+        case control or format or surrogate or privateuse or unassigned
+            return "other"
+
+function main()
+    print(group(unicode.categoryof("A")))

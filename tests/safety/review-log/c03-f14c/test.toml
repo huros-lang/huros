@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "What pragma checks forbid covers without a kind was not stated."
+origin = "documentation/specification/review-log.md, cycle 3, finding 14c"
+section = "3.7"
+source = "next.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 3.7: pragma checks forbid without kinds applies to all eight, so the overflow check that no fact removes is H0701."

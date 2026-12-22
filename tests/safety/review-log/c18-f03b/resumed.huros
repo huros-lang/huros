@@ -1,0 +1,9 @@
+function main()
+    variable count = 0
+    repeat
+        count += 1
+        if count == 2
+            continue
+        print("{count}")
+    until count == 2
+    print("ended at {count}")

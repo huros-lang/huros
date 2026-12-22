@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The thread-safety derivation could not express that a type built on pointers has a property only when its type arguments have it."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4b"
+section = "6.8"
+source = "token.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: pragma assume sendable holds only when every type argument is sendable, and memory.shared never is, so a closure that owns the token is not sendable (H0601)."

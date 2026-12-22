@@ -1,0 +1,10 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function fill(take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = 1.0
+
+pragma callingconvention ptxkernel
+export function refill(take gpu.outputview of float32 output)
+    fill(move output)

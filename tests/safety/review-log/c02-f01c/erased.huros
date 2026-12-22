@@ -1,0 +1,9 @@
+function run(function () action)
+    action()
+
+function main()
+    variable count = 0
+    function bump()
+        count += 1
+    run(bump)
+    print("{count}")

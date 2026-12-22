@@ -1,0 +1,5 @@
+function describe(T label, U amount) where T is printable, U is printable
+    print("{label} {amount}")
+
+function main()
+    describe of string ("count", 3)

@@ -1,0 +1,8 @@
+import gpu
+
+function main()
+    variable optional of gpu.devicebuffer of float32 kept = none
+    if true
+        constant card = must gpu.opendevice(0)
+        kept = must card.allocatebuffer of float32 (16)
+    kept = none

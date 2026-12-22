@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 8
+title = "A package fetched from git that holds a symbolic link is H1008"
+origin = "Section 8.11 and erratum E32; review log cycle 16, finding 4"
+section = "8.11"
+source = "package"
+code = "H1008"
+requires = []
+fetch-status = 3
+procedure = "fetch"
+symbolic-links = ["repositories/linked/1.0.0/data/notes"]

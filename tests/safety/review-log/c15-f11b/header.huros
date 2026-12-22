@@ -1,0 +1,11 @@
+pragma layout packed
+structure Header
+    unsignedinteger8 kind
+    unsignedinteger32 length
+
+function show(unsignedinteger32 value)
+    print("{value}")
+
+function main()
+    constant header = Header(kind = 1, length = 40)
+    show(header.length)

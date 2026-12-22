@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The flow-fact analysis had no widening, so the claim of identical results in every compiler was unsupported."
+origin = "documentation/specification/review-log.md, cycle 1, finding 6b"
+section = "5.10.1"
+source = "firstten.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, loop heads: widening removes the upper bound of index, which grows in the body, and index != 10 adds no fact, so no conforming compiler proves the access, although index stays below 10 (H0701 under pragma checks forbid)."

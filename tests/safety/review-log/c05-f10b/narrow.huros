@@ -1,0 +1,4 @@
+pragma entry
+pragma section "socket"
+function integer32 filter(pointer of unsignedinteger8 context)
+    return 0

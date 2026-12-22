@@ -1,0 +1,8 @@
+function check(integer value) fails string
+    if value < 0
+        fail "negative value"
+
+function main() fails string
+    print("checking")
+    try check(-1)
+    print("passed")

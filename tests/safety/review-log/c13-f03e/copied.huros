@@ -1,0 +1,7 @@
+export structure Reading
+    integer value
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+export function Reading create(Reading original)
+    return original

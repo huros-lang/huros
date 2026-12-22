@@ -1,0 +1,23 @@
+import diagnostics
+import hardware
+
+function note()
+    pass
+
+function call(function () action)
+    action()
+
+pragma callingconvention interrupt
+function tick()
+    call(note)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

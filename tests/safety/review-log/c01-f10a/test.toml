@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Inference rules did not cover operands, indices, ranges and patterns."
+origin = "documentation/specification/review-log.md, cycle 1, finding 10a"
+section = "4.18"
+source = "inference.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 4.18: literal operands, the bounds of a range, indices and patterns take their types from their context."

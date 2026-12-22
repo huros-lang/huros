@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: the sizes of a reinterpretation do."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3d"
+section = "4.3"
+source = "resized.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 4.3: the sizes that a reinterpretation compares are those of the compilation target, where unsignedinteger has 4 bytes and unsignedinteger64 has 8 (H0301)."

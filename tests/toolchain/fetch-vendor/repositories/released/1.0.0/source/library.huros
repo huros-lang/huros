@@ -1,0 +1,2 @@
+export function integer releasedvalue()
+    return 30

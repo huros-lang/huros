@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The grammar gave a deferred statement no assignment."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26c"
+section = "3.3.6"
+source = "reset.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.6 and Appendix A.2: defer takes an expression with an optional assignment, which runs when the block ends."

@@ -1,6 +1,6 @@
 kind = "check"
 milestone = 5
-title = "A type parameter fixed only by literals was left undetermined."
+title = "Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples."
 origin = "documentation/specification/review-log.md, cycle 2, finding 5"
 section = "4.18"
 source = "literals.huros"

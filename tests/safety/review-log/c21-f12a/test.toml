@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "A write to a closed pipe raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12)."
+origin = "documentation/specification/review-log.md, cycle 21, finding 12a"
+section = "7.11"
+source = "pipe.huros"
+requires = ["hosted", "posix", "processes"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 7.11 with erratum E12: the start-up glue ignores SIGPIPE, so a write to a pipe whose reader has ended reports io.error.brokenpipe."

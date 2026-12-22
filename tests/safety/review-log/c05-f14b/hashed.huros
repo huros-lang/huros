@@ -1,0 +1,5 @@
+import hashing
+
+function main()
+    constant float64 half = 0.5
+    print("{hashing.hashvalue(half, hashing.fixedkey) != 0}")

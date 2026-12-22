@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "A thread created by foreign code had no way to use fresh values."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1b"
+section = "5.7"
+source = "callbackregion.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.7: pragma region n gives a function a region of n bytes in its own stack frame, which serves callbacks on threads that the program did not create."

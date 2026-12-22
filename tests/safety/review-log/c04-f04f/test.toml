@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Sections on definitions could replace system symbols in checked code."
+origin = "documentation/specification/review-log.md, cycle 4, finding 4f"
+section = "5.11"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "main.huros"
+rule = "Section 5.11: pragma section on a definition in Huros is an assumption pragma, which build.unchecked = \"deny\" rejects (H0802)."

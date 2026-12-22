@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether two indexed places overlap was undefined for constant indices."
+origin = "documentation/specification/review-log.md, cycle 12, finding 2b"
+section = "5.4"
+source = "exchanged.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.4: two indexed places overlap unless both index sets are compile-time constants and disjoint, so edit values[0] and edit values[3] may be passed together."

@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "target.os and target.hosted were ambiguous for WebAssembly without a system."
+origin = "documentation/specification/review-log.md, cycle 10, finding 12b"
+section = "9.21"
+source = "answers.huros"
+target = "wasm32-unknown-unknown"
+requires = []
+compiler-warnings = []
+rule = "Section 9.21: target.os is freestanding for the system-less WebAssembly targets, and target.hosted is false for them."

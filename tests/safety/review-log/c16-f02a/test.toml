@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "Region use in interrupt and signal handlers relied on an order of top updates that the optimizer is free to change: a handler could allocate in the region of the code it interrupts."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2a"
+section = "6.12"
+source = "package"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Section 6.12: handler code may not allocate in the result region (H0408)."

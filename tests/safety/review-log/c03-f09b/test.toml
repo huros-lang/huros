@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A compile-time result inside a function could have interior mutability."
+origin = "documentation/specification/review-log.md, cycle 3, finding 9b"
+section = "6.7"
+source = "computed.huros"
+command = "check"
+code = "H0314"
+requires = []
+rule = "Section 6.7: the value of compiletime becomes read-only static data, so it may not have interior mutability, which memory.cell has (H0314)."

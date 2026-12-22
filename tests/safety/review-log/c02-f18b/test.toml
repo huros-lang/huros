@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Registers could load invalid enumerations."
+origin = "documentation/specification/review-log.md, cycle 2, finding 18b"
+section = "9.17"
+source = "mode.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.17: hardware.registervalue is satisfied only by unsigned integers and bits structures of integers and booleans, so an enumeration does not satisfy it (H0308, erratum E15)."

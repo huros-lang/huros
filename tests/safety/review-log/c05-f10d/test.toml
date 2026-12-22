@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A UEFI entry function had no required signature."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10d"
+section = "6.12"
+source = "bare.huros"
+target = "x86_64-unknown-uefi"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.12, UEFI: the entry function takes the image handle and the system table that the firmware passes, so one without parameters is H0323."

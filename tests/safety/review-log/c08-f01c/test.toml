@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Functions with another calling convention were called through values with the wrong convention."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1c"
+section = "4.12"
+source = "adapted.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.12: a function with a calling convention other than huros becomes a value through an adapter with the huros convention."

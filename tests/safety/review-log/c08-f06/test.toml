@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Type-argument defaults and inference conflicted in type calls."
+origin = "documentation/specification/review-log.md, cycle 8, finding 6"
+section = "3.2.2"
+source = "defaults.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 3.2.2 and 3.4.2: a type argument that a type call omits is inferred from the call's arguments first, so K is string in the first call, and a default applies only to one that stays undetermined, as K does in the second."

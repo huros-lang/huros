@@ -1,0 +1,9 @@
+function exchange(edit integer first, edit integer second)
+    constant kept = first
+    first = second
+    second = kept
+
+function main()
+    variable values = [1, 2, 3, 4]
+    exchange(edit values[0], edit values[3])
+    print("{values[0]} {values[3]}")

@@ -1,0 +1,9 @@
+import collections
+import memory
+
+function main()
+    variable seen = collections.set of integer (memory.heap)
+    ignore(seen.insert(3))
+    ignore(seen.insert(4))
+    ignore(seen.insert(3))
+    print("{seen.length}")

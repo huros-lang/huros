@@ -1,0 +1,6 @@
+function T doubled(T value) where T is integral
+    return value * 2
+
+function main()
+    constant float64 half = 0.5
+    print("{doubled(half)}")

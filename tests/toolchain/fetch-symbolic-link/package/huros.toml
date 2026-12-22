@@ -1,0 +1,6 @@
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+linked = { git = "{repository:linked}", version = "1.0" }

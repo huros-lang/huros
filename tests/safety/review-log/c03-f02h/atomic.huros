@@ -1,0 +1,4 @@
+import atomics
+
+function hold(read atomics.atomic of pointer of string address)
+    pass

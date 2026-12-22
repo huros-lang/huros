@@ -1,0 +1,3 @@
+pragma checks forbid conversion
+function integer doubled(integer value)
+    return value * 2

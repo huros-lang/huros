@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A trap handler could call through a function value, whose stack use is unknown."
+origin = "documentation/specification/review-log.md, cycle 5, finding 5b"
+section = "6.13"
+source = "indirect.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0811"
+requires = []
+rule = "Section 6.13: a trap handler whose calls call through a function value is H0811."

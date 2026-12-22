@@ -1,0 +1,4 @@
+import sync
+
+function hold(read sync.readwritelock of string lock)
+    pass

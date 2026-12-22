@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "BPF programs had no rule for calls through function values."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10e"
+section = "6.12"
+source = "chosen.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0812"
+requires = []
+rule = "Section 6.12, BPF: a call through a function value is error H0812."

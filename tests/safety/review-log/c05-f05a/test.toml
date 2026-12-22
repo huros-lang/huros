@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A trap inside the trap handler could run past the end of the stack through recursion."
+origin = "documentation/specification/review-log.md, cycle 5, finding 5a"
+section = "6.13"
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0811"
+requires = []
+rule = "Section 6.13: a trap handler may not reach a cycle of calls (H0811)."

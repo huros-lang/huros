@@ -1,0 +1,11 @@
+import memory
+
+function twice(F action) where F is function ()
+    action()
+    action()
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume() take box
+        ignore(move box)
+    twice(consume)

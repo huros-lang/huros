@@ -1,0 +1,14 @@
+structure Holder
+    integer number
+
+function cleanup(edit Holder holder)
+    print("released {holder.number}")
+
+function T kept(T value) where T is copyable
+    constant held = value
+    return held
+
+function main()
+    constant holder = Holder(number = 7)
+    constant same = kept(read holder)
+    print("{same.number}")

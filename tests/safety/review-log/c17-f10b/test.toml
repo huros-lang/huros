@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Integer vector division was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10b"
+section = "4.15"
+source = "divided.huros"
+command = "check"
+code = "H0312"
+requires = []
+rule = "Section 4.15: / on integer vectors is not defined (H0312)."

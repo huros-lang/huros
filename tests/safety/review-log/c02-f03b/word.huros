@@ -1,0 +1,8 @@
+pragma layout overlay
+structure Word
+    unsignedinteger8 first
+    array of (unsignedinteger8, 4) bytes
+
+function main()
+    constant word = Word(first = 7)
+    print("{word.bytes[0]} {word.bytes[1]} {word.bytes[2]} {word.bytes[3]}")

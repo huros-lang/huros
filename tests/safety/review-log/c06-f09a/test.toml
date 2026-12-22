@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A second array in the vectors section could replace the program's vector table."
+origin = "documentation/specification/review-log.md, cycle 6, finding 9a"
+section = "6.12"
+source = "vectors.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0813"
+requires = []
+rule = "Section 6.12: a second constant in the vectors section is error H0813."

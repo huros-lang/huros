@@ -1,0 +1,17 @@
+structure Holder
+    integer number
+
+function cleanup(edit Holder holder)
+    print("released {holder.number}")
+
+function tuple of (T, T) exchanged(take T first, take T second) where T is type
+    variable left = move first
+    variable right = move second
+    swap(edit left, edit right)
+    return (move left, move right)
+
+function main()
+    constant low = Holder(number = 1)
+    constant high = Holder(number = 2)
+    constant (first, second) = exchanged(read low, read high)
+    print("{first.number} {second.number} {low.number} {high.number}")

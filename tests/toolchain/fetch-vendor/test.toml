@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "The vendor folder holds every git dependency under a name of its selection, with the bytes that git stores, and builds verify it"
+origin = "Sections 8.8, 8.11 and 8.12 and erratum E35; review log cycle 9, finding 16, and cycle 16, finding 4"
+section = "8.11"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"
+vendored = { "branched-{shortcommit:branched@1.1.0}" = "branched@1.1.0", "pinned-{shortcommit:pinned@1.0.0}" = "pinned@1.0.0", "released-1.0.0" = "released@1.0.0", "tagged-v2.0.0" = "tagged@2.0.0" }

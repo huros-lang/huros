@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "A checked type could satisfy the allocator interface."
+title = "A checked type could satisfy the allocator interface with a wrong allocate, which the library's unchecked code would trust."
 origin = "documentation/specification/review-log.md, cycle 4, finding 3"
 section = "6.6"
 source = "fake.huros"

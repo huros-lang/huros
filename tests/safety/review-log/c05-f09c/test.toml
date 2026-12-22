@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "hardware.handler had no rule for a function that is not an interrupt handler."
+origin = "documentation/specification/review-log.md, cycle 5, finding 9c"
+section = "9.17"
+source = "ordinary.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0810"
+requires = []
+rule = "Section 9.17 and erratum E3: the argument of hardware.handler is a module-level function with the interrupt calling convention; any other is H0810."

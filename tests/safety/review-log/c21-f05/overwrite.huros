@@ -1,9 +1,0 @@
-function overwrite(edit T place, take T value) where T is type
-    place = move value
-
-function main()
-    constant first = 1
-    constant second = 2
-    variable chosen = read first
-    overwrite(edit chosen, read second)
-    print("{chosen}")

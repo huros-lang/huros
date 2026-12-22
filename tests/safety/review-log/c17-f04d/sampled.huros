@@ -1,0 +1,7 @@
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    ignore(context)
+    unchecked "helper 7 takes no arguments, returns a 32-bit number and is available to socket filters"
+        constant random = foreignfunction of (function unsignedinteger32 ()).fromaddress(7)
+        return integer64(random() & 1)

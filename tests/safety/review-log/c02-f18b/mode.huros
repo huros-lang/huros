@@ -1,0 +1,21 @@
+import diagnostics
+import hardware
+
+pragma representation unsignedinteger32
+enumeration Mode
+    off = 0
+    on = 1
+
+function load(edit hardware.register of Mode port)
+    ignore(port.load())
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

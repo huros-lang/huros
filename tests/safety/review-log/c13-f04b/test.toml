@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "A library linked with pragma library escaped the audit boundary."
+origin = "documentation/specification/review-log.md, cycle 13, finding 4b"
+section = "6.10"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "main.huros"
+rule = "Section 6.10: a foreign declaration is an audited unchecked construct together with its pragma library, which build.unchecked = \"deny\" rejects (H0802)."

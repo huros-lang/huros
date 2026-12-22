@@ -1,0 +1,5 @@
+function main()
+    constant triple = (1, 2, 3)
+    match triple
+        case (_, second, _)
+            print("{second}")

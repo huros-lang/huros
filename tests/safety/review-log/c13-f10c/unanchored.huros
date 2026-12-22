@@ -1,0 +1,9 @@
+import memory
+
+interface job of T where T is unanchored
+    function perform(T value)
+
+variable optional of memory.box of (dynamic of job, memory.heapallocator) pending = none
+
+function main()
+    pass

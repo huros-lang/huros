@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A function compiled for extra features could be a create function."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3e"
+section = "3.7"
+source = "copied.huros"
+command = "check"
+code = "H0704"
+requires = ["x64"]
+rule = "Section 3.7: a create function, which the language calls without a feature test, may not have pragma targetfeature (H0704)."

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Kernel parameters had no rule."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16c"
+section = "6.8"
+source = "options.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = ["gpu-host"]
+rule = "Section 6.8: kernel parameters are views of shareable types, plain copyable values and outputviews; Options is not plain, since a boolean is not, so it is H0809."

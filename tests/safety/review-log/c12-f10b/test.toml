@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "foreignfunction was never defined: the conversion of a function to it."
+origin = "documentation/specification/review-log.md, cycle 12, finding 10b"
+section = "6.10"
+source = "converted.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 6.10: converting a function's name to foreignfunction is an unchecked operation, because foreign code will call it later (H0801)."

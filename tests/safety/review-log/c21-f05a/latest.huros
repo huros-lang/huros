@@ -1,0 +1,16 @@
+structure Holder
+    integer number
+
+function cleanup(edit Holder holder)
+    print("released {holder.number}")
+
+function T latest(take T first, take T second) where T is type
+    variable kept = move first
+    kept = move second
+    return move kept
+
+function main()
+    constant low = Holder(number = 1)
+    constant high = Holder(number = 2)
+    constant chosen = latest(read low, read high)
+    print("{chosen.number} {low.number} {high.number}")

@@ -1,0 +1,3 @@
+pragma checks forbid
+function integer next(integer value)
+    return value + 1

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A deferred statement could return from its function."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11a"
+section = "3.3.6"
+source = "defer.huros"
+command = "check"
+code = "H0329"
+requires = []
+rule = "Section 3.3.6: a deferred statement that leaves itself through return is H0329."

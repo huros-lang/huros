@@ -1,0 +1,14 @@
+interface selector of T
+    function string choose(T value, string first, string second) from first
+
+structure Thing
+    integer id
+
+function string choose(Thing value, string first, string second) from second
+    return second
+
+function show(T value) where T is selector
+    print(choose(value, "first", "second"))
+
+function main()
+    show(Thing(id = 7))

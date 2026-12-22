@@ -1,0 +1,10 @@
+structure Writer
+    edit integer target
+
+function main()
+    variable count = 0
+    variable first = Writer(target = edit count)
+    variable second = first
+    second.target += 1
+    first.target += 1
+    print("{count}")

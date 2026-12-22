@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "An exclusive type satisfied an interface that takes the conforming type in read mode."
+origin = "documentation/specification/review-log.md, cycle 10, finding 1b"
+section = "6.6"
+source = "sized.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 6.6, exclusive type arguments: an interface whose required functions take the conforming type in read mode without a mode is not satisfied by an exclusive type (H0301)."

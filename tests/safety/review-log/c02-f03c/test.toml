@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Edit loans of two overlay fields could be passed together."
+origin = "documentation/specification/review-log.md, cycle 2, finding 3c"
+section = "5.4"
+source = "both.huros"
+command = "check"
+code = "H0404"
+requires = []
+rule = "Section 5.4: the fields of an overlay structure all overlap each other, so passing two of them where one is edited is H0404."

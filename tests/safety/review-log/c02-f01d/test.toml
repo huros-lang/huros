@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Edit loans passed by value could be duplicated, giving two exclusive windows onto one place."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1d"
+section = "4.6"
+source = "windows.huros"
+command = "check"
+code = "H0413"
+requires = []
+rule = "Section 4.6: an edit loan is never copyable, and neither is a type that contains one, so it leaves a named place only with move (H0413)."

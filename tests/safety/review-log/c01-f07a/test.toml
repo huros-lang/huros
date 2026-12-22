@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A thread's result could point into the dead thread's result region."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7a"
+section = "6.8"
+source = "result.huros"
+command = "check"
+code = "H0603"
+requires = ["hosted", "threads"]
+rule = "Section 6.8 and the signature of threads.spawn: R is sendable and unanchored; rule R11 and erratum E15 (H0603)."

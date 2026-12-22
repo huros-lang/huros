@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "pragma checks forbid must could not be written."
+title = "pragma checks forbid must could not be parsed, because must is a keyword."
 origin = "documentation/specification/review-log.md, cycle 6, finding 4"
 section = "3.7"
 source = "first.huros"

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Constructing an overlay value left the bytes of its other fields uninitialized."
+origin = "documentation/specification/review-log.md, cycle 2, finding 3b"
+section = "4.21.2"
+source = "word.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.21.2: an overlay value is constructed by naming one field, and the bytes that field does not cover are set to zero."

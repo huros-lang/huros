@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "The rule for handler code needs facts about everything a function reaches, which the modular analysis did not provide."
+origin = "documentation/specification/review-log.md, cycle 17, finding 3a"
+section = "7.4"
+source = "package"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Section 7.4: the effect summary of describe, which the interface file of its package carries, records that it allocates in the result region, so the handler that calls it is error H0408 of Section 6.12."

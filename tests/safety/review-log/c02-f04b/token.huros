@@ -1,0 +1,15 @@
+import memory
+import threads
+
+pragma assume sendable "the address is never dereferenced"
+structure Token of T
+    optional of pointer of T address
+    integer uses
+
+function main()
+    constant token = Token of (memory.shared of integer) (address = none, uses = 3)
+    function inspect() take token
+        print("{token.uses}")
+    function idle()
+        pass
+    threads.join(move inspect, move idle)

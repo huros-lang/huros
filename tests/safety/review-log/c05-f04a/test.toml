@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Overlay structures could forge values of types with private fields."
+origin = "documentation/specification/review-log.md, cycle 5, finding 4a"
+section = "4.21.2"
+source = "forge.huros"
+command = "check"
+code = "H0322"
+requires = ["hosted"]
+rule = "Section 4.21.2: every field of an overlay field's type must be visible in the declaring module, and time.duration has private fields (H0322)."

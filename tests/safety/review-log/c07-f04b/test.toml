@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "GPU kernel code could recurse, which left its stack use undefined."
+origin = "documentation/specification/review-log.md, cycle 7, finding 4b"
+section = "6.12"
+source = "total.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = ["gpu-host"]
+rule = "Section 6.12, GPU: kernel code, a kernel and every function it calls, may not recurse (H0809)."

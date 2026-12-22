@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A closure could return a loan of a variable it captured by ownership."
+origin = "documentation/specification/review-log.md, cycle 9, finding 1b"
+section = "6.5"
+source = "borrowed.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Section 6.5 and rule R7: a variable that the closure captured by ownership counts as a local of the closure, so returning a loan of it is H0407."

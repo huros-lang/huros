@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "BPF has no 16-bit atomics."
+origin = "documentation/specification/review-log.md, cycle 20, finding 4b"
+section = "9.11"
+source = "hits.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0207"
+requires = ["atomics64"]
+rule = "Section 9.11: on the BPF targets only 32-bit and 64-bit atomics are available (H0207)."

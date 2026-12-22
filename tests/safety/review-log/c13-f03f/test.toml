@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A kernel function could be called implicitly through an interface."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3f"
+section = "3.7"
+source = "relayed.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0810"
+requires = ["gpu-host"]
+rule = "Section 3.7: a function that satisfies an interface requirement may not have the ptxkernel calling convention (H0810)."

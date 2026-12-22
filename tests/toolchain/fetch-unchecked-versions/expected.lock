@@ -1,0 +1,34 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "branched"
+source = "git+{repository:branched}"
+line = "1"
+branch = "main"
+commit = "{commit:branched@1.1.0}"
+content = "{content:branched@1.1.0}"
+
+[[package]]
+name = "pinned"
+source = "git+{repository:pinned}"
+line = "1"
+commit = "{commit:pinned@1.0.0}"
+content = "{content:pinned@1.0.0}"
+
+[[package]]
+name = "released"
+source = "git+{repository:released}"
+line = "1"
+requested = "1.0"
+selected = "1.2.0"
+commit = "{commit:released@1.2.0}"
+content = "{content:released@1.2.0}"
+
+[[package]]
+name = "tagged"
+source = "git+{repository:tagged}"
+line = "2"
+tag = "v2.0.0"
+commit = "{commit:tagged@2.0.0}"
+content = "{content:tagged@2.0.0}"

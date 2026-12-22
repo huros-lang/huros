@@ -1,0 +1,19 @@
+import gpu
+
+export structure Gain
+    export float32 factor
+
+export interface scaled of T
+    function apply(T value, take gpu.outputview of float32 output)
+
+pragma callingconvention ptxkernel
+export function apply(Gain value, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = value.factor
+
+function relay(T value, take gpu.outputview of float32 output) where T is scaled
+    apply(value, move output)
+
+pragma callingconvention ptxkernel
+export function launch(Gain value, take gpu.outputview of float32 output)
+    relay(value, move output)

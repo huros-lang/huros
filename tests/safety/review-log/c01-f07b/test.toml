@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "condition.wait lost the anchor of the guard it returns."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7b"
+section = "9.28"
+source = "waited.huros"
+command = "check"
+code = "H0405"
+requires = ["hosted", "threads"]
+rule = "Section 9.28, sync.condition: the guard that wait returns has the anchors of held, so it cannot outlive the mutex: destroying cell while kept holds the guard is H0405 (Section 5.4)."

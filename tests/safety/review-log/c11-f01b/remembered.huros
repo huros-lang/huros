@@ -1,0 +1,5 @@
+pragma threadlocal
+variable integer counter = 0
+
+function remember(edit optional of read integer slot)
+    slot = read counter

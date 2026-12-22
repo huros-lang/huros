@@ -1,0 +1,5 @@
+function main()
+    variable optional of integer slot = 3
+    if variable value = slot
+        value = 7
+    print("{must slot}")

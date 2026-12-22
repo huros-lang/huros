@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: literals do."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3b"
+section = "4.3"
+source = "literal.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0309"
+requires = []
+rule = "Section 4.3: a literal that does not fit integer is H0309, and integer has 32 bits on this target."

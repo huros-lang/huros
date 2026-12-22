@@ -1,0 +1,19 @@
+structure Entry of (T, K = integer)
+    T value
+    K key
+
+structure Slot of (T, K = integer)
+    T value
+    optional of K key
+
+function showentry(Entry of (integer, string) shown)
+    print(shown.key)
+
+function showslot(Slot of (integer, integer) shown)
+    print("{shown.key else 0}")
+
+function main()
+    constant named = Entry of integer (value = 1, key = "one")
+    constant unnamed = Slot of integer (value = 2, key = none)
+    showentry(named)
+    showslot(unnamed)

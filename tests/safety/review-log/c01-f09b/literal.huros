@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant value = 1.0
+    constant bits = memory.reinterpret of unsignedinteger32 (value)
+    print("{bits}")

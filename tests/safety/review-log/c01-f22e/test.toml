@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The check kinds did not match the checks: the check of a string slice had no kind."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22e"
+section = "3.7"
+source = "before.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Sections 3.7 and 5.10.2: slice is the kind of the check that a string offset lies between characters, which is residual unless the offsets are constants within an ASCII literal (H0701)."

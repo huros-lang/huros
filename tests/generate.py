@@ -37,6 +37,9 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from commands import DEPENDENCY_FAILURE_STATUS
+from packages import DEPENDENCY_CONTENT, PLACEHOLDER, UNSPECIFIED_FIELD, content_hash
+
 REPOSITORY = Path(__file__).resolve().parent.parent
 TESTS = REPOSITORY / "tests"
 SPECIFICATION = REPOSITORY / "documentation" / "specification"
@@ -50,7 +53,6 @@ import build  # noqa: E402  (the specification's own build script)
 import generators  # noqa: E402
 import highlight  # noqa: E402
 from hurosparse import HurosSyntaxError, classify_word, parse_source, parse_statements, tokenize  # noqa: E402
-from run import DEPENDENCY_FAILURE_STATUS, PLACEHOLDER, content_hash  # noqa: E402  (the runner computes the same values)
 
 GENERATED_CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 CHAPTER_CATEGORY = {
@@ -128,7 +130,8 @@ GPU_TARGET = "nvptx64-nvidia-cuda"
 NON_HOST_MILESTONE = 10
 REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
 RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{content:")
+PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{shortcommit:", "{content:")
+UNHASHABLE_PATH_FIELDS = ("symbolic-links", "undecodable-paths")
 UNCHECKED_REASON = re.compile(r'^ *unchecked "((?:[^"\\]|\\.)*)"$')
 # The escapes of one character of Section 2.9.4, which the reasons of audit cases may use.
 STRING_ESCAPES = {"\\": "\\", '"': '"', "n": "\n", "r": "\r", "t": "\t", "0": "\0", "{": "{", "}": "}"}
@@ -681,22 +684,15 @@ def lockfile_case(blocks: list[Block]) -> TestCase:
     )
 
 
-def manifest_case(blocks: list[Block]) -> TestCase:
+def manifest_case(entry: dict, blocks: list[Block]) -> TestCase:
+    """The package whose manifest is the annotated one of Section 8.9, with the files of the entry that this manifest needs."""
     manifest = [block for block in blocks if block.language == "toml"]
     if len(manifest) != 1:
         raise GenerationError(f"expected one manifest sample, found {len(manifest)}")
-    return TestCase(
-        identifier="manifest-every-field",
-        category="toolchain",
-        kind="toolchain",
-        milestone=8,
-        title="The annotated manifest of Section 8.9, which sets every field",
-        origin=f"documentation/specification/source/chapters/{manifest[0].chapter}:{manifest[0].line}",
-        section=manifest[0].section,
-        files={"package/huros.toml": manifest[0].code},
-        source="package",
-        extra={"procedure": "manifest-reads"},
-    )
+    files = {"package/huros.toml": manifest[0].code, **entry["files"]}
+    if len(files) != len(entry["files"]) + 1:
+        raise GenerationError(f"curated case {entry['id']} gives the manifest that Section 8.9 gives")
+    return curated_package_case({**entry, "files": files})
 
 
 def report_checks_case(entry: dict, blocks: list[Block], cases: list[TestCase]) -> TestCase:
@@ -862,15 +858,42 @@ def check_placeholders(identifier: str, where: str, text: str, kinds: set[str], 
             raise GenerationError(f"fetch case {identifier}: {where} may not hold {match.group(0)}")
 
 
+def unhashable_paths(entry: dict, files: dict[str, str]) -> dict[str, list[str]]:
+    """The fields of a fetch case that list files whose commit no content hash covers, each file one of a release and no manifest."""
+    fields = {name: entry[name] for name in UNHASHABLE_PATH_FIELDS if name in entry}
+    for path in (path for paths in fields.values() for path in paths):
+        if path not in files or not path.startswith("repositories/") or Path(path).name == "huros.toml":
+            raise GenerationError(f"fetch case {entry['id']}: {path} is not a file of a release other than a manifest")
+    return fields
+
+
+def vendored_folders(entry: dict, lock: str, releases: dict[str, set[str]], packages: set[str]) -> dict[str, str]:
+    """
+    The vendor folders of a fetch case, each with the package whose files it holds: one for
+    every package of the expected lockfile that has a content hash, since huros fetch --vendor
+    copies every dependency but those in local directories (Section 8.11).
+    """
+    identifier = entry["id"]
+    folders = entry["vendored"]
+    for folder in folders:
+        check_placeholders(identifier, "the name of a vendor folder", folder, {"shortcommit"}, releases, packages)
+    hashed = [match.group(0)[len("{content:"):-1] for match in PLACEHOLDER.finditer(lock) if match.group(1) == "content"]
+    if sorted(folders.values()) != sorted(hashed):
+        raise GenerationError(f"fetch case {identifier}: its vendor folders are not those of the packages with a content hash in its lockfile")
+    return folders
+
+
 def fetch_expectations(entry: dict, case: TestCase) -> None:
     """
     Checks the repositories and placeholders of a fetch case and sets its outcome (decision
     0008). Placeholders stand only in manifests, where those of a release name repositories
-    only, and in the expected lockfile. The case gives either that lockfile, which huros
-    fetch writes with exit status 0, or the code of its first error and its exit status.
+    only, in the expected lockfile and in the names of vendor folders. The case gives either
+    that lockfile, which huros fetch writes with exit status 0, or the code of its first error
+    and its exit status.
     """
     identifier = entry["id"]
     releases, packages = fetch_releases(identifier, case.files)
+    case.extra.update(unhashable_paths(entry, case.files))
     for relative, content in case.files.items():
         if Path(relative).name == "huros.toml":
             kinds = {"repository"} if relative.startswith("repositories/") else {"repository", "commit"}
@@ -884,7 +907,13 @@ def fetch_expectations(entry: dict, case: TestCase) -> None:
         check_placeholders(identifier, "its lockfile", lock, {"repository", "commit", "content"}, releases, packages)
         case.files["expected.lock"] = lock
         case.extra["fetch-status"] = 0
+        if "vendored" in entry:
+            case.extra["vendored"] = vendored_folders(entry, lock, releases, packages)
+        if "unchecked" in entry:
+            case.extra["unchecked-lines"] = fetched_unchecked_lines(entry, lock, case.files)
         return
+    if "vendored" in entry or "unchecked" in entry:
+        raise GenerationError(f"fetch case {identifier} has vendor folders or an unchecked report but no lockfile")
     if "code" not in entry or entry.get("fetch-status", 0) == 0:
         raise GenerationError(f"fetch case {identifier} needs a lockfile, or a code and an exit status other than 0")
     case.code = entry["code"]
@@ -919,13 +948,43 @@ def report_field(value: str) -> str:
     return value.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
 
 
+def unchecked_line(identifier: str, files: dict[str, str], folder: str, item: dict, package: str, version: str, content: str) -> str:
+    """
+    The line of the unchecked report for an unchecked block of the package in a folder of the
+    case (Section 8.5), with the reason that its line of the source gives.
+    """
+    source = files.get(f"{folder}/{item['file']}", "").split("\n")
+    match = UNCHECKED_REASON.match(source[item["line"] - 1]) if 0 < item["line"] <= len(source) else None
+    if match is None:
+        raise GenerationError(f"case {identifier}: line {item['line']} of {folder}/{item['file']} is not an unchecked block with its reason")
+    reason = report_field(plain_string_value(match.group(1)))
+    return "\t".join((package, version, item["file"], str(item["line"]), UNSPECIFIED_FIELD, content, reason))
+
+
+def fetched_unchecked_lines(entry: dict, lock: str, files: dict[str, str]) -> list[str]:
+    """
+    The unchecked report of a fetch case, whose items belong to packages of the expected
+    lockfile. The version of a package is its selected release, or its commit where a tag, a
+    branch or a commit selects it.
+    """
+    locked = {table["content"]: table for table in tomllib.loads(lock)["package"] if "content" in table}
+    lines = []
+    for item in entry["unchecked"]:
+        content = "{content:" + item["package"] + "}"
+        if content not in locked:
+            raise GenerationError(f"fetch case {entry['id']}: its lockfile has no package {item['package']}")
+        table = locked[content]
+        folder = "repositories/" + item["package"].replace("@", "/", 1)
+        lines.append(unchecked_line(entry["id"], files, folder, item, table["name"], table.get("selected", table["commit"]), content))
+    return lines
+
+
 def audit_expectations(entry: dict, case: TestCase) -> None:
     """
     Checks the packages of an audit case and sets its expectations (decision 0008). The last
     table of the package's manifest is [dependencies.NAME], the path ../dependency, so the
     runner can append the audit value to it, and every file of change replaces a file of the
-    dependency. Each expected item is the line of an unchecked block of the dependency, whose
-    reason the generator reads from that line and writes as Section 8.5 escapes it.
+    dependency. Section 8.5 gives no version for a path dependency.
     """
     identifier = entry["id"]
     name = entry["dependency"]
@@ -936,15 +995,10 @@ def audit_expectations(entry: dict, case: TestCase) -> None:
     for relative in case.files:
         if relative.startswith("change/") and "dependency/" + relative.removeprefix("change/") not in case.files:
             raise GenerationError(f"audit case {identifier}: {relative} replaces no file of the dependency")
-    lines = []
-    for item in entry["unchecked"]:
-        source = case.files.get(f"dependency/{item['file']}", "").split("\n")
-        match = UNCHECKED_REASON.match(source[item["line"] - 1]) if 0 < item["line"] <= len(source) else None
-        if match is None:
-            raise GenerationError(f"audit case {identifier}: line {item['line']} of {item['file']} is not an unchecked block with its reason")
-        lines.append(f"{item['file']}\t{item['line']}\t{report_field(plain_string_value(match.group(1)))}")
     case.extra["dependency"] = name
-    case.extra["unchecked-lines"] = lines
+    case.extra["unchecked-lines"] = [
+        unchecked_line(identifier, case.files, "dependency", item, name, UNSPECIFIED_FIELD, DEPENDENCY_CONTENT) for item in entry["unchecked"]
+    ]
     # Erratum E32: H0807 ends the command with exit status 3.
     case.extra["audit-status"] = DEPENDENCY_FAILURE_STATUS
 
@@ -987,15 +1041,43 @@ def counterexample_identifier(entry: dict) -> str:
     return f"c{entry['cycle']:02d}-f{entry['finding']:02d}{entry.get('part', '')}"
 
 
-REVIEW_ROW = re.compile(r"^\| ([0-9]+) \| ")
+REVIEW_ROW = re.compile(r"^\| ([0-9]+) \| (.*) \|$")
+# The cells of a finding after its number: severity, sections, problem and resolution.
+FINDING_CELLS = 4
 RULE_SECTION = re.compile(r"\b(?:Sections?|Appendix) ((?:[0-9]+|A)(?:\.[0-9]+)*)")
 CYCLE_HEADING = re.compile(r"^## Cycle ([0-9]+)$")
 LEXICAL_OR_SYNTAX = re.compile(r"^H0[01][0-9]{2}$")
+CASE_DISPOSITIONS = {"program": "is rejected with ", "accepted": "is accepted", "run": "runs", "trap": "traps with "}
+"""
+The dispositions of the entries whose program is a case of its own, each with what the
+coverage page says of the program, before its code.
+"""
+# The fields of an entry that only a run disposition may give; stdout-repeat is how many times the output repeats stdout.
+RUN_FIELDS = ("stdout", "stdout-repeat", "stderr", "exit-status")
+COVERAGE_INTRODUCTION = """\
+# Dispositions of the specification's review log
+
+Generated by `tests/generate.py` from `tests/curated.toml`. Each finding of
+`documentation/specification/review-log.md` stands here in the log's own words, with its
+resolution, followed by what the suite has for it: the tests of its programs, the generated
+cases that cover it, or the reason no program shows it. The generator fails unless every
+finding of the log has an entry.
+"""
 
 
-def review_log_findings() -> set[tuple[int, int]]:
-    """The cycle and number of every finding in the findings tables of the review log."""
-    findings: set[tuple[int, int]] = set()
+@dataclass(frozen=True)
+class Finding:
+    """A row of the findings tables of the review log."""
+
+    severity: str
+    sections: str
+    problem: str
+    resolution: str
+
+
+def review_log_findings() -> dict[tuple[int, int], Finding]:
+    """Every finding in the findings tables of the review log, by its cycle and number."""
+    findings: dict[tuple[int, int], Finding] = {}
     cycle = None
     for line in REVIEW_LOG.read_text(encoding="utf-8").splitlines():
         heading = CYCLE_HEADING.match(line)
@@ -1004,7 +1086,10 @@ def review_log_findings() -> set[tuple[int, int]]:
         elif line.startswith("## "):
             cycle = None
         elif cycle is not None and (row := REVIEW_ROW.match(line)):
-            findings.add((cycle, int(row.group(1))))
+            number, cells = int(row.group(1)), row.group(2).split(" | ")
+            if len(cells) != FINDING_CELLS:
+                raise GenerationError(f"finding {number} of cycle {cycle} of the review log has {len(cells)} cells after its number")
+            findings[(cycle, number)] = Finding(*cells)
     if not findings:
         raise GenerationError(f"{REVIEW_LOG} has no findings tables")
     return findings
@@ -1050,10 +1135,14 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
         case.milestone = reject_milestone(case.code, uses_library)
     else:
         case.milestone = program_milestone(case.kind, "safety", uses_library)
+    if disposition != "run" and any(name in entry for name in RUN_FIELDS):
+        raise GenerationError(f"counterexample {identifier}: only a run case gives {', '.join(RUN_FIELDS)}")
     if disposition == "run":
-        case.stdout = entry["stdout"]
-        case.stderr = ""
-        case.stderr_mode = "empty"
+        case.stdout = entry["stdout"] * entry.get("stdout-repeat", 1)
+        case.stderr = entry.get("stderr", "")
+        case.stderr_mode = "exact" if case.stderr else "empty"
+        if "exit-status" in entry:
+            case.extra["exit-status"] = entry["exit-status"]
     elif disposition == "trap":
         # Without a report template, as for a trap inside a library function, only the code is pinned.
         case.stdout = None
@@ -1084,12 +1173,9 @@ def counterexample_case(entry: dict, identifier: str, location: str, catalog: di
     return case
 
 
-def counterexample_cases(curated: dict, catalog: dict, directories: set[str]) -> tuple[list[TestCase], str]:
-    cases: list[TestCase] = []
-    rows = []
+def check_counterexample_entries(entries: list[dict], findings: dict[tuple[int, int], Finding]) -> None:
+    """Every entry has an identifier and a known disposition of its own, and every finding of the log has an entry."""
     seen: set[str] = set()
-    findings = review_log_findings()
-    entries = sorted(curated["counterexample"], key=lambda item: (item["cycle"], item["finding"], item.get("part", "")))
     for entry in entries:
         identifier = counterexample_identifier(entry)
         if identifier in seen:
@@ -1097,46 +1183,55 @@ def counterexample_cases(curated: dict, catalog: dict, directories: set[str]) ->
         seen.add(identifier)
         if (entry["cycle"], entry["finding"]) not in findings:
             raise GenerationError(f"counterexample {identifier} names a finding that the review log does not have")
-        disposition = entry["disposition"]
-        location = f"cycle {entry['cycle']}, finding {entry['finding']}{entry.get('part', '')}"
-        if disposition == "sample":
-            for covered in entry["covered_by"]:
-                if covered not in directories and not covered.startswith("safety/review-log/"):
-                    raise GenerationError(f"counterexample {identifier} names {covered}, which no generated case has")
-            rows.append((location, entry["summary"], "covered", ", ".join(f"`{covered}`" for covered in entry["covered_by"])))
-            continue
-        if disposition == "none":
-            rows.append((location, entry["summary"], "no program", entry["reason"]))
-            continue
-        if disposition not in ("program", "accepted", "run", "trap"):
-            raise GenerationError(f"counterexample {identifier} has an unknown disposition {disposition}")
-        case = counterexample_case(entry, identifier, location, catalog)
-        cases.append(case)
-        outcome = {"program": f"rejected, {entry.get('code', '')}", "accepted": "accepted", "run": "runs",
-                   "trap": f"traps, {entry.get('code', '')}"}[disposition]
-        rows.append((location, entry["summary"], outcome, f"`{case.directory()}`"))
-    review_cases = {case.directory() for case in cases}
-    for entry in entries:
-        for covered in entry.get("covered_by", []):
-            if covered.startswith("safety/review-log/") and covered not in review_cases:
-                raise GenerationError(f"counterexample {counterexample_identifier(entry)} names {covered}, which no case has")
-    unaccounted = sorted(findings - {(entry["cycle"], entry["finding"]) for entry in entries})
+        if entry["disposition"] not in (*CASE_DISPOSITIONS, "sample", "none"):
+            raise GenerationError(f"counterexample {identifier} has an unknown disposition {entry['disposition']}")
+    unaccounted = sorted(findings.keys() - {(entry["cycle"], entry["finding"]) for entry in entries})
     if unaccounted:
         listed = ", ".join(f"cycle {cycle} finding {finding}" for cycle, finding in unaccounted)
         raise GenerationError(f"review-log findings without a disposition in tests/curated.toml: {listed}")
-    lines = [
-        "# Dispositions of the specification's review log",
-        "",
-        "Generated by `tests/generate.py` from `tests/curated.toml`. Each row is a finding of",
-        "`documentation/specification/review-log.md`, with the test that shows its program, the",
-        "generated cases that cover it, or the reason no program shows it. The generator fails",
-        "unless every finding of the log has a row.",
-        "",
-        "| Finding | Summary | Disposition | Test, coverage or reason |",
-        "|---|---|---|---|",
-    ]
-    lines.extend(f"| {location} | {summary} | {disposition} | {test} |" for location, summary, disposition, test in rows)
-    return cases, "\n".join(lines) + "\n"
+
+
+def coverage_line(entry: dict, case: TestCase | None) -> str:
+    """What the suite has for an entry: the case of its program, the cases that cover it, or the reason it has none."""
+    if case is not None:
+        return f"- `{case.directory()}` {CASE_DISPOSITIONS[entry['disposition']]}{entry.get('code', '')}: {entry['summary']}"
+    if entry["disposition"] == "sample":
+        return f"- Covered by {', '.join(f'`{covered}`' for covered in entry['covered_by'])}: {entry['summary']}"
+    return f"- No program: {entry['summary']} {entry['reason']}"
+
+
+def coverage_page(findings: dict[tuple[int, int], Finding], entries: list[dict], cases: dict[str, TestCase]) -> str:
+    """The page that quotes every finding of the review log and lists what the suite has for it."""
+    lines = [COVERAGE_INTRODUCTION]
+    for (cycle, number), finding in sorted(findings.items()):
+        lines += [
+            f"## Cycle {cycle}, finding {number}", "",
+            f"{finding.severity}, {finding.sections}. {finding.problem}", "",
+            f"Resolution: {finding.resolution}", "",
+        ]
+        own = [entry for entry in entries if (entry["cycle"], entry["finding"]) == (cycle, number)]
+        lines += [coverage_line(entry, cases.get(counterexample_identifier(entry))) for entry in own]
+        lines.append("")
+    return "\n".join(lines)
+
+
+def counterexample_cases(curated: dict, catalog: dict, directories: set[str]) -> tuple[list[TestCase], str]:
+    """The cases of the review log's counterexamples, and the page that shows what covers each finding."""
+    findings = review_log_findings()
+    entries = sorted(curated["counterexample"], key=lambda item: (item["cycle"], item["finding"], item.get("part", "")))
+    check_counterexample_entries(entries, findings)
+    cases = {}
+    for entry in entries:
+        if entry["disposition"] in CASE_DISPOSITIONS:
+            identifier = counterexample_identifier(entry)
+            location = f"cycle {entry['cycle']}, finding {entry['finding']}{entry.get('part', '')}"
+            cases[identifier] = counterexample_case(entry, identifier, location, catalog)
+    covering = directories | {case.directory() for case in cases.values()}
+    for entry in entries:
+        for covered in entry.get("covered_by", []):
+            if covered not in covering:
+                raise GenerationError(f"counterexample {counterexample_identifier(entry)} names {covered}, which no case has")
+    return list(cases.values()), coverage_page(findings, entries, cases)
 
 
 # Writing
@@ -1193,6 +1288,8 @@ def test_toml(case: TestCase) -> str:
             rendered = str(value)
         elif isinstance(value, list):
             rendered = "[" + ", ".join(toml_string(item) for item in value) + "]"
+        elif isinstance(value, dict):
+            rendered = "{ " + ", ".join(f"{toml_string(name)} = {toml_string(item)}" for name, item in value.items()) + " }"
         else:
             rendered = toml_string(value)
         lines.append(f"{key} = {rendered}")
@@ -1229,12 +1326,13 @@ def generate(root: Path) -> dict[str, int]:
             cases.append(content_hash_case(entry))
         elif entry["id"] == "report-checks":
             cases.append(report_checks_case(entry, blocks, cases))
+        elif entry["id"] == "manifest-every-field":
+            cases.append(manifest_case(entry, blocks))
         elif "procedure" in entry:
             cases.append(curated_package_case(entry))
         else:
             cases.append(curated_program_case(entry, catalog))
     cases.append(lockfile_case(blocks))
-    cases.append(manifest_case(blocks))
     directories = {case.directory() for case in cases}
     counterexamples, coverage = counterexample_cases(curated, catalog, directories)
     cases.extend(counterexamples)

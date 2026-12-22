@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body could call a consuming closure through loans, running it twice."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1b"
+section = "6.5"
+source = "borrowedcall.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5, call capability: a take function bound lets a generic body call its parameter only by ownership, and action is a read loan (H0418)."

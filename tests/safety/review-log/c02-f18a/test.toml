@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked reinterpretation could forge the private invariants of another module's type."
+origin = "documentation/specification/review-log.md, cycle 2, finding 18a"
+section = "5.11"
+source = "forged.huros"
+command = "check"
+code = "H0301"
+requires = ["hosted"]
+rule = "Section 5.11 and catalogue entry H0301: a reinterpretation into a type with fields hidden from the caller is H0301, and time.duration has private fields."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "minimum and maximum were ambiguous for floats."
+origin = "documentation/specification/review-log.md, cycle 11, finding 6"
+section = "9.2"
+source = "extremes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.2: a NaN argument gives that NaN, and otherwise the numeric order decides, with negative zero smaller than zero."

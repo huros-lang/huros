@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "editdynamic values passed by value in read mode could be duplicated, giving two exclusive windows onto one value."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1e"
+section = "5.5"
+source = "counters.huros"
+command = "check"
+code = "H0404"
+requires = []
+rule = "Section 5.5: an editdynamic value is exclusive, so a call that takes it by value moves it or re-lends it, and two arguments of one call may not overlap if either is re-lent (H0404)."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Comparison of NaN under ordered was unspecified."
+origin = "documentation/specification/review-log.md, cycle 3, finding 17"
+section = "4.20"
+source = "order.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.20: compare on floating-point values is the IEEE total order, which places negative zero before zero and gives NaN a place, while the operators are the IEEE comparisons."

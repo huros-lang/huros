@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The trap handler could run past the end of the stack, since its calls could recurse."
+origin = "documentation/specification/review-log.md, cycle 6, finding 2a"
+section = "6.13"
+source = "handler.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0811"
+requires = []
+rule = "Sections 6.13 and 7.4: a trap handler whose calls reach a cycle of calls is H0811, which effect summaries decide."

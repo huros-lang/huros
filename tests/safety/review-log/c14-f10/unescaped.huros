@@ -1,0 +1,4 @@
+import serialization
+
+function main()
+    print("{serialization.unescape("\\ud83d!") == "\u{FFFD}!"} {serialization.unescape("\\q!") == "\u{FFFD}!"}")

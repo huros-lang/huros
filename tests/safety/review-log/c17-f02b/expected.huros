@@ -1,0 +1,16 @@
+structure Settings
+    unsignedinteger8 level = 3
+
+pragma representation unsignedinteger8
+enumeration Mode
+    off = 0
+    on = 200
+
+function tuple of (unsignedinteger8, integer64) limits()
+    return (255, 5000000000)
+
+function main()
+    constant settings = Settings()
+    constant (small, large) = limits()
+    constant mode = must Mode.convert(200)
+    print("{settings.level} {small} {large} {mode is on}")

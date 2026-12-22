@@ -1,0 +1,4 @@
+pragma layout overlay
+structure Either of T where T is plain
+    T value
+    unsignedinteger8 first

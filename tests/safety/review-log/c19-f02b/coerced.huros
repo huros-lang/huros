@@ -1,0 +1,9 @@
+function unsignedinteger size(view of integer values)
+    return values.length
+
+function unsignedinteger size(string text)
+    return text.length
+
+function main()
+    constant numbers = [1, 2, 3]
+    print("{size(numbers)} {size("four")}")

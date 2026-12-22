@@ -1,0 +1,2 @@
+export function integer sharedvalue()
+    return 1

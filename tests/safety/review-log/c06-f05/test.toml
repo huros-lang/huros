@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 3
-title = "Operand references in assembly templates were interpolation."
+title = "Operand references in assembly templates were interpolation under the lexical grammar."
 origin = "documentation/specification/review-log.md, cycle 6, finding 5"
 section = "6.12"
 source = "assembly.huros"

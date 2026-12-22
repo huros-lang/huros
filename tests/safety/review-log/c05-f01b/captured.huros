@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume()
+        ignore(move box)
+    consume()

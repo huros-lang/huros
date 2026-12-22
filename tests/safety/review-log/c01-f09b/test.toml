@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Examples used float64 literals with 32-bit targets."
+origin = "documentation/specification/review-log.md, cycle 1, finding 9b"
+section = "9.10"
+source = "literal.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 9.10: memory.reinterpret requires two types of one size, and a floating-point literal without an expected type is a float64 (H0301)."

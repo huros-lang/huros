@@ -1,0 +1,4 @@
+[package]
+name = "shared"
+version = "0.3.0"
+kind = "library"

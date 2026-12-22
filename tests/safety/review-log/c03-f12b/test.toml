@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The length of a set was missing."
+origin = "documentation/specification/review-log.md, cycle 3, finding 12b"
+section = "9.6"
+source = "members.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.6: length of a set is the number of its members, and inserting a member again does not change it."

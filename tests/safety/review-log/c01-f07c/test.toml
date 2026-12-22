@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "GPU buffers had no anchor to their device."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7c"
+section = "9.20"
+source = "orphan.huros"
+command = "check"
+code = "H0405"
+requires = ["gpu-host"]
+rule = "Section 9.20: allocatebuffer has the clause from card, so a buffer cannot outlive its device: destroying card while kept holds a buffer is H0405 (Section 5.4)."

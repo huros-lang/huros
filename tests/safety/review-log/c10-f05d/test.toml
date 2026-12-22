@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "An unchecked function could satisfy a checked requirement and be called by a loop."
+origin = "documentation/specification/review-log.md, cycle 10, finding 5d"
+section = "6.6"
+source = "countdown.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.6: a for loop calls begin of the prelude interface iterable, which only a function that is not unchecked satisfies, so Countdown is not iterable (H0308)."

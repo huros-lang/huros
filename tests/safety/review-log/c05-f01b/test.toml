@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A closure could move a variable it captured by a loan."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1b"
+section = "6.5"
+source = "captured.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 6.5: a closure moves a captured variable only when it captures it by ownership, through its take clause (H0421)."

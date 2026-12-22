@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 6
+title = "The exit status of main was unspecified."
+origin = "documentation/specification/review-log.md, cycle 19, finding 6b"
+section = "6.3"
+source = "failing.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "exact"
+exit-status = 1
+rule = "Section 6.3 and erratum E34: when main fails, the program writes error:, a space, the error's text and a line feed to standard error and exits with status 1."

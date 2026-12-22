@@ -1,0 +1,7 @@
+import process
+
+function main()
+    constant variables = ["SUITE_GREETING=hello from the parent"]
+    constant options = process.spawnoptions(environment = variables)
+    variable shell = must process.spawnwith("sh", ["-c", "echo \"$SUITE_GREETING\""], options)
+    ignore(must shell.wait())

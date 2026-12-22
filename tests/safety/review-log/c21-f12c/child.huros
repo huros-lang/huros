@@ -1,0 +1,6 @@
+import process
+
+function main()
+    variable shell = must process.spawn("sh", ["-c", "kill -s PIPE $$; echo survived"])
+    ignore(shell.wait())
+    print("ended")

@@ -1,0 +1,4 @@
+constant optional of editview of integer window = none
+
+function main()
+    pass

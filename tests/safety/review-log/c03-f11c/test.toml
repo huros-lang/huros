@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Partial explicit type arguments were unspecified."
+origin = "documentation/specification/review-log.md, cycle 3, finding 11c"
+section = "4.18"
+source = "labelled.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.18 rule 7: explicit type arguments give the type parameters in the order of the where clause, and the rest are inferred."

@@ -1,0 +1,5 @@
+pragma entry
+function integer32 answer()
+    staticassert(target.os == freestanding, "a WebAssembly module without a system is freestanding")
+    staticassert(not target.hosted, "a WebAssembly module without a system is not hosted")
+    return 42

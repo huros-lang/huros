@@ -1,0 +1,12 @@
+structure Point
+    integer x
+
+documentation
+    Compares the points.
+    safety none
+unchecked function boolean equals(Point first, Point second)
+    return first.x == second.x
+
+function main()
+    constant origin = Point(x = 0)
+    print("{origin == Point(x = 1)}")

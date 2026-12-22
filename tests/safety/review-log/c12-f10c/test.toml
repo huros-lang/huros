@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "foreignfunction was never defined: its representation and its optional form."
+origin = "documentation/specification/review-log.md, cycle 12, finding 10c"
+section = "6.10"
+source = "absent.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.10: a foreignfunction is one address in size, and an optional one represents a callback that may be absent, with zero as none, so it is one address in size as well."

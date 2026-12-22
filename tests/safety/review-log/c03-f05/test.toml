@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "unanchored was derived for pointer-based containers of anchored types."
+title = "unanchored was derived as true for pointer-based containers of anchored types."
 origin = "documentation/specification/review-log.md, cycle 3, finding 5"
 section = "5.6"
 source = "names.huros"

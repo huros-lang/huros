@@ -1,6 +1,6 @@
 kind = "run"
 milestone = 7
-title = "Windows batch files run through the command interpreter."
+title = "Windows batch files run through the command interpreter, which reinterprets arguments."
 origin = "documentation/specification/review-log.md, cycle 18, finding 14"
 section = "9.26"
 source = "batch.huros"

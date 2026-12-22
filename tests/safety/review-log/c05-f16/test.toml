@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The owner of a value created in a loop condition was unspecified."
+origin = "documentation/specification/review-log.md, cycle 5, finding 16"
+section = "5.7"
+source = "conditions.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.7: a value created in the condition of a while or a repeat belongs to the current iteration, so eleven evaluations of 3,000,000 bytes fit in the region of 8 MiB."

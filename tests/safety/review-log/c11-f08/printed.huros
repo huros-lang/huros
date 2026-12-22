@@ -1,0 +1,5 @@
+function main()
+    constant optional of integer filled = 7
+    constant optional of integer empty = none
+    print("{[1, 2, 3]} {(1, true)} {filled} {empty}")
+    print("{filled as debug} {empty as debug} {"a\n" as debug}")

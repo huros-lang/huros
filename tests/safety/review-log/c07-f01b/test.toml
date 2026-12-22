@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Edit access moved into a call inside a structure did not make the edited places gain the call's anchors either."
+origin = "documentation/specification/review-log.md, cycle 7, finding 1b"
+section = "5.8"
+source = "writer.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.8, rule R6: a place that an argument can edit through an edit loan it holds is an edited place of the call, so holder gains the loan of owned, which is destroyed first (H0405)."

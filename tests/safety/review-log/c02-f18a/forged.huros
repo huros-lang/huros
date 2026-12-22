@@ -1,0 +1,7 @@
+import memory
+import time
+
+function main()
+    constant unsignedinteger64 bits = 5
+    constant span = memory.reinterpret of (time.duration, unsignedinteger64) (bits)
+    ignore(span)

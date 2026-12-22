@@ -1,0 +1,4 @@
+function view of integer firsthalf(view of integer values) from values fails string
+    if values.length < 2
+        fail "only {values.length} elements"
+    return values[0 until values.length / 2]

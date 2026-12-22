@@ -1,0 +1,12 @@
+function pair(T first, T second) where T is type
+    pass
+
+function relayread(U value) where U is type
+    pair(value, value)
+
+function relaycopy(take U value) where U is copyable
+    pair(value, value)
+
+function main()
+    relayread(5)
+    relaycopy(5)

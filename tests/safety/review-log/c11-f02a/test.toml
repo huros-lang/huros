@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Writing read before a type parameter bypassed the rule for exclusive type arguments."
+origin = "documentation/specification/review-log.md, cycle 11, finding 2a"
+section = "3.2.1"
+source = "twice.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Sections 3.2.1 and 6.6: read T is the default mode, so an exclusive type argument for T is H0301."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The hosted library could not set the environment of a child process."
+origin = "documentation/specification/review-log.md, cycle 15, finding 3b"
+section = "9.26"
+source = "greeting.huros"
+requires = ["hosted", "posix", "processes"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.26, spawnoptions: environment lists the variables to set in the child, each written NAME=value, besides those it inherits."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The remainder of the signed minimum divided by -1 was unspecified in the overflow forms."
+origin = "documentation/specification/review-log.md, cycle 18, finding 5b"
+section = "4.20"
+source = "forms.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.20: the remainder is 0 in wrapping, saturating and checked as in plain code."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A consuming closure could be given to generic code that calls it more than once."
+origin = "documentation/specification/review-log.md, cycle 3, finding 3c"
+section = "6.5"
+source = "twice.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5, call capability: only callables that are neither editing nor consuming satisfy a plain function bound (H0418)."

@@ -1,0 +1,6 @@
+pragma section ".init"
+function integer32 replacement()
+    return 1
+
+function main()
+    print("{replacement()}")

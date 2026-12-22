@@ -1,0 +1,6 @@
+pragma library "m"
+pragma linkname "cos"
+foreign function float64 cosine(float64 angle)
+
+function main()
+    print("no call")

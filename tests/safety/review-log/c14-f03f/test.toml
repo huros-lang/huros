@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: types whose arguments are computed from a size do."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3f"
+section = "4.3"
+source = "computedlength.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 4.3: array of (unsignedinteger8, integer.size) has the length of the compilation target, 4 here, so an array of 8 elements does not have that type (H0301)."

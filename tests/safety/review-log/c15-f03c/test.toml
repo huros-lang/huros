@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The readiness that a poller reports was not defined for a handle that stays ready."
+origin = "documentation/specification/review-log.md, cycle 15, finding 3c"
+section = "9.23"
+source = "pending.huros"
+requires = ["hosted", "sockets"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.23, poller: readiness is level-triggered on every system, so wait reports a listener with a pending connection in every call until the connection is accepted."

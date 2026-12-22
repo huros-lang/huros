@@ -1,0 +1,7 @@
+function main()
+    variable array of (optional of integer, 3) slots = [2, none, 1]
+    slots.sortelements()
+    print("{slots[0]} {slots[1]} {slots[2]}")
+    variable pairs = [(2, "b"), (1, "z"), (2, "a")]
+    pairs.sortelements()
+    print("{pairs[0]} {pairs[1]} {pairs[2]}")

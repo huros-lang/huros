@@ -1,0 +1,11 @@
+import hashing
+
+function main()
+    constant optional of integer64 filled = 5
+    constant optional of integer64 empty = none
+    variable values = hashing.hasher(hashing.fixedkey)
+    hashing.feed(filled, edit values)
+    hashing.feed(empty, edit values)
+    variable bytes = hashing.hasher(hashing.fixedkey)
+    bytes.write([1, 5, 0, 0, 0, 0, 0, 0, 0, 0])
+    print("{values.finish() == bytes.finish()}")

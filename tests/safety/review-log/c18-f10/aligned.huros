@@ -1,0 +1,6 @@
+pragma region 16
+function report(integer value)
+    print("[{value as width 40 right}] [{value as width 10 center}]")
+
+function main()
+    report(42)

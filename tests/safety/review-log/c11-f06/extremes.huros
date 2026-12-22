@@ -1,0 +1,5 @@
+function main()
+    constant zero = 0.0
+    constant nan = zero / zero
+    print("{minimum(zero, -zero)} {maximum(-zero, zero)}")
+    print("{minimum(1.0, nan)} {maximum(nan, 1.0)} {minimum(nan, nan)}")

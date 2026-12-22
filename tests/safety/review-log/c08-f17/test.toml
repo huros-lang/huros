@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "GPU kernels could not take scalar parameters."
+origin = "documentation/specification/review-log.md, cycle 8, finding 17"
+section = "6.8"
+source = "amplify.huros"
+target = "nvptx64-nvidia-cuda"
+requires = ["gpu-host"]
+compiler-warnings = []
+rule = "Section 6.8: a kernel may take plain copyable values, which are copied to every thread, so factor is accepted."

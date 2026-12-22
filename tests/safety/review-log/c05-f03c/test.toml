@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Sync types could be copied."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3c"
+section = "4.6"
+source = "mutexes.huros"
+command = "check"
+code = "H0413"
+requires = ["hosted", "threads"]
+rule = "Section 4.6: a type with interior mutability, such as sync.mutex, is never copyable, so it leaves a named place only with move (H0413)."

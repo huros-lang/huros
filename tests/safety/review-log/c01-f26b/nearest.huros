@@ -1,0 +1,6 @@
+function string kind(float64 value)
+    match value
+        case 1.5
+            return "one and a half"
+        else
+            return "other"

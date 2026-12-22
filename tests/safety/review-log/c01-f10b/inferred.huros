@@ -1,0 +1,7 @@
+function T combine(T first, T second) where T is addable and copyable
+    return first + second
+
+function main()
+    constant unsignedinteger8 flags = 129
+    constant upper = flags >> 4
+    print("{upper} {combine(3, 4)}")

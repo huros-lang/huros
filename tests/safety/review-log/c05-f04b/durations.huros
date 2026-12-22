@@ -1,0 +1,7 @@
+import gpu
+import time
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of time.duration (16)
+    ignore(move buffer)

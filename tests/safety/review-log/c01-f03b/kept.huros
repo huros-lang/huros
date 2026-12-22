@@ -1,0 +1,7 @@
+function main()
+    variable kept = "none"
+    if true
+        kept = "value {7}"
+    constant filler = "filler {123456}"
+    print(kept)
+    print(filler)

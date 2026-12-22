@@ -1,0 +1,10 @@
+import sync
+
+function main()
+    constant signal = sync.condition()
+    variable optional of sync.guard of integer kept = none
+    if true
+        constant cell = sync.mutex of integer (0)
+        constant held = cell.lock()
+        kept = signal.wait(move held)
+    kept = none

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The three rules for module-level variables disagreed on thread-local variables."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4b"
+section = "3.2.6"
+source = "bump.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 3.2.6: the rule is the same for variables with pragma threadlocal, so assigning one in checked code is H0801 (Section 5.11)."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The order of destruction and region release was unstated."
+origin = "documentation/specification/review-log.md, cycle 19, finding 3"
+section = "5.7"
+source = "ordered.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 5.7 and 6.2: a block's deferred statements run first, its locals are destroyed next, and its storage is released last, and a statement's temporaries are destroyed before its storage is released, so both cleanups read fresh text."

@@ -1,0 +1,2 @@
+function integer32 invoke(foreignfunction of (function integer32 ()) entry)
+    return entry()

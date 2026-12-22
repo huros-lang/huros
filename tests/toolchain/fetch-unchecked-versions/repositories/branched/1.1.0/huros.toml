@@ -1,0 +1,4 @@
+[package]
+name = "branched"
+version = "1.1.0"
+kind = "library"

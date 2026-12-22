@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Marker interfaces without functions provided no operations to generic code."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10b"
+section = "9.4"
+source = "generic.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, closed interfaces: integral gives generic code integer literals and arithmetic, and floatingpoint gives it floating-point literals and arithmetic."

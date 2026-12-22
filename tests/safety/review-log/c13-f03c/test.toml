@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "An interrupt function could be a cleanup function."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3c"
+section = "3.7"
+source = "timers.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0810"
+requires = []
+rule = "Section 3.7: a cleanup function, which the language calls on its own, may not have the interrupt calling convention (H0810)."

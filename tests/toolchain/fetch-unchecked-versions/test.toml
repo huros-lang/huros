@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "The unchecked report gives a git dependency its selected release or its full commit hash as the version"
+origin = "Sections 8.5 and 8.11; review log cycle 15, finding 9"
+section = "8.5"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"
+unchecked-lines = ["branched\t{commit:branched@1.1.0}\tsource/library.huros\t4\t{any}\t{content:branched@1.1.0}\tthe comparison shows that index 0 is less than values.length", "pinned\t{commit:pinned@1.0.0}\tsource/library.huros\t4\t{any}\t{content:pinned@1.0.0}\tthe comparison shows that index 0 is less than values.length", "released\t1.2.0\tsource/library.huros\t4\t{any}\t{content:released@1.2.0}\tthe comparison shows that index 0 is less than values.length", "tagged\t{commit:tagged@2.0.0}\tsource/library.huros\t4\t{any}\t{content:tagged@2.0.0}\tthe comparison shows that index 0 is less than values.length"]

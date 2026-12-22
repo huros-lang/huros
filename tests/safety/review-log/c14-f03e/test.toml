@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: padding, and so whether a type is plain, does."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3e"
+section = "4.3"
+source = "padded.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0322"
+requires = []
+rule = "Sections 4.3 and 4.21.2: Entry has 4 bytes of padding where unsignedinteger has 4 bytes, so it is not plain and cannot be an overlay field (H0322)."

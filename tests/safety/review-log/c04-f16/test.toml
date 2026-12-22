@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The arena's interior mutability was not stated."
+origin = "documentation/specification/review-log.md, cycle 4, finding 16"
+section = "6.8"
+source = "arenas.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Sections 6.8 and 9.10: an arena allocates through read loans, so it is never shareable, and a closure that captured one by a read loan is not sendable (H0601)."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Making a callable value from a run-time address was not an unchecked operation."
+origin = "documentation/specification/review-log.md, cycle 17, finding 4c"
+section = "5.11"
+source = "made.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Sections 5.11 and 6.10: foreignfunction of S.fromaddress is an unchecked operation (H0801)."

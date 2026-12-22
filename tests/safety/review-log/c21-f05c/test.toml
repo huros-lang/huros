@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The meaning of access markers on a place whose type is a type parameter instantiated with a loan type was unstated (erratum E5)."
+origin = "documentation/specification/review-log.md, cycle 21, finding 5c"
+section = "6.6"
+source = "exchanged.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.6 with erratum E5: inside a generic body edit left lends the place that holds the opaque value, so swap exchanges the two loans and not their referents."

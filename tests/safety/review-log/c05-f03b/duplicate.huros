@@ -1,0 +1,18 @@
+import diagnostics
+import hardware
+
+function configure(take hardware.register of unsignedinteger32 port)
+    variable second = port
+    second.store(1)
+    port.store(2)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

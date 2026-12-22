@@ -1,0 +1,9 @@
+function show(read integer value)
+    print("{value}")
+
+function each(view of integer values, F action) where F is function (integer)
+    for value in values
+        action(value)
+
+function main()
+    each([1, 2], show)

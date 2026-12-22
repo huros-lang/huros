@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A function with a from clause satisfied a requirement without one."
+origin = "documentation/specification/review-log.md, cycle 14, finding 1b"
+section = "6.6"
+source = "sourced.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.6: a requirement without a from clause is satisfied only by a function without one (H0308)."

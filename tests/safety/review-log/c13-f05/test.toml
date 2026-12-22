@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice."
+origin = "documentation/specification/review-log.md, cycle 13, finding 5"
+section = "2.9.5"
+source = "direct.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 2.9.5: text passed straight to print whose holes the prelude formats is written directly, so it needs none of the 16 bytes of the function's region."

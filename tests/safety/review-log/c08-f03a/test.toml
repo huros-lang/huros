@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members whose result type is unknown at a dynamic call."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3a"
+section = "4.16"
+source = "cloner.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function mentions the conforming type in its result cannot be used dynamically (H0327)."

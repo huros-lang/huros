@@ -1,0 +1,14 @@
+import io
+import network
+import time
+
+function main()
+    variable events = must io.poller()
+    variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    must events.watch(listener.handle(), 7, io.interest.readable)
+    constant client = must network.connect(listener.localaddress())
+    constant empty = io.event(token = 0, readable = false, writable = false)
+    variable ready = array of (io.event, 4) (empty)
+    constant first = must events.wait(edit ready, time.milliseconds(10000))
+    constant second = must events.wait(edit ready, time.milliseconds(10000))
+    print("{first} {second} {ready[0].token} {ready[0].readable}")

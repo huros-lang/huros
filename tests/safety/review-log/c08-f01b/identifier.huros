@@ -1,0 +1,5 @@
+foreign function integer32 getpid()
+
+function main()
+    constant query = getpid
+    ignore(query)

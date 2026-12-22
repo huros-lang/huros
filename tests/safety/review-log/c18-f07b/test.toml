@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Passing a restricted or copyable type parameter to a restricted one was not covered."
+origin = "documentation/specification/review-log.md, cycle 18, finding 7b"
+section = "6.6"
+source = "relayed.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.6: a type parameter that the rule restricts, or that a copyable bound excludes from being exclusive, may be passed where a restricted one is expected."

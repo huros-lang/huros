@@ -1,0 +1,15 @@
+import diagnostics
+
+function checkwidths()
+    staticassert(unsignedinteger.bits == 64, "an address has 64 bits")
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

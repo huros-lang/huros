@@ -1,0 +1,7 @@
+import threads
+
+function main()
+    function measure()
+        return regionview(3000000, true).length
+    constant worker = threads.spawn(move measure)
+    print("{threads.wait(move worker)}")

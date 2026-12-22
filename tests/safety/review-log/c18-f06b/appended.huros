@@ -1,0 +1,10 @@
+import memory
+from strings import text
+
+function append(edit text target, integer count)
+    target.append("{count}")
+
+function main()
+    variable owned = text(memory.heap)
+    owned.append(5)
+    print(owned)

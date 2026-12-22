@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Type checking was said to depend on the address width in only two ways: conversions do not depend on it."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3a"
+section = "4.3"
+source = "narrow.huros"
+command = "check"
+code = "H0302"
+requires = []
+rule = "Sections 4.3 and 4.19: integer(x) of an integer64 is not exact for both widths of integer (H0302)."

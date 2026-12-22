@@ -1,0 +1,3 @@
+function main()
+    constant entry = foreignfunction of (function integer32 ()).fromaddress(4096)
+    ignore(entry)

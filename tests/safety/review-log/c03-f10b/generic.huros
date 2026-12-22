@@ -1,0 +1,9 @@
+function T nextodd(T value) where T is integral
+    return value * 2 + 1
+
+function T halved(T value) where T is floatingpoint
+    return value / 2.0
+
+function main()
+    constant unsignedinteger8 small = 20
+    print("{nextodd(small)} {nextodd(-4)} {halved(3.0)}")

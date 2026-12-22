@@ -1,0 +1,27 @@
+import diagnostics
+
+structure Timer
+    unsignedinteger32 count
+
+interface resettable of T
+    function reset(edit T value)
+
+pragma callingconvention interrupt
+function reset(edit Timer value)
+    value.count = 0
+
+function restart(edit T value) where T is resettable
+    reset(edit value)
+
+pragma entry
+function never start()
+    variable timer = Timer(count = 1)
+    restart(edit timer)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

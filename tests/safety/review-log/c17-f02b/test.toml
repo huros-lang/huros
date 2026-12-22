@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Field defaults, enumeration values and tuple literal elements had no expected type."
+origin = "documentation/specification/review-log.md, cycle 17, finding 2b"
+section = "4.18"
+source = "expected.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.18 rule 2: the default value of a field, the value given to a variant and an element of a tuple literal have expected types."

@@ -1,0 +1,10 @@
+function function integer () snapshot(edit integer count)
+    function value() take count
+        return count
+    return value
+
+function main()
+    variable count = 5
+    constant kept = snapshot(edit count)
+    count = 9
+    print("{kept()} {count}")

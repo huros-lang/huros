@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant lanes = simd.splat of (float32, 4) (8.0)
+    constant rest = lanes % lanes
+    print("{simd.sum(rest)}")

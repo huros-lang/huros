@@ -1,0 +1,10 @@
+import memory
+
+function later(function () action)
+    action()
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume() take box
+        ignore(move box)
+    later(consume)

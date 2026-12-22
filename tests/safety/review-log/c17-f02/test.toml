@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "Several positions had no expected type, which made samples ill-typed."
-origin = "documentation/specification/review-log.md, cycle 17, finding 2"
-section = "4.18"
-source = "fallback.huros"
-requires = []
-compiler-warnings = []
-rule = "Section 4.18 rule 2: the fallback of else, parameter defaults and the operand of fail have expected types."

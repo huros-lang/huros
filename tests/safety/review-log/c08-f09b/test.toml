@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Assignment to places of loan type was underspecified: an edit loan and a view."
+origin = "documentation/specification/review-log.md, cycle 8, finding 9b"
+section = "3.3.1"
+source = "assigned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.1: assigning to a place that holds an edit loan writes its referent, and a variable that holds a view is replaced."

@@ -1,0 +1,8 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function amplify(view of float32 input, float32 factor, take gpu.outputview of float32 output)
+    constant index = gpu.globalindex()
+    if index < input.length
+        constant slot = output.mine()
+        slot = input[index] * factor

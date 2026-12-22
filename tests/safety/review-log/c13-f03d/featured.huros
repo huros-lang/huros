@@ -1,0 +1,7 @@
+structure Timer
+    unsignedinteger32 count
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function cleanup(edit Timer value)
+    value.count = 0

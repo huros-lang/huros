@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "An overlay field could have a type that contains a type parameter."
+origin = "documentation/specification/review-log.md, cycle 7, finding 2b"
+section = "4.21.2"
+source = "either.huros"
+command = "check"
+code = "H0322"
+requires = []
+rule = "Section 4.21.2: a field type of an overlay may not contain a type parameter, whose replacements the declaring module cannot see into (H0322)."

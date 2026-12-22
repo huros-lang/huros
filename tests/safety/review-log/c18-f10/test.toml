@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Direct formatting with right or centred alignment conflicted with collecting text in the region."
+origin = "documentation/specification/review-log.md, cycle 18, finding 10"
+section = "2.9.5"
+source = "aligned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 2.9.5: a hole that the prelude formats allocates nothing in the region, even with right or center alignment, so neither hole needs the 16 bytes of the function's region."

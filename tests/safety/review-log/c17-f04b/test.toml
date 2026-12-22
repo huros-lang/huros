@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Calling code at a run-time address was not an unchecked operation."
+origin = "documentation/specification/review-log.md, cycle 17, finding 4b"
+section = "5.11"
+source = "invoked.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Sections 5.11 and 6.10: a call through a foreignfunction value is an unchecked operation (H0801)."

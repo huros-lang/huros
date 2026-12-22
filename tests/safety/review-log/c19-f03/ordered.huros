@@ -1,0 +1,14 @@
+structure Guard
+    string name
+
+function cleanup(edit Guard value)
+    print("destroyed {value.name}")
+
+function main()
+    if true
+        constant label = "fresh {1}"
+        constant guard = Guard(name = label)
+        defer print("deferred {guard.name}")
+        print("body")
+    print(Guard(name = "temporary {2}").name)
+    print("after")

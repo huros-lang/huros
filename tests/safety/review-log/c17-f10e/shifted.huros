@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant lanes = simd.splat of (integer32, 4) (3)
+    constant shifted = lanes << 2
+    print("{simd.wrappingsum(shifted)}")

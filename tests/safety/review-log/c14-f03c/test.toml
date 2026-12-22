@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: compile-time values and staticassert do."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3c"
+section = "4.3"
+source = "asserted.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0318"
+requires = []
+rule = "Section 4.3: a staticassert that fails with the widths of the compilation target is H0318, and unsignedinteger has 32 bits on this target."

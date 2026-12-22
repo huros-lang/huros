@@ -1,5 +1,0 @@
-function pair(T first, T second) where T is copyable
-    pass
-
-function relay(take U value) where U is type
-    pair(value, value)

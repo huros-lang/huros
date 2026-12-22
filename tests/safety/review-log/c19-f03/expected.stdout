@@ -1,0 +1,6 @@
+body
+deferred fresh 1
+destroyed fresh 1
+temporary 2
+destroyed temporary 2
+after

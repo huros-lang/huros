@@ -1,0 +1,21 @@
+import diagnostics
+
+structure Entry
+    unsignedinteger64 key
+    unsignedinteger count
+
+pragma layout overlay
+structure Image
+    Entry entry
+    array of (unsignedinteger8, 16) bytes
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

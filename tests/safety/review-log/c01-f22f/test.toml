@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "The check kinds did not match the checks: conversion was a kind although no conversion is checked at run time."
+origin = "documentation/specification/review-log.md, cycle 1, finding 22f"
+section = "3.7"
+source = "conversion.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Section 3.7: the kinds of pragma checks are bounds, overflow, division, shift, slice, region, stack and must, and an invalid argument of a pragma is error H0101."

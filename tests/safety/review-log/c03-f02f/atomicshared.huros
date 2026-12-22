@@ -1,0 +1,4 @@
+import memory
+
+function hold(read memory.atomicshared of string owner)
+    pass

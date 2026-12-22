@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Creation and truncation by each open mode were unspecified."
+origin = "documentation/specification/review-log.md, cycle 9, finding 10"
+section = "9.24"
+source = "modes.huros"
+requires = ["filesystem", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.24, openmode: readonly and readwrite fail for a missing file, appendonly creates it and never truncates it, readwrite does not truncate it, and writenew creates or truncates it."

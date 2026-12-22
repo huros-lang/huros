@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body could call an editing closure through loans."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1a"
+section = "6.5"
+source = "calltwice.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5: only callables that are neither editing nor consuming satisfy a plain function bound (H0418)."

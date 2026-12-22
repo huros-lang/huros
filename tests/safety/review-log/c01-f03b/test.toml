@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "A block released region storage owned by an enclosing block."
+origin = "documentation/specification/review-log.md, cycle 1, finding 3b"
+section = "5.7"
+source = "kept.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.7, Release: a block that contains an allocation belonging to an enclosing block releases nothing, so the text that the if block stores in kept is not overwritten by filler."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The sizes that a reinterpretation in generic code compares were not stated for each instantiation."
+origin = "documentation/specification/review-log.md, cycle 7, finding 2c"
+section = "5.11"
+source = "reread.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 5.11: the sizes of a reinterpretation are compared at each instantiation, so reread is accepted for unsignedinteger64 and is H0301 for unsignedinteger32."

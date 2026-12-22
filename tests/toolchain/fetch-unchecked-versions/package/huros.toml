@@ -1,0 +1,9 @@
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+branched = { git = "{repository:branched}", branch = "main" }
+pinned = { git = "{repository:pinned}", commit = "{commit:pinned@1.0.0}" }
+released = { git = "{repository:released}", version = "1.0" }
+tagged = { git = "{repository:tagged}", tag = "v2.0.0" }

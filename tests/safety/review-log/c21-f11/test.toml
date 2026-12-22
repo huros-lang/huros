@@ -1,6 +1,6 @@
 kind = "run"
 milestone = 6
-title = "The _H symbol encoding was unspecified (erratum E11)."
+title = "The _H symbol encoding was unspecified, and system libraries export names such as _HUGE (erratum E11)."
 origin = "documentation/specification/review-log.md, cycle 21, finding 11"
 section = "7.5"
 source = "symbols.huros"

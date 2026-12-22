@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "A loan of a local could be stored in a module-level mutex through its guard."
+title = "A loan of a local could be stored in a module-level mutex through its guard and read after the frame ended."
 origin = "documentation/specification/review-log.md, cycle 3, finding 1"
 section = "3.2.6"
 source = "label.huros"

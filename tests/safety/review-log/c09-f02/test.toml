@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "A text place could be coerced to an editview of its bytes."
+title = "A text place could be coerced to an editview of its bytes, letting checked code write invalid UTF-8."
 origin = "documentation/specification/review-log.md, cycle 9, finding 2"
 section = "4.8"
 source = "text.huros"

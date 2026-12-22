@@ -1,11 +1,13 @@
 """
-Unit tests of the conformance suite's scripts, tests/generate.py and tests/run.py.
+Unit tests of the conformance suite's scripts: the generator tests/generate.py, and the
+runner tests/run.py with its modules tests/commands.py and tests/packages.py.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_scripts.py"
 
 The runner's tests use a stand-in compiler, a Python script written into a temporary
-folder, so they need no Huros compiler.
+folder, so they need no Huros compiler. For the procedures that fetch dependencies, the
+stand-in is tests/stand_in_resolver.py.
 """
 
 from __future__ import annotations
@@ -19,15 +21,18 @@ import tempfile
 import textwrap
 import tomllib
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 
 import generate  # noqa: E402
+import packages  # noqa: E402
 import run  # noqa: E402
 
+RESOLVER = TESTS / "stand_in_resolver.py"
+HOST = "x86_64-unknown-linux-gnu"
 NEGATION_REPORT = "trap T0002 in negation.huros at line 2, column {column}, in function flip"
 
 
@@ -48,12 +53,17 @@ def write_test_toml(directory: Path, fields: dict) -> None:
     (directory / "test.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_stand_in(folder: Path, body: str) -> Path:
-    """A stand-in compiler: an executable Python script whose body receives sys.argv."""
+def write_executable(folder: Path, script: str) -> Path:
+    """A stand-in compiler: an executable Python script."""
     path = folder / "stand-in-huros"
-    path.write_text(f"#!{sys.executable}\nimport os, sys\n" + textwrap.dedent(body), encoding="utf-8")
+    path.write_text(f"#!{sys.executable}\n{script}", encoding="utf-8")
     path.chmod(0o755)
     return path
+
+
+def write_stand_in(folder: Path, body: str) -> Path:
+    """A stand-in compiler with this body, which finds the modules os and sys imported."""
+    return write_executable(folder, "import os, sys\n" + textwrap.dedent(body))
 
 
 class TrapReportPatternTests(unittest.TestCase):
@@ -105,6 +115,15 @@ class TomlWritingTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertEqual(tomllib.loads(f"key = {generate.toml_string(value)}")["key"], value)
 
+    def test_a_table_and_a_list_of_a_case_round_trip(self):
+        case = generate.TestCase(
+            identifier="example", category="toolchain", kind="toolchain", milestone=8, title="A title", origin="here",
+            source="package", extra={"procedure": "fetch", "vendored": {"alpha-{shortcommit:alpha@1.0.0}": "alpha@1.0.0"}, "symbolic-links": ["a/b"]},
+        )
+        fields = tomllib.loads(generate.test_toml(case))
+        self.assertEqual(fields["vendored"], {"alpha-{shortcommit:alpha@1.0.0}": "alpha@1.0.0"})
+        self.assertEqual(fields["symbolic-links"], ["a/b"])
+
     def test_a_case_round_trips_through_its_test_toml(self):
         case = generate.TestCase(
             identifier="example", category="safety", kind="trap", milestone=6, title="A title", origin="here",
@@ -145,14 +164,62 @@ class ReviewLogTests(unittest.TestCase):
             log = Path(folder) / "review-log.md"
             log.write_text(self.LOG, encoding="utf-8")
             with mock.patch.object(generate, "REVIEW_LOG", log):
-                self.assertEqual(generate.review_log_findings(), {(1, 1), (1, 2), (2, 1)})
+                findings = generate.review_log_findings()
+        self.assertEqual(list(findings), [(1, 1), (1, 2), (2, 1)])
+        self.assertEqual(findings[(1, 2)], generate.Finding("Non-blocking", "2.2", "Two.", "Fixed."))
 
-    def test_a_log_without_findings_is_refused(self):
-        with tempfile.TemporaryDirectory() as folder:
-            log = Path(folder) / "review-log.md"
-            log.write_text("# Review log\n", encoding="utf-8")
-            with mock.patch.object(generate, "REVIEW_LOG", log), self.assertRaises(generate.GenerationError):
-                generate.review_log_findings()
+    def test_a_log_without_findings_or_with_a_row_of_other_cells_is_refused(self):
+        for text in ("# Review log\n", "## Cycle 1\n\n| 1 | Blocking | 2.1 | One. | Two. | Fixed. |\n"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as folder:
+                log = Path(folder) / "review-log.md"
+                log.write_text(text, encoding="utf-8")
+                with mock.patch.object(generate, "REVIEW_LOG", log), self.assertRaises(generate.GenerationError):
+                    generate.review_log_findings()
+
+    def test_the_coverage_page_quotes_every_finding_and_lists_its_entries(self):
+        findings = {
+            (1, 1): generate.Finding("Blocking", "2.1", "One and two.", "Both fixed."),
+            (1, 2): generate.Finding("Non-blocking", "2.2", "Three.", "Fixed."),
+        }
+        entries = [
+            {"cycle": 1, "finding": 1, "part": "a", "summary": "One.", "disposition": "program", "code": "H0301"},
+            {"cycle": 1, "finding": 1, "part": "b", "summary": "Two.", "disposition": "none", "reason": "No program shows it."},
+            {"cycle": 1, "finding": 2, "summary": "Three.", "disposition": "sample", "covered_by": ["types/a", "types/b"]},
+        ]
+        case = generate.TestCase(identifier="review-log/c01-f01a", category="safety", kind="reject-code", milestone=4, title="One.", origin="here")
+        page = generate.coverage_page(findings, entries, {"c01-f01a": case})
+        self.assertEqual(page.removeprefix(generate.COVERAGE_INTRODUCTION), textwrap.dedent("""
+            ## Cycle 1, finding 1
+
+            Blocking, 2.1. One and two.
+
+            Resolution: Both fixed.
+
+            - `safety/review-log/c01-f01a` is rejected with H0301: One.
+            - No program: Two. No program shows it.
+
+            ## Cycle 1, finding 2
+
+            Non-blocking, 2.2. Three.
+
+            Resolution: Fixed.
+
+            - Covered by `types/a`, `types/b`: Three.
+            """))
+
+    def test_entries_have_distinct_identifiers_known_dispositions_and_cover_every_finding(self):
+        findings = {(1, 1): generate.Finding("Blocking", "2.1", "One.", "Fixed."), (1, 2): generate.Finding("Blocking", "2.2", "Two.", "Fixed.")}
+        first, second = ({"cycle": 1, "finding": finding, "disposition": "none"} for finding in (1, 2))
+        generate.check_counterexample_entries([first, second], findings)
+        refused = {
+            "is listed twice": [first, first, second],
+            "names a finding that the review log does not have": [first, second, {**first, "finding": 3}],
+            "has an unknown disposition": [first, {**second, "disposition": "skipped"}],
+            "without a disposition in tests/curated.toml: cycle 1 finding 2": [first],
+        }
+        for reason, entries in refused.items():
+            with self.subTest(reason=reason), self.assertRaisesRegex(generate.GenerationError, reason):
+                generate.check_counterexample_entries(entries, findings)
 
     def test_identifiers_name_the_cycle_the_finding_and_the_part(self):
         self.assertEqual(generate.counterexample_identifier({"cycle": 4, "finding": 12, "part": "b"}), "c04-f12b")
@@ -269,6 +336,104 @@ class CuratedInputTests(unittest.TestCase):
         )
 
 
+    def test_a_content_hash_leaves_out_what_section_8_11_and_erratum_e35_name(self):
+        covered = ("huros.toml", "source/compiled/table.huros", "source/vendor/list.huros", "compiled", "data/gitattributes")
+        left_out = (".git/config", "source/.git/config", "compiled/debug/hello", "vendor/alpha-1.0.0/huros.toml", ".gitattributes", "source/.gitattributes")
+        for path in covered + left_out:
+            with self.subTest(path=path):
+                self.assertEqual(packages.is_hashed(PurePosixPath(path)), path in covered)
+
+
+class RefusedEntryTests(unittest.TestCase):
+    """The curated entries that the generator refuses, since the runner could not check what they state."""
+
+    LOCK = 'content = "{content:alpha@1.0.0}"\ncontent = "{content:beta@2.0.0}"\n'
+    RELEASES = {"alpha": {"1.0.0"}, "beta": {"2.0.0"}}
+    PACKAGES = {"alpha@1.0.0", "beta@2.0.0"}
+
+    def vendored(self, folders: dict[str, str]) -> dict[str, str]:
+        return generate.vendored_folders({"id": "case", "vendored": folders}, self.LOCK, self.RELEASES, self.PACKAGES)
+
+    def test_vendor_folders_are_those_of_the_packages_with_a_content_hash(self):
+        folders = {"alpha-1.0.0": "alpha@1.0.0", "beta-{shortcommit:beta@2.0.0}": "beta@2.0.0"}
+        self.assertEqual(self.vendored(folders), folders)
+        refused = (
+            {"alpha-1.0.0": "alpha@1.0.0"},
+            {**folders, "gamma-1.0.0": "gamma@1.0.0"},
+            {"alpha-1.0.0": "alpha@1.0.0", "beta-{shortcommit:beta@3.0.0}": "beta@2.0.0"},
+            {"alpha-1.0.0": "alpha@1.0.0", "beta-{commit:beta@2.0.0}": "beta@2.0.0"},
+        )
+        for folders in refused:
+            with self.subTest(folders=folders), self.assertRaises(generate.GenerationError):
+                self.vendored(folders)
+
+    def test_an_item_of_an_unchecked_report_is_an_unchecked_block_of_a_locked_package(self):
+        files = {"repositories/alpha/1.0.0/source/library.huros": 'function first()\n    unchecked "a\\ttab"\n        pass\n'}
+        lock = textwrap.dedent("""
+            [[package]]
+            name = "alpha"
+            commit = "{commit:alpha@1.0.0}"
+            content = "{content:alpha@1.0.0}"
+            """)
+        item = {"package": "alpha@1.0.0", "file": "source/library.huros", "line": 2}
+        expected = "alpha\t{commit:alpha@1.0.0}\tsource/library.huros\t2\t{any}\t{content:alpha@1.0.0}\ta\\ttab"
+        self.assertEqual(generate.fetched_unchecked_lines({"id": "case", "unchecked": [item]}, lock, files), [expected])
+        selected = lock.replace('commit = "', 'selected = "1.0.0"\ncommit = "')
+        self.assertIn("alpha\t1.0.0\t", generate.fetched_unchecked_lines({"id": "case", "unchecked": [item]}, selected, files)[0])
+        for change in ({"package": "beta@1.0.0"}, {"file": "source/main.huros"}, {"line": 1}, {"line": 0}, {"line": 9}):
+            with self.subTest(change=change), self.assertRaises(generate.GenerationError):
+                generate.fetched_unchecked_lines({"id": "case", "unchecked": [{**item, **change}]}, lock, files)
+
+    def test_a_path_that_cannot_be_hashed_is_a_file_of_a_release_and_no_manifest(self):
+        files = {"package/notes": "", "repositories/alpha/1.0.0/notes": "", "repositories/alpha/1.0.0/huros.toml": ""}
+        entry = {"id": "case", "symbolic-links": ["repositories/alpha/1.0.0/notes"]}
+        self.assertEqual(generate.unhashable_paths(entry, files), {"symbolic-links": ["repositories/alpha/1.0.0/notes"]})
+        for field in generate.UNHASHABLE_PATH_FIELDS:
+            for path in ("package/notes", "repositories/alpha/1.0.0/missing", "repositories/alpha/1.0.0/huros.toml"):
+                with self.subTest(field=field, path=path), self.assertRaises(generate.GenerationError):
+                    generate.unhashable_paths({"id": "case", field: [path]}, files)
+
+    def test_only_a_program_that_runs_has_an_output_and_an_exit_status(self):
+        entry = {
+            "cycle": 1, "finding": 1, "summary": "A summary.", "rule": "Section 6.3: a rule.", "source": "main.huros",
+            "program": "function main()\n    pass\n",
+        }
+        result = {"stdout": "line\n", "stdout-repeat": 3, "exit-status": 1, "stderr": "error: no input\n"}
+        case = generate.counterexample_case({**entry, **result, "disposition": "run"}, "c01-f01", "here", {})
+        self.assertEqual((case.stdout, case.extra["exit-status"], case.stderr_mode, case.stderr), ("line\nline\nline\n", 1, "exact", "error: no input\n"))
+        self.assertEqual(set(result), set(generate.RUN_FIELDS))
+        for name, value in result.items():
+            with self.subTest(field=name), self.assertRaisesRegex(generate.GenerationError, "only a run case gives"):
+                generate.counterexample_case({**entry, name: value, "disposition": "accepted"}, "c01-f01", "here", {})
+
+    def test_the_manifest_of_section_8_9_is_not_given_by_its_case(self):
+        block = generate.Block(
+            language="toml", code="[package]\n", chapter="08-toolchain.md", line=1, section="8.9", heading="", title="", ordinal=1,
+        )
+        entry = {
+            "id": "manifest-every-field", "category": "toolchain", "kind": "toolchain", "milestone": 8, "title": "A title",
+            "origin": "here", "section": "8.9", "procedure": "manifest-reads", "files": {"package/huros.toml": "[package]\n"},
+        }
+        with self.assertRaisesRegex(generate.GenerationError, "gives the manifest that Section 8.9 gives"):
+            generate.manifest_case(entry, [block])
+        case = generate.manifest_case({**entry, "files": {"package/source/main.huros": "function main()\n    pass\n"}}, [block])
+        self.assertEqual(case.files["package/huros.toml"], "[package]\n")
+
+
+class GitSettingTests(unittest.TestCase):
+    def test_the_line_ending_setting_follows_the_settings_that_the_environment_gives(self):
+        alone = run.converting_line_endings({"PATH": "/bin"})
+        self.assertEqual(alone, {"PATH": "/bin", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "true"})
+        given = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.proxy", "GIT_CONFIG_VALUE_0": "proxy.invalid"}
+        both = run.converting_line_endings(given)
+        self.assertEqual({**both, "GIT_CONFIG_COUNT": "1"}, {**given, "GIT_CONFIG_KEY_1": "core.autocrlf", "GIT_CONFIG_VALUE_1": "true"})
+        self.assertEqual(both["GIT_CONFIG_COUNT"], "2")
+
+    def test_releases_are_ordered_by_the_numbers_of_their_versions(self):
+        releases = [Path("alpha/1.10.0"), Path("alpha/1.2.0"), Path("alpha/0.9.0")]
+        self.assertEqual([release.name for release in sorted(releases, key=packages.release_order)], ["0.9.0", "1.2.0", "1.10.0"])
+
+
 class DiagnosticCheckTests(unittest.TestCase):
     WARNING = "warning W0205 in a.huros at line 1, column 10"
 
@@ -380,97 +545,6 @@ class GeneratedSuiteTests(unittest.TestCase):
                     self.assertIn(procedure, {**run.PROCEDURES, **run.GENERATOR_PROCEDURES})
 
 
-FETCH_STAND_IN = """
-    import hashlib, struct, subprocess, tempfile, tomllib
-
-    def git(*arguments):
-        return subprocess.run(["git", *arguments], capture_output=True, check=True, text=True).stdout
-
-    def version(text):
-        numbers = [int(part) for part in text.split(".")]
-        return tuple(numbers + [0] * (3 - len(numbers)))
-
-    def line(numbers):
-        return ".".join(str(number) for number in (numbers[:1] if numbers[0] else numbers[:2]))
-
-    def releases(url):
-        found = {}
-        for listed in git("ls-remote", "--tags", url).splitlines():
-            commit, reference = listed.split("\\t")
-            found[version(reference.removeprefix("refs/tags/v"))] = commit
-        return found
-
-    checkouts = {}
-
-    def checkout(url, commit):
-        if (url, commit) not in checkouts:
-            folder = tempfile.mkdtemp()
-            git("clone", "--quiet", url, folder)
-            git("-C", folder, "checkout", "--quiet", commit)
-            checkouts[(url, commit)] = folder
-        return checkouts[(url, commit)]
-
-    def content(folder, directory):
-        digest = hashlib.sha256()
-        prefix = directory + "/" if directory else ""
-        listed = git("-C", folder, "ls-files", "-z").split("\\0")
-        for path in sorted((item for item in listed if item and item.startswith(prefix)), key=str.encode):
-            data = open(os.path.join(folder, path), "rb").read()
-            relative = path[len(prefix):].encode()
-            digest.update(relative + b"\\0" + struct.pack("<Q", len(data)) + data)
-        return "sha256:" + digest.hexdigest()
-
-    def manifest(folder, directory):
-        with open(os.path.join(folder, directory, "huros.toml"), "rb") as stream:
-            return tomllib.load(stream)
-
-    # Erratum E7: the least fixed point of the requests, which keep counting once made.
-    minimums, entries, pending = {}, {}, [("", tomllib.load(open("huros.toml", "rb")))]
-    while pending:
-        url, read = pending.pop()
-        for request in read.get("dependencies", {}).values():
-            if "git" not in request:
-                continue
-            key = (request["git"], request.get("directory", ""))
-            requested = (version(request["version"]), request["version"])
-            minimums[key] = max(minimums.get(key, requested), requested)
-        for (url, directory), (minimum, requested) in list(minimums.items()):
-            chosen = min(number for number in releases(url) if number >= minimum and line(number) == line(minimum))
-            commit = releases(url)[chosen]
-            if entries.get((url, directory), {}).get("commit") == commit:
-                continue
-            folder = checkout(url, commit)
-            found = manifest(folder, directory)
-            entries[(url, directory)] = {
-                "name": found["package"]["name"], "source": "git+" + url, "directory": directory,
-                "line": line(version(found["package"]["version"])), "requested": requested,
-                "selected": ".".join(map(str, chosen)), "commit": commit, "content": content(folder, directory),
-            }
-            pending.append((url, found))
-            # Erratum E8: a path dependency names a directory of the same repository at the same commit.
-            for dependency in found.get("dependencies", {}).values():
-                if "path" not in dependency:
-                    continue
-                inner = os.path.normpath(os.path.join(directory, dependency["path"]))
-                if inner.startswith(".."):
-                    sys.stderr.write("error H1003 in huros.toml at line 6, column 10\\n")
-                    sys.exit(3)
-                inner_manifest = manifest(folder, inner)
-                entries[(url, inner)] = {
-                    "name": inner_manifest["package"]["name"], "source": "git+" + url, "directory": inner,
-                    "line": line(version(inner_manifest["package"]["version"])), "commit": commit,
-                    "content": content(folder, inner),
-                }
-    order = sorted(entries.values(), key=lambda entry: (entry["source"].encode(), bool(entry["directory"]), entry["directory"].encode(), entry["line"].encode()))
-    text = "# Written by huros fetch. Edit the manifest instead of this file.\\nversion = 1\\n"
-    for entry in order:
-        text += "\\n[[package]]\\n"
-        for field in ("name", "source", "directory", "line", "requested", "selected", "commit", "content"):
-            if entry.get(field):
-                text += f'{field} = "{entry[field]}"\\n'
-    open("huros.lock", "w").write(text)
-"""
-
 AUDIT_STAND_IN = """
     import hashlib, re, struct, tomllib
 
@@ -540,7 +614,20 @@ class StandInCompilerTests(unittest.TestCase):
             {"kind": "run", "milestone": 1, "source": "main.huros", "stdout": "exact", "stderr": "empty"},
             {"main.huros": "function main()\n    print(\"hello\")\n", "expected.stdout": "hello\n"},
         )
-        run.run_case(str(compiler), directory, "x86_64-unknown-linux-gnu", None)
+        run.run_case(str(compiler), directory, HOST, None)
+
+    def test_a_program_that_fails_gives_its_exit_status_and_its_line_exactly(self):
+        directory = self.case_directory(
+            {"kind": "run", "milestone": 6, "source": "main.huros", "stdout": "exact", "stderr": "exact", "exit-status": 1},
+            {"main.huros": "function main()\n    pass\n", "expected.stdout": "", "expected.stderr": "error: no input\n"},
+        )
+        failing = 'import sys\nsys.stderr.write("error: no input\\n")\nsys.exit({status})\n'
+        run.run_case(str(self.compile_into_output_folder(failing.format(status=1))), directory, HOST, None)
+        with self.assertRaisesRegex(run.CaseFailure, "ended with exit status 0, expected exit status 1"):
+            run.run_case(str(self.compile_into_output_folder(failing.format(status=0))), directory, HOST, None)
+        (directory / "expected.stderr").write_text("error: no input", encoding="utf-8")
+        with self.assertRaisesRegex(run.CaseFailure, "standard error differs"):
+            run.run_case(str(self.compile_into_output_folder(failing.format(status=1))), directory, HOST, None)
 
     def test_a_trap_case_needs_the_abort_signal(self):
         aborting = self.compile_into_output_folder(
@@ -549,10 +636,46 @@ class StandInCompilerTests(unittest.TestCase):
             {"kind": "trap", "milestone": 6, "source": "a.huros", "stdout": "any", "stderr": "pattern", "stderr-pattern": "^trap T0007 "},
             {"a.huros": "function main()\n    assert(false)\n"},
         )
-        run.run_case(str(aborting), directory, "x86_64-unknown-linux-gnu", None)
+        run.run_case(str(aborting), directory, HOST, None)
         exiting = self.compile_into_output_folder('import sys\nsys.exit(0)\n')
         with self.assertRaises(run.CaseFailure):
-            run.run_case(str(exiting), directory, "x86_64-unknown-linux-gnu", None)
+            run.run_case(str(exiting), directory, HOST, None)
+
+    def test_report_checks_compares_the_report_and_allows_no_other_text(self):
+        case = TESTS / "toolchain" / "report-checks"
+        report = (case / "expected.stdout").read_text(encoding="utf-8")
+        body = 'assert sys.argv[1:4] == ["check", "--report", "checks"], sys.argv\nsys.stdout.write({report!r})\nsys.stderr.write({noise!r})\n'
+        run.run_case(str(write_stand_in(self.root, body.format(report=report, noise=""))), case, HOST, None)
+        for changed, noise in ((report + "\n", ""), (report, "a note\n")):
+            with self.subTest(changed=changed, noise=noise), self.assertRaises(run.CaseFailure):
+                run.run_case(str(write_stand_in(self.root, body.format(report=changed, noise=noise))), case, HOST, None)
+
+    def test_manifest_reads_leaves_only_the_dependencies_that_cannot_be_fetched(self):
+        """A stand-in that looks for every file the manifest needs, before it looks for a dependency from git, finds them all."""
+        body = """
+            import tomllib
+            assert sys.argv[1:3] == ["check", "--offline"], sys.argv
+            with open("huros.toml", "rb") as stream:
+                manifest = tomllib.load(stream)
+            local = [dependency["path"] for dependency in manifest["dependencies"].values() if "path" in dependency]
+            needed = ["source/main.huros", manifest["build"]["linkerscript"], *(os.path.join(path, "huros.toml") for path in local)]
+            if not all(os.path.isfile(path) for path in needed):
+                sys.stderr.write("error H1002 in huros.toml at line 1, column 1\\n")
+                sys.exit(1)
+            sys.stderr.write("error H1006 in huros.toml at line 1, column 1\\n")
+            sys.exit({status})
+            """
+        case = TESTS / "toolchain" / "manifest-every-field"
+        run.run_case(str(write_stand_in(self.root, body.replace("{status}", "3"))), case, HOST, None)
+        with self.assertRaisesRegex(run.CaseFailure, "huros check --offline ended with exit status 1"):
+            run.run_case(str(write_stand_in(self.root, body.replace("{status}", "1"))), case, HOST, None)
+
+    def test_test_passes_needs_every_test_to_pass(self):
+        case = TESTS / "toolchain" / "documentation-example-scope"
+        body = 'assert sys.argv[1] == "test", sys.argv\nsys.exit({status})\n'
+        run.run_case(str(write_stand_in(self.root, body.format(status=0))), case, HOST, None)
+        with self.assertRaisesRegex(run.CaseFailure, "huros test ended with exit status 1"):
+            run.run_case(str(write_stand_in(self.root, body.format(status=1))), case, HOST, None)
 
     def test_package_run_compares_the_output_of_huros_run(self):
         compiler = write_stand_in(self.root, """
@@ -564,32 +687,24 @@ class StandInCompilerTests(unittest.TestCase):
             {"kind": "toolchain", "milestone": 8, "source": "package", "stdout": "exact", "procedure": "package-run", "profile": "custom"},
             {"package/huros.toml": "[package]\n", "expected.stdout": "checked 0\n"},
         )
-        run.run_case(str(compiler), directory, "x86_64-unknown-linux-gnu", None)
+        run.run_case(str(compiler), directory, HOST, None)
         (directory / "expected.stdout").write_text("checked 1\n", encoding="utf-8")
         with self.assertRaises(run.CaseFailure):
-            run.run_case(str(compiler), directory, "x86_64-unknown-linux-gnu", None)
+            run.run_case(str(compiler), directory, HOST, None)
+
+    def resolver(self, *replacements: tuple[str, str]) -> str:
+        """The stand-in resolver, with parts of its text replaced for a test that needs a wrong one."""
+        script = RESOLVER.read_text(encoding="utf-8")
+        for old, new in replacements:
+            self.assertEqual(script.count(old), 1, old)
+            script = script.replace(old, new)
+        return str(write_executable(self.root, script))
 
     def test_the_content_hash_procedure_reads_the_hash_from_the_lockfile(self):
-        """A stand-in fetch clones the dependency at its commit and hashes it as Section 8.11 states."""
-        compiler = write_stand_in(self.root, """
-            import hashlib, struct, subprocess, tempfile, tomllib
-            assert sys.argv[1] == "fetch", sys.argv
-            with open("huros.toml", "rb") as stream:
-                (name, dependency), = tomllib.load(stream)["dependencies"].items()
-            with tempfile.TemporaryDirectory() as folder:
-                subprocess.run(["git", "clone", "--quiet", dependency["git"], folder], check=True)
-                subprocess.run(["git", "-C", folder, "checkout", "--quiet", dependency["commit"]], check=True)
-                listed = subprocess.run(["git", "-C", folder, "ls-files", "-z"], capture_output=True, check=True).stdout
-                digest = hashlib.sha256()
-                for path in sorted(item for item in listed.split(b"\\0") if item):
-                    with open(os.path.join(folder, path.decode()), "rb") as stream:
-                        content = stream.read()
-                    digest.update(path + b"\\0" + struct.pack("<Q", len(content)) + content)
-            with open("huros.lock", "w") as stream:
-                stream.write(f'version = 1\\n\\n[[package]]\\nname = "{name}"\\ncontent = "sha256:{digest.hexdigest()}"\\n')
-            """)
         case = TESTS / "toolchain" / "content-hash-vector"
-        run.run_case(str(compiler), case, "x86_64-unknown-linux-gnu", None)
+        run.run_case(self.resolver(), case, HOST, None)
+        with self.assertRaisesRegex(run.CaseFailure, "the lockfile records the content hashes"):
+            run.run_case(self.resolver(("struct.pack(\"<Q\"", "struct.pack(\">Q\"")), case, HOST, None)
 
     def test_a_rejected_sample_passes_only_with_its_diagnostic_exactly(self):
         """The compiler's standard error must equal the Compiler diagnostic block, and nothing more."""
@@ -602,20 +717,29 @@ class StandInCompilerTests(unittest.TestCase):
             sys.stderr.write(open({str(block)!r}, encoding="utf-8").read())
             sys.exit(1)
             """)
-        run.run_case(str(exact), case, "x86_64-unknown-linux-gnu", None)
+        run.run_case(str(exact), case, HOST, None)
         with_empty_line = write_stand_in(self.root, f"""
             sys.stderr.write(open({str(block)!r}, encoding="utf-8").read() + "\\n")
             sys.exit(1)
             """)
         with self.assertRaises(run.CaseFailure):
-            run.run_case(str(with_empty_line), case, "x86_64-unknown-linux-gnu", None)
+            run.run_case(str(with_empty_line), case, HOST, None)
 
-    def test_the_fetch_procedure_compares_the_lockfile_byte_for_byte(self):
-        """A stand-in that resolves as errata E7 and E8 state writes exactly the expected lockfiles."""
-        compiler = write_stand_in(self.root, FETCH_STAND_IN)
-        for case in ("fetch-selection-keeps-requests", "fetch-path-dependency-in-repository"):
-            with self.subTest(case=case):
-                run.run_case(str(compiler), TESTS / "toolchain" / case, "x86_64-unknown-linux-gnu", None)
+    def test_every_fetch_case_passes_with_the_second_reading_of_the_rules(self):
+        """The resolver, which shares no code with the runner, gives each case its lockfile, vendor folder and first error."""
+        cases = [
+            test.parent for test in sorted((TESTS / "toolchain").rglob("test.toml"))
+            if tomllib.loads(test.read_text(encoding="utf-8")).get("procedure") == "fetch"
+        ]
+        self.assertGreaterEqual(len(cases), 6)
+        for case in cases:
+            with self.subTest(case=case.name):
+                run.run_case(self.resolver(), case, HOST, None)
+
+    def test_the_resolver_leaves_nothing_in_the_temporary_directory(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"TMPDIR": folder}):
+            run.run_case(self.resolver(), TESTS / "toolchain" / "fetch-vendor", HOST, None)
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
     def test_the_fetch_procedure_refuses_another_selection(self):
         """Expecting gamma 1.0.0, which the rule that erratum E7 rules out selects, fails against a resolver of E7."""
@@ -629,32 +753,74 @@ class StandInCompilerTests(unittest.TestCase):
         )
         self.assertNotEqual(forgetting, text)
         lock.write_text(forgetting, encoding="utf-8")
-        with self.assertRaises(run.CaseFailure):
-            run.run_case(str(write_stand_in(self.root, FETCH_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+        with self.assertRaisesRegex(run.CaseFailure, "the lockfile is not expected.lock"):
+            run.run_case(self.resolver(), case, HOST, None)
 
     def test_the_fetch_procedure_checks_the_status_and_the_first_error(self):
-        compiler = write_stand_in(self.root, FETCH_STAND_IN)
-        run.run_case(str(compiler), TESTS / "toolchain" / "fetch-path-dependency-outside-repository", "x86_64-unknown-linux-gnu", None)
         accepting = write_stand_in(self.root, "open('huros.lock', 'w').write('version = 1\\n')\n")
-        with self.assertRaises(run.CaseFailure):
-            run.run_case(str(accepting), TESTS / "toolchain" / "fetch-path-dependency-outside-repository", "x86_64-unknown-linux-gnu", None)
+        for case in ("fetch-path-dependency-outside-repository", "fetch-symbolic-link", "fetch-undecodable-path"):
+            with self.subTest(case=case), self.assertRaisesRegex(run.CaseFailure, "huros fetch ended with exit status 0"):
+                run.run_case(str(accepting), TESTS / "toolchain" / case, HOST, None)
+        refusal = 'if description.startswith(SYMBOLIC_LINK_MODE):\n                fail("{code}")'
+        another_code = self.resolver((refusal.format(code="H1008"), refusal.format(code="H1003")))
+        with self.assertRaisesRegex(run.CaseFailure, "the first error is not H1008"):
+            run.run_case(another_code, TESTS / "toolchain" / "fetch-symbolic-link", HOST, None)
+
+    def test_the_fetch_procedure_finds_each_fault_in_a_vendor_folder(self):
+        case = TESTS / "toolchain" / "fetch-vendor"
+        attributes = '(VENDOR / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\\n")'
+        faults = {
+            "files with the line endings of a checkout": (
+                ('"cat-file", "blob"', '"cat-file", "--filters"'), "the lockfile is not expected.lock"),
+            "the attributes files of packages in their hashes": (
+                ('name != ".gitattributes" and ', ""), "the lockfile is not expected.lock"),
+            "the attributes files of packages beside its own": (
+                (attributes, attributes + '\n    (VENDOR / "tagged-v2.0.0" / ".gitattributes").write_bytes(b"* text=auto\\n")'),
+                "holds the attributes files .gitattributes, tagged-v2.0.0/.gitattributes"),
+            "no attributes file": ((attributes, "pass"), "the vendor folder holds branched-"),
+            "an attributes file that leaves filters on": (("* -text -filter ", "* -text "), "does not hold the line of Section 8.11"),
+            "a folder named by the branch": (('lock.get("tag") or', 'lock.get("tag") or lock.get("branch") or'), "the vendor folder holds .*branched-main"),
+            "files other than the package's": (("destination.write_bytes(content)", 'destination.write_bytes(content + b"\\n")'), "have the content hash"),
+            "a build that verifies nothing": (('fail("H1005")', "pass"), "huros compile after a vendored file changed ended with exit status 0"),
+            "a build that needs the repositories": (
+                ("        verify_vendor_folder()\n", "        fetch(vendor=False)\n"), "huros compile from the vendor folder ended with exit status 1"),
+        }
+        for fault, (replacement, reason) in faults.items():
+            with self.subTest(fault=fault), self.assertRaisesRegex(run.CaseFailure, reason):
+                run.run_case(self.resolver(replacement), case, HOST, None)
+
+    def test_the_fetch_procedure_finds_each_fault_in_the_unchecked_report(self):
+        case = TESTS / "toolchain" / "fetch-unchecked-versions"
+        line = 'print("\\t".join((name, version, path, str(line), "unchecked block", content, reason)))'
+        faults = {
+            "the version of the manifest for a commit": (
+                ('.get("selected", package.lock["commit"])', '.get("selected", package.manifest["package"]["version"])'), "has another version"),
+            "the commit of a selected release": (('package.lock.get("selected", package.lock["commit"])', 'package.lock["commit"]'), "has another version"),
+            "a hash other than the lockfile's": ((line, line.replace("content, ", '"sha256:" + 64 * "0", ')), "has another content hash"),
+            "a line without its kind": ((line, line.replace('"unchecked block", ', "")), "has 6 fields"),
+            "another order": (("in sorted(items):", "in sorted(items, reverse=True):"), "has another package"),
+            "no items": (("in sorted(items):", "in []:"), "has 1 lines, expected 4"),
+        }
+        for fault, (replacement, reason) in faults.items():
+            with self.subTest(fault=fault), self.assertRaisesRegex(run.CaseFailure, reason):
+                run.run_case(self.resolver(replacement), case, HOST, None)
 
     def test_the_audit_procedure_needs_h0807_after_the_dependency_changes(self):
         case = TESTS / "toolchain" / "audit-covers-the-whole-package"
-        run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+        run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, HOST, None)
         with mock.patch.dict(os.environ, {"IGNORE_AUDIT": "1"}):
             with self.assertRaises(run.CaseFailure):
-                run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, "x86_64-unknown-linux-gnu", None)
+                run.run_case(str(write_stand_in(self.root, AUDIT_STAND_IN)), case, HOST, None)
         unescaped = AUDIT_STAND_IN.replace("found.group(1)]", "found.group(1).replace('\\\\t', '\\t')]")
         self.assertNotEqual(unescaped, AUDIT_STAND_IN)
         with self.assertRaises(run.CaseFailure):
-            run.run_case(str(write_stand_in(self.root, unescaped)), case, "x86_64-unknown-linux-gnu", None)
+            run.run_case(str(write_stand_in(self.root, unescaped)), case, HOST, None)
 
     def test_an_unknown_procedure_fails(self):
         directory = self.case_directory({"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "unknown"},
                                         {"package/huros.toml": "[package]\n"})
         with self.assertRaises(run.CaseFailure):
-            run.run_case(str(write_stand_in(self.root, "pass\n")), directory, "x86_64-unknown-linux-gnu", None)
+            run.run_case(str(write_stand_in(self.root, "pass\n")), directory, HOST, None)
 
 
 if __name__ == "__main__":

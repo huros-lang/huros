@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A compile-time regionview produced a static editview that threads could race on."
+origin = "documentation/specification/review-log.md, cycle 2, finding 2a"
+section = "6.7"
+source = "static.huros"
+command = "check"
+code = "H0316"
+requires = []
+rule = "Section 6.7: regionview cannot be evaluated at compile time (H0316)."

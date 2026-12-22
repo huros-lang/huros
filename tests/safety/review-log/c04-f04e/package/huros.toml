@@ -1,0 +1,6 @@
+[package]
+name = "weakened"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"

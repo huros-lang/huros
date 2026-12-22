@@ -1,0 +1,8 @@
+function integer64 accept()
+    return 1
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    constant function integer64 () verdict = accept
+    return verdict()

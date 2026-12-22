@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Git's conversions could change the files of a vendored package, and so its content hash: a package's own .gitattributes file."
+origin = "documentation/specification/review-log.md, cycle 16, finding 4e"
+section = "8.11"
+source = "package"
+command = "check"
+code = "H0316"
+requires = []
+file = "main.huros"
+rule = "Sections 8.11 and 9.2 and erratum E35: a .gitattributes file is left out of the content hash, so embedfile treats it as a missing file (H0316)."

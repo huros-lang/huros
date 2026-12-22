@@ -1,0 +1,19 @@
+import diagnostics
+
+function note()
+    pass
+
+function report(function () action)
+    action()
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    report(note)
+    while true
+        pass

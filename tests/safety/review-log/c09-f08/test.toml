@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The order of deferred statements and region release was unspecified."
+origin = "documentation/specification/review-log.md, cycle 9, finding 8"
+section = "3.3.6"
+source = "deferred.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 3.3.6 and 5.7: the deferred statements of a block run before its storage is released, so they may read label, and what each allocates is released when it ends, so three times 3,000,000 bytes fit in 8 MiB."

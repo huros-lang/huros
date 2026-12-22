@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The facts of or could be read as surviving a later operand that changes a term."
+origin = "documentation/specification/review-log.md, cycle 15, finding 2b"
+section = "5.10.1"
+source = "either.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1: in p or q, what q lends for editing removes its facts from the negation of p as well, so nothing bounds index after the test (H0701)."

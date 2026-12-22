@@ -1,0 +1,4 @@
+import sync
+
+function hold(read sync.once of string result)
+    pass

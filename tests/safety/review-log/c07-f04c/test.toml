@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "GPU kernel code could call through a function value, which left its stack use undefined."
+origin = "documentation/specification/review-log.md, cycle 7, finding 4c"
+section = "6.12"
+source = "applied.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = ["gpu-host"]
+rule = "Section 6.12, GPU: kernel code may not call through a function value (H0809)."

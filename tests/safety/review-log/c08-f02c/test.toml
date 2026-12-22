@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "from clauses were lost through interface conformance, which allowed a use after free."
+origin = "documentation/specification/review-log.md, cycle 8, finding 2c"
+section = "6.6"
+source = "positions.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.6: a requirement with a from clause is satisfied only by a function whose clause names parameters at the positions that the requirement's clause names (H0308)."

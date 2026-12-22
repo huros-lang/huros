@@ -1,0 +1,25 @@
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma inline never
+pragma checks forbid stack
+function unsignedinteger32 mixed()
+    variable block = array of (unsignedinteger32, 64) (1)
+    constant offset = unsignedinteger(seed.load(atomics.ordering.relaxed))
+    for index in 0 until block.length
+        block[index] = block[(index + offset) % block.length] + 1
+    return block[offset % block.length]
+
+pragma entry
+function never start()
+    seed.store(mixed(), atomics.ordering.relaxed)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

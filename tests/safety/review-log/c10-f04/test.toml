@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "Channel endpoints were sendable regardless of their allocator."
+title = "Channel endpoints were sendable regardless of their allocator, which the last endpoint uses on its own thread."
 origin = "documentation/specification/review-log.md, cycle 10, finding 4"
 section = "6.8"
 source = "channel.huros"

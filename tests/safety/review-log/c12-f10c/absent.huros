@@ -1,0 +1,8 @@
+pragma layout system
+structure Table
+    optional of foreignfunction of (function integer32 ()) callback
+    unsignedinteger count
+
+function main()
+    constant table = Table(callback = none, count = 2)
+    print("{Table.offset(count) == unsignedinteger.size} {table.callback is none}")

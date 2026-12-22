@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An atomic shared owner accepted contents that depend on a loan, which a clone through a read loan carries past rule R6."
+origin = "documentation/specification/review-log.md, cycle 3, finding 2f"
+section = "5.6"
+source = "atomicshared.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 5.6: the type of an atomic shared owner's contents must be unanchored, and string is anchored; erratum E15 (H0308)."

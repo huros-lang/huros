@@ -1,0 +1,12 @@
+import memory
+
+pragma callingconvention system
+function integer32 answer()
+    return 42
+
+function main()
+    unchecked "the address is that of answer, which has this signature and the system convention"
+        constant foreignfunction of (function integer32 ()) known = answer
+        constant address = memory.uncheckedreinterpret of (unsignedinteger, foreignfunction of (function integer32 ())) (known)
+        constant entry = foreignfunction of (function integer32 ()).fromaddress(address)
+        print("{entry()}")

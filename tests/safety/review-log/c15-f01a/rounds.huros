@@ -1,0 +1,10 @@
+function R perform(take F body) where R is type, F is take function R ()
+    return body()
+
+function main()
+    variable kept = "none"
+    for index in 0 until 3
+        function label() take index
+            return "round {index}"
+        kept = perform(move label)
+    print(kept)

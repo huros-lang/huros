@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "No construct could call code at a run-time address."
+origin = "documentation/specification/review-log.md, cycle 17, finding 4a"
+section = "6.10"
+source = "addressed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.10: in an unchecked context foreignfunction of S.fromaddress makes a value from an address, and a call of it calls the code there with the signature S."

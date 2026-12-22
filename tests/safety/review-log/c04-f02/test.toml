@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "from p.f dropped the call's loan for a field holding an editview."
+title = "from p.f dropped the call's loan even for fields holding editviews, so two exclusive views of one element could exist."
 origin = "documentation/specification/review-log.md, cycle 4, finding 2"
 section = "5.6"
 source = "holder.huros"

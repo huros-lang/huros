@@ -1,6 +1,6 @@
 kind = "run"
 milestone = 7
-title = "The order of storing and destroying in cell.store allowed a double destruction through re-entry."
+title = "The order of storing and destroying in cell.store was unspecified, which allowed a double destruction through re-entry."
 origin = "documentation/specification/review-log.md, cycle 4, finding 5"
 section = "9.10"
 source = "reentry.huros"

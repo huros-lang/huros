@@ -1,0 +1,12 @@
+import gpu
+
+function float32 double(float32 value)
+    return value * 2.0
+
+function float32 apply(function float32 (float32) action, float32 value)
+    return action(value)
+
+pragma callingconvention ptxkernel
+export function scale(view of float32 input, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = apply(double, input[0])

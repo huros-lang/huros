@@ -1,0 +1,3 @@
+# The conformance suite and the compiler's tests compare bytes, so git converts no line ending of
+# this repository, eol=lf included for the packages of the suite whose own attributes set text.
+* -text eol=lf

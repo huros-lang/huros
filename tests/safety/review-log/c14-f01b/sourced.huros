@@ -1,0 +1,14 @@
+interface namer of T
+    function string name(T value, string source)
+
+structure Thing
+    integer id
+
+function string name(Thing value, string source) from source
+    return source
+
+function show(T value) where T is namer
+    print(name(value, "thing"))
+
+function main()
+    show(Thing(id = 7))

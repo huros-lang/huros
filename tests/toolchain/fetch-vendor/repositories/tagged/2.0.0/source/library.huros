@@ -1,0 +1,2 @@
+export function integer taggedvalue()
+    return 40

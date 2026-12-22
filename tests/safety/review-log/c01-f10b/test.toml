@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Inference rules did not cover shift amounts and generic arguments."
+origin = "documentation/specification/review-log.md, cycle 1, finding 10b"
+section = "4.18"
+source = "inferred.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.18 rules 3 and 7: a literal shift amount is an unsignedinteger whatever the shifted operand, and a type parameter that only literals determine takes their default type."

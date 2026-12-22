@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "target.os and target.hosted were ambiguous for UEFI."
+origin = "documentation/specification/review-log.md, cycle 10, finding 12a"
+section = "9.21"
+source = "firmware.huros"
+target = "x86_64-unknown-uefi"
+requires = []
+compiler-warnings = []
+rule = "Section 9.21: target.os is uefi for the UEFI targets, and target.hosted is false for every target whose os is uefi."

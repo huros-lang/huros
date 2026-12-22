@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "W0205 fired on parameters, locals and conformance functions."
+origin = "documentation/specification/review-log.md, cycle 20, finding 5a"
+section = "2.5"
+source = "quiet.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 2.5: W0205 covers only module-level declarations; parameters, locals and conformance functions never produce it."

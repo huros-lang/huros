@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "A call of overloaded functions with an argument that only a coercion matches was undefined."
+origin = "documentation/specification/review-log.md, cycle 19, finding 2b"
+section = "6.6"
+source = "coerced.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.6: a call selects an exact match first, and otherwise the one function that its argument reaches by a coercion."

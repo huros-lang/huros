@@ -1,0 +1,10 @@
+pragma checks forbid bounds
+function integer firstten(view of integer values)
+    if values.length < 10
+        return 0
+    variable unsignedinteger index = 0
+    variable sum = 0
+    while index != 10
+        sum += values[index]
+        index += 1
+    return sum

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A vector array longer than the board's table was accepted."
+origin = "documentation/specification/review-log.md, cycle 6, finding 9b"
+section = "6.12"
+source = "longvectors.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0813"
+requires = []
+rule = "Section 6.12: an array longer than the rest of the board's vector table is H0813; no Cortex-M table has 4096 entries."

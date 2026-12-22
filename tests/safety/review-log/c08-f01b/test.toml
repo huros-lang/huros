@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Foreign functions could be taken as values and called from checked code."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1b"
+section = "4.12"
+source = "identifier.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Sections 4.12 and 5.11: a foreign function becomes a function value only in an unchecked context (H0801)."

@@ -1,0 +1,6 @@
+import sync
+
+function main()
+    constant cell = sync.mutex of integer (0)
+    constant copied = cell
+    ignore(move copied)

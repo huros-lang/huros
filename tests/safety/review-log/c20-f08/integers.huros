@@ -1,0 +1,17 @@
+import hashing
+
+function main()
+    constant integer8 first = -1
+    constant integer16 second = -2
+    constant integer32 third = -3
+    constant unsignedinteger16 fourth = 5
+    constant unsignedinteger24 fifth = 6
+    variable values = hashing.hasher(hashing.fixedkey)
+    hashing.feed(first, edit values)
+    hashing.feed(second, edit values)
+    hashing.feed(third, edit values)
+    hashing.feed(fourth, edit values)
+    hashing.feed(fifth, edit values)
+    variable bytes = hashing.hasher(hashing.fixedkey)
+    bytes.write([255, 254, 255, 253, 255, 255, 255, 5, 0, 6, 0, 0, 0])
+    print("{values.finish() == bytes.finish()}")

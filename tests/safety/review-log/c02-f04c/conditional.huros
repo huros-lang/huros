@@ -1,0 +1,24 @@
+import memory
+import threads
+
+pragma assume sendable "the address is never dereferenced"
+structure Token of T
+    optional of pointer of T address
+    integer uses
+
+pragma assume shareable when T sendable "the address is never dereferenced"
+structure Slot of T
+    optional of pointer of T address
+    integer uses
+
+function main()
+    constant token = Token of integer (address = none, uses = 3)
+    constant slot = Slot of (memory.cell of integer) (address = none, uses = 4)
+    variable first = 0
+    variable second = 0
+    function readtoken() take token
+        first = token.uses
+    function readslot()
+        second = slot.uses
+    threads.join(move readtoken, move readslot)
+    print("{first} {second}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Cyclic constants had no rule."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16b"
+section = "6.7"
+source = "cycle.huros"
+command = "check"
+code = "H0321"
+requires = []
+rule = "Section 6.7: a module-level constant whose value depends on itself, through other constants of the package, is H0321."

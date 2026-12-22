@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A consuming closure could be erased."
+origin = "documentation/specification/review-log.md, cycle 3, finding 3b"
+section = "6.5"
+source = "erasedconsumer.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5: a consuming closure cannot be coerced to an erased function type (H0418)."

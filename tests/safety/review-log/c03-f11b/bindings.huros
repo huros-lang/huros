@@ -1,0 +1,17 @@
+structure Cell
+    integer value
+
+function edit integer slotof(edit Cell cell) from cell
+    return edit cell.value
+
+function bump(edit integer number)
+    constant before = number
+    number += 1
+    print("{before} {number}")
+
+function main()
+    variable cell = Cell(value = 4)
+    bump(edit cell.value)
+    constant slot = slotof(edit cell)
+    slot = 9
+    print("{cell.value}")

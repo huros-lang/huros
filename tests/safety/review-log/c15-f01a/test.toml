@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "criticalsection declared from body, which dropped the region anchor of a fresh result that the body returns."
+origin = "documentation/specification/review-log.md, cycle 15, finding 1a"
+section = "5.6"
+source = "rounds.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.6: without a from clause the result of a function that calls its parameter may be fresh, so storing it in a variable declared outside the loop body that created it is H0408 (Section 5.7)."

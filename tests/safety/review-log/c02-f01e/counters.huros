@@ -1,0 +1,9 @@
+interface counter of T
+    function increment(edit T value)
+
+function both(editdynamic of counter first, editdynamic of counter second)
+    first.increment()
+    second.increment()
+
+function twice(editdynamic of counter value)
+    both(edit value, edit value)

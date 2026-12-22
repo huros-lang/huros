@@ -1,0 +1,20 @@
+structure Countdown
+    integer start
+
+documentation
+    Gives the position of the first value.
+    safety none
+unchecked function integer begin(Countdown countdown)
+    return countdown.start
+
+function optional of integer next(Countdown countdown, edit integer state) from countdown
+    if state == 0
+        return none
+    constant value = state
+    state = value - 1
+    return value
+
+function main()
+    constant countdown = Countdown(start = 3)
+    for value in countdown
+        print("{value}")

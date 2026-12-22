@@ -1,0 +1,15 @@
+import diagnostics
+
+pragma entry
+function unsignedinteger start(pointer of unsignedinteger8 image, pointer of unsignedinteger8 systemtable)
+    staticassert(target.os == uefi, "the system of a UEFI target is uefi")
+    staticassert(not target.hosted, "a UEFI target is freestanding")
+    ignore(image)
+    ignore(systemtable)
+    return 0
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

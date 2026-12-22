@@ -1,0 +1,9 @@
+import memory
+
+function T reread(unsignedinteger64 bits) where T is plain
+    return memory.reinterpret of (T, unsignedinteger64) (bits)
+
+function main()
+    constant whole = reread of unsignedinteger64 (5)
+    constant part = reread of unsignedinteger32 (5)
+    print("{whole} {part}")

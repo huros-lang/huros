@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A function compiled for extra features could be called implicitly through an interface."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3a"
+section = "3.7"
+source = "format.huros"
+command = "check"
+code = "H0704"
+requires = ["x64"]
+rule = "Section 3.7: the functions that satisfy interface requirements may not have pragma targetfeature (H0704)."

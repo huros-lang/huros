@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A library statement made floating-point values hashable, which contradicted another section."
+origin = "documentation/specification/review-log.md, cycle 5, finding 14b"
+section = "9.4"
+source = "hashed.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 9.4 and 9.13: floating-point types are not hashable, so hashvalue does not take a float64 (H0308, erratum E15)."

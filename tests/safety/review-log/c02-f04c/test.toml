@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The thread-safety derivation could not express conditional properties of pointer-based generic types."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4c"
+section = "6.8"
+source = "conditional.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.8: pragma assume sendable holds when every type argument is sendable, and shareable when T sendable makes a slot of a cell, which is sendable and never shareable, shareable."

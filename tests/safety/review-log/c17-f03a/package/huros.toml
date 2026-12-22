@@ -1,0 +1,9 @@
+[package]
+name = "ticker"
+version = "1.0.0"
+
+[dependencies]
+reports = { path = "reports" }
+
+[build]
+resultregion = 4096

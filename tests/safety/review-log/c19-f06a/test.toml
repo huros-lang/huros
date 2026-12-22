@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The signature of main was unspecified."
+origin = "documentation/specification/review-log.md, cycle 19, finding 6a"
+section = "6.3"
+source = "arguments.huros"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.3: a main with parameters is error H0323."

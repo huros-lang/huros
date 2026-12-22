@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "feed listed two of its integer functions."
+origin = "documentation/specification/review-log.md, cycle 20, finding 8"
+section = "9.13"
+source = "integers.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.13: every integer type has a feed, which feeds the bytes of its storage in little-endian order with the bits beyond its width extended."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "byteswap had no interface for the integer types that hold whole bytes."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10d"
+section = "9.4"
+source = "swapped.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.4, closed interfaces: byteintegral is satisfied exactly by the integer types of 8, 16, 32, 64 and 128 bits, integer and unsignedinteger, so byteswap does not take an unsignedinteger12 (H0308, erratum E15)."

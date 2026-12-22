@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The meaning of binding a place whose type is a type parameter instantiated with a loan type was unstated (erratum E5)."
+origin = "documentation/specification/review-log.md, cycle 21, finding 5b"
+section = "6.6"
+source = "kept.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.6 with erratum E5: inside a generic body a binding holds the value itself, so binding a loan of a Holder makes no second Holder."

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "The flow-fact analysis had no widening, so its termination was unsupported."
+origin = "documentation/specification/review-log.md, cycle 1, finding 6a"
+section = "5.10.1"
+source = "total.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, loop heads: widening removes the upper bound of index at the head of the loop, so the analysis ends, and the condition gives the bound that proves the access."

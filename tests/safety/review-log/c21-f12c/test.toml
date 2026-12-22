@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "A child process would inherit the ignored SIGPIPE of its parent (erratum E12)."
+origin = "documentation/specification/review-log.md, cycle 21, finding 12c"
+section = "9.26"
+source = "child.huros"
+requires = ["hosted", "posix", "processes"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.26 with erratum E12: the process module restores the default disposition of SIGPIPE in every child, so the signal ends the shell before its second command."

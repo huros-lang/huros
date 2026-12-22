@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The conformances of the built-in types were unstated."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10c"
+section = "9.4"
+source = "sorted.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, conformances of the built-in types: optionals, tuples and strings are ordered, element by element, with none first and strings by bytes."

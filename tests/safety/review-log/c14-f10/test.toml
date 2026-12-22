@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "unescape was unspecified for invalid escapes and lone surrogates."
+origin = "documentation/specification/review-log.md, cycle 14, finding 10"
+section = "9.16"
+source = "unescaped.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.16: an escape that is not valid and an escape that is a lone surrogate each become U+FFFD."

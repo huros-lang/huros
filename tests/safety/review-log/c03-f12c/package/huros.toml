@@ -1,0 +1,6 @@
+[package]
+name = "regions"
+version = "1.0.0"
+
+[build]
+threadregion = 4194304

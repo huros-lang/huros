@@ -1,0 +1,9 @@
+function main()
+    variable count = 1
+    constant slot = edit count
+    slot = 5
+    print("{count}")
+    constant values = [1, 2, 3]
+    variable view of integer window = values[0 until 2]
+    window = values[1 until 3]
+    print("{window[0]}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The widths that atomicvalue admits were unspecified."
+origin = "documentation/specification/review-log.md, cycle 5, finding 19b"
+section = "9.11"
+source = "narrow.huros"
+command = "check"
+code = "H0308"
+requires = ["atomics64"]
+rule = "Section 9.11: atomicvalue is satisfied by integers of widths 8, 16, 32 and 64, and of 128 where supported, so integer24 does not satisfy it (H0308, erratum E15)."

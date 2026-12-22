@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant cell = compiletime(memory.cell of integer (0))
+    cell.store(1)
+    print("{cell.load()}")

@@ -1,6 +1,6 @@
 kind = "run"
 milestone = 7
-title = "The filesystem module both rejected and reported names that are not valid UTF-8 (erratum E1)."
+title = "The filesystem module both rejected names that are not valid UTF-8 with invalidinput and reported them with U+FFFD in name and the exact bytes in rawname (erratum E1)."
 origin = "documentation/specification/review-log.md, cycle 21, finding 1"
 section = "9.24"
 source = "names.huros"

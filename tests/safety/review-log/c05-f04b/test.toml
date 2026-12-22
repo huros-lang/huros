@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "GPU buffers could forge values of types with private fields."
+origin = "documentation/specification/review-log.md, cycle 5, finding 4b"
+section = "9.20"
+source = "durations.huros"
+command = "check"
+code = "H0301"
+requires = ["gpu-host", "hosted"]
+rule = "Section 9.20: every field of a buffer's element type must be visible where the buffer is allocated, and time.duration has private fields (H0301)."

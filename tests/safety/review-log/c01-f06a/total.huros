@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer total(view of integer values)
+    variable unsignedinteger index = 0
+    variable sum = 0
+    while index < values.length
+        sum += values[index]
+        index += 1
+    return sum

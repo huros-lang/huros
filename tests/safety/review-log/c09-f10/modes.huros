@@ -1,0 +1,22 @@
+import filesystem
+import memory
+
+function boolean opens(string path, filesystem.openmode mode)
+    if constant handle = filesystem.open(path, mode)
+        return true
+    return false
+
+function unsignedinteger lengthof(string path)
+    constant contents = must filesystem.readentire(path, memory.heap)
+    return contents.length
+
+function main()
+    constant name = "modes.txt"
+    print("{opens(name, filesystem.openmode.readonly)} {opens(name, filesystem.openmode.readwrite)}")
+    print("{opens(name, filesystem.openmode.appendonly)} {lengthof(name)}")
+    must filesystem.writeentire(name, "abc".bytes)
+    print("{opens(name, filesystem.openmode.appendonly)} {lengthof(name)}")
+    print("{opens(name, filesystem.openmode.readwrite)} {lengthof(name)}")
+    print("{opens(name, filesystem.openmode.writenew)} {lengthof(name)}")
+    must filesystem.remove(name)
+    print("{opens(name, filesystem.openmode.writenew)} {lengthof(name)}")

@@ -1,0 +1,18 @@
+import atomics
+import threads
+
+variable ready = atomics.atomic of unsignedinteger32 (0)
+
+function printlines()
+    ignore(ready.add(1, atomics.ordering.relaxed))
+    while ready.load(atomics.ordering.relaxed) < 2
+        threads.yieldnow()
+    for count in 0 until 1000
+        print("one call of print writes one whole line")
+
+function main()
+    function first()
+        printlines()
+    function second()
+        printlines()
+    threads.join(move first, move second)
