@@ -201,6 +201,7 @@ class FileTests(unittest.TestCase):
             ("data/table.bin",): {"files": {"main.huros": program.format("data/table.bin")}},
             ("package/huros.lock",): {"files": {"package/source/main.huros": program.format("../huros.lock"), "huros.lock": ""}},
             ("a.ptx", "b.ptx"): {"files": {"a.huros": program.format("b.ptx"), "b.huros": program.format("a.ptx")}},
+            (".ptx",): {"files": {"main.huros": program.format(".ptx")}},
             (): {"files": {"main.huros": program.format("data/table.bin"), "data/table.bin": "", "notes.txt": program.format("other.bin")}},
         }
         for expected, fields in missing.items():

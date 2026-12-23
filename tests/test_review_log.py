@@ -110,7 +110,8 @@ class RefinementTests(LogCase):
 
     def test_every_refinement_quotes_the_log_and_every_listed_one_is_quoted(self):
         first, second, third = self.ENTRIES
-        self.check(first, second, third)
+        of_another_cycle = {"cycle": 2, "finding": 1, "text": "The rebuild passed"}
+        self.check(first, second, third, of_another_cycle)
         self.check(first, second)
         refused = {
             "quotes 'the first rule covers all', which the review log does not say of its cycle": [{**first, "text": "the first rule covers all"}, second],
@@ -119,7 +120,7 @@ class RefinementTests(LogCase):
             "quotes 'A resolution was withdrawn', which the review log does not say": [first, second, {**first, "text": "A resolution was withdrawn"}],
             "refinement of cycle 1 finding 4 names a finding that the review log does not have": [first, second, {**first, "finding": 4}],
             "gives reason, which a refinement does not read": [{**first, "reason": "why"}, second],
-            "what cycle 1 of the review log refines: - the first rule covers calls.; finding 1$": [second, third],
+            "what cycle 1 of the review log refines: - the first rule covers calls.; finding 1$": [second, third, of_another_cycle],
             "what cycle 1 of the review log refines: finding 2$": [first, {**second, "finding": 1}],
             "what cycle 1 of the review log refines: - the second rule covers parameters;; finding 2$": [first, {**second, "finding": 3}],
         }
