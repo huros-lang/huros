@@ -1,0 +1,7 @@
+import sync
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.guard of integer ()

@@ -1,0 +1,12 @@
+import memory
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.atomicshared of Token ()

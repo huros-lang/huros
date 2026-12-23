@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The thread-safety derivation had no rule for views: one of a value that is sendable and not shareable is not sendable."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4zo"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: view of T is sendable when T is shareable, and memory.cell never is, although it is sendable here, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

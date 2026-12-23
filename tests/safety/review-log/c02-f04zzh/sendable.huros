@@ -1,0 +1,14 @@
+import io
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function unsignedinteger readinto(edit Link source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedreader of Link ()

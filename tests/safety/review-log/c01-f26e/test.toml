@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The digit productions were undefined: these are the forms of the literals, escapes and format words that they build."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26e"
+section = "A.1"
+source = "digits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Appendix A.1 and Sections 2.9.1, 2.9.2, 2.9.4 and 2.9.5: single underscores separate the digits of every base and of a digit run, but not those of an exponent, which may start with 0; hexadecimal digits have either case; 0x1.8p3 is 12.0; \\x takes two digits and \\u{...} one to six; a format word takes a decimal literal."

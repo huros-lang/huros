@@ -1,0 +1,8 @@
+interface countable of T where T is sendable and shareable
+    function increment(edit T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of editdynamic of countable ()

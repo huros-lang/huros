@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The remainder of floating-point vectors was unspecified as well."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10j"
+section = "4.15"
+source = "remainder.huros"
+command = "check"
+code = "H0312"
+requires = []
+rule = "Section 4.15: % on any vector is not defined, a floating-point one included (H0312)."

@@ -1,0 +1,15 @@
+import io
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function unsignedinteger readinto(edit Tally source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of io.bufferedreader of Tally ()

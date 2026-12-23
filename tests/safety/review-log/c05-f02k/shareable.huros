@@ -1,0 +1,10 @@
+import memory
+
+interface job of T where T is sendable
+    function integer perform(T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.box of (dynamic of job, memory.heapallocator) ()

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "What an integer vector shift gives inside wrapping was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10h"
+section = "4.15"
+source = "shift.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.15 and 4.20: inside wrapping the shift amount is reduced modulo the bit width of a lane, so 9 shifts lanes of 8 bits by 1."

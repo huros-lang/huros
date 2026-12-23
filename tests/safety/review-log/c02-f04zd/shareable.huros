@@ -1,0 +1,11 @@
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Tally ()

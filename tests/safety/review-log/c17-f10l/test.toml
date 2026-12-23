@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Integer vector negation inside checked was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10l"
+section = "4.15"
+source = "negate.huros"
+command = "check"
+code = "H0312"
+requires = []
+rule = "Section 4.15: negation of an integer vector must be written inside wrapping or saturating, and checked is neither (H0312)."

@@ -1,0 +1,8 @@
+import simd
+
+function unsignedinteger amount()
+    return 9
+
+function main()
+    constant lanes = simd.splat of (integer8, 16) (-20)
+    print("{simd.wrappingsum(wrapping(lanes << amount()))} {simd.wrappingsum(wrapping(lanes >> amount()))}")

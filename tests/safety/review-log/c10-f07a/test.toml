@@ -1,11 +1,11 @@
 kind = "run"
 milestone = 6
-title = "Holes and generic arguments of loan type relied on an unstated coercion."
+title = "Holes of loan type relied on an unstated coercion."
 origin = "documentation/specification/review-log.md, cycle 10, finding 7a"
 section = "2.9.5"
-source = "show.huros"
+source = "holes.huros"
 requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a read loan."
+rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a loan, a read loan or an edit loan, so the hole prints a copy of the referent."

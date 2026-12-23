@@ -268,8 +268,12 @@ Resolution: All resolved in the grammar and in the validator, with tests.
 - `safety/review-log/c01-f26b` is rejected with H0101: Floating-point patterns were undefined.
 - `safety/review-log/c01-f26c` runs: The grammar gave a deferred statement no assignment.
 - Covered by `safety/review-log/c02-f13`, `library/builtins-6`: Member numbers were undefined, and so was a member that follows the last name of a type, as in view of integer.fromparts(address, length).
-- No program: The digit productions were undefined, a note was wrong, and whitespace was unstated. The finding concerns the text of Appendix A: the digit productions name the digits of the literals of Section 2.9, whose samples and lexical cases test every form, and whitespace separates tokens in every case.
+- `safety/review-log/c01-f26e` runs: The digit productions were undefined: these are the forms of the literals, escapes and format words that they build.
 - `safety/review-log/c01-f26f` runs: Whether a qualified name before an argument list names a type or a member of one was undefined.
+- `safety/review-log/c01-f26g` is rejected with H0010: The digit productions were undefined: a binary literal has the digits 0 and 1 only.
+- `safety/review-log/c01-f26h` is rejected with H0010: The digit productions were undefined: an underscore stands between two digits.
+- `safety/review-log/c01-f26i` runs: Whether spaces between tokens mean anything was unstated.
+- No program: A note beside a production was wrong. The log does not say which note of Appendix A it was, and a note explains a production without being a rule of its own.
 
 ## Cycle 1, finding 27
 
@@ -395,6 +399,57 @@ Resolution: Derivation rules per type kind, `pragma assume` conditional on type 
 - `safety/review-log/c02-f04x` is rejected with H0602: The thread-safety derivation had no rule for closures: one that owns something that is not shareable is not shareable either.
 - `safety/review-log/c02-f04y` is rejected with H0602: The thread-safety derivation had no rule for closures: an editing closure is never shareable.
 - Covered by `safety/review-log/c05-f02a`, `safety/review-log/c05-f02b`, `safety/review-log/c05-f02c`, `safety/review-log/c05-f02d`, `safety/review-log/c05-f02e`, `safety/review-log/c05-f02f`: The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: each has a property only when its interface requires it.
+- `safety/review-log/c02-f04za` is accepted: The thread-safety derivation did not say that the two properties are derived one by one: a type that has one of them gives that one alone to the types built from it.
+- `safety/review-log/c02-f04zb` is rejected with H0308: The thread-safety derivation had no rule for pointers: they are not shareable either.
+- `safety/review-log/c02-f04zc` is rejected with H0308: The thread-safety derivation had no rule for erased function values: they are not shareable either.
+- `safety/review-log/c02-f04zd` is rejected with H0308: The thread-safety derivation had no rule for structures: one with a component that is not shareable is not shareable.
+- `safety/review-log/c02-f04ze` is rejected with H0308: The thread-safety derivation had no rule for tuples: one with a component that is not sendable is not sendable.
+- `safety/review-log/c02-f04zf` is rejected with H0308: The thread-safety derivation had no rule for tuples: one with a component that is not shareable is not shareable.
+- `safety/review-log/c02-f04zg` is rejected with H0308: The thread-safety derivation had no rule for arrays: one with a component that is not sendable is not sendable.
+- `safety/review-log/c02-f04zh` is rejected with H0308: The thread-safety derivation had no rule for arrays: one with a component that is not shareable is not shareable.
+- `safety/review-log/c02-f04zi` is rejected with H0308: The thread-safety derivation had no rule for optionals: one with a component that is not sendable is not sendable.
+- `safety/review-log/c02-f04zj` is rejected with H0308: The thread-safety derivation had no rule for optionals: one with a component that is not shareable is not shareable.
+- `safety/review-log/c02-f04zk` is rejected with H0308: The thread-safety derivation had no rule for enumerations: one with a component that is not sendable is not sendable.
+- `safety/review-log/c02-f04zl` is rejected with H0308: The thread-safety derivation had no rule for enumerations: one with a component that is not shareable is not shareable.
+- `safety/review-log/c02-f04zm` is rejected with H0308: The thread-safety derivation had no rule for read loans: one of a value that is sendable and not shareable is not sendable.
+- `safety/review-log/c02-f04zn` is rejected with H0308: The thread-safety derivation had no rule for read loans: one of a value that is sendable and not shareable is not shareable.
+- `safety/review-log/c02-f04zo` is rejected with H0308: The thread-safety derivation had no rule for views: one of a value that is sendable and not shareable is not sendable.
+- `safety/review-log/c02-f04zp` is rejected with H0308: The thread-safety derivation had no rule for views: one of a value that is sendable and not shareable is not shareable.
+- `safety/review-log/c02-f04zq` is rejected with H0308: The thread-safety derivation had no rule for edit loans: one of a value that is not sendable is not sendable.
+- `safety/review-log/c02-f04zr` is rejected with H0308: The thread-safety derivation had no rule for editviews: one of a value that is not sendable is not sendable.
+- `safety/review-log/c02-f04zs` is rejected with H0308: collections.list had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zt` is rejected with H0308: collections.deque had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zu` is rejected with H0308: collections.deque had no stated thread-safety properties: it is not shareable when its elements are not.
+- `safety/review-log/c02-f04zv` is rejected with H0308: collections.fixedlist had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zw` is rejected with H0308: collections.fixedlist had no stated thread-safety properties: it is not shareable when its elements are not.
+- `safety/review-log/c02-f04zx` is rejected with H0308: collections.pool had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zy` is rejected with H0308: collections.pool had no stated thread-safety properties: it is not shareable when its elements are not.
+- `safety/review-log/c02-f04zz` is rejected with H0308: memory.box had no stated thread-safety properties: it is not sendable when its contents are not.
+- `safety/review-log/c02-f04zza` is rejected with H0308: memory.box had no stated thread-safety properties: it is not shareable when its contents are not.
+- `safety/review-log/c02-f04zzb` is rejected with H0308: memory.uninitialized had no stated thread-safety properties: it is not sendable when its contents are not.
+- `safety/review-log/c02-f04zzc` is rejected with H0308: memory.uninitialized had no stated thread-safety properties: it is not shareable when its contents are not.
+- `safety/review-log/c02-f04zzd` is rejected with H0308: collections.set had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zze` is rejected with H0308: collections.set had no stated thread-safety properties: it is not shareable when its elements are not.
+- `safety/review-log/c02-f04zzf` is rejected with H0308: collections.priorityqueue had no stated thread-safety properties: it is not sendable when its elements are not.
+- `safety/review-log/c02-f04zzg` is rejected with H0308: collections.priorityqueue had no stated thread-safety properties: it is not shareable when its elements are not.
+- `safety/review-log/c02-f04zzh` is rejected with H0308: io.bufferedreader had no stated thread-safety properties: it is not sendable when its reader is not.
+- `safety/review-log/c02-f04zzi` is rejected with H0308: io.bufferedreader had no stated thread-safety properties: it is not shareable when its reader is not.
+- `safety/review-log/c02-f04zzj` is rejected with H0308: io.bufferedwriter had no stated thread-safety properties: it is not sendable when its writer is not.
+- `safety/review-log/c02-f04zzk` is rejected with H0308: io.bufferedwriter had no stated thread-safety properties: it is not shareable when its writer is not.
+- `safety/review-log/c02-f04zzl` is rejected with H0308: memory.cell had no stated thread-safety properties: it is not sendable when its contents are not.
+- `safety/review-log/c02-f04zzm` is rejected with H0308: memory.cell had no stated thread-safety properties: it is never shareable, since it changes through read loans.
+- `safety/review-log/c02-f04zzn` is rejected with H0308: memory.shared had no stated thread-safety properties: it is never sendable, since its count is not atomic.
+- `safety/review-log/c02-f04zzo` is rejected with H0308: memory.atomicshared had no stated thread-safety properties: it is not sendable when its contents are only shareable, since the thread that drops the last owner destroys them.
+- `safety/review-log/c02-f04zzp` is rejected with H0308: memory.atomicshared had no stated thread-safety properties: it is not shareable when its contents are only sendable, since several threads read them at the same time.
+- `safety/review-log/c02-f04zzq` is rejected with H0308: memory.atomicshared had no stated thread-safety properties: it is not shareable when its contents are only shareable, since a thread can become an owner through a read loan.
+- `safety/review-log/c02-f04zzr` is rejected with H0308: sync.mutex had no stated thread-safety properties: it is not sendable when its contents are not.
+- `safety/review-log/c02-f04zzs` is rejected with H0308: sync.readwritelock had no stated thread-safety properties: it is not shareable when its contents are only shareable, since a thread that holds it for writing can replace them.
+- `safety/review-log/c02-f04zzt` is rejected with H0308: The guard of a mutex had no stated thread-safety properties: it is never shareable either.
+- `safety/review-log/c02-f04zzu` is rejected with H0308: The guard of a writer had no stated thread-safety properties: it is never shareable either.
+- `safety/review-log/c02-f04zzv` is rejected with H0308: threads.group had no stated thread-safety properties: it is never shareable either.
+- `safety/review-log/c02-f04zzw` is rejected with H0308: gpu.device had no stated thread-safety properties: it is never shareable either.
+- `safety/review-log/c02-f04zzx` is rejected with H0308: gpu.devicebuffer had no stated thread-safety properties: it is never shareable either.
+- `safety/review-log/c02-f04zzy` is rejected with H0308: gpu.kernelmodule had no stated thread-safety properties: it is never shareable either.
 
 ## Cycle 2, finding 5
 
@@ -653,7 +708,9 @@ Blocking, 5.2, 5.7, 5.10, 7.11, B.1. The guard-page mechanism stated for hosted 
 
 Resolution: WebAssembly targets use the entry stack comparison, the region is a block of linear memory, and the claim is recorded as verified.
 
-- Covered by `semantics/trap-T0005-region`, `semantics/trap-T0006-stack`: The guard-page mechanism stated for hosted targets does not exist on WebAssembly.
+- Covered by `semantics/trap-T0005-region`: The guard page stated for the result region of hosted targets does not exist on WebAssembly, where the region is a block of linear memory: an allocation that does not fit is found by the comparison with the region's limit, on every target.
+- `safety/review-log/c03-f08b` traps with T0006: The guard page stated for the stack of hosted targets does not exist on WebAssembly: every function with a frame compares the stack pointer with the stack's limit there.
+- No program: The claim about WebAssembly's memory protection was not recorded. Appendix B records it, with the evidence for it, and the record changes no program.
 
 ## Cycle 3, finding 9
 
@@ -1030,6 +1087,11 @@ Resolution: `dynamic of I` is sendable and shareable only when I requires `share
 - `safety/review-log/c05-f02d` is rejected with H0601: When editdynamic of I is sendable was unstated: it is not when I requires nothing of its conforming type.
 - `safety/review-log/c05-f02e` runs: When a box of a dynamic value is sendable was unstated: it is when I requires sendable and its allocator is sendable.
 - `safety/review-log/c05-f02f` is rejected with H0601: When a box of a dynamic value is sendable was unstated: it is not when I requires nothing of its conforming type.
+- `safety/review-log/c05-f02g` is rejected with H0308: dynamic of I was said to be shareable whenever I required sendable, although it is a read loan that several threads would then read through.
+- `safety/review-log/c05-f02h` is rejected with H0308: editdynamic of I is never shareable, whatever I requires, since one thread at a time holds it.
+- `safety/review-log/c05-f02i` is rejected with H0308: When a box of a dynamic value is sendable was unstated: it is not when its allocator is not, whatever I requires.
+- `safety/review-log/c05-f02j` is accepted: When a box of a dynamic value is shareable was unstated: like every box, it is when its contents and its allocator are, so I must require shareable.
+- `safety/review-log/c05-f02k` is rejected with H0308: When a box of a dynamic value is shareable was unstated: it is not when I requires sendable only.
 
 ## Cycle 5, finding 3
 
@@ -1888,6 +1950,32 @@ Resolution: Both endpoints are sendable and shareable only when `T` and `A` are,
 - `safety/review-log/c10-f04d` is rejected with H0601: A receiver could be moved to another thread, where it releases the channel's buffer through its allocator, although that allocator may not be used there.
 - `safety/review-log/c10-f04e` is rejected with H0601: A receiver was shareable regardless of its allocator.
 - `safety/review-log/c10-f04f` is rejected with H0308: Channel endpoints were sendable regardless of the values they carry: a channel takes only values that are sendable.
+- `safety/review-log/c10-f04g` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.map was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04h` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.set was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04i` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.deque was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04j` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.priorityqueue was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04k` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.pool was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04l` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of memory.box was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04m` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of strings.text was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04n` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of io.bufferedreader was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04o` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of io.bufferedwriter was unstated: it is sendable only when its allocator is.
+- `safety/review-log/c10-f04p` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.list was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04q` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.map was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04r` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.set was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04s` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.deque was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04t` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.priorityqueue was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04u` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of collections.pool was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04v` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of memory.box was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04w` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of strings.text was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04x` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of io.bufferedreader was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04y` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of io.bufferedwriter was unstated: it is shareable only when its allocator is.
+- `safety/review-log/c10-f04z` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of memory.atomicshared was unstated: it is sendable only when its allocator is sendable.
+- `safety/review-log/c10-f04za` is rejected with H0308: Whether the conditions of the table of library types cover the allocator of memory.atomicshared was unstated: it is shareable only when its allocator is sendable.
+- `safety/review-log/c10-f04zb` is rejected with H0308: Whether the conditions of the table of library types cover the values of a map was unstated: a map is sendable only when they are.
+- `safety/review-log/c10-f04zc` is rejected with H0308: Whether the conditions of the table of library types cover the values of a map was unstated: a map is shareable only when they are.
+- `safety/review-log/c10-f04zd` is rejected with H0308: Whether the conditions of the table of library types cover the keys of a map was unstated: a map is sendable only when they are.
+- `safety/review-log/c10-f04ze` is rejected with H0308: Whether the conditions of the table of library types cover the keys of a map was unstated: a map is shareable only when they are.
+- `safety/review-log/c10-f04zf` is rejected with H0308: Whether a type that states a property without a condition covers all its type arguments was unstated: it does, so the second one counts as the first does.
 
 ## Cycle 10, finding 5
 
@@ -1919,7 +2007,7 @@ Non-blocking, 2.9.5, 4.18. Holes and generic arguments of loan type relied on an
 
 Resolution: Coercion 7 applies to holes and to arguments of type-parameter type before bounds are checked.
 
-- `safety/review-log/c10-f07a` runs: Holes and generic arguments of loan type relied on an unstated coercion.
+- `safety/review-log/c10-f07a` runs: Holes of loan type relied on an unstated coercion.
 - `safety/review-log/c10-f07b` runs: An argument of loan type given for a type parameter relied on an unstated coercion.
 
 ## Cycle 10, finding 8
@@ -2814,10 +2902,16 @@ Resolution: Each is defined or rejected (`H0312`).
 
 - `safety/review-log/c17-f10a` is rejected with H0312: Integer vector addition was unspecified on overflow.
 - `safety/review-log/c17-f10b` is rejected with H0312: Integer vector division was unspecified.
-- `safety/review-log/c17-f10c` is rejected with H0312: The remainder of vectors was unspecified.
+- `safety/review-log/c17-f10c` is rejected with H0312: The remainder of integer vectors was unspecified.
 - `safety/review-log/c17-f10d` is rejected with H0312: Integer vector negation was unspecified.
-- `safety/review-log/c17-f10e` runs: Integer vector shifts were unspecified.
+- `safety/review-log/c17-f10e` runs: Integer vector shifts were unspecified: each lane is shifted as a scalar is.
 - `safety/review-log/c17-f10f` runs: What integer vector arithmetic and negation give inside wrapping and saturating was unspecified.
+- `safety/review-log/c17-f10g` traps with T0010: What an integer vector shift does with an amount that is not less than the width of a lane was unspecified.
+- `safety/review-log/c17-f10h` runs: What an integer vector shift gives inside wrapping was unspecified.
+- `safety/review-log/c17-f10i` traps with T0010: What an integer vector shift gives inside saturating was unspecified.
+- `safety/review-log/c17-f10j` is rejected with H0312: The remainder of floating-point vectors was unspecified as well.
+- `safety/review-log/c17-f10k` is rejected with H0312: Integer vector division inside wrapping was unspecified.
+- `safety/review-log/c17-f10l` is rejected with H0312: Integer vector negation inside checked was unspecified.
 
 ## Cycle 17, finding 11
 

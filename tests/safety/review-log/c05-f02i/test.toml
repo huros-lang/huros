@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "When a box of a dynamic value is sendable was unstated: it is not when its allocator is not, whatever I requires."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2i"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: memory.box of (dynamic of I, A) is sendable when I requires sendable and A is sendable, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

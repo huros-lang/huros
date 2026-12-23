@@ -95,10 +95,19 @@ def functions_used(parser, program: str) -> set[tuple[str, str]]:
     return used
 
 
+def lacked_capabilities(stated: list[str]) -> set[str]:
+    """The capabilities that the systems among the stated ones never have."""
+    return {capability for system in stated for capability in LACKED_CAPABILITIES.get(system, ())}
+
+
 def with_stated_requirements(needed: list[str], stated: list[str]) -> list[str]:
     """The capabilities of a case whose program needs some and whose entry states others, without those that a stated system lacks."""
-    lacked = {capability for system in stated for capability in LACKED_CAPABILITIES.get(system, ())}
-    return sorted((set(needed) - lacked) | set(stated))
+    return sorted((set(needed) - lacked_capabilities(stated)) | set(stated))
+
+
+def writes_trap_report(code: str, stated: list[str]) -> bool:
+    """Whether a program that ends with a trap of this code writes a report, given the capabilities that its entry states."""
+    return lacked_capabilities(stated).isdisjoint(TRAP_REQUIREMENTS.get(code, []))
 
 
 def requirements(parser, program: str, catalog: dict, kind: str, code: str = "") -> list[str]:

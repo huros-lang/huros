@@ -1,11 +1,11 @@
 kind = "run"
 milestone = 7
-title = "Integer vector shifts were unspecified."
+title = "Integer vector shifts were unspecified: each lane is shifted as a scalar is."
 origin = "documentation/specification/review-log.md, cycle 17, finding 10e"
 section = "4.15"
-source = "shifted.huros"
+source = "shift.huros"
 requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 4.15: << shifts every lane by one amount, under the rules for scalars."
+rule = "Section 4.15: << and >> shift every lane by one amount, a scalar of an unsigned integer type, under the rules for scalars (Section 4.20): bits shifted out are discarded without a trap, >> copies the sign bit of signed lanes, and it inserts zeros into unsigned ones."

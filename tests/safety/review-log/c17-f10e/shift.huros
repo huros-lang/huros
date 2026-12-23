@@ -1,0 +1,22 @@
+import simd
+
+function show(vector of (integer32, 4) lanes)
+    variable values = array of (integer32, 4) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[2]} {values[3]}")
+
+function showwords(vector of (unsignedinteger32, 4) lanes)
+    variable values = array of (unsignedinteger32, 4) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[2]} {values[3]}")
+
+function main()
+    constant unsignedinteger8 amount = 2
+    constant array of (integer32, 4) numbers = [3, -20, 2147483647, 1]
+    constant lanes = simd.load of (integer32, 4) (numbers, 0)
+    show(lanes << amount)
+    show(lanes >> amount)
+    constant array of (unsignedinteger32, 4) words = [3, 4294967276, 2147483648, 1]
+    constant wordlanes = simd.load of (unsignedinteger32, 4) (words, 0)
+    showwords(wordlanes << amount)
+    showwords(wordlanes >> amount)

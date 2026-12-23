@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "When a box of a dynamic value is shareable was unstated: like every box, it is when its contents and its allocator are, so I must require shareable."
+origin = "documentation/specification/review-log.md, cycle 5, finding 2j"
+section = "6.8"
+source = "shareable.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.8: memory.box is shareable when all its type arguments are, and dynamic of I is shareable when I requires shareable."

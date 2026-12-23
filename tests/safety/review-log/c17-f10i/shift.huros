@@ -1,0 +1,9 @@
+import simd
+
+function unsignedinteger width()
+    return 8
+
+function main()
+    constant lanes = simd.splat of (integer8, 16) (3)
+    constant shifted = saturating(lanes << width())
+    print("{simd.wrappingsum(shifted)}")

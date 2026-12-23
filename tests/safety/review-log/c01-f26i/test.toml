@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether spaces between tokens mean anything was unstated."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26i"
+section = "A.1"
+source = "spaces.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Appendix A.1: spaces between tokens are not significant, except as indentation at the start of a line, so a name and the bracket or the point after it may stand apart, and operators need no spaces around them."

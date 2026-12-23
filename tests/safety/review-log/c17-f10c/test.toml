@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "The remainder of vectors was unspecified."
+title = "The remainder of integer vectors was unspecified."
 origin = "documentation/specification/review-log.md, cycle 17, finding 10c"
 section = "4.15"
 source = "remainder.huros"

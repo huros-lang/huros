@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether the conditions of the table of library types cover the allocator of memory.atomicshared was unstated: it is sendable only when its allocator is sendable."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4z"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: memory.atomicshared is sendable only when its allocator is sendable, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

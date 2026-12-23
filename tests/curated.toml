@@ -4754,6 +4754,111 @@ function main()
 
 [[counterexample]]
 cycle = 5
+finding = 2
+part = "g"
+summary = "dynamic of I was said to be shareable whenever I required sendable, although it is a read loan that several threads would then read through."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: dynamic of I is shareable only when I requires its conforming type to be shareable, and describable requires sendable only, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+interface describable of T where T is sendable
+    function describe(T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of dynamic of describable ()
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "h"
+summary = "editdynamic of I is never shareable, whatever I requires, since one thread at a time holds it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: editdynamic of I is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+interface countable of T where T is sendable and shareable
+    function increment(edit T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of editdynamic of countable ()
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "i"
+summary = "When a box of a dynamic value is sendable was unstated: it is not when its allocator is not, whatever I requires."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box of (dynamic of I, A) is sendable when I requires sendable and A is sendable, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+interface job of T where T is sendable
+    function integer perform(T value)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.box of (dynamic of job, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "j"
+summary = "When a box of a dynamic value is shareable was unstated: like every box, it is when its contents and its allocator are, so I must require shareable."
+disposition = "accepted"
+rule = "Section 6.8: memory.box is shareable when all its type arguments are, and dynamic of I is shareable when I requires shareable."
+source = "shareable.huros"
+program = '''
+import memory
+
+interface measured of T where T is shareable
+    function integer size(T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.box of (dynamic of measured, memory.heapallocator) ()
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 2
+part = "k"
+summary = "When a box of a dynamic value is shareable was unstated: it is not when I requires sendable only."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box is shareable when all its type arguments are, and dynamic of I is shareable only when I requires shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+interface job of T where T is sendable
+    function integer perform(T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.box of (dynamic of job, memory.heapallocator) ()
+'''
+
+[[counterexample]]
+cycle = 5
 finding = 3
 part = "a"
 summary = "Atomics could be copied, so copies raced with atomic writes."
@@ -7111,6 +7216,547 @@ import sync
 function main()
     constant ends = sync.openchannel of memory.shared of integer (4, memory.heap)
     ignore(move ends)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "g"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.map was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.map of (integer, integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "h"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.set was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.set is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.set of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "i"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.deque was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.deque is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.deque of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "j"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.priorityqueue was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.priorityqueue is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.priorityqueue of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "k"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.pool was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.pool is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.pool of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "l"
+summary = "Whether the conditions of the table of library types cover the allocator of memory.box was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.box of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "m"
+summary = "Whether the conditions of the table of library types cover the allocator of strings.text was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: strings.text is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+import strings
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of strings.text of read memory.arena ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "n"
+summary = "Whether the conditions of the table of library types cover the allocator of io.bufferedreader was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedreader is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import io
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedreader of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "o"
+summary = "Whether the conditions of the table of library types cover the allocator of io.bufferedwriter was unstated: it is sendable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedwriter is sendable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import io
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedwriter of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "p"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.list was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.list is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.list of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "q"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.map was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.map of (integer, integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "r"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.set was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.set is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.set of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "s"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.deque was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.deque is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.deque of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "t"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.priorityqueue was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.priorityqueue is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.priorityqueue of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "u"
+summary = "Whether the conditions of the table of library types cover the allocator of collections.pool was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.pool is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.pool of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "v"
+summary = "Whether the conditions of the table of library types cover the allocator of memory.box was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.box of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "w"
+summary = "Whether the conditions of the table of library types cover the allocator of strings.text was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: strings.text is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+import strings
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of strings.text of read memory.arena ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "x"
+summary = "Whether the conditions of the table of library types cover the allocator of io.bufferedreader was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedreader is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import io
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of io.bufferedreader of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "y"
+summary = "Whether the conditions of the table of library types cover the allocator of io.bufferedwriter was unstated: it is shareable only when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedwriter is shareable only when all its type arguments are, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import io
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of io.bufferedwriter of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "z"
+summary = "Whether the conditions of the table of library types cover the allocator of memory.atomicshared was unstated: it is sendable only when its allocator is sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is sendable only when its allocator is sendable, and read memory.arena is not, because the arena is never shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.atomicshared of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "za"
+summary = "Whether the conditions of the table of library types cover the allocator of memory.atomicshared was unstated: it is shareable only when its allocator is sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is shareable only when its allocator is sendable, and read memory.arena is not, because the arena is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.atomicshared of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "zb"
+summary = "Whether the conditions of the table of library types cover the values of a map was unstated: a map is sendable only when they are."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is sendable only when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.map of (integer, memory.shared of integer) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "zc"
+summary = "Whether the conditions of the table of library types cover the values of a map was unstated: a map is shareable only when they are."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is shareable only when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.map of (integer, memory.cell of integer) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "zd"
+summary = "Whether the conditions of the table of library types cover the keys of a map was unstated: a map is sendable only when they are."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is sendable only when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import hashing
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Link first, Link second)
+    return first.number == second.number
+
+function feed(Link value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.map of (Link, integer) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "ze"
+summary = "Whether the conditions of the table of library types cover the keys of a map was unstated: a map is shareable only when they are."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.map is shareable only when all its type arguments are, and the memory.cell of Tally never is, so Tally is not either, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import hashing
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function feed(Tally value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.map of (Tally, integer) ()
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "zf"
+summary = "Whether a type that states a property without a condition covers all its type arguments was unstated: it does, so the second one counts as the first does."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: pragma assume sendable without a condition holds when all type arguments of the type are sendable, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+pragma assume sendable "the addresses are never dereferenced"
+structure Pair of (First, Second)
+    optional of pointer of First first
+    optional of pointer of Second second
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Pair of (integer, memory.shared of integer) ()
 '''
 
 [[counterexample]]
@@ -9523,9 +10169,24 @@ covered_by = ["safety/review-log/c02-f13", "library/builtins-6"]
 cycle = 1
 finding = 26
 part = "e"
-summary = "The digit productions were undefined, a note was wrong, and whitespace was unstated."
-disposition = "none"
-reason = "The finding concerns the text of Appendix A: the digit productions name the digits of the literals of Section 2.9, whose samples and lexical cases test every form, and whitespace separates tokens in every case."
+summary = "The digit productions were undefined: these are the forms of the literals, escapes and format words that they build."
+disposition = "run"
+rule = "Appendix A.1 and Sections 2.9.1, 2.9.2, 2.9.4 and 2.9.5: single underscores separate the digits of every base and of a digit run, but not those of an exponent, which may start with 0; hexadecimal digits have either case; 0x1.8p3 is 12.0; \\x takes two digits and \\u{...} one to six; a format word takes a decimal literal."
+source = "digits.huros"
+program = '''
+function main()
+    print("{0} {1_000_007} {0xAf_09} {0o7_50} {0b1010_0001}")
+    print("{1_0.2_5} {25e-1} {1E+02} {0x1.8p3} {0xF_f.8_0p-04}")
+    constant text = "\0\x41\x7e\u{9}\u{01F600}"
+    print("{text.length} {text.bytes[0]} {text.bytes[1]} {text.bytes[2]} {text.bytes[3]} {text.bytes[4]}")
+    print("[{7 as width 1_0}]")
+'''
+stdout = """
+0 1000007 44809 488 161
+10.25 2.5 100.0 12.0 15.96875
+8 0 65 126 9 240
+[         7]
+"""
 
 [[counterexample]]
 cycle = 1
@@ -9545,6 +10206,64 @@ function main()
     print("{requests.length}")
 '''
 stdout = "1\n"
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "g"
+summary = "The digit productions were undefined: a binary literal has the digits 0 and 1 only."
+disposition = "program"
+code = "H0010"
+rule = "Appendix A.1 and Section 2.9.1 with erratum E42: the literal 0b10 ends before the digit 2, and a literal followed directly by a digit that it cannot contain is malformed (H0010)."
+source = "digits.huros"
+program = '''
+function main()
+    print("{0b102}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "h"
+summary = "The digit productions were undefined: an underscore stands between two digits."
+disposition = "program"
+code = "H0010"
+rule = "Appendix A.1 and Section 2.9.1: a single underscore may separate two digits, so the literal 1 ends before the two underscores, and a literal followed directly by an underscore is malformed (H0010)."
+source = "digits.huros"
+program = '''
+function main()
+    print("{1__000}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "i"
+summary = "Whether spaces between tokens mean anything was unstated."
+disposition = "run"
+rule = "Appendix A.1: spaces between tokens are not significant, except as indentation at the start of a line, so a name and the bracket or the point after it may stand apart, and operators need no spaces around them."
+source = "spaces.huros"
+program = '''
+structure Point
+    integer x
+
+function integer doubled ( integer value )
+    return value*2
+
+function main ( )
+    constant numbers=[ 3 , 4 ]
+    constant corner = Point ( x=5 )
+    print ( "{ doubled ( numbers [ 1 ] )+corner . x }" )
+'''
+stdout = "13\n"
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "j"
+summary = "A note beside a production was wrong."
+disposition = "none"
+reason = "The log does not say which note of Appendix A it was, and a note explains a production without being a rule of its own."
 
 [[counterexample]]
 cycle = 1
@@ -10206,6 +10925,1175 @@ covered_by = [
 
 [[counterexample]]
 cycle = 2
+finding = 4
+part = "za"
+summary = "The thread-safety derivation did not say that the two properties are derived one by one: a type that has one of them gives that one alone to the types built from it."
+disposition = "accepted"
+rule = "Section 6.8: a type built from components is sendable when they are and shareable when they are; read T and view of T have both properties when T is shareable; edit T and editview of T are sendable when T is. Tally is sendable and not shareable, and Token is shareable and not sendable."
+source = "independent.huros"
+program = '''
+import collections
+import hashing
+import io
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function order compare(Tally first, Tally second)
+    return first.number.compare(second.number)
+
+function feed(Tally value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function unsignedinteger readinto(edit Tally source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function unsignedinteger write(edit Tally sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Token first, Token second)
+    return first.number == second.number
+
+function order compare(Token first, Token second)
+    return first.number.compare(second.number)
+
+function feed(Token value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function unsignedinteger readinto(edit Token source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function unsignedinteger write(edit Token sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+structure Pair of T
+    T first
+    T second
+
+enumeration Reading of T
+    empty
+    counted(T total)
+
+function requiresendable() where T is sendable
+    pass
+
+function requireshareable() where T is shareable
+    pass
+
+function kinds()
+    requiresendable of Pair of Tally ()
+    requiresendable of Reading of Tally ()
+    requiresendable of tuple of (integer, Tally) ()
+    requiresendable of array of (Tally, 4) ()
+    requiresendable of optional of Tally ()
+    requiresendable of edit Tally ()
+    requiresendable of editview of Tally ()
+    requireshareable of Pair of Token ()
+    requireshareable of Reading of Token ()
+    requireshareable of tuple of (integer, Token) ()
+    requireshareable of array of (Token, 4) ()
+    requireshareable of optional of Token ()
+    requiresendable of read Token ()
+    requireshareable of read Token ()
+    requiresendable of view of Token ()
+    requireshareable of view of Token ()
+
+function containers()
+    requiresendable of collections.list of Tally ()
+    requiresendable of collections.map of (Tally, Tally) ()
+    requiresendable of collections.set of Tally ()
+    requiresendable of collections.deque of Tally ()
+    requiresendable of collections.priorityqueue of Tally ()
+    requiresendable of collections.fixedlist of (Tally, 4) ()
+    requiresendable of collections.pool of Tally ()
+    requiresendable of memory.box of Tally ()
+    requiresendable of memory.uninitialized of Tally ()
+    requiresendable of io.bufferedreader of Tally ()
+    requiresendable of io.bufferedwriter of Tally ()
+    requireshareable of collections.list of Token ()
+    requireshareable of collections.map of (Token, Token) ()
+    requireshareable of collections.set of Token ()
+    requireshareable of collections.deque of Token ()
+    requireshareable of collections.priorityqueue of Token ()
+    requireshareable of collections.fixedlist of (Token, 4) ()
+    requireshareable of collections.pool of Token ()
+    requireshareable of memory.box of Token ()
+    requireshareable of memory.uninitialized of Token ()
+    requireshareable of io.bufferedreader of Token ()
+    requireshareable of io.bufferedwriter of Token ()
+
+function main()
+    kinds()
+    containers()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zb"
+summary = "The thread-safety derivation had no rule for pointers: they are not shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: pointers are neither sendable nor shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of pointer of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zc"
+summary = "The thread-safety derivation had no rule for erased function values: they are not shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an erased function value is neither sendable nor shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of (function integer (integer)) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zd"
+summary = "The thread-safety derivation had no rule for structures: one with a component that is not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: a structure is shareable when all its components are, and the memory.cell of Tally never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Tally ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "ze"
+summary = "The thread-safety derivation had no rule for tuples: one with a component that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: a tuple is sendable when all its components are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of tuple of (integer, memory.shared of integer) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zf"
+summary = "The thread-safety derivation had no rule for tuples: one with a component that is not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: a tuple is shareable when all its components are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of tuple of (integer, memory.cell of integer) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zg"
+summary = "The thread-safety derivation had no rule for arrays: one with a component that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an array is sendable when all its components are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of array of (memory.shared of integer, 4) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zh"
+summary = "The thread-safety derivation had no rule for arrays: one with a component that is not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an array is shareable when all its components are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of array of (memory.cell of integer, 4) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zi"
+summary = "The thread-safety derivation had no rule for optionals: one with a component that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an optional is sendable when all its components are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of optional of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zj"
+summary = "The thread-safety derivation had no rule for optionals: one with a component that is not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an optional is shareable when all its components are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of optional of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zk"
+summary = "The thread-safety derivation had no rule for enumerations: one with a component that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an enumeration is sendable when all its components are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+enumeration Reading
+    empty
+    counted(memory.shared of integer total)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Reading ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zl"
+summary = "The thread-safety derivation had no rule for enumerations: one with a component that is not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: an enumeration is shareable when all its components are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+enumeration Reading
+    empty
+    counted(memory.cell of integer total)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Reading ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zm"
+summary = "The thread-safety derivation had no rule for read loans: one of a value that is sendable and not shareable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: read T is sendable when T is shareable, and memory.cell never is, although it is sendable here, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of read memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zn"
+summary = "The thread-safety derivation had no rule for read loans: one of a value that is sendable and not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: read T is shareable when T is shareable, and memory.cell never is, although it is sendable here, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of read memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zo"
+summary = "The thread-safety derivation had no rule for views: one of a value that is sendable and not shareable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: view of T is sendable when T is shareable, and memory.cell never is, although it is sendable here, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of view of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zp"
+summary = "The thread-safety derivation had no rule for views: one of a value that is sendable and not shareable is not shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: view of T is shareable when T is shareable, and memory.cell never is, although it is sendable here, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of view of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zq"
+summary = "The thread-safety derivation had no rule for edit loans: one of a value that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: edit T is sendable when T is, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of edit memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zr"
+summary = "The thread-safety derivation had no rule for editviews: one of a value that is not sendable is not sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: editview of T is sendable when T is, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of editview of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zs"
+summary = "collections.list had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.list is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.list of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zt"
+summary = "collections.deque had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.deque is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.deque of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zu"
+summary = "collections.deque had no stated thread-safety properties: it is not shareable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.deque is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.deque of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zv"
+summary = "collections.fixedlist had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.fixedlist is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.fixedlist of (memory.shared of integer, 4) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zw"
+summary = "collections.fixedlist had no stated thread-safety properties: it is not shareable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.fixedlist is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.fixedlist of (memory.cell of integer, 4) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zx"
+summary = "collections.pool had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.pool is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.pool of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zy"
+summary = "collections.pool had no stated thread-safety properties: it is not shareable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.pool is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.pool of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zz"
+summary = "memory.box had no stated thread-safety properties: it is not sendable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.box of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zza"
+summary = "memory.box had no stated thread-safety properties: it is not shareable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.box is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.box of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzb"
+summary = "memory.uninitialized had no stated thread-safety properties: it is not sendable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.uninitialized is sendable when all its type arguments are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.uninitialized of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzc"
+summary = "memory.uninitialized had no stated thread-safety properties: it is not shareable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.uninitialized is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.uninitialized of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzd"
+summary = "collections.set had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.set is sendable when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+import hashing
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Link first, Link second)
+    return first.number == second.number
+
+function feed(Link value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.set of Link ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zze"
+summary = "collections.set had no stated thread-safety properties: it is not shareable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.set is shareable when all its type arguments are, and the memory.cell of Tally never is, so Tally is not either, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import hashing
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function feed(Tally value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.set of Tally ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzf"
+summary = "collections.priorityqueue had no stated thread-safety properties: it is not sendable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.priorityqueue is sendable when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import collections
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Link first, Link second)
+    return first.number == second.number
+
+function order compare(Link first, Link second)
+    return first.number.compare(second.number)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.priorityqueue of Link ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzg"
+summary = "collections.priorityqueue had no stated thread-safety properties: it is not shareable when its elements are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.priorityqueue is shareable when all its type arguments are, and the memory.cell of Tally never is, so Tally is not either, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function order compare(Tally first, Tally second)
+    return first.number.compare(second.number)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.priorityqueue of Tally ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzh"
+summary = "io.bufferedreader had no stated thread-safety properties: it is not sendable when its reader is not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedreader is sendable when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import io
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function unsignedinteger readinto(edit Link source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedreader of Link ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzi"
+summary = "io.bufferedreader had no stated thread-safety properties: it is not shareable when its reader is not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedreader is shareable when all its type arguments are, and the memory.cell of Tally never is, so Tally is not either, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import io
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function unsignedinteger readinto(edit Tally source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of io.bufferedreader of Tally ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzj"
+summary = "io.bufferedwriter had no stated thread-safety properties: it is not sendable when its writer is not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedwriter is sendable when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import io
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function unsignedinteger write(edit Link sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedwriter of Link ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzk"
+summary = "io.bufferedwriter had no stated thread-safety properties: it is not shareable when its writer is not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: io.bufferedwriter is shareable when all its type arguments are, and the memory.cell of Tally never is, so Tally is not either, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import io
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function unsignedinteger write(edit Tally sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of io.bufferedwriter of Tally ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzl"
+summary = "memory.cell had no stated thread-safety properties: it is not sendable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.cell is sendable when its contents are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.cell of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzm"
+summary = "memory.cell had no stated thread-safety properties: it is never shareable, since it changes through read loans."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.cell is never shareable, because it changes through read loans, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzn"
+summary = "memory.shared had no stated thread-safety properties: it is never sendable, since its count is not atomic."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.shared is never sendable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzo"
+summary = "memory.atomicshared had no stated thread-safety properties: it is not sendable when its contents are only shareable, since the thread that drops the last owner destroys them."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is sendable when its contents are sendable and shareable, and Token is shareable only, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.atomicshared of Token ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzp"
+summary = "memory.atomicshared had no stated thread-safety properties: it is not shareable when its contents are only sendable, since several threads read them at the same time."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is shareable when its contents are sendable and shareable, and memory.cell is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.atomicshared of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzq"
+summary = "memory.atomicshared had no stated thread-safety properties: it is not shareable when its contents are only shareable, since a thread can become an owner through a read loan."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is shareable when its contents are sendable and shareable, and Token is shareable only, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.atomicshared of Token ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzr"
+summary = "sync.mutex had no stated thread-safety properties: it is not sendable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.mutex is sendable when its contents are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.mutex of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzs"
+summary = "sync.readwritelock had no stated thread-safety properties: it is not shareable when its contents are only shareable, since a thread that holds it for writing can replace them."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.readwritelock is shareable when its contents are sendable and shareable, and Token is shareable only, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import sync
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.readwritelock of Token ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzt"
+summary = "The guard of a mutex had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.guard is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import sync
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.guard of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzu"
+summary = "The guard of a writer had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.writeguard is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import sync
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.writeguard of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzv"
+summary = "threads.group had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: threads.group is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import threads
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of threads.group ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzw"
+summary = "gpu.device had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.device is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import gpu
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of gpu.device ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzx"
+summary = "gpu.devicebuffer had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.devicebuffer is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import gpu
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of gpu.devicebuffer of float32 ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "zzy"
+summary = "gpu.kernelmodule had no stated thread-safety properties: it is never shareable either."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.kernelmodule is never sendable and never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import gpu
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of gpu.kernelmodule ()
+'''
+
+[[counterexample]]
+cycle = 2
 finding = 5
 part = "a"
 summary = "Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples."
@@ -10666,9 +12554,38 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 3
 finding = 8
-summary = "The guard-page mechanism stated for hosted targets does not exist on WebAssembly."
+part = "a"
+summary = "The guard page stated for the result region of hosted targets does not exist on WebAssembly, where the region is a block of linear memory: an allocation that does not fit is found by the comparison with the region's limit, on every target."
 disposition = "sample"
-covered_by = ["semantics/trap-T0005-region", "semantics/trap-T0006-stack"]
+covered_by = ["semantics/trap-T0005-region"]
+
+[[counterexample]]
+cycle = 3
+finding = 8
+part = "b"
+summary = "The guard page stated for the stack of hosted targets does not exist on WebAssembly: every function with a frame compares the stack pointer with the stack's limit there."
+disposition = "trap"
+requires = ["wasi"]
+rule = "Sections 5.2 and 6.13: on WebAssembly targets every function with a frame compares the stack pointer with the thread's stack limit on entry, and the trap path of a stack overflow is the unreachable instruction, so the recursion ends with that instruction and not with an access outside the memory."
+source = "deepen.huros"
+program = '''
+function unsignedinteger deepen(unsignedinteger level)
+    variable block = array of (unsignedinteger, 262144) (level)
+    block[level % 262144] = 1
+    return deepen(level + 1) + block[0]
+
+function main()
+    print("{deepen(0)}")
+'''
+code = "T0006"
+
+[[counterexample]]
+cycle = 3
+finding = 8
+part = "c"
+summary = "The claim about WebAssembly's memory protection was not recorded."
+disposition = "none"
+reason = "Appendix B records it, with the evidence for it, and the record changes no program."
 
 [[counterexample]]
 cycle = 3
@@ -13587,18 +15504,19 @@ function main()
 cycle = 10
 finding = 7
 part = "a"
-summary = "Holes and generic arguments of loan type relied on an unstated coercion."
+summary = "Holes of loan type relied on an unstated coercion."
 disposition = "run"
-rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a read loan."
-source = "show.huros"
+rule = "Sections 2.9.5 and 4.19: coercion 7 applies to a hole whose type is a loan, a read loan or an edit loan, so the hole prints a copy of the referent."
+source = "holes.huros"
 program = '''
-function show(read string text)
-    print("{text}")
-
 function main()
-    show("hello")
+    constant count = 4
+    constant reader = read count
+    variable total = 6
+    constant writer = edit total
+    print("{reader} {writer}")
 '''
-stdout = "hello\n"
+stdout = "4 6\n"
 
 [[counterexample]]
 cycle = 10
@@ -14384,14 +16302,21 @@ finding = 21
 part = "c"
 summary = "Where a == b holds, a - b <= 0 and b - a <= 0 hold."
 disposition = "accepted"
-rule = "Section 5.10.1, conditions: a == b adds the two constraints a - b <= 0 and b - a <= 0 where it holds."
-source = "equal.huros"
+rule = "Section 5.10.1, conditions: a == b adds the two constraints a - b <= 0 and b - a <= 0 where it holds. Each function needs one of them: the bound of last gives index one, and the bound of index gives last one."
+source = "pick.huros"
 program = '''
 pragma checks forbid bounds
-function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+
+function integer atindex(view of integer values, unsignedinteger index, unsignedinteger last)
     if last < values.length
         if index == last
             return values[index]
+    return 0
+
+function integer atlast(view of integer values, unsignedinteger index, unsignedinteger last)
+    if index < values.length
+        if index == last
+            return values[last]
     return 0
 '''
 
@@ -14401,15 +16326,23 @@ finding = 21
 part = "d"
 summary = "Where a != b does not hold, a - b <= 0 and b - a <= 0 hold."
 disposition = "accepted"
-rule = "Section 5.10.1, conditions: a != b adds the two constraints of a == b where it does not hold."
-source = "unequal.huros"
+rule = "Section 5.10.1, conditions: a != b adds the two constraints of a == b where it does not hold. Each function needs one of them."
+source = "pick.huros"
 program = '''
 pragma checks forbid bounds
-function integer pick(view of integer values, unsignedinteger index, unsignedinteger last)
+
+function integer atindex(view of integer values, unsignedinteger index, unsignedinteger last)
     if last < values.length
         if index != last
             return 0
         return values[index]
+    return 0
+
+function integer atlast(view of integer values, unsignedinteger index, unsignedinteger last)
+    if index < values.length
+        if index != last
+            return 0
+        return values[last]
     return 0
 '''
 
@@ -15915,7 +17848,7 @@ function main()
 cycle = 17
 finding = 10
 part = "c"
-summary = "The remainder of vectors was unspecified."
+summary = "The remainder of integer vectors was unspecified."
 disposition = "program"
 code = "H0312"
 rule = "Section 4.15: % on any vector is not defined (H0312)."
@@ -15924,9 +17857,9 @@ program = '''
 import simd
 
 function main()
-    constant lanes = simd.splat of (float32, 4) (8.0)
+    constant lanes = simd.splat of (integer32, 4) (8)
     constant rest = lanes % lanes
-    print("{simd.sum(rest)}")
+    print("{simd.wrappingsum(rest)}")
 '''
 
 [[counterexample]]
@@ -15951,19 +17884,40 @@ function main()
 cycle = 17
 finding = 10
 part = "e"
-summary = "Integer vector shifts were unspecified."
+summary = "Integer vector shifts were unspecified: each lane is shifted as a scalar is."
 disposition = "run"
-rule = "Section 4.15: << shifts every lane by one amount, under the rules for scalars."
-source = "shifted.huros"
+rule = "Section 4.15: << and >> shift every lane by one amount, a scalar of an unsigned integer type, under the rules for scalars (Section 4.20): bits shifted out are discarded without a trap, >> copies the sign bit of signed lanes, and it inserts zeros into unsigned ones."
+source = "shift.huros"
 program = '''
 import simd
 
+function show(vector of (integer32, 4) lanes)
+    variable values = array of (integer32, 4) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[2]} {values[3]}")
+
+function showwords(vector of (unsignedinteger32, 4) lanes)
+    variable values = array of (unsignedinteger32, 4) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[2]} {values[3]}")
+
 function main()
-    constant lanes = simd.splat of (integer32, 4) (3)
-    constant shifted = lanes << 2
-    print("{simd.wrappingsum(shifted)}")
+    constant unsignedinteger8 amount = 2
+    constant array of (integer32, 4) numbers = [3, -20, 2147483647, 1]
+    constant lanes = simd.load of (integer32, 4) (numbers, 0)
+    show(lanes << amount)
+    show(lanes >> amount)
+    constant array of (unsignedinteger32, 4) words = [3, 4294967276, 2147483648, 1]
+    constant wordlanes = simd.load of (unsignedinteger32, 4) (words, 0)
+    showwords(wordlanes << amount)
+    showwords(wordlanes >> amount)
 '''
-stdout = "48\n"
+stdout = """
+12 -80 -4 4
+0 -5 536870911 0
+12 4294967216 0 4
+0 1073741819 536870912 0
+"""
 
 [[counterexample]]
 cycle = 17
@@ -15994,6 +17948,123 @@ function main()
     show(saturating(-lowest))
 '''
 stdout = "-56 -56\n127 127\n28 28\n-128 -128\n16 16\n127 127\n-128 -128\n127 127\n"
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "g"
+summary = "What an integer vector shift does with an amount that is not less than the width of a lane was unspecified."
+disposition = "trap"
+code = "T0010"
+rule = "Section 4.15: vector shifts follow the rules for scalars (Section 4.20), so an amount equal to the bit width of a lane traps with T0010."
+source = "shift.huros"
+program = '''
+import simd
+
+function unsignedinteger width()
+    return 8
+
+function main()
+    constant lanes = simd.splat of (integer8, 16) (3)
+    constant shifted = lanes << width()
+    print("{simd.wrappingsum(shifted)}")
+'''
+trap-report = "trap T0010 in shift.huros at line 8, column {column}, in function main"
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "h"
+summary = "What an integer vector shift gives inside wrapping was unspecified."
+disposition = "run"
+rule = "Sections 4.15 and 4.20: inside wrapping the shift amount is reduced modulo the bit width of a lane, so 9 shifts lanes of 8 bits by 1."
+source = "shift.huros"
+program = '''
+import simd
+
+function unsignedinteger amount()
+    return 9
+
+function main()
+    constant lanes = simd.splat of (integer8, 16) (-20)
+    print("{simd.wrappingsum(wrapping(lanes << amount()))} {simd.wrappingsum(wrapping(lanes >> amount()))}")
+'''
+stdout = "-128 96\n"
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "i"
+summary = "What an integer vector shift gives inside saturating was unspecified."
+disposition = "trap"
+code = "T0010"
+rule = "Sections 4.15 and 4.20: inside saturating a shift amount out of range traps with T0010, as it does in plain code."
+source = "shift.huros"
+program = '''
+import simd
+
+function unsignedinteger width()
+    return 8
+
+function main()
+    constant lanes = simd.splat of (integer8, 16) (3)
+    constant shifted = saturating(lanes << width())
+    print("{simd.wrappingsum(shifted)}")
+'''
+trap-report = "trap T0010 in shift.huros at line 8, column {column}, in function main"
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "j"
+summary = "The remainder of floating-point vectors was unspecified as well."
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: % on any vector is not defined, a floating-point one included (H0312)."
+source = "remainder.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (float32, 4) (8.0)
+    constant rest = lanes % lanes
+    print("{simd.sum(rest)}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "k"
+summary = "Integer vector division inside wrapping was unspecified."
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: / on integer vectors is not defined, inside wrapping and saturating either, since a zero divisor would need a test of every lane (H0312)."
+source = "divide.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (integer32, 4) (8)
+    constant halves = wrapping(lanes / lanes)
+    print("{simd.wrappingsum(halves)}")
+'''
+
+[[counterexample]]
+cycle = 17
+finding = 10
+part = "l"
+summary = "Integer vector negation inside checked was unspecified."
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: negation of an integer vector must be written inside wrapping or saturating, and checked is neither (H0312)."
+source = "negate.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (integer32, 4) (8)
+    print("{checked(-lanes) is none}")
+'''
 
 [[counterexample]]
 cycle = 17
@@ -16668,25 +18739,46 @@ cycle = 19
 finding = 3
 summary = "The order of destruction and region release was unstated."
 disposition = "run"
-rule = "Sections 5.7 and 6.2: a block's deferred statements run first, its locals are destroyed next, and its storage is released last, and a statement's temporaries are destroyed before its storage is released, so both cleanups read fresh text."
-source = "ordered.huros"
+rule = "Sections 5.7 and 6.2: a block's deferred statements run first, its locals are destroyed next, and its storage is released last, and a statement's temporaries are destroyed before its storage is released. announce builds a new string in the region before it reads the name, so storage released too early would already hold other text."
+source = "guards.huros"
 program = '''
 structure Guard
     string name
 
+function announce(string event, string name)
+    constant filler = "{event} {event} {event}"
+    print("{event} {name}, {filler.length}")
+
 function cleanup(edit Guard value)
-    print("destroyed {value.name}")
+    announce("destroyed", value.name)
+
+function work()
+    constant label = "body {1}"
+    constant guard = Guard(name = label)
+    defer announce("deferred", guard.name)
+    announce("inside", guard.name)
 
 function main()
+    work()
     if true
-        constant label = "fresh {1}"
+        constant label = "block {2}"
         constant guard = Guard(name = label)
-        defer print("deferred {guard.name}")
-        print("body")
-    print(Guard(name = "temporary {2}").name)
+        defer announce("deferred", guard.name)
+        announce("inside", guard.name)
+    print(Guard(name = "temporary {3}").name)
     print("after")
 '''
-stdout = "body\ndeferred fresh 1\ndestroyed fresh 1\ntemporary 2\ndestroyed temporary 2\nafter\n"
+stdout = """
+inside body 1, 20
+deferred body 1, 26
+destroyed body 1, 29
+inside block 2, 20
+deferred block 2, 26
+destroyed block 2, 29
+temporary 3
+destroyed temporary 3, 29
+after
+"""
 
 [[counterexample]]
 cycle = 19

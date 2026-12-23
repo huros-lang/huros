@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "collections.priorityqueue had no stated thread-safety properties: it is not sendable when its elements are not."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4zzf"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: collections.priorityqueue is sendable when all its type arguments are, and the pointer of Link is not, so Link is not either, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

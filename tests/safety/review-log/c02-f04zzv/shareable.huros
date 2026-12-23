@@ -1,0 +1,7 @@
+import threads
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of threads.group ()

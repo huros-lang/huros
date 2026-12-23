@@ -1,0 +1,6 @@
+function main()
+    constant count = 4
+    constant reader = read count
+    variable total = 6
+    constant writer = edit total
+    print("{reader} {writer}")

@@ -1,0 +1,10 @@
+structure Point
+    integer x
+
+function integer doubled ( integer value )
+    return value*2
+
+function main ( )
+    constant numbers=[ 3 , 4 ]
+    constant corner = Point ( x=5 )
+    print ( "{ doubled ( numbers [ 1 ] )+corner . x }" )

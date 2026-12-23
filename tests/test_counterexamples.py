@@ -136,6 +136,21 @@ class CounterexampleTests(unittest.TestCase):
             with self.subTest(fields=fields):
                 self.assertEqual(self.case("trap", code="T0006", **fields).requires, expected)
 
+    def test_a_stack_overflow_on_wasi_writes_no_report(self):
+        report = {"trap-report": "trap T0006 in main.huros at line 1, column {column}, in function main"}
+        for expected, fields in (
+            (("empty", ""), {"code": "T0006", "requires": ["wasi"]}),
+            (("pattern", "^trap T0006 "), {"code": "T0006"}),
+            (("pattern", "^trap T0006 "), {"code": "T0006", "requires": ["posix"]}),
+            (("pattern", "^trap T0005 "), {"code": "T0005", "requires": ["wasi"]}),
+        ):
+            with self.subTest(fields=fields):
+                case = self.case("trap", **fields)
+                self.assertEqual((case.stderr_mode, case.stderr_pattern), expected)
+        self.assertEqual(self.case("trap", code="T0006", **report).stderr_mode, "pattern")
+        with self.assertRaisesRegex(cases.GenerationError, "^counterexample c01-f01 gives a trap report, .* ends with T0006 writes none "):
+            self.case("trap", code="T0006", requires=["wasi"], **report)
+
     def test_a_trap_report_names_the_code_and_the_file_of_its_entry(self):
         report = "trap T0007 in main.huros at line 2, column {column}, in function main"
         case = self.case("trap", code="T0007", **{"trap-report": report})

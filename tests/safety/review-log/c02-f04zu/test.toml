@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "collections.deque had no stated thread-safety properties: it is not shareable when its elements are not."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4zu"
+section = "6.8"
+source = "shareable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: collections.deque is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."

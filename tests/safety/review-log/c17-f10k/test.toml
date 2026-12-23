@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Integer vector division inside wrapping was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10k"
+section = "4.15"
+source = "divide.huros"
+command = "check"
+code = "H0312"
+requires = []
+rule = "Section 4.15: / on integer vectors is not defined, inside wrapping and saturating either, since a zero divisor would need a test of every lane (H0312)."

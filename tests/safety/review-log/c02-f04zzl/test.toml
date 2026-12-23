@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "memory.cell had no stated thread-safety properties: it is not sendable when its contents are not."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4zzl"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: memory.cell is sendable when its contents are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

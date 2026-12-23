@@ -1,0 +1,12 @@
+import memory
+
+pragma assume sendable "the addresses are never dereferenced"
+structure Pair of (First, Second)
+    optional of pointer of First first
+    optional of pointer of Second second
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Pair of (integer, memory.shared of integer) ()

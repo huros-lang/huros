@@ -1,0 +1,8 @@
+import memory
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.mutex of memory.shared of integer ()

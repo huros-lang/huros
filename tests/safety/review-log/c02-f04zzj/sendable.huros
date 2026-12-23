@@ -1,0 +1,14 @@
+import io
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function unsignedinteger write(edit Link sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedwriter of Link ()

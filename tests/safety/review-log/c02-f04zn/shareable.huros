@@ -1,0 +1,7 @@
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of read memory.cell of integer ()

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "The guard page stated for the stack of hosted targets does not exist on WebAssembly: every function with a frame compares the stack pointer with the stack's limit there."
+origin = "documentation/specification/review-log.md, cycle 3, finding 8b"
+section = "5.2"
+source = "deepen.huros"
+code = "T0006"
+requires = ["hosted", "wasi"]
+compiler-warnings = []
+stdout = "any"
+stderr = "empty"
+rule = "Sections 5.2 and 6.13: on WebAssembly targets every function with a frame compares the stack pointer with the thread's stack limit on entry, and the trap path of a stack overflow is the unreachable instruction, so the recursion ends with that instruction and not with an access outside the memory."

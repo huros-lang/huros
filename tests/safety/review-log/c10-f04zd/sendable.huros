@@ -1,0 +1,18 @@
+import collections
+import hashing
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Link first, Link second)
+    return first.number == second.number
+
+function feed(Link value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.map of (Link, integer) ()

@@ -1,0 +1,7 @@
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of tuple of (integer, memory.shared of integer) ()

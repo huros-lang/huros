@@ -1,0 +1,25 @@
+structure Guard
+    string name
+
+function announce(string event, string name)
+    constant filler = "{event} {event} {event}"
+    print("{event} {name}, {filler.length}")
+
+function cleanup(edit Guard value)
+    announce("destroyed", value.name)
+
+function work()
+    constant label = "body {1}"
+    constant guard = Guard(name = label)
+    defer announce("deferred", guard.name)
+    announce("inside", guard.name)
+
+function main()
+    work()
+    if true
+        constant label = "block {2}"
+        constant guard = Guard(name = label)
+        defer announce("deferred", guard.name)
+        announce("inside", guard.name)
+    print(Guard(name = "temporary {3}").name)
+    print("after")

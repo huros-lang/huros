@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from capabilities import library_modules_used, requirements, with_stated_requirements
+from capabilities import library_modules_used, requirements, with_stated_requirements, writes_trap_report
 from cases import (
     PROGRAM_SUFFIX, GenerationError, Milestone, TestCase, expected_trap_pattern, program_milestone, refuse_unread_fields, reject_milestone,
 )
@@ -83,6 +83,18 @@ def counterexample_milestone(entry: dict, kind: str, uses_library: bool) -> int:
     return max(decides, generation, package, target, entry.get("milestone", 0))
 
 
+def set_trap_report(case: TestCase, entry: dict) -> None:
+    """What a program that ends with a trap writes to standard error: the report, or nothing on a system where the trap has none."""
+    name = f"counterexample {counterexample_identifier(entry)}"
+    if writes_trap_report(case.code, entry.get("requires", [])):
+        case.stderr_mode = "pattern"
+        case.stderr_pattern = expected_trap_pattern(name, entry)
+    elif "trap-report" in entry:
+        raise GenerationError(f"{name} gives a trap report, and a program that ends with {case.code} writes none on the system it requires")
+    else:
+        case.stderr_mode = "empty"
+
+
 def set_result(case: TestCase, entry: dict) -> None:
     """How the program of an entry is rejected, what it writes and how it ends."""
     if case.kind == "reject-code":
@@ -95,8 +107,7 @@ def set_result(case: TestCase, entry: dict) -> None:
         if "exit-status" in entry:
             case.extra["exit-status"] = entry["exit-status"]
     elif case.kind == "trap":
-        case.stderr_mode = "pattern"
-        case.stderr_pattern = expected_trap_pattern(f"counterexample {counterexample_identifier(entry)}", entry)
+        set_trap_report(case, entry)
 
 
 def set_files(case: TestCase, entry: dict, program: str) -> None:

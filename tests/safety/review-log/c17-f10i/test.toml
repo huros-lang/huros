@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "What an integer vector shift gives inside saturating was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10i"
+section = "4.15"
+source = "shift.huros"
+code = "T0010"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0010\\ in\\ shift\\.huros\\ at\\ line\\ 8,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+rule = "Sections 4.15 and 4.20: inside saturating a shift amount out of range traps with T0010, as it does in plain code."

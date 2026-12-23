@@ -1,0 +1,8 @@
+interface describable of T where T is sendable
+    function describe(T value)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of dynamic of describable ()

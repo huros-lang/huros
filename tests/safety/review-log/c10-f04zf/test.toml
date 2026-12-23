@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether a type that states a property without a condition covers all its type arguments was unstated: it does, so the second one counts as the first does."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4zf"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: pragma assume sendable without a condition holds when all type arguments of the type are sendable, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

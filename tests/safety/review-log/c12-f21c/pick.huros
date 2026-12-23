@@ -1,0 +1,13 @@
+pragma checks forbid bounds
+
+function integer atindex(view of integer values, unsignedinteger index, unsignedinteger last)
+    if last < values.length
+        if index == last
+            return values[index]
+    return 0
+
+function integer atlast(view of integer values, unsignedinteger index, unsignedinteger last)
+    if index < values.length
+        if index == last
+            return values[last]
+    return 0

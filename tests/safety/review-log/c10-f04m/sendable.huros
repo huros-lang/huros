@@ -1,0 +1,8 @@
+import memory
+import strings
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of strings.text of read memory.arena ()

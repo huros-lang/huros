@@ -1,0 +1,103 @@
+import collections
+import hashing
+import io
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function order compare(Tally first, Tally second)
+    return first.number.compare(second.number)
+
+function feed(Tally value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function unsignedinteger readinto(edit Tally source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function unsignedinteger write(edit Tally sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+pragma assume shareable "the address is never dereferenced"
+structure Token
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Token first, Token second)
+    return first.number == second.number
+
+function order compare(Token first, Token second)
+    return first.number.compare(second.number)
+
+function feed(Token value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function unsignedinteger readinto(edit Token source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function unsignedinteger write(edit Token sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+structure Pair of T
+    T first
+    T second
+
+enumeration Reading of T
+    empty
+    counted(T total)
+
+function requiresendable() where T is sendable
+    pass
+
+function requireshareable() where T is shareable
+    pass
+
+function kinds()
+    requiresendable of Pair of Tally ()
+    requiresendable of Reading of Tally ()
+    requiresendable of tuple of (integer, Tally) ()
+    requiresendable of array of (Tally, 4) ()
+    requiresendable of optional of Tally ()
+    requiresendable of edit Tally ()
+    requiresendable of editview of Tally ()
+    requireshareable of Pair of Token ()
+    requireshareable of Reading of Token ()
+    requireshareable of tuple of (integer, Token) ()
+    requireshareable of array of (Token, 4) ()
+    requireshareable of optional of Token ()
+    requiresendable of read Token ()
+    requireshareable of read Token ()
+    requiresendable of view of Token ()
+    requireshareable of view of Token ()
+
+function containers()
+    requiresendable of collections.list of Tally ()
+    requiresendable of collections.map of (Tally, Tally) ()
+    requiresendable of collections.set of Tally ()
+    requiresendable of collections.deque of Tally ()
+    requiresendable of collections.priorityqueue of Tally ()
+    requiresendable of collections.fixedlist of (Tally, 4) ()
+    requiresendable of collections.pool of Tally ()
+    requiresendable of memory.box of Tally ()
+    requiresendable of memory.uninitialized of Tally ()
+    requiresendable of io.bufferedreader of Tally ()
+    requiresendable of io.bufferedwriter of Tally ()
+    requireshareable of collections.list of Token ()
+    requireshareable of collections.map of (Token, Token) ()
+    requireshareable of collections.set of Token ()
+    requireshareable of collections.deque of Token ()
+    requireshareable of collections.priorityqueue of Token ()
+    requireshareable of collections.fixedlist of (Token, 4) ()
+    requireshareable of collections.pool of Token ()
+    requireshareable of memory.box of Token ()
+    requireshareable of memory.uninitialized of Token ()
+    requireshareable of io.bufferedreader of Token ()
+    requireshareable of io.bufferedwriter of Token ()
+
+function main()
+    kinds()
+    containers()

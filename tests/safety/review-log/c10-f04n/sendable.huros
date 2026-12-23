@@ -1,0 +1,8 @@
+import io
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of io.bufferedreader of (io.stream, read memory.arena) ()

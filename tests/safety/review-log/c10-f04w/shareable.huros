@@ -1,0 +1,8 @@
+import memory
+import strings
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of strings.text of read memory.arena ()

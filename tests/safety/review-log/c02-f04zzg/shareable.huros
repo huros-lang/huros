@@ -1,0 +1,18 @@
+import collections
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function order compare(Tally first, Tally second)
+    return first.number.compare(second.number)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.priorityqueue of Tally ()

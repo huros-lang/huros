@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.priorityqueue of (integer, read memory.arena) ()

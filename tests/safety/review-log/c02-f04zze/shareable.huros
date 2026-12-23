@@ -1,0 +1,19 @@
+import collections
+import hashing
+import memory
+
+structure Tally
+    integer number
+    memory.cell of integer uses
+
+function boolean equals(Tally first, Tally second)
+    return first.number == second.number
+
+function feed(Tally value, edit hashing.hasher state)
+    hashing.feed(value.number, edit state)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.set of Tally ()

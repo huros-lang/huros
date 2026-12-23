@@ -1,0 +1,17 @@
+import collections
+
+structure Link
+    integer number
+    optional of pointer of integer address
+
+function boolean equals(Link first, Link second)
+    return first.number == second.number
+
+function order compare(Link first, Link second)
+    return first.number.compare(second.number)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of collections.priorityqueue of Link ()

@@ -1,0 +1,6 @@
+function main()
+    print("{0} {1_000_007} {0xAf_09} {0o7_50} {0b1010_0001}")
+    print("{1_0.2_5} {25e-1} {1E+02} {0x1.8p3} {0xF_f.8_0p-04}")
+    constant text = "\0\x41\x7e\u{9}\u{01F600}"
+    print("{text.length} {text.bytes[0]} {text.bytes[1]} {text.bytes[2]} {text.bytes[3]} {text.bytes[4]}")
+    print("[{7 as width 1_0}]")

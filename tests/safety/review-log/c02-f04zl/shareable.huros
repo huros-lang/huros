@@ -1,0 +1,11 @@
+import memory
+
+enumeration Reading
+    empty
+    counted(memory.cell of integer total)
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Reading ()

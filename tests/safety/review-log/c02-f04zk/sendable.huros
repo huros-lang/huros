@@ -1,0 +1,11 @@
+import memory
+
+enumeration Reading
+    empty
+    counted(memory.shared of integer total)
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Reading ()

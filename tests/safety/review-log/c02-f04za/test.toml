@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "The thread-safety derivation did not say that the two properties are derived one by one: a type that has one of them gives that one alone to the types built from it."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4za"
+section = "6.8"
+source = "independent.huros"
+requires = ["hosted"]
+compiler-warnings = []
+rule = "Section 6.8: a type built from components is sendable when they are and shareable when they are; read T and view of T have both properties when T is shareable; edit T and editview of T are sendable when T is. Tally is sendable and not shareable, and Token is shareable and not sendable."

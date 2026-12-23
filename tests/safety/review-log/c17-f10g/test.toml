@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "What an integer vector shift does with an amount that is not less than the width of a lane was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10g"
+section = "4.15"
+source = "shift.huros"
+code = "T0010"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0010\\ in\\ shift\\.huros\\ at\\ line\\ 8,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+rule = "Section 4.15: vector shifts follow the rules for scalars (Section 4.20), so an amount equal to the bit width of a lane traps with T0010."

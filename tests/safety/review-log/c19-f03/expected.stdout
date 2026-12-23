@@ -1,6 +1,9 @@
-body
-deferred fresh 1
-destroyed fresh 1
-temporary 2
-destroyed temporary 2
+inside body 1, 20
+deferred body 1, 26
+destroyed body 1, 29
+inside block 2, 20
+deferred block 2, 26
+destroyed block 2, 29
+temporary 3
+destroyed temporary 3, 29
 after

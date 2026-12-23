@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.pool of (integer, read memory.arena) ()

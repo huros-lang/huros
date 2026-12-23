@@ -1,0 +1,7 @@
+function unsignedinteger deepen(unsignedinteger level)
+    variable block = array of (unsignedinteger, 262144) (level)
+    block[level % 262144] = 1
+    return deepen(level + 1) + block[0]
+
+function main()
+    print("{deepen(0)}")
