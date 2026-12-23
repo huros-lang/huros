@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The entry function of a freestanding program had a required signature, which the targets with their own program model change: elsewhere one with a parameter breaks it."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10l"
+section = "6.12"
+source = "entry.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.12: the entry function of a freestanding program has no parameters and the result type never; another signature is H0323."

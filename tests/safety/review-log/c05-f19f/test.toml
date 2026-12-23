@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which types atomicvalue admits was unspecified: no floating-point type."
+origin = "documentation/specification/review-log.md, cycle 5, finding 19f"
+section = "9.11"
+source = "measured.huros"
+command = "check"
+code = "H0308"
+requires = ["atomics64"]
+rule = "Section 9.11: atomicvalue is satisfied exactly by integers of certain widths, boolean and pointers to unanchored types, so float64 does not satisfy it (H0308, erratum E15)."

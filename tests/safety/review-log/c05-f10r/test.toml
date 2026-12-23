@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "The program model of UEFI was unspecified: an entry function that never returns to the firmware has the result type never."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10r"
+section = "6.12"
+source = "entry.huros"
+target = "x86_64-unknown-uefi"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12, UEFI: the entry function takes the image handle and the system table, and has the result type never or unsignedinteger."

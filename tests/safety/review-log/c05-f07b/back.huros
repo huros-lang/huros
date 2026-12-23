@@ -1,0 +1,8 @@
+function main()
+    constant numbers = [10, 20, 30]
+    constant last = addressof(numbers[2])
+    unchecked "the two elements before the last one belong to the same array, which lives until the end of main"
+        constant first = last.offset(-2)
+        print("{first.load()} {last.offset(-1).load()} {first.offset(2).load()}")
+        print("{last.address - first.address == 2 * integer.size}")
+        print("{pointer of integer.fromaddress(last.address).load()}")

@@ -1,0 +1,5 @@
+structure Holder
+    optional of editview of integer items
+
+function view of integer itemsof(edit Holder holder) from holder.items
+    trap("there are no items")

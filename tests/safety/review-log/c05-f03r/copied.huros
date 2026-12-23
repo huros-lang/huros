@@ -1,0 +1,11 @@
+import memory
+
+enumeration State
+    empty
+    counted(memory.cell of integer count)
+
+function requirecopyable() where T is copyable
+    pass
+
+function main()
+    requirecopyable of State ()

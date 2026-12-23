@@ -1,7 +1,7 @@
 kind = "run"
 milestone = 6
 title = "The owner of a value created in a loop condition was unspecified."
-origin = "documentation/specification/review-log.md, cycle 5, finding 16"
+origin = "documentation/specification/review-log.md, cycle 5, finding 16a"
 section = "5.7"
 source = "conditions.huros"
 requires = ["hosted"]

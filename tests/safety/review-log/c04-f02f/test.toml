@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "from p.f dropped the call's loan even for a field whose type is an optional that holds an editview."
+origin = "documentation/specification/review-log.md, cycle 4, finding 2f"
+section = "5.6"
+source = "window.huros"
+command = "check"
+code = "H0420"
+requires = []
+rule = "Section 5.6: from p.f may name an optional only when its value gives no mutable access either (H0420)."

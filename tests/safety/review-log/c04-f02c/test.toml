@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "from p.f dropped the call's loan even for a field that holds an editdynamic value."
+origin = "documentation/specification/review-log.md, cycle 4, finding 2c"
+section = "5.6"
+source = "tagged.huros"
+command = "check"
+code = "H0420"
+requires = []
+rule = "Section 5.6: from p.f may name only a field that gives no mutable access, which an editdynamic value does (H0420)."

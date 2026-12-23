@@ -1,0 +1,69 @@
+interface named of T
+    function string name(T value) from value
+
+structure Tag
+    string label
+
+function string name(Tag tag) from tag
+    return tag.label
+
+structure Names
+    string first
+    view of integer second
+
+structure Source
+    string title
+    view of integer numbers
+    read integer count
+    dynamic of named item
+    function integer (integer) change
+    Names names
+    tuple of (string, read integer) pair
+    optional of string note
+
+function string titleof(edit Source source) from source.title
+    return source.title
+
+function view of integer numbersof(edit Source source) from source.numbers
+    return source.numbers
+
+function read integer countof(edit Source source) from source.count
+    return source.count
+
+function dynamic of named itemof(edit Source source) from source.item
+    return source.item
+
+function function integer (integer) changeof(edit Source source) from source.change
+    return source.change
+
+function Names namesof(edit Source source) from source.names
+    return source.names
+
+function tuple of (string, read integer) pairof(edit Source source) from source.pair
+    return source.pair
+
+function optional of string noteof(edit Source source) from source.note
+    return source.note
+
+function integer doubled(integer value)
+    return value * 2
+
+function main()
+    constant values = [1, 2]
+    constant counted = 3
+    constant tag = Tag(label = "tag")
+    variable source = Source(
+        title = "title", numbers = values, count = read counted, item = tag, change = doubled,
+        names = Names(first = "first", second = values), pair = ("left", read counted), note = "note")
+    constant title = titleof(edit source)
+    constant numbers = numbersof(edit source)
+    constant count = countof(edit source)
+    constant item = itemof(edit source)
+    constant change = changeof(edit source)
+    constant names = namesof(edit source)
+    constant pair = pairof(edit source)
+    constant note = noteof(edit source)
+    source.title = "another title"
+    print("{title} {numbers[1]} {count} {item.name()} {change(4)}")
+    print("{names.first} {names.second[0]} {pair.0} {pair.1} {note}")
+    print(source.title)

@@ -16,7 +16,7 @@ from commands import (
 from dependency_procedures import procedure_audit, procedure_content_hash, procedure_fetch
 from expectations import compare_stdout, expect_accepted, expect_first_error
 from git_commands import git_environment
-from object_files import archive_symbols, dwarf_version
+from object_files import archive_symbols, dwarf_version, exported_functions
 from packages import content_hash, package_files
 from unchecked_reports import PACKAGE_CONTENT, check_unchecked_lines, unchecked_report
 
@@ -94,13 +94,18 @@ def check_output(case: dict, written: bytes) -> None:
         version = dwarf_version(written)
         if version != case["dwarf-version"]:
             raise CaseFailure(f"the debug information of {case['output']} has the DWARF version {version}, expected {case['dwarf-version']}")
+    if "exported-functions" in case:
+        exported = exported_functions(written)
+        if not set(case["exported-functions"]) <= set(exported):
+            raise CaseFailure(f"{case['output']} exports the functions {exported}, expected {case['exported-functions']} among them")
 
 
 def procedure_compile_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """
     huros compile, for the case's target and with its profile, accepts the package and writes
     the file output (Section 8.2), which begins as output-pattern describes, is a static
-    archive with the archive-symbols, or is a Windows executable with the dwarf-version.
+    archive with the archive-symbols, is a Windows executable with the dwarf-version, or is a
+    WebAssembly module with the exported-functions.
     """
     command = [compiler, "compile", *target_options(case), *profile_options(case), "--color", "never"]
     expect_accepted(execute(command, package, COMPILE_TIMEOUT_SECONDS, environment), "huros compile", case)

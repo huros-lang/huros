@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it on several threads at once, takes no closure that edits what it captured."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1l"
+section = "6.5"
+source = "summed.huros"
+command = "check"
+code = "H0418"
+requires = ["hosted", "threads"]
+rule = "Sections 6.5 and 9.27 with erratum E15: parallelfor takes its body by a plain function bound, which an editing closure does not satisfy (H0418)."

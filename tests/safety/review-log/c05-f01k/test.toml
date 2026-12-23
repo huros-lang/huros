@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of a field of an element of an array that the function owns, which would leave an incomplete element."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1k"
+section = "5.4"
+source = "elements.huros"
+command = "check"
+code = "H0411"
+requires = []
+rule = "Section 5.4 and rule R3: a value is never moved out of an element of an array, nor out of anything inside an element (H0411)."

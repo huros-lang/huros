@@ -1,0 +1,12 @@
+function optional of string word(integer number)
+    if number == 0
+        return none
+    return "word {number}"
+
+function main()
+    variable number = 3
+    variable last = "no word"
+    while constant found = word(number)
+        last = found
+        number -= 1
+    print(last)

@@ -1,0 +1,7 @@
+import math
+
+function main()
+    constant float128 zero = 0.0
+    constant float128 two = 2.0
+    constant float128 ten = 10.0
+    print("{math.exponential(zero)} {math.cosine(zero)} {math.power(two, ten)}")

@@ -1,0 +1,8 @@
+structure Window
+    editview of integer items
+
+structure Holder
+    Window window
+
+function view of integer itemsof(edit Holder holder) from holder.window
+    return holder.window.items

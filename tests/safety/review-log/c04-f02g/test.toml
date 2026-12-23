@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Which fields from p.f may name was open: a string, a view, a read loan, a dynamic value, an erased function value, and a structure, tuple or optional of these."
+origin = "documentation/specification/review-log.md, cycle 4, finding 2g"
+section = "5.6"
+source = "fields.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.6: from p.f may name a field of each of these types, and the result does not carry the call's loan of the parameter, so source can be changed while every result is in use."

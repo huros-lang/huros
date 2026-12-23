@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Types with interior mutability were copyable by structure: a copy of memory.shared would not be counted."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3m"
+section = "4.6"
+source = "copied.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 4.6 and 5.6: memory.shared has interior mutability, so it is never copyable (H0308, erratum E15)."

@@ -15,7 +15,7 @@ from unchecked_reports import FIELDS
 COMMAND_LINE = re.compile(r"\S+(?: \S+)*")
 # The exit statuses that Section 8.8 defines.
 EXIT_STATUSES = range(5)
-OUTPUT_PROPERTIES = ("output-pattern", "archive-symbols", "dwarf-version")
+OUTPUT_PROPERTIES = ("output-pattern", "archive-symbols", "dwarf-version", "exported-functions")
 """The fields of a compile-output case that say what the file it names holds, of which the case gives one."""
 HOSTED_COMPONENTS = {
     "linux", "windows", "apple", "freebsd", "netbsd", "openbsd", "dragonfly", "illumos", "solaris", "cygwin", "wasip1", "wasip2", "wasip3",

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A write through a pointer to a part of a local could change what the flow facts still described: the address of an element exposes the whole array."
+origin = "documentation/specification/review-log.md, cycle 6, finding 1g"
+section = "5.10.1"
+source = "exposed.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, address exposure: when the address of any part of a local is taken, neither the local nor its length is a term, so the condition proves nothing about index (H0701 under pragma checks forbid)."

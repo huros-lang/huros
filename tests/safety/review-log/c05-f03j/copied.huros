@@ -1,0 +1,7 @@
+import sync
+
+function requirecopyable() where T is copyable
+    pass
+
+function main()
+    requirecopyable of sync.sender of integer ()

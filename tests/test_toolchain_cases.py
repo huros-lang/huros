@@ -96,7 +96,7 @@ class ToolchainEntryTests(unittest.TestCase):
             self.assert_refused("is not a file below the folder of the case's target and profile", **{**fields, **change, "dwarf-version": 5})
         self.assert_refused("outside its directory", **{**fields, "output": "compiled/aarch64-unknown-none/debug/../../../../secret", "dwarf-version": 5})
         for properties in ({}, {"dwarf-version": 5, "archive-symbols": ["entry"]}):
-            self.assert_refused("does not give one of output-pattern, archive-symbols, dwarf-version", **fields, **properties)
+            self.assert_refused("does not give one of output-pattern, archive-symbols, dwarf-version, exported-functions", **fields, **properties)
 
     def test_a_line_of_an_unchecked_report_has_the_fields_of_section_8_5(self):
         line = "board\t{any}\tboards/board.ld\t{any}\t{any}\t{content}\t{any}"

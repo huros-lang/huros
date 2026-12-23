@@ -1,0 +1,5 @@
+pragma entry
+function integer32 chosen(boolean first)
+    if first
+        return 1
+    return 2

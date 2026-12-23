@@ -1,0 +1,8 @@
+structure Tag
+    string label
+
+structure Holder
+    edit Tag tag
+
+function string labelof(edit Holder holder) from holder.tag
+    return holder.tag.label

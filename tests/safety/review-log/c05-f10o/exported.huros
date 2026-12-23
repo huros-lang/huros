@@ -1,0 +1,3 @@
+pragma entry
+function boolean even(integer32 value)
+    return value % 2 == 0

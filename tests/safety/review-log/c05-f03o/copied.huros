@@ -1,0 +1,7 @@
+import memory
+
+function requirecopyable() where T is copyable
+    pass
+
+function main()
+    requirecopyable of tuple of (integer, memory.cell of integer) ()

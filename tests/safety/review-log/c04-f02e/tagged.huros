@@ -1,0 +1,8 @@
+structure Tag
+    string label
+
+structure Holder
+    tuple of (string, edit Tag) named
+
+function string labelof(edit Holder holder) from holder.named
+    return holder.named.1.label

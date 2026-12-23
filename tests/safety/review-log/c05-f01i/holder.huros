@@ -1,0 +1,11 @@
+import memory
+
+structure Holder
+    memory.box of integer content
+
+function cleanup(edit Holder holder)
+    print("{holder.content.contents()}")
+
+function main()
+    constant holder = Holder(content = memory.box of integer (memory.heap, 1))
+    ignore(move holder.content)

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "Which types are copyable was derived from their structure alone: every type is whose components are, a read loan of, or a pointer to, a type with interior mutability included."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3s"
+section = "4.6"
+source = "copied.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+rule = "Sections 4.6, 4.13 and 4.14: a read loan and a pointer hold an address, which is copyable whatever it refers to, and a tuple, an array and an optional are copyable when their components are."

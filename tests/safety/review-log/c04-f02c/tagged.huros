@@ -1,0 +1,8 @@
+interface named of T
+    function string name(T value) from value
+
+structure Holder
+    editdynamic of named item
+
+function string nameof(edit Holder holder) from holder.item
+    return holder.item.name()

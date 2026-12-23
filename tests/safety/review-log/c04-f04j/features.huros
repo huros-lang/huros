@@ -1,0 +1,16 @@
+import simd
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count * 2
+
+function integer chosen(integer count)
+    if target.architecture == x64
+        if simd.supports("avx2")
+            constant action = wide
+            return action(count)
+    return count + count
+
+function main()
+    print("{chosen(21)}")

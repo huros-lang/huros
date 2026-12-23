@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "What offset counts was unstated: elements of the pointer's type, by a signed count, so a negative one goes back."
+origin = "documentation/specification/review-log.md, cycle 5, finding 7b"
+section = "9.2"
+source = "back.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.2, operations on pointers: offset gives the address count elements further, which may be negative, address the address as an integer, and fromaddress the pointer with an address."

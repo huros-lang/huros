@@ -1,0 +1,8 @@
+import threads
+
+function main()
+    variable total = 0
+    function add(unsignedinteger index)
+        total += integer.truncate(index)
+    threads.parallelfor(0 until 4, add)
+    print("{total}")

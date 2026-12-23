@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Generic code could assume that equals and compare agree: for the zeros and NaN of a floating-point type they do not."
+origin = "documentation/specification/review-log.md, cycle 4, finding 20"
+section = "4.20"
+source = "agreement.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.20: a floating-point type is equatable by IEEE equality and ordered by the IEEE total order, so the zeros are equal but have different places, and NaN is not equal to itself but has one place."

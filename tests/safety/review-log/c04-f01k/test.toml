@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The library's functions that call a function given to them did not say how in their bounds: sort, which calls it through a read loan, takes no closure that edits what it captured."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1k"
+section = "6.5"
+source = "counted.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Sections 6.5 and 9.6: sort takes its function by a plain function bound, which an editing closure does not satisfy (H0418)."

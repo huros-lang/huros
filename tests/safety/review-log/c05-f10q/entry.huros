@@ -1,0 +1,13 @@
+import diagnostics
+
+pragma entry
+function integer32 start(pointer of unsignedinteger8 image, pointer of unsignedinteger8 systemtable)
+    ignore(image)
+    ignore(systemtable)
+    return 0
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

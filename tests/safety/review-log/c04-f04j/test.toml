@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Where a function compiled for extra instruction set features may be used as a value was open: under a feature test that covers its features."
+origin = "documentation/specification/review-log.md, cycle 4, finding 4j"
+section = "6.12"
+source = "features.huros"
+requires = ["hosted", "x64"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.12: under a feature test that implies the features of wide, wide may be used as a value; whether or not the processor has them, chosen doubles its argument."

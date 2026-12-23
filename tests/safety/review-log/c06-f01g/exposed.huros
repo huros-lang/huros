@@ -1,0 +1,7 @@
+function integer peek(unsignedinteger index)
+    constant numbers = [1, 2, 3]
+    ignore(addressof(numbers[0]))
+    if index < numbers.length
+        pragma checks forbid bounds
+        return numbers[index]
+    return 0

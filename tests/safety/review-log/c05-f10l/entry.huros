@@ -1,0 +1,13 @@
+import diagnostics
+
+pragma entry
+function never start(unsignedinteger32 reason)
+    ignore(reason)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

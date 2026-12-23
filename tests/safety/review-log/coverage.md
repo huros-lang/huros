@@ -969,6 +969,8 @@ Resolution: Function-type bounds state a call capability, `function`, `edit func
 - `safety/review-log/c04-f01h` runs: The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, one that can run only once included.
 - `safety/review-log/c04-f01i` is rejected with H0418: The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it for every index, takes no closure that can run only once.
 - `safety/review-log/c04-f01j` is accepted: The library's functions that call a function given to them did not say how in their bounds: criticalsection, which calls it once, takes every closure, one that can run only once included.
+- `safety/review-log/c04-f01k` is rejected with H0418: The library's functions that call a function given to them did not say how in their bounds: sort, which calls it through a read loan, takes no closure that edits what it captured.
+- `safety/review-log/c04-f01l` is rejected with H0418: The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it on several threads at once, takes no closure that edits what it captured.
 
 ## Cycle 4, finding 2
 
@@ -976,7 +978,13 @@ Blocking, 5.6, R7. `from p.f` dropped the call's loan even for fields holding ed
 
 Resolution: `from p.f` is allowed only for fields that give no mutable access; otherwise `from p` is required (H0420).
 
-- `safety/review-log/c04-f02` is rejected with H0420: from p.f dropped the call's loan even for fields holding editviews, so two exclusive views of one element could exist.
+- `safety/review-log/c04-f02a` is rejected with H0420: from p.f dropped the call's loan even for fields holding editviews, so two exclusive views of one element could exist.
+- `safety/review-log/c04-f02b` is rejected with H0420: from p.f dropped the call's loan even for a field that holds an edit loan.
+- `safety/review-log/c04-f02c` is rejected with H0420: from p.f dropped the call's loan even for a field that holds an editdynamic value.
+- `safety/review-log/c04-f02d` is rejected with H0420: from p.f dropped the call's loan even for a field whose type is a structure that holds an editview.
+- `safety/review-log/c04-f02e` is rejected with H0420: from p.f dropped the call's loan even for a field whose type is a tuple that holds an edit loan.
+- `safety/review-log/c04-f02f` is rejected with H0420: from p.f dropped the call's loan even for a field whose type is an optional that holds an editview.
+- `safety/review-log/c04-f02g` runs: Which fields from p.f may name was open: a string, a view, a read loan, a dynamic value, an erased function value, and a structure, tuple or optional of these.
 
 ## Cycle 4, finding 3
 
@@ -1003,6 +1011,8 @@ Resolution: These pragmas on definitions are audited assumption pragmas; direct 
 - `safety/review-log/c04-f04f` is rejected with H0802: Sections on definitions could replace system symbols in checked code.
 - `safety/review-log/c04-f04g` is rejected with H0810: A kernel function could be used as a value.
 - Covered by `safety/review-log/c05-f09a`: An interrupt function could be used as a value.
+- Covered by `toolchain/unchecked-definitions`, `toolchain/unchecked-items`: Link names, weak linkage and sections on definitions were not audited: the audit report lists each of them, as it lists the other assumption pragmas.
+- `safety/review-log/c04-f04j` runs: Where a function compiled for extra instruction set features may be used as a value was open: under a feature test that covers its features.
 
 ## Cycle 4, finding 5
 
@@ -1141,7 +1151,7 @@ Non-blocking, 4.19, 9.4. Generic code could assume that `equals` and `compare` a
 
 Resolution: Stated that it may not.
 
-- No program: Generic code could assume that equals and compare agree. The fix states what generic code may not assume, which no checker verifies.
+- `safety/review-log/c04-f20` runs: Generic code could assume that equals and compare agree: for the zeros and NaN of a floating-point type they do not.
 
 ## Cycle 4, finding 21
 
@@ -1165,6 +1175,9 @@ Resolution: A value can be moved only out of a place the function owns: a local,
 - `safety/review-log/c05-f01f` is rejected with H0411: A value could be moved out of an element of an array that the function owns, which would leave a hole in the array.
 - `safety/review-log/c05-f01g` is rejected with H0421: A value could be moved out of an edit parameter, which the function does not own.
 - `safety/review-log/c05-f01h` runs: The places out of which a function may move a value were not listed: a local, a take parameter, a variable captured by ownership, and the fields and tuple elements of these.
+- `safety/review-log/c05-f01i` is rejected with H0411: A value could be moved out of a field of a value whose type has a cleanup function, which would then run on an incomplete value.
+- `safety/review-log/c05-f01j` is rejected with H0421: A value could be moved out of a place that a loan in a local reaches, which the function does not own through that loan.
+- `safety/review-log/c05-f01k` is rejected with H0411: A value could be moved out of a field of an element of an array that the function owns, which would leave an incomplete element.
 
 ## Cycle 5, finding 2
 
@@ -1194,6 +1207,21 @@ Resolution: Every type with interior mutability and `hardware.register` are neve
 - `safety/review-log/c05-f03b` is rejected with H0413: Registers could be copied, which duplicated a register.
 - `safety/review-log/c05-f03c` is rejected with H0413: Sync types could be copied.
 - `safety/review-log/c05-f03d` is rejected with H0413: A structure that contains an atomic could be copied, and the atomic with it.
+- `safety/review-log/c05-f03e` is rejected with H0308: Sync types were copyable by structure, so a copy could race with a write: sync.readwritelock.
+- `safety/review-log/c05-f03f` is rejected with H0308: Sync types were copyable by structure, so a copy could race with a write: sync.once.
+- `safety/review-log/c05-f03g` is rejected with H0308: Sync types were copyable by structure, so a copy could race with a write: sync.condition.
+- `safety/review-log/c05-f03h` is rejected with H0308: Sync types were copyable by structure, so a copy could race with a write: sync.barrier.
+- `safety/review-log/c05-f03i` is rejected with H0308: Sync types were copyable by structure, so a copy could race with a write: sync.semaphore.
+- `safety/review-log/c05-f03j` is rejected with H0308: Sync types were copyable by structure, so a channel could have a second sending end that nobody counted.
+- `safety/review-log/c05-f03k` is rejected with H0308: Sync types were copyable by structure, so a channel could have a second receiving end that nobody counted.
+- `safety/review-log/c05-f03l` is rejected with H0308: Types with interior mutability were copyable by structure: memory.cell.
+- `safety/review-log/c05-f03m` is rejected with H0308: Types with interior mutability were copyable by structure: a copy of memory.shared would not be counted.
+- `safety/review-log/c05-f03n` is rejected with H0308: Types with interior mutability were copyable by structure: a copy of memory.atomicshared would not be counted.
+- `safety/review-log/c05-f03o` is rejected with H0308: A tuple that contains a type with interior mutability could be copied.
+- `safety/review-log/c05-f03p` is rejected with H0308: An array of a type with interior mutability could be copied.
+- `safety/review-log/c05-f03q` is rejected with H0308: An optional of a type with interior mutability could be copied.
+- `safety/review-log/c05-f03r` is rejected with H0308: An enumeration that contains a type with interior mutability could be copied.
+- `safety/review-log/c05-f03s` is accepted: Which types are copyable was derived from their structure alone: every type is whose components are, a read loan of, or a pointer to, a type with interior mutability included.
 
 ## Cycle 5, finding 4
 
@@ -1231,6 +1259,7 @@ Blocking, 5.11, 9.2, 1.3, B.1. Pointer operations had no reference entries, and 
 Resolution: A table of pointer operations with signatures, semantics and obligations was added to 9.2, with `offset` counted in elements by a signed `integer`; the bump allocator sample converts its offset explicitly.
 
 - Covered by `library/builtins-6`, `safety/unchecked-2`: Pointer operations had no reference entries, and a sample used an undefined name.
+- `safety/review-log/c05-f07b` runs: What offset counts was unstated: elements of the pointer's type, by a signed count, so a negative one goes back.
 
 ## Cycle 5, finding 8
 
@@ -1269,6 +1298,14 @@ Resolution: 6.12 defines a model for each: exported entry functions with scalar 
 - Covered by `toolchain/compile-kernel-module`, `safety/review-log/c07-f04a`, `safety/review-log/c07-f04b`, `safety/review-log/c07-f04c`: The program model of GPU kernel modules was not stated with those of the other targets.
 - `safety/review-log/c05-f10j` is accepted: The program model of WebAssembly without a system was unspecified: a module has any number of entry functions and no trap handler.
 - `safety/review-log/c05-f10k` is rejected with H0323: The code of a freestanding program without an entry function was not aligned with that of a wrong signature.
+- `safety/review-log/c05-f10l` is rejected with H0323: The entry function of a freestanding program had a required signature, which the targets with their own program model change: elsewhere one with a parameter breaks it.
+- `safety/review-log/c05-f10m` is rejected with H0323: The entry function of a freestanding program had a required signature, which the targets with their own program model change: elsewhere one that returns breaks it.
+- `safety/review-log/c05-f10n` is rejected with H0323: An entry function of WebAssembly without a system had no required signature: a parameter for which the host could pass an invalid value breaks it.
+- `safety/review-log/c05-f10o` is rejected with H0323: An entry function of WebAssembly without a system had no required signature: its result is an integer, a floating-point value or nothing.
+- `safety/review-log/c05-f10p` is rejected with H0323: A BPF entry function had no required signature: one without the context parameter breaks it.
+- `safety/review-log/c05-f10q` is rejected with H0323: A UEFI entry function had no required signature: its result is never or the status, an unsignedinteger.
+- `safety/review-log/c05-f10r` is accepted: The program model of UEFI was unspecified: an entry function that never returns to the firmware has the result type never.
+- Covered by `toolchain/compile-webassembly-module`: How a host calls a WebAssembly module without a system was unspecified: each entry function is exported under its own name.
 
 ## Cycle 5, finding 11
 
@@ -1322,7 +1359,8 @@ Non-blocking, 5.7. The owner of a value created in a loop condition was unspecif
 
 Resolution: It belongs to the current iteration.
 
-- `safety/review-log/c05-f16` runs: The owner of a value created in a loop condition was unspecified.
+- `safety/review-log/c05-f16a` runs: The owner of a value created in a loop condition was unspecified.
+- `safety/review-log/c05-f16b` is rejected with H0408: The owner of a value created in a loop condition was unspecified: the value that a binding condition binds belongs to the iteration too, so a place outside the loop cannot keep it.
 
 ## Cycle 5, finding 17
 
@@ -1349,6 +1387,10 @@ Resolution: `float128` math runs in software with the same accuracy; widths 8, 1
 - `safety/review-log/c05-f19a` runs: Mathematical functions for float128 were unspecified.
 - `safety/review-log/c05-f19b` is rejected with H0308: The widths that atomicvalue admits were unspecified.
 - No program: An example used an interface that the document does not define. The finding concerns the wording of the table of bounds in Section 4.17, which now calls the interface of its example hypothetical.
+- `safety/review-log/c05-f19d` runs: Mathematical functions for float128 were unspecified: they return every exactly representable result exactly, as for the other types.
+- `safety/review-log/c05-f19e` runs: The accuracy of mathematical functions for float128 was unspecified: the square root is correctly rounded to the precision of float128, not to that of float64.
+- `safety/review-log/c05-f19f` is rejected with H0308: Which types atomicvalue admits was unspecified: no floating-point type.
+- Covered by `safety/review-log/c03-f10zh`: Which types atomicvalue admits was unspecified: integers of widths 8, 16, 32 and 64, integer, unsignedinteger, boolean and pointers.
 
 ## Cycle 6, finding 1
 
@@ -1364,6 +1406,7 @@ Refined after the table: parameters are terms of flow facts, and fall under addr
 - `safety/review-log/c06-f01d` is rejected with H0701: A write through a pointer from addressof could change the length of a local that the flow facts still described.
 - Covered by `safety/review-log/c12-f21c`, `safety/review-log/c12-f21d`: Whether parameters are terms of flow facts was unstated: they are, as local variables are.
 - `safety/review-log/c06-f01f` is rejected with H0701: A write through a pointer from addressof could change a parameter that the flow facts still described.
+- `safety/review-log/c06-f01g` is rejected with H0701: A write through a pointer to a part of a local could change what the flow facts still described: the address of an element exposes the whole array.
 
 ## Cycle 6, finding 2
 

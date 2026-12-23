@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Mathematical functions for float128 were unspecified: they return every exactly representable result exactly, as for the other types."
+origin = "documentation/specification/review-log.md, cycle 5, finding 19d"
+section = "9.9"
+source = "exact.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.9: the functions of math are generic over float128 with the same accuracy guarantees, so the results that are exactly representable are exact."

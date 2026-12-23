@@ -1,0 +1,17 @@
+pragma linkname "placement_version"
+function integer32 version()
+    return 1
+
+pragma linkage weak
+function integer32 fallback()
+    return 2
+
+pragma section ".rodata.placement"
+constant integer32 placed = 3
+
+pragma stackcheck off
+function integer32 unwatched()
+    return 4
+
+pragma linkname "getpid"
+foreign function integer32 systemprocessid()

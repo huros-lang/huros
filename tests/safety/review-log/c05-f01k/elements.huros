@@ -1,0 +1,10 @@
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function main()
+    constant pairs = [Pair(left = memory.box of integer (memory.heap, 1), right = memory.box of integer (memory.heap, 2))]
+    ignore(move pairs[0].left)
+    print("{pairs[0].right.contents()}")

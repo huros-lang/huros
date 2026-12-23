@@ -1,0 +1,5 @@
+import math
+
+function main()
+    constant float128 two = 2.0
+    print("{math.squareroot(two)}")

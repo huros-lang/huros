@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "The unchecked report lists pragma stackcheck off, and the link name, weak linkage or section that a package gives one of its definitions"
+origin = "Sections 5.11 and 8.5; review log cycle 4, finding 4"
+section = "5.11"
+source = "package"
+requires = []
+procedure = "unchecked-report"
+unchecked-lines = ["placement\t{any}\tsource/library.huros\t1\t{any}\t{content}\t{any}", "placement\t{any}\tsource/library.huros\t5\t{any}\t{content}\t{any}", "placement\t{any}\tsource/library.huros\t9\t{any}\t{content}\t{any}", "placement\t{any}\tsource/library.huros\t12\t{any}\t{content}\t{any}", "placement\t{any}\tsource/library.huros\t{any}\t{any}\t{content}\t{any}"]

@@ -1,0 +1,16 @@
+import memory
+import sync
+
+function requirecopyable() where T is copyable
+    pass
+
+function main()
+    requirecopyable of integer ()
+    requirecopyable of string ()
+    requirecopyable of view of integer ()
+    requirecopyable of read memory.cell of integer ()
+    requirecopyable of read sync.mutex of integer ()
+    requirecopyable of pointer of memory.cell of integer ()
+    requirecopyable of tuple of (integer, string) ()
+    requirecopyable of array of (float32, 4) ()
+    requirecopyable of optional of view of integer ()

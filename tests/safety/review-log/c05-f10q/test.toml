@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A UEFI entry function had no required signature: its result is never or the status, an unsignedinteger."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10q"
+section = "6.12"
+source = "entry.huros"
+target = "x86_64-unknown-uefi"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Section 6.12, UEFI: the entry function has the result type never or unsignedinteger, so one that returns an integer32 is H0323."

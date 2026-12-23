@@ -1,0 +1,9 @@
+function show(T first, T second) where T is equatable and ordered
+    print("{first == second} {compare(first, second) is equal}")
+
+function main()
+    show(1.5, 1.5)
+    constant zero = 0.0
+    show(-zero, zero)
+    constant nan = zero / zero
+    show(nan, nan)

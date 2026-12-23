@@ -1,0 +1,11 @@
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function main()
+    variable pair = Pair(left = memory.box of integer (memory.heap, 1), right = memory.box of integer (memory.heap, 2))
+    constant held = edit pair
+    ignore(move held.left)
+    print("{pair.right.contents()}")

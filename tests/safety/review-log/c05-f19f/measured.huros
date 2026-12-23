@@ -1,0 +1,5 @@
+import atomics
+
+function main()
+    constant level = atomics.atomic of float64 (0.5)
+    print("{level.load(atomics.ordering.relaxed)}")

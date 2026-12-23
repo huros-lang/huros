@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The owner of a value created in a loop condition was unspecified: the value that a binding condition binds belongs to the iteration too, so a place outside the loop cannot keep it."
+origin = "documentation/specification/review-log.md, cycle 5, finding 16b"
+section = "5.7"
+source = "words.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.7 and rule R10: the value that the condition of a while binds counts as created in the loop's body, so storing it in last, which is declared outside, is H0408."

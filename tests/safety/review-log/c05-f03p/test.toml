@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An array of a type with interior mutability could be copied."
+origin = "documentation/specification/review-log.md, cycle 5, finding 3p"
+section = "4.6"
+source = "copied.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 4.6: no type that contains one with interior mutability is copyable, so an array of memory.cell is not (H0308, erratum E15)."

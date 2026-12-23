@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of a place that a loan in a local reaches, which the function does not own through that loan."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1j"
+section = "5.4"
+source = "held.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 5.4 and rule R3: a place reached through a loan belongs to someone else, also when a local holds the loan, so moving out of it is H0421."

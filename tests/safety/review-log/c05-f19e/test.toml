@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The accuracy of mathematical functions for float128 was unspecified: the square root is correctly rounded to the precision of float128, not to that of float64."
+origin = "documentation/specification/review-log.md, cycle 5, finding 19e"
+section = "9.9"
+source = "precise.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.9: squareroot is correctly rounded for every floating-point type, and Section 9.4 prints the shortest digits that identify the value, here 34."

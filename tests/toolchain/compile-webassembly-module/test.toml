@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 10
+title = "A WebAssembly module exports each of its entry functions under the function's own name"
+origin = "Sections 6.12 and 8.2; review log cycle 5, finding 10"
+section = "6.12"
+source = "package"
+target = "wasm32-unknown-unknown"
+requires = []
+exported-functions = ["doubled", "scaled", "touch"]
+output = "compiled/wasm32-unknown-unknown/debug/scaling.wasm"
+procedure = "compile-output"

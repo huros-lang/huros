@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of a field of a value whose type has a cleanup function, which would then run on an incomplete value."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1i"
+section = "5.4"
+source = "holder.huros"
+command = "check"
+code = "H0411"
+requires = []
+rule = "Section 5.4 and rule R3: a value is never moved out of a field of a value whose type has a cleanup function (H0411)."
