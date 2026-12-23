@@ -10,9 +10,10 @@
 [![Specification: 0.1](https://img.shields.io/badge/Specification-0.1-1B7FBF)](documentation/specification/huros-specification-v0.1.pdf)
 [![Rust: 1.100.1](https://img.shields.io/badge/Rust-1.100.1-CE422B?logo=rust)](compiler/stage0)
 [![LLVM: 23.1.7](https://img.shields.io/badge/LLVM-23.1.7-5C6BC0?logo=llvm)](documentation/decisions/0002-stage0-language-and-backend.md)
+[![License: Apache 2.0 with LLVM exception](https://img.shields.io/badge/License-Apache_2.0_with_LLVM_exception-3DA639)](LICENSE)
 [![Status: in development](https://img.shields.io/badge/Status-in_development-F0883E)](#status)
 
-[Specification](documentation/specification/huros-specification-v0.1.pdf) · [Quick start](#quick-start) · [Documentation](#documentation) · [Tests](#tests) · [Status](#status)
+[Specification](documentation/specification/huros-specification-v0.1.pdf) · [Quick start](#quick-start) · [Documentation](#documentation) · [Tests](#tests) · [Status](#status) · [License](#license)
 
 </div>
 
@@ -132,3 +133,9 @@ What works today, on 64-bit Linux:
 If your program uses anything else, the compiler stops and tells you which part is missing.
 
 The full syntax comes next, followed by the type and memory checks, the standard library and the other commands. After that, the compiler will be written again in Huros itself, and support for more platforms will follow. The [review log](documentation/implementation-review-log.md#milestones) lists all ten milestones.
+
+## License
+
+Huros is free and open source. You can use it, change it and share it under the [Apache License 2.0 with the LLVM exception](LICENSE).
+
+The exception is there for the programs you make: you can share or sell them without adding our license.

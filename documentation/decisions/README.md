@@ -17,3 +17,4 @@ Each file records one decision about how Huros is implemented: its context, the 
 | [0011](0011-stage0-interim-limits.md) | What stage 0 leaves out until the milestone that implements it, and its nesting limit | implementation team |
 | [0012](0012-stage0-command-line.md) | Stage 0's command line and exit statuses | implementation team |
 | [0013](0013-reference-validator-divergences.md) | Where the reference grammar validator and stage 0 differ, and why stage 0 follows the PDF | implementation team |
+| [0014](0014-license.md) | The repository is under the Apache License 2.0 with the LLVM exceptions | asked for by the project owner, chosen by the implementation team |

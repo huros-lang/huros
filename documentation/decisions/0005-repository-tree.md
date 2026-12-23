@@ -24,7 +24,7 @@ Stage 0 is a Cargo workspace in `compiler/stage0`, whose crates mirror the phase
 
 ## Consequences
 
-No directory is added at the top level besides `.github`, which Section 10.1 already justifies, and `.github` holds only `workflows/`. The files at the top level are `README.md` and the two that git reads from there: `.gitignore`, and `.gitattributes`, which keeps git from converting a line ending of any file, since the suite and the compiler's tests compare bytes. A check that CI runs and that no directory of the tree is for, such as the check that no file holds the em dash character, is a step of `.github/workflows/ci.yml`.
+No directory is added at the top level besides `.github`, which Section 10.1 already justifies, and `.github` holds only `workflows/`. The files at the top level are `README.md`, `LICENSE` (decision 0014), which readers and tools look for there, and the two that git reads from there: `.gitignore`, and `.gitattributes`, which keeps git from converting a line ending of any file, since the suite and the compiler's tests compare bytes. A check that CI runs and that no directory of the tree is for, such as the check that no file holds the em dash character, is a step of `.github/workflows/ci.yml`.
 
 ## Goals and sections
 
