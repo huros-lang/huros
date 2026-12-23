@@ -76,6 +76,12 @@ class ToolchainEntryTests(unittest.TestCase):
         for line, status in (("", 0), (" new", 2), ("new  greeter", 0), ("new ", 2), ("new\tgreeter", 0), ("new", 5), ("new", -6)):
             self.assert_refused("is not a command line and a status of Section 8.8", procedure="command-statuses", **{"command-statuses": {line: status}})
 
+    def test_command_lines_may_get_a_standard_input_that_is_not_empty(self):
+        fields = {"procedure": "command-statuses", "command-statuses": {"test": 0}}
+        self.assertNotIn("standard-input", self.case(**fields).extra)
+        self.assertEqual(self.case(**fields, **{"standard-input": "a line\n"}).extra["standard-input"], "a line\n")
+        self.assert_refused("gives an empty standard input", **fields, **{"standard-input": ""})
+
     def test_an_output_is_a_file_of_its_target_and_profile_with_one_property(self):
         fields = {"procedure": "compile-output", "target": "aarch64-unknown-none", "output": "compiled/aarch64-unknown-none/debug/example.elf"}
         case = self.case(**fields, **{"output-pattern": "\\x7fELF"})

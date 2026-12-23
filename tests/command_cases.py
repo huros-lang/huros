@@ -28,7 +28,10 @@ WITHOUT_SYSTEM = "-unknown-unknown"
 
 
 def command_status_expectations(entry: dict, case: TestCase) -> None:
-    """Sets the command lines of a case, whose words single spaces separate, each with an exit status of Section 8.8."""
+    """
+    Sets the command lines of a case, whose words single spaces separate, each with an exit
+    status of Section 8.8, and the standard input that all of them get, if the entry gives one.
+    """
     statuses = entry["command-statuses"]
     if not statuses:
         raise GenerationError(f"curated case {entry['id']} gives no command line")
@@ -36,6 +39,10 @@ def command_status_expectations(entry: dict, case: TestCase) -> None:
         if not COMMAND_LINE.fullmatch(line) or status not in EXIT_STATUSES:
             raise GenerationError(f"curated case {entry['id']}: {line!r} with the exit status {status!r} is not a command line and a status of Section 8.8")
     case.extra["command-statuses"] = statuses
+    if "standard-input" in entry:
+        if not entry["standard-input"]:
+            raise GenerationError(f"curated case {entry['id']} gives an empty standard input, which a command line has without the field")
+        case.extra["standard-input"] = entry["standard-input"]
 
 
 def compile_output_expectations(entry: dict, case: TestCase) -> None:

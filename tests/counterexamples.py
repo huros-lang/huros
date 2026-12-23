@@ -100,7 +100,10 @@ def set_result(case: TestCase, entry: dict) -> None:
 
 
 def set_files(case: TestCase, entry: dict, program: str) -> None:
-    """The program and the further files of an entry, which lie in the folder package when the entry gives a manifest."""
+    """
+    The program and the further files of an entry, which lie in the folder package when the
+    entry gives a manifest, and then the file that the error of a rejected program names.
+    """
     files = {entry["source"]: program, **{path: content.lstrip("\n") for path, content in entry.get("files", {}).items()}}
     if "manifest" not in entry:
         case.source = entry["source"]
@@ -108,7 +111,8 @@ def set_files(case: TestCase, entry: dict, program: str) -> None:
         return
     case.source = "package"
     case.files = {f"package/{path}": content for path, content in {"huros.toml": entry["manifest"].lstrip("\n"), **files}.items()}
-    case.extra["file"] = entry.get("file", Path(entry["source"]).name)
+    if case.kind == "reject-code":
+        case.extra["file"] = entry.get("file", Path(entry["source"]).name)
 
 
 def counterexample_case(entry: dict, identifier: str, location: str, catalog: dict) -> TestCase:

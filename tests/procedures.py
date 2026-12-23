@@ -63,12 +63,15 @@ def procedure_manifest_reads(compiler: str, case: dict, directory: Path, package
 def procedure_command_statuses(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """
     Each command line of the case's command-statuses, split at its spaces, ends with the exit
-    status given for it (Section 8.8). They run in the order of the case, for its target.
+    status given for it (Section 8.8). They run in the order of the case, for its target, and
+    each gets the case's standard input, which is empty when the case gives none.
     """
+    standard_input = case.get("standard-input", "").encode("utf-8")
     for line, status in case["command-statuses"].items():
         command, *arguments = line.split(" ")
         full = [compiler, command, "--color", "never", *target_options(case), *arguments]
-        expect_status(execute(full, package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment), f"huros {line}", status)
+        result = execute(full, package, COMPILE_TIMEOUT_SECONDS + RUN_TIMEOUT_SECONDS, environment, standard_input)
+        expect_status(result, f"huros {line}", status)
 
 
 def procedure_package_run(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:

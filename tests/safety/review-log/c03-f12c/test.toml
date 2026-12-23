@@ -8,5 +8,4 @@ requires = ["hosted", "threads"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-file = "main.huros"
 rule = "Sections 5.7 and 8.9: build.threadregion sets the size of the region of each thread that the program creates, so 3,000,000 bytes fit where the default of 1 MiB would trap."

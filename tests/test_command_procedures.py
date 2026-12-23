@@ -22,7 +22,7 @@ import object_files  # noqa: E402
 import run  # noqa: E402
 from commands import CaseFailure  # noqa: E402
 from packages import content_hash, package_files  # noqa: E402
-from stand_in_compiler import HOST, StandInCompilerCase, write_stand_in  # noqa: E402
+from stand_in_compiler import HOST, StandInCompilerCase, write_stand_in, write_test_toml  # noqa: E402
 
 TOOLCHAIN = TESTS / "toolchain"
 MACHINE_X64 = 0x8664
@@ -122,6 +122,19 @@ class CommandProcedureTests(StandInCompilerCase):
         run.run_case(str(compiler), directory, HOST, None)
         options = ["--color", "never", "--target", "wasm32-unknown-unknown"]
         self.assertEqual(log.read_text(encoding="utf-8").splitlines(), [repr(["test", *options, "--filter", "returns"]), repr(["new", *options])])
+
+    def test_command_statuses_gives_every_line_the_standard_input_of_the_case(self):
+        log = self.root / "log"
+        compiler = write_stand_in(self.root, f"""
+            with open({str(log)!r}, "a") as inputs:
+                inputs.write(repr(sys.stdin.buffer.read()) + "\\n")
+            """)
+        fields = {"kind": "toolchain", "milestone": 8, "source": "package", "procedure": "command-statuses", "command-statuses": {"test": 0, "run": 0}}
+        directory = self.case_directory({**fields, "standard-input": "caf\u00e9\n"}, {"package/huros.toml": "[package]\n"})
+        run.run_case(str(compiler), directory, HOST, None)
+        write_test_toml(directory, fields)
+        run.run_case(str(compiler), directory, HOST, None)
+        self.assertEqual(log.read_text(encoding="utf-8").splitlines(), [repr("caf\u00e9\n".encode("utf-8"))] * 2 + [repr(b"")] * 2)
 
     def test_command_statuses_fails_at_the_first_line_with_another_status(self):
         case = TOOLCHAIN / "documentation-example-scope"

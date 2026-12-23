@@ -188,6 +188,7 @@ class CounterexampleTests(unittest.TestCase):
             "package/source/shapes.huros": "function area()\n    pass\n",
         })
         self.assertEqual(self.case("program", code="H0301", manifest="[package]\n", file="shapes.huros").extra["file"], "shapes.huros")
+        self.assertNotIn("file", self.case("accepted", manifest="[package]\n").extra)
         self.assertEqual(self.case("accepted", files={"data.txt": "\ntext"}).files, {"main.huros": self.PROGRAM, "data.txt": "text"})
 
     def test_a_program_for_a_target_needs_only_the_capabilities_that_its_entry_gives(self):

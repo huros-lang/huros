@@ -8,5 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-file = "main.huros"
 rule = "Section 7.5: identical specializations made in different modules get the same name and are emitted as link-once definitions, which the linker merges into one."

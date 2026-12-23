@@ -14,9 +14,10 @@ FIELDS = ("package", "version", "file", "line", "kind", "content hash", "reason"
 UNSPECIFIED_FIELD = "{any}"
 """
 Stands in an expected line for a field that Section 8.5 leaves open: the spelling of the kind
-of an item, the version of the root package or of a path dependency, and every field of the
-line for a replaced linker script or start-up code but its package, its content hash and the
-path of the script.
+of an item, the version of the root package or of a path dependency, the line of an item that
+takes several lines, the last field of an item that has neither a reason nor a safety text,
+and every field of the line for a replaced linker script or start-up code but its package, its
+content hash and the path of the script.
 """
 PACKAGE_CONTENT = "{content}"
 """

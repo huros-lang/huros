@@ -24,7 +24,7 @@ PACKAGE_FIELDS = {*CURATED_BASE_FIELDS, "target", "procedure", "files"}
 PROCEDURE_FIELDS = {
     "manifest-reads": set(),
     "package-run": {"profile", "stdout"},
-    "command-statuses": {"command-statuses"},
+    "command-statuses": {"command-statuses", "standard-input"},
     "compile-output": {"profile", "output", *OUTPUT_PROPERTIES},
     "targets-list": {"targets"},
     "unchecked-report": {"unchecked-lines"},

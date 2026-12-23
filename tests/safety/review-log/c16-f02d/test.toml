@@ -7,5 +7,4 @@ source = "package"
 target = "thumbv7em-none-eabihf"
 requires = []
 compiler-warnings = []
-file = "main.huros"
 rule = "Sections 5.7 and 6.12: a handler with pragma region runs with a region in its own stack frame and may create fresh values."
