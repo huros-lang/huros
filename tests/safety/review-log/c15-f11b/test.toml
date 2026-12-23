@@ -8,4 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 5.5: a copyable value read from a field of a packed structure that could not be lent is passed as a copy."
+rule = "Section 5.5: a copyable value read from a field of a packed structure that could not be lent is passed as a copy, which has the alignment of its type, although the fields lie at the offsets 1 and 6, of which one address at most is a multiple of 4."

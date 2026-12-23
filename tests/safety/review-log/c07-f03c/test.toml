@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether the text of one interpolation hole is formatted before the next hole is evaluated was unspecified: every hole is evaluated first."
+origin = "documentation/specification/review-log.md, cycle 7, finding 3c"
+section = "2.9.5"
+source = "stamps.huros"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 2.9.5 and 6.1: holes are evaluated from left to right before any text is formatted, so the two stamps take the numbers 1 and 2, and format takes 3 and 4."

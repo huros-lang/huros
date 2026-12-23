@@ -1,5 +1,5 @@
 kind = "run"
-milestone = 6
+milestone = 7
 title = "Binding conditions on places had no stated binding mode."
 origin = "documentation/specification/review-log.md, cycle 5, finding 13a"
 section = "3.3.2"
@@ -8,4 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place."
+rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place, and slot still holds its box, which cannot be copied, at the second condition."

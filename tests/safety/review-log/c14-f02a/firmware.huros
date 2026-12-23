@@ -8,7 +8,7 @@ function never start()
 
 pragma traphandler
 function never stop(diagnostics.trapinfo information)
-    unchecked "the handler re-enables interrupts"
-        hardware.enableinterrupts()
+    ignore(information)
+    hardware.enableinterrupts()
     while true
         pass

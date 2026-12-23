@@ -3296,7 +3296,7 @@ finding = 3
 part = "b"
 summary = "Constructing an overlay value left the bytes of its other fields uninitialized."
 disposition = "run"
-rule = "Section 4.21.2: an overlay value is constructed by naming one field, and the bytes that field does not cover are set to zero."
+rule = "Section 4.21.2: an overlay value is constructed by naming one field, and the bytes that field does not cover are set to zero, in a place that held other bytes as well."
 source = "word.huros"
 program = '''
 pragma layout overlay
@@ -3304,11 +3304,16 @@ structure Word
     unsignedinteger8 first
     array of (unsignedinteger8, 4) bytes
 
-function main()
-    constant word = Word(first = 7)
+function show(Word word)
     print("{word.bytes[0]} {word.bytes[1]} {word.bytes[2]} {word.bytes[3]}")
+
+function main()
+    variable word = Word(bytes = [9, 9, 9, 9])
+    show(word)
+    word = Word(first = 7)
+    show(word)
 '''
-stdout = "7 0 0 0\n"
+stdout = "9 9 9 9\n7 0 0 0\n"
 
 [[counterexample]]
 cycle = 2
@@ -6217,6 +6222,32 @@ function main()
     print("{result}")
 '''
 stdout = "1\n"
+
+[[counterexample]]
+cycle = 8
+finding = 1
+part = "g"
+summary = "Functions with a convention that the huros convention cannot match were called through values with the wrong convention."
+disposition = "run"
+rule = "Section 4.12: a function with a calling convention other than huros becomes a value through an adapter with the huros convention, whose registers cannot be those of sysv64 and of win64 at once."
+source = "conventions.huros"
+requires = ["x64"]
+program = '''
+pragma callingconvention sysv64
+function integer forward(integer first, integer second, integer third)
+    return first * 100 + second * 10 + third
+
+pragma callingconvention win64
+function integer backward(integer first, integer second, integer third)
+    return third * 100 + second * 10 + first
+
+function integer applied(function integer (integer, integer, integer) action)
+    return action(1, 2, 3)
+
+function main()
+    print("{applied(forward)} {applied(backward)}")
+'''
+stdout = "123 321\n"
 
 [[counterexample]]
 cycle = 8
@@ -9285,13 +9316,15 @@ finding = 22
 part = "a"
 summary = "A thread handle destroyed without wait or detach had no defined behaviour."
 disposition = "run"
-rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first."
+rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first although it sleeps."
 source = "handle.huros"
 program = '''
 import threads
+import time
 
 function start()
     function report()
+        time.sleep(time.milliseconds(50))
         print("thread")
     constant worker = threads.spawn(move report)
 
@@ -11115,6 +11148,63 @@ function integer next(integer value)
 
 [[counterexample]]
 cycle = 3
+finding = 14
+part = "d"
+summary = "What pragma checks forbid covers without a kind was not stated for must, a kind that the finding added."
+disposition = "program"
+code = "H0701"
+rule = "Section 3.7: pragma checks forbid without kinds applies to all eight, and nothing removes the check of a must (Section 5.10.2), so it is H0701."
+source = "required.huros"
+program = '''
+pragma checks forbid
+function integer required(optional of integer value)
+    return must value
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 14
+part = "e"
+summary = "What pragma checks forbid covers without a kind was not stated for stack checks, a kind that the finding added."
+disposition = "program"
+code = "H0701"
+target = "thumbv7em-none-eabihf"
+command = "compile"
+rule = "Sections 3.7 and 5.10.2: pragma checks forbid without kinds applies to all eight, and the only check of mixed is the stack comparison at its entry, which a freestanding function with a frame always has (H0701)."
+source = "mixing.huros"
+program = '''
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma inline never
+pragma checks forbid
+function unsignedinteger32 mixed()
+    variable block = array of (unsignedinteger32, 64) (seed.load(atomics.ordering.relaxed))
+    variable unsignedinteger32 total = 0
+    for edit value in block
+        value = wrapping(value + total)
+        total = wrapping(total * 31 + value)
+    for value in block
+        total = wrapping(total + value)
+    return total
+
+pragma entry
+function never start()
+    seed.store(mixed(), atomics.ordering.relaxed)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 15
 summary = "The assumption pragma was undefined."
 disposition = "none"
@@ -11962,17 +12052,19 @@ finding = 13
 part = "a"
 summary = "Binding conditions on places had no stated binding mode."
 disposition = "run"
-rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place."
+rule = "Section 3.3.2: a binding condition binds a read loan of a place's contents, so it never moves out of the place, and slot still holds its box, which cannot be copied, at the second condition."
 source = "binding.huros"
 program = '''
+import memory
+
 function main()
-    constant optional of string name = "huros"
-    if constant text = name
-        print(text)
-    if constant again = name
-        print(again)
+    constant optional of memory.box of integer slot = memory.box of integer (memory.heap, 5)
+    if constant box = slot
+        print("first {box.contents()}")
+    if constant box = slot
+        print("second {box.contents()}")
 '''
-stdout = "huros\nhuros\n"
+stdout = "first 5\nsecond 5\n"
 
 [[counterexample]]
 cycle = 5
@@ -12505,6 +12597,35 @@ function main()
     print("{corner.x} {corner.y}")
 '''
 stdout = "1\n2\n2 1\n"
+
+[[counterexample]]
+cycle = 7
+finding = 3
+part = "c"
+summary = "Whether the text of one interpolation hole is formatted before the next hole is evaluated was unspecified: every hole is evaluated first."
+disposition = "run"
+rule = "Sections 2.9.5 and 6.1: holes are evaluated from left to right before any text is formatted, so the two stamps take the numbers 1 and 2, and format takes 3 and 4."
+source = "stamps.huros"
+program = '''
+import atomics
+
+variable counter = atomics.atomic of integer (1)
+
+structure Stamp
+    integer created
+
+function integer taken()
+    return counter.add(1, atomics.ordering.relaxed)
+
+function format(Stamp stamp, edit formatter output)
+    output.writevalue(stamp.created)
+    output.write("/")
+    output.writevalue(taken())
+
+function main()
+    print("{Stamp(created = taken())} {Stamp(created = taken())}")
+'''
+stdout = "1/3 2/4\n"
 
 [[counterexample]]
 cycle = 7
@@ -14390,21 +14511,23 @@ finding = 2
 part = "a"
 summary = "Binding a call that returns a loan was read as copying the referent, which invalidated four samples."
 disposition = "run"
-rule = "Sections 4.18 and 5.4: an initializer of loan type that is not a named place reached through a loan binds the loan."
+rule = "Sections 4.18 and 5.4: an initializer of loan type that is not a named place reached through a loan binds the loan, so seen lends the box of holder, which cannot be copied."
 source = "loan.huros"
 program = '''
-structure counter
-    integer value
+import memory
 
-function read integer valueof(read counter item) from item
-    return read item.value
+structure Holder
+    memory.box of integer content
+
+function read memory.box of integer contentof(read Holder holder) from holder
+    return read holder.content
 
 function main()
-    constant item = counter(value = 3)
-    constant seen = valueof(item)
-    print("{seen}")
+    constant holder = Holder(content = memory.box of integer (memory.heap, 3))
+    constant seen = contentof(holder)
+    print("{seen.contents()} {holder.content.contents()}")
 '''
-stdout = "3\n"
+stdout = "3 3\n"
 
 [[counterexample]]
 cycle = 13
@@ -14425,6 +14548,29 @@ function main()
     print("{replaced(edit count)} {count}")
 '''
 stdout = "5 9\n"
+
+[[counterexample]]
+cycle = 13
+finding = 2
+part = "c"
+summary = "Read as copying the referent, a binding of a call that returns a loan would have let the referent change while the binding was in use."
+disposition = "program"
+code = "H0402"
+rule = "Sections 4.18 and 5.5: seen holds the loan of item that valueof returns, so assigning item.value while seen is in use is H0402 (rule R2)."
+source = "held.huros"
+program = '''
+structure Counter
+    integer value
+
+function read integer valueof(read Counter item) from item
+    return read item.value
+
+function main()
+    variable item = Counter(value = 3)
+    constant seen = valueof(item)
+    item.value = 4
+    print("{seen}")
+'''
 
 [[counterexample]]
 cycle = 13
@@ -14591,11 +14737,10 @@ finding = 12
 part = "a"
 summary = "The word comment in documentation text would start a comment."
 disposition = "accepted"
-rule = "Section 2.3 rule 7 and Appendix A.1: documentation bodies are set aside first, so comment in them is text."
+rule = "Sections 2.3 rule 7 and 2.4 and Appendix A.1: inside documentation text comment begins nothing; if it began a comment here, the documentation would have no text, which is H0004."
 source = "note.huros"
 program = '''
-documentation
-    Returns one; a comment here is part of the text.
+documentation comment is a word of this text
 export function integer one()
     return 1
 '''
@@ -14687,8 +14832,8 @@ function never start()
 
 pragma traphandler
 function never stop(diagnostics.trapinfo information)
-    unchecked "the handler re-enables interrupts"
-        hardware.enableinterrupts()
+    ignore(information)
+    hardware.enableinterrupts()
     while true
         pass
 '''
@@ -15168,22 +15313,25 @@ finding = 11
 part = "b"
 summary = "Passing fields of packed structures was unspecified."
 disposition = "run"
-rule = "Section 5.5: a copyable value read from a field of a packed structure that could not be lent is passed as a copy."
+rule = "Section 5.5: a copyable value read from a field of a packed structure that could not be lent is passed as a copy, which has the alignment of its type, although the fields lie at the offsets 1 and 6, of which one address at most is a multiple of 4."
 source = "header.huros"
 program = '''
 pragma layout packed
 structure Header
     unsignedinteger8 kind
     unsignedinteger32 length
+    unsignedinteger8 flags
+    unsignedinteger32 width
 
 function show(unsignedinteger32 value)
-    print("{value}")
+    print("{value} {addressof(value).address % 4}")
 
 function main()
-    constant header = Header(kind = 1, length = 40)
+    constant header = Header(kind = 1, length = 40, flags = 2, width = 80)
     show(header.length)
+    show(header.width)
 '''
-stdout = "40\n"
+stdout = "40 0\n80 0\n"
 
 [[counterexample]]
 cycle = 15
@@ -16075,22 +16223,27 @@ stdout = "2\n"
 cycle = 18
 finding = 2
 part = "a"
-summary = "Whether bindings move before a guard runs was unstated."
-disposition = "run"
-rule = "Section 6.4: a guard sees read loans of the case's bindings; parts move only once it holds."
+summary = "Whether a guard owns the parts that its case binds was unstated: it sees read loans of them."
+disposition = "program"
+code = "H0421"
+rule = "Section 6.4: while a guard runs, the bindings are read loans of the matched parts, whatever the subject, so moving box in one is H0421 (rule R3)."
 source = "guard.huros"
 program = '''
+import memory
+
+function boolean islarge(take memory.box of integer box)
+    return box.contents() > 10
+
+function optional of memory.box of integer produced()
+    return memory.box of integer (memory.heap, 5)
+
 function main()
-    constant optional of string name = "huros"
-    match name
-        case present(text) if text.length > 3
-            print(text)
-        case present(text)
-            print("short {text}")
-        case none
-            print("none")
+    match produced()
+        case present(box) if islarge(move box)
+            print("large")
+        else
+            print("small or absent")
 '''
-stdout = "huros\n"
 
 [[counterexample]]
 cycle = 18
@@ -16126,11 +16279,13 @@ finding = 4
 part = "a"
 summary = "documentation inside a comment body was claimed as documentation."
 disposition = "run"
-rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing."
+rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing; if it began documentation here, the comment would have no text (H0004) and main no parameter named nobody (H0024)."
 source = "commented.huros"
 program = '''
 comment
-    documentation this line is part of the comment
+    documentation
+        Greets the world.
+        parameter nobody the person who is not greeted
 function main()
     print("hello")
 '''
@@ -16142,13 +16297,12 @@ finding = 4
 part = "b"
 summary = "Whether comment begins a comment inside a documentation body was not stated."
 disposition = "run"
-rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything."
+rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything; if comment began one here, the documentation would have no text (H0004)."
 source = "described.huros"
 program = '''
 documentation
-    Greets the world.
-    comment this line is part of the summary, and so is the next one
-    documentation too
+    comment is the first word of this summary, which goes on in the line below
+    documentation is the first word of this one
 function main()
     print("hello")
 '''

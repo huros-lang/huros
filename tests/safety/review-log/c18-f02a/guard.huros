@@ -1,9 +1,14 @@
+import memory
+
+function boolean islarge(take memory.box of integer box)
+    return box.contents() > 10
+
+function optional of memory.box of integer produced()
+    return memory.box of integer (memory.heap, 5)
+
 function main()
-    constant optional of string name = "huros"
-    match name
-        case present(text) if text.length > 3
-            print(text)
-        case present(text)
-            print("short {text}")
-        case none
-            print("none")
+    match produced()
+        case present(box) if islarge(move box)
+            print("large")
+        else
+            print("small or absent")

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "What pragma checks forbid covers without a kind was not stated for stack checks, a kind that the finding added."
+origin = "documentation/specification/review-log.md, cycle 3, finding 14e"
+section = "3.7"
+source = "mixing.huros"
+target = "thumbv7em-none-eabihf"
+command = "compile"
+code = "H0701"
+requires = []
+rule = "Sections 3.7 and 5.10.2: pragma checks forbid without kinds applies to all eight, and the only check of mixed is the stack comparison at its entry, which a freestanding function with a frame always has (H0701)."

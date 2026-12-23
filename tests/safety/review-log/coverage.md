@@ -721,6 +721,8 @@ Resolution: Kinds `stack` and `must` added, and the no-kind case stated.
 - Covered by `safety/review-log/c06-f04`: pragma checks forbid could not cover must.
 - `safety/review-log/c03-f14b` is rejected with H0701: pragma checks forbid could not cover stack checks.
 - `safety/review-log/c03-f14c` is rejected with H0701: What pragma checks forbid covers without a kind was not stated.
+- `safety/review-log/c03-f14d` is rejected with H0701: What pragma checks forbid covers without a kind was not stated for must, a kind that the finding added.
+- `safety/review-log/c03-f14e` is rejected with H0701: What pragma checks forbid covers without a kind was not stated for stack checks, a kind that the finding added.
 
 ## Cycle 3, finding 15
 
@@ -1388,6 +1390,7 @@ Resolution: Holes are evaluated left to right, each completely, before any text 
 
 - `safety/review-log/c07-f03a` runs: The evaluation order of interpolation holes and literal elements was unspecified, while sample outputs depended on it.
 - `safety/review-log/c07-f03b` runs: The order in which the arguments of a type call are evaluated was unspecified.
+- `safety/review-log/c07-f03c` runs: Whether the text of one interpolation hole is formatted before the next hole is evaluated was unspecified: every hole is evaluated first.
 
 ## Cycle 7, finding 4
 
@@ -1521,6 +1524,7 @@ Resolution: Using an unchecked function, an unchecked interface member or a fore
 - `safety/review-log/c08-f01d` is rejected with H0801: An unchecked interface member could be taken as a value and called from checked code.
 - `safety/review-log/c08-f01e` is rejected with H0801: An unchecked function could be passed for a bound that is a function type and called from checked code.
 - `safety/review-log/c08-f01f` runs: Whether an unchecked block may make a function value of an unchecked function was unstated.
+- `safety/review-log/c08-f01g` runs: Functions with a convention that the huros convention cannot match were called through values with the wrong convention.
 
 ## Cycle 8, finding 2
 
@@ -2281,6 +2285,7 @@ Resolution: Only a named place reached through a loan is copied; any other initi
 
 - `safety/review-log/c13-f02a` runs: Binding a call that returns a loan was read as copying the referent, which invalidated four samples.
 - `safety/review-log/c13-f02b` runs: Binding a named place that is reached through a loan could be read as binding the loan.
+- `safety/review-log/c13-f02c` is rejected with H0402: Read as copying the referent, a binding of a call that returns a loan would have let the referent change while the binding was in use.
 
 ## Cycle 13, finding 3
 
@@ -2885,7 +2890,7 @@ Non-blocking, 6.4. Whether bindings move before a guard runs was unstated.
 
 Resolution: A guard sees read loans; parts move only once it holds.
 
-- `safety/review-log/c18-f02a` runs: Whether bindings move before a guard runs was unstated.
+- `safety/review-log/c18-f02a` is rejected with H0421: Whether a guard owns the parts that its case binds was unstated: it sees read loans of them.
 - `safety/review-log/c18-f02b` runs: Whether an owned part moves into a binding before a guard runs was unstated.
 
 ## Cycle 18, finding 3

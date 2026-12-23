@@ -8,4 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing."
+rule = "Section 2.3 rule 7 and Appendix A.1: inside a comment body documentation begins nothing; if it began documentation here, the comment would have no text (H0004) and main no parameter named nobody (H0024)."

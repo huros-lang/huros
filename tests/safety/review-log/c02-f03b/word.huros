@@ -3,6 +3,11 @@ structure Word
     unsignedinteger8 first
     array of (unsignedinteger8, 4) bytes
 
-function main()
-    constant word = Word(first = 7)
+function show(Word word)
     print("{word.bytes[0]} {word.bytes[1]} {word.bytes[2]} {word.bytes[3]}")
+
+function main()
+    variable word = Word(bytes = [9, 9, 9, 9])
+    show(word)
+    word = Word(first = 7)
+    show(word)

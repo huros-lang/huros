@@ -8,4 +8,4 @@ requires = ["hosted", "threads"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first."
+rule = "Section 6.8: a handle that threads.spawn returns, destroyed without threads.wait or threads.detach, waits for its thread to finish, so the thread prints first although it sleeps."

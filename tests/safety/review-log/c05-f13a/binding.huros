@@ -1,6 +1,8 @@
+import memory
+
 function main()
-    constant optional of string name = "huros"
-    if constant text = name
-        print(text)
-    if constant again = name
-        print(again)
+    constant optional of memory.box of integer slot = memory.box of integer (memory.heap, 5)
+    if constant box = slot
+        print("first {box.contents()}")
+    if constant box = slot
+        print("second {box.contents()}")

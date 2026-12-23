@@ -1,6 +1,5 @@
 documentation
-    Greets the world.
-    comment this line is part of the summary, and so is the next one
-    documentation too
+    comment is the first word of this summary, which goes on in the line below
+    documentation is the first word of this one
 function main()
     print("hello")

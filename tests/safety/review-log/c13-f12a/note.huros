@@ -1,4 +1,3 @@
-documentation
-    Returns one; a comment here is part of the text.
+documentation comment is a word of this text
 export function integer one()
     return 1

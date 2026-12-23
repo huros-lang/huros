@@ -8,4 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 4.21.2: an overlay value is constructed by naming one field, and the bytes that field does not cover are set to zero."
+rule = "Section 4.21.2: an overlay value is constructed by naming one field, and the bytes that field does not cover are set to zero, in a place that held other bytes as well."

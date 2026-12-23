@@ -1,10 +1,12 @@
-structure counter
-    integer value
+import memory
 
-function read integer valueof(read counter item) from item
-    return read item.value
+structure Holder
+    memory.box of integer content
+
+function read memory.box of integer contentof(read Holder holder) from holder
+    return read holder.content
 
 function main()
-    constant item = counter(value = 3)
-    constant seen = valueof(item)
-    print("{seen}")
+    constant holder = Holder(content = memory.box of integer (memory.heap, 3))
+    constant seen = contentof(holder)
+    print("{seen.contents()} {holder.content.contents()}")

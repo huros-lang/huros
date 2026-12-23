@@ -1,4 +1,6 @@
 comment
-    documentation this line is part of the comment
+    documentation
+        Greets the world.
+        parameter nobody the person who is not greeted
 function main()
     print("hello")

@@ -2,10 +2,13 @@ pragma layout packed
 structure Header
     unsignedinteger8 kind
     unsignedinteger32 length
+    unsignedinteger8 flags
+    unsignedinteger32 width
 
 function show(unsignedinteger32 value)
-    print("{value}")
+    print("{value} {addressof(value).address % 4}")
 
 function main()
-    constant header = Header(kind = 1, length = 40)
+    constant header = Header(kind = 1, length = 40, flags = 2, width = 80)
     show(header.length)
+    show(header.width)

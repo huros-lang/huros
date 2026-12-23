@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Functions with a convention that the huros convention cannot match were called through values with the wrong convention."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1g"
+section = "4.12"
+source = "conventions.huros"
+requires = ["hosted", "x64"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.12: a function with a calling convention other than huros becomes a value through an adapter with the huros convention, whose registers cannot be those of sysv64 and of win64 at once."

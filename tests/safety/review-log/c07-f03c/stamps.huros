@@ -1,0 +1,17 @@
+import atomics
+
+variable counter = atomics.atomic of integer (1)
+
+structure Stamp
+    integer created
+
+function integer taken()
+    return counter.add(1, atomics.ordering.relaxed)
+
+function format(Stamp stamp, edit formatter output)
+    output.writevalue(stamp.created)
+    output.write("/")
+    output.writevalue(taken())
+
+function main()
+    print("{Stamp(created = taken())} {Stamp(created = taken())}")

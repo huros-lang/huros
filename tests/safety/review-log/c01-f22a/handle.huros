@@ -1,7 +1,9 @@
 import threads
+import time
 
 function start()
     function report()
+        time.sleep(time.milliseconds(50))
         print("thread")
     constant worker = threads.spawn(move report)
 

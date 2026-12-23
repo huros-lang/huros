@@ -1,0 +1,13 @@
+pragma callingconvention sysv64
+function integer forward(integer first, integer second, integer third)
+    return first * 100 + second * 10 + third
+
+pragma callingconvention win64
+function integer backward(integer first, integer second, integer third)
+    return third * 100 + second * 10 + first
+
+function integer applied(function integer (integer, integer, integer) action)
+    return action(1, 2, 3)
+
+function main()
+    print("{applied(forward)} {applied(backward)}")

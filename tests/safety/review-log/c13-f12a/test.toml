@@ -6,4 +6,4 @@ section = "2.3"
 source = "note.huros"
 requires = []
 compiler-warnings = []
-rule = "Section 2.3 rule 7 and Appendix A.1: documentation bodies are set aside first, so comment in them is text."
+rule = "Sections 2.3 rule 7 and 2.4 and Appendix A.1: inside documentation text comment begins nothing; if it began a comment here, the documentation would have no text, which is H0004."

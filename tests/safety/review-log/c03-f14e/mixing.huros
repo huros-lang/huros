@@ -1,0 +1,28 @@
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma inline never
+pragma checks forbid
+function unsignedinteger32 mixed()
+    variable block = array of (unsignedinteger32, 64) (seed.load(atomics.ordering.relaxed))
+    variable unsignedinteger32 total = 0
+    for edit value in block
+        value = wrapping(value + total)
+        total = wrapping(total * 31 + value)
+    for value in block
+        total = wrapping(total + value)
+    return total
+
+pragma entry
+function never start()
+    seed.store(mixed(), atomics.ordering.relaxed)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

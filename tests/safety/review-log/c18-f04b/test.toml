@@ -8,4 +8,4 @@ requires = ["hosted"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything."
+rule = "Sections 2.3 rule 7 and 2.4: inside documentation text neither comment nor documentation begins anything; if comment began one here, the documentation would have no text (H0004)."

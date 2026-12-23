@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Read as copying the referent, a binding of a call that returns a loan would have let the referent change while the binding was in use."
+origin = "documentation/specification/review-log.md, cycle 13, finding 2c"
+section = "4.18"
+source = "held.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Sections 4.18 and 5.5: seen holds the loan of item that valueof returns, so assigning item.value while seen is in use is H0402 (rule R2)."
