@@ -1,0 +1,7 @@
+pragma assume sendable "the address is never dereferenced"
+structure Token
+    optional of pointer of integer address
+
+function main()
+    constant token = Token(address = none)
+    print("{token.address is none}")

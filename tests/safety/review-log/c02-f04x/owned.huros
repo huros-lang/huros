@@ -1,0 +1,10 @@
+import memory
+
+function runshared(F action) where F is function () and shareable
+    action()
+
+function main()
+    constant counter = memory.cell of integer (0)
+    function bump() take counter
+        counter.store(counter.load() + 1)
+    runshared(bump)

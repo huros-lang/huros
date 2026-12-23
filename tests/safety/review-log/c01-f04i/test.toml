@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The three rules for module-level variables disagreed on moving a value out of one."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4i"
+section = "3.2.6"
+source = "taking.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Sections 3.2.6 and 5.11: moving out of a module-level variable needs an unchecked context (H0801)."

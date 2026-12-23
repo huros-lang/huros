@@ -1,0 +1,2 @@
+structure Interval
+    tuple of (integer, Interval) inner

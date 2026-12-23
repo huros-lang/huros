@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "The present variant of optionals had no name or pattern."
 origin = "documentation/specification/review-log.md, cycle 2, finding 12"
 section = "3.6"
 source = "present.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Sections 3.6 and 4.11: an optional matches the patterns present(name) and none."

@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Array construction by a type call with a fill value was undefined."
 origin = "documentation/specification/review-log.md, cycle 1, finding 13"
 section = "4.8"
 source = "fill.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 4.8: array of (T, N) (value) creates an array of N copies of value."

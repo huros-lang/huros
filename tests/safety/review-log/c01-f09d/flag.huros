@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant unsignedinteger8 raw = 2
+    constant flag = memory.reinterpret of (boolean, unsignedinteger8) (raw)
+    print("{flag}")

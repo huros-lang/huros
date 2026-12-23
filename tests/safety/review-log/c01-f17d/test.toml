@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A readwritelock could be created with contents that are not sendable, although each thread that writes uses them."
+origin = "documentation/specification/review-log.md, cycle 1, finding 17d"
+section = "9.28"
+source = "counted.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 9.28: readwritelock takes a value whose type is sendable, and memory.shared never is (H0601, Section 6.8 and erratum E15)."

@@ -1,0 +1,3 @@
+structure Tree
+    integer content
+    array of (Tree, 2) children

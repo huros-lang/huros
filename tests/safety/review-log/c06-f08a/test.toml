@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Binding conditions with tuple targets had no stated meaning."
 origin = "documentation/specification/review-log.md, cycle 6, finding 8a"
 section = "3.3.2"
 source = "pair.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 3.3.2: in a binding condition with a tuple target, each name binds one element."

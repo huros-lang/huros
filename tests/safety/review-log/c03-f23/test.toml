@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Invalid sized words were reserved."
 origin = "documentation/specification/review-log.md, cycle 3, finding 23"
 section = "2.7"
 source = "words.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = ["W0102 in words.huros at line 2, column 14"]
+stdout = "exact"
+stderr = "empty"
 rule = "Section 2.7: a word of the form of a sized type name with an invalid width is an ordinary identifier, with warning W0102."

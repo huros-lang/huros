@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan of a local could be stored in a place that a parameter lends for editing, which outlives the local."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2i"
+section = "5.6"
+source = "relabel.huros"
+command = "check"
+code = "H0416"
+requires = []
+rule = "Section 5.6 and rule R8: holder is lent by the caller and outlives owned, so its field may not hold a view of owned (H0416)."

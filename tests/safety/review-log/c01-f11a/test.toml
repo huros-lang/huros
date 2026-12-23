@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Exported functions without a result type were errors, contradicting the samples."
 origin = "documentation/specification/review-log.md, cycle 1, finding 11a"
 section = "4.18"
 source = "greeter.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 4.18: in an exported function an omitted result type means nothing."

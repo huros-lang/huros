@@ -7,5 +7,7 @@ function integer total(view of integer16 values)
     return sum
 
 function main()
-    constant samples = collections.fixedlist of (integer16, 8) ()
+    variable samples = collections.fixedlist of (integer16, 8) ()
+    must samples.append(3)
+    must samples.append(4)
     print("{total(samples)}")

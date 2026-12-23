@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Inference rules did not cover operands, indices, ranges, patterns and array literal elements."
 origin = "documentation/specification/review-log.md, cycle 1, finding 10a"
 section = "4.18"
 source = "inference.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 4.18: literal operands, the bounds of a range, indices, patterns and the elements of an array literal take their types from their context."

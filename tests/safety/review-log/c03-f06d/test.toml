@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Plain types included integers of a whole number of bytes that does not fill their storage, such as 24 bits."
+origin = "documentation/specification/review-log.md, cycle 3, finding 6d"
+section = "5.11"
+source = "threebytes.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 5.11: an integer of 24 bits is not plain, since the fourth byte of its storage must agree with its value (Section 4.2); erratum E15 (H0301)."

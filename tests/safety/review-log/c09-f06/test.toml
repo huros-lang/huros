@@ -1,9 +1,11 @@
-kind = "check"
+kind = "run"
 milestone = 7
 title = "Fixed lists were missing from the coercion list."
 origin = "documentation/specification/review-log.md, cycle 9, finding 6"
 section = "4.8"
 source = "fixed.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Sections 4.8 and 4.19: a collections.fixedlist place passed where a view is expected is coerced to a view of its elements."

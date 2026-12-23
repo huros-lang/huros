@@ -1,0 +1,7 @@
+import memory
+
+variable optional of memory.box of integer cell = none
+
+function main()
+    constant taken = move cell
+    print("{taken is none}")

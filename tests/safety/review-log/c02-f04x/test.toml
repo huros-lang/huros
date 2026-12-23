@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The thread-safety derivation had no rule for closures: one that owns something that is not shareable is not shareable either."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4x"
+section = "6.8"
+source = "owned.huros"
+command = "check"
+code = "H0602"
+requires = []
+rule = "Section 6.8: a closure is shareable only when all its captures are, and memory.cell never is (H0602, rule R11)."

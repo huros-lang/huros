@@ -1,0 +1,7 @@
+import memory
+from collections import list
+
+function main()
+    variable requests = list of memory.layout (memory.heap)
+    requests.append(memory.layout(size = 24, alignment = 8))
+    print("{requests.length}")

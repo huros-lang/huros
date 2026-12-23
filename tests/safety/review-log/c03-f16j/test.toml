@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Self-containing types had no rule: a pointer, a box and a handle of a pool break the cycle."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16j"
+section = "4.6"
+source = "cycles.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.6: a structure may refer to a value of its own type through a pointer, a memory.box or a collections.pool handle."

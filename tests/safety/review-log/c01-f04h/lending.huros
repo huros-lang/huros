@@ -1,0 +1,8 @@
+variable level = 3
+
+function raise(edit integer value)
+    value += 1
+
+function main()
+    raise(edit level)
+    print("{level}")

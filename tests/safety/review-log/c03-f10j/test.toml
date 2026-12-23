@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The conformances of the built-in types were unstated: an unsigned integer type is not negatable."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10j"
+section = "9.4"
+source = "opposite.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.4, conformances of the built-in types: only the signed integer types are negatable, so opposite does not take an unsignedinteger8 (H0308, erratum E15)."

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "The conformances of the built-in types were unstated: these are the interfaces that they satisfy."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10i"
+section = "9.4"
+source = "conformances.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 9.4, conformances of the built-in types: the table gives the prelude interfaces and hashing.hashable for each kind of type."

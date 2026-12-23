@@ -8,7 +8,7 @@ function grow(edit counter item)
     item.value += 1
 
 function enlarge(editdynamic of growable target)
-    pass
+    target.grow()
 
 function main()
     variable item = counter(value = 1)

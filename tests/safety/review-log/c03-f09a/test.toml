@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "H0314 also forbade the module-level atomics and mutexes that the safety model relies on."
+origin = "documentation/specification/review-log.md, cycle 3, finding 9a"
+section = "3.2.6"
+source = "shared.huros"
+requires = ["atomics64", "hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 3.2.6 and 6.7: a module-level variable lives in writable storage, so it may have interior mutability, as an atomic and a mutex do."

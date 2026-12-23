@@ -1,0 +1,5 @@
+structure Outer
+    Inner part
+
+structure Inner
+    Outer whole

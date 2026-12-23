@@ -1,0 +1,6 @@
+function T opposite(T value) where T is negatable
+    return -value
+
+function main()
+    constant unsignedinteger8 count = 3
+    print("{opposite(count)}")

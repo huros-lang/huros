@@ -1,5 +1,8 @@
-pragma when target.os == linux
-import filesystem
+pragma when target.os != freestanding
+import math
+
+pragma when target.os == freestanding
+import boardsupport
 
 function main()
-    print("imported")
+    print("{math.absolute(-3)}")

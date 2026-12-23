@@ -1,0 +1,37 @@
+import hashing
+
+function requirecomparable() where T is equatable and ordered and printable
+    pass
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function requirearithmetic() where T is addable and subtractable and multipliable and divisible
+    pass
+
+function requirenegatable() where T is negatable
+    pass
+
+function main()
+    requirecomparable of integer ()
+    requirecomparable of unsignedinteger8 ()
+    requirecomparable of float64 ()
+    requirecomparable of boolean ()
+    requirecomparable of character ()
+    requirecomparable of string ()
+    requirecomparable of tuple of (integer, string) ()
+    requirecomparable of array of (boolean, 2) ()
+    requirecomparable of optional of character ()
+    requirehashable of integer ()
+    requirehashable of unsignedinteger8 ()
+    requirehashable of boolean ()
+    requirehashable of character ()
+    requirehashable of string ()
+    requirehashable of tuple of (integer, string) ()
+    requirehashable of array of (boolean, 2) ()
+    requirehashable of optional of character ()
+    requirearithmetic of integer ()
+    requirearithmetic of unsignedinteger8 ()
+    requirearithmetic of float64 ()
+    requirenegatable of integer ()
+    requirenegatable of float64 ()

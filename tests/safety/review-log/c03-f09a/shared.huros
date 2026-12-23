@@ -1,0 +1,18 @@
+import atomics
+import sync
+
+variable atomics.atomic of integer calls = atomics.atomic of integer (0)
+variable sync.mutex of integer total = sync.mutex of integer (0)
+
+function record(integer amount)
+    ignore(calls.add(1, atomics.ordering.relaxed))
+    variable held = total.lock()
+    constant value = held.access()
+    value += amount
+
+function main()
+    record(2)
+    record(3)
+    variable held = total.lock()
+    constant value = held.access()
+    print("{calls.load(atomics.ordering.relaxed)} {value}")

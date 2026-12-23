@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Underscore-only identifiers were rejected."
 origin = "documentation/specification/review-log.md, cycle 2, finding 22a"
 section = "2.5"
 source = "underscores.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 2.5: an identifier may consist of underscores alone, as _ and __ do, or begin with them, as __1 does."

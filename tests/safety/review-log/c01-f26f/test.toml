@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether a qualified name before an argument list names a type or a member of one was undefined."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26f"
+section = "A.3"
+source = "requests.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Appendix A.3, rule 11: list of memory.layout (memory.heap) creates a list whose elements have the library type memory.layout."

@@ -29,6 +29,8 @@ Resolution: Places now have roots that follow loans to the places they came from
 - `safety/review-log/c01-f02f` is rejected with H0402: Destroying a value with a cleanup function was not a use of the value, so the function could read storage that had changed.
 - `safety/review-log/c01-f02g` is rejected with H0405: Calls of closures did not pass the variables captured for editing in edit mode, so an argument could be stored in one of them without a trace.
 - Covered by `safety/review-log/c03-f02a`, `safety/review-log/c03-f02b`, `safety/review-log/c03-f02e`: Parameters with interior mutability were to be in use at every exit as well. Cycle 3, finding 2 replaced that rule: a type with interior mutability holds only values that depend on no loan.
+- `safety/review-log/c01-f02i` is rejected with H0416: A loan of a local could be stored in a place that a parameter lends for editing, which outlives the local.
+- `safety/review-log/c01-f02j` is rejected with H0416: A loan that a call made of its argument could be stored in a captured variable, which outlives the call.
 
 ## Cycle 1, finding 3
 
@@ -53,6 +55,8 @@ Resolution: One rule everywhere: checked code only reads, and only shareable typ
 - `safety/review-log/c01-f04e` is rejected with H0801: The three rules for module-level variables disagreed on types that are not shareable, so checked code could use one that threads would race on.
 - `safety/review-log/c01-f04f` runs: The three rules for module-level variables disagreed on what checked code may do: it reads one of a shareable type, or lends it for reading.
 - `safety/review-log/c01-f04g` is rejected with H0801: The three rules for module-level variables disagreed on interrupt handlers.
+- `safety/review-log/c01-f04h` is rejected with H0801: The three rules for module-level variables disagreed on lending one for editing.
+- `safety/review-log/c01-f04i` is rejected with H0801: The three rules for module-level variables disagreed on moving a value out of one.
 
 ## Cycle 1, finding 5
 
@@ -109,6 +113,7 @@ Resolution: A derived property plain; reinterpret requires two plain types and u
 - `safety/review-log/c01-f09a` is rejected with H0301: Checked reinterpretation ignored padding bytes.
 - `safety/review-log/c01-f09b` is rejected with H0301: Examples used float64 literals with 32-bit targets.
 - Covered by `library/memory/uncheckedreinterpret`: No operation reinterpreted values of types that are not plain.
+- `safety/review-log/c01-f09d` is rejected with H0301: Checked reinterpretation could make a value of a type that has invalid bit patterns.
 
 ## Cycle 1, finding 10
 
@@ -116,7 +121,7 @@ Blocking, 4.17, 2.9.1. Inference rules did not cover operands, indices, ranges a
 
 Resolution: Rules for operands, shift amounts, indices, ranges, patterns, array literal elements and generic arguments; 2.9.1 refers to them.
 
-- `safety/review-log/c01-f10a` is accepted: Inference rules did not cover operands, indices, ranges, patterns and array literal elements.
+- `safety/review-log/c01-f10a` runs: Inference rules did not cover operands, indices, ranges, patterns and array literal elements.
 - `safety/review-log/c01-f10b` runs: Inference rules did not cover shift amounts and generic arguments.
 
 ## Cycle 1, finding 11
@@ -125,7 +130,7 @@ Blocking, 4.17, 4.5. Exported functions without a result type were errors, contr
 
 Resolution: In exported functions, interface members and foreign functions an omitted result type means nothing and is never inferred.
 
-- `safety/review-log/c01-f11a` is accepted: Exported functions without a result type were errors, contradicting the samples.
+- `safety/review-log/c01-f11a` runs: Exported functions without a result type were errors, contradicting the samples.
 - `safety/review-log/c01-f11b` is rejected with H0304: What an omitted result type of an exported function means was contradictory: it means nothing and is never inferred, so the function returns no value.
 - `safety/review-log/c01-f11c` is accepted: What an omitted result type of an interface member and of a foreign function means was contradictory: it means nothing.
 
@@ -145,7 +150,7 @@ Blocking, 4.8. Array construction by a type call with a fill value was undefined
 
 Resolution: Defined in 4.8 and in the operations table.
 
-- `safety/review-log/c01-f13` is accepted: Array construction by a type call with a fill value was undefined.
+- `safety/review-log/c01-f13` runs: Array construction by a type call with a fill value was undefined.
 
 ## Cycle 1, finding 14
 
@@ -179,6 +184,8 @@ Resolution: All documented with the required fields; readwritelock requires send
 
 - Covered by `library/sync/readlock`, `library/sync/acquire`, `library/standard-interfaces-2`, `library/memory/assumeinitialized`, `library/memory/allocate`, `semantics/allocators-1`, `library/sync/openchannel`, `library/strings/clone`: The reference lacked readwritelock, semaphore, formatter, uninitialized, the allocator functions and the arena's conformance, and named a channel type and a clone function that do not exist.
 - Covered by `safety/review-log/c21-f02a`: A readwritelock could share contents that are not shareable among its readers.
+- Covered by `semantics/allocators-1`: Whether a read loan of an arena satisfies the allocator interface, whose functions take their allocator by a read loan, was unstated: a loan of a loan type is a loan of its referent.
+- `safety/review-log/c01-f17d` is rejected with H0601: A readwritelock could be created with contents that are not sendable, although each thread that writes uses them.
 
 ## Cycle 1, finding 18
 
@@ -233,7 +240,7 @@ Non-blocking, 6.3. Using a call's value as an outcome was not listed as handling
 
 Resolution: Stated.
 
-- `safety/review-log/c01-f23` is accepted: Using a call's value as an outcome was not listed as handling.
+- `safety/review-log/c01-f23` runs: Using a call's value as an outcome was not listed as handling.
 
 ## Cycle 1, finding 24
 
@@ -260,8 +267,9 @@ Resolution: All resolved in the grammar and in the validator, with tests.
 - `safety/review-log/c01-f26a` is rejected with H0104: Mixing a unary operator with arithmetic was undefined.
 - `safety/review-log/c01-f26b` is rejected with H0101: Floating-point patterns were undefined.
 - `safety/review-log/c01-f26c` runs: The grammar gave a deferred statement no assignment.
-- Covered by `safety/review-log/c02-f13`, `library/builtins-6`: Member numbers and qualified names before an argument list were undefined.
+- Covered by `safety/review-log/c02-f13`, `library/builtins-6`: Member numbers were undefined, and so was a member that follows the last name of a type, as in view of integer.fromparts(address, length).
 - No program: The digit productions were undefined, a note was wrong, and whitespace was unstated. The finding concerns the text of Appendix A: the digit productions name the digits of the literals of Section 2.9, whose samples and lexical cases test every form, and whitespace separates tokens in every case.
+- `safety/review-log/c01-f26f` runs: Whether a qualified name before an argument list names a type or a member of one was undefined.
 
 ## Cycle 1, finding 27
 
@@ -269,7 +277,7 @@ Non-blocking, 2.6, 2.8. Alias widths outside the range and with leading zeros we
 
 Resolution: Every such word is reserved and invalid ones are H0012; float is an alias of float64.
 
-- `safety/review-log/c01-f27` is accepted: Alias widths outside the range and with leading zeros were unspecified, and float was missing from the alias table.
+- `safety/review-log/c01-f27` runs: Alias widths outside the range and with leading zeros were unspecified, and float was missing from the alias table.
 
 ## Cycle 1, finding 28
 
@@ -317,7 +325,7 @@ Non-blocking, 6.12, 9.20. Platform-dependent samples lacked guards and prerequis
 
 Resolution: The avx2 sample is guarded by architecture, the kernel has its calling convention, and the PTX file prerequisite is stated.
 
-- Covered by `semantics/hardware-2`, `library/gpu/launch`: Platform-dependent samples lacked guards and prerequisites.
+- Covered by `semantics/hardware-2`, `library/gpu/launch`, `library/gpu/mine`: Platform-dependent samples lacked guards and prerequisites.
 
 ## Cycle 2, finding 1
 
@@ -340,7 +348,7 @@ Resolution: `regionview` is not evaluable at compile time, and module-level cons
 
 - `safety/review-log/c02-f02a` is rejected with H0316: A compile-time regionview produced a static editview that threads could race on.
 - `safety/review-log/c02-f02b` is rejected with H0314: A module-level constant could contain an exclusive value.
-- Covered by `safety/review-log/c03-f09b`: A compile-time result inside a function could have interior mutability.
+- Covered by `safety/review-log/c01-f22c`, `safety/review-log/c03-f09b`: A module-level constant, or a compile-time result inside a function, could have interior mutability.
 - `safety/review-log/c02-f02d` is rejected with H0314: A compile-time result inside a function could contain an exclusive value.
 
 ## Cycle 2, finding 3
@@ -382,6 +390,11 @@ Resolution: Derivation rules per type kind, `pragma assume` conditional on type 
 - `safety/review-log/c02-f04s` is rejected with H0308: gpu.device had no stated thread-safety properties: it is used on the thread that opened it.
 - `safety/review-log/c02-f04t` is rejected with H0308: gpu.devicebuffer had no stated thread-safety properties: it is used on the thread that opened its device.
 - `safety/review-log/c02-f04u` is rejected with H0308: gpu.kernelmodule had no stated thread-safety properties: it is used on the thread that opened its device.
+- `safety/review-log/c02-f04v` is rejected with H0308: memory.arena had no stated thread-safety properties: it is never shareable, since it allocates through read loans.
+- Covered by `library/threads/join`, `library/threads/parallelfor`, `safety/review-log/c07-f07`: The thread-safety derivation had no rule for closures: one is sendable when all its captures are, and shareable when all of them are and it is not an editing closure.
+- `safety/review-log/c02-f04x` is rejected with H0602: The thread-safety derivation had no rule for closures: one that owns something that is not shareable is not shareable either.
+- `safety/review-log/c02-f04y` is rejected with H0602: The thread-safety derivation had no rule for closures: an editing closure is never shareable.
+- Covered by `safety/review-log/c05-f02a`, `safety/review-log/c05-f02b`, `safety/review-log/c05-f02c`, `safety/review-log/c05-f02d`, `safety/review-log/c05-f02e`, `safety/review-log/c05-f02f`: The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: each has a property only when its interface requires it.
 
 ## Cycle 2, finding 5
 
@@ -389,7 +402,7 @@ Blocking, 4.17. Inference rule 7 left type parameters fixed only by literals und
 
 Resolution: Such parameters take the rule 5 defaults of those literals, checked against their bounds.
 
-- `safety/review-log/c02-f05a` is accepted: Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples.
+- `safety/review-log/c02-f05a` runs: Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples.
 - `safety/review-log/c02-f05b` is rejected with H0308: The default type that inference rule 7 gives a type parameter was not said to be checked against the parameter's bounds.
 
 ## Cycle 2, finding 6
@@ -414,7 +427,7 @@ Blocking, 5.12.12. An accepted program was said to have no residual checks altho
 
 Resolution: Now says no residual bounds checks, and names the remaining overflow check.
 
-- Covered by `safety/example-ranges-3`, `toolchain/report-checks`: An accepted program was said to have no residual checks although its overflow check remains.
+- Covered by `safety/example-forbid-3`, `toolchain/report-checks`: An accepted program was said to have no residual checks although its overflow check remains.
 
 ## Cycle 2, finding 9
 
@@ -446,7 +459,7 @@ Non-blocking, 4.10, 3.6. The present variant of optionals had no name or pattern
 
 Resolution: It is `present(T)`, with the pattern `present(name)`.
 
-- `safety/review-log/c02-f12` is accepted: The present variant of optionals had no name or pattern.
+- `safety/review-log/c02-f12` runs: The present variant of optionals had no name or pattern.
 
 ## Cycle 2, finding 13
 
@@ -470,7 +483,7 @@ Non-blocking, 4, 2.7, 9.2. `range of T` was undefined and the prelude lists disa
 
 Resolution: A range section was added and the lists reconciled.
 
-- `safety/review-log/c02-f15` is accepted: range of T was undefined, and the prelude lists disagreed.
+- `safety/review-log/c02-f15` runs: range of T was undefined, and the prelude lists disagreed.
 
 ## Cycle 2, finding 16
 
@@ -479,7 +492,7 @@ Non-blocking, 3.2.1, 5.11. Two rules for calling unchecked functions; assumption
 Resolution: Unchecked operations always need an unchecked block; the pragmas are described as audited unchecked assertions.
 
 - `safety/review-log/c02-f16a` is rejected with H0801: There were two rules for calling unchecked functions.
-- Covered by `safety/review-log/c04-f04c`: Assumption pragmas were listed as operations.
+- `safety/review-log/c02-f16b` is rejected with H0802: Assumption pragmas were listed as operations, although no block can hold one: each is an assertion that a package without unchecked code may not make.
 - `safety/review-log/c02-f16c` is rejected with H0801: By one of the two rules, the body of an unchecked function was itself an unchecked context.
 
 ## Cycle 2, finding 17
@@ -516,7 +529,7 @@ Non-blocking, 9.8. Elided enumeration variants.
 
 Resolution: All 30 listed.
 
-- `safety/review-log/c02-f20` is accepted: The variants of an enumeration in the reference were elided.
+- `safety/review-log/c02-f20` runs: The variants of an enumeration in the reference were elided.
 
 ## Cycle 2, finding 21
 
@@ -532,7 +545,7 @@ Non-blocking, 2.5. Underscore-only identifiers were rejected, and the ASCII rest
 
 Resolution: `_` and similar words are identifiers; the ASCII decision is in 1.5.
 
-- `safety/review-log/c02-f22a` is accepted: Underscore-only identifiers were rejected.
+- `safety/review-log/c02-f22a` runs: Underscore-only identifiers were rejected.
 - `safety/review-log/c02-f22b` is rejected with H0011: The restriction of identifiers to ASCII was not recorded.
 
 ## Cycle 2, finding 23
@@ -593,6 +606,7 @@ Resolution: Such a closure is a consuming closure: calling it consumes it, it is
 - `safety/review-log/c03-f03b` is rejected with H0418: A consuming closure could be erased.
 - `safety/review-log/c03-f03c` is rejected with H0418: A consuming closure could be given to generic code that calls it more than once.
 - `safety/review-log/c03-f03d` is rejected with H0401: A generic body could call a callable that it owns more than once, although it may be a consuming closure.
+- Covered by `safety/review-log/c04-f01b`: A consuming closure could be passed in read mode, although calling it needs it by ownership.
 
 ## Cycle 3, finding 4
 
@@ -619,6 +633,8 @@ Resolution: Only integers of 8, 16, 32, 64 and 128 bits and the address-width ty
 
 - `safety/review-log/c03-f06a` is rejected with H0301: Plain types included integers whose width is not a whole number of bytes, so checked reinterpretation could create invalid integers.
 - `safety/review-log/c03-f06b` runs: Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is, when its fields are integers and booleans.
+- `safety/review-log/c03-f06c` runs: Which integer types are plain was open: those of 8, 16, 32, 64 and 128 bits and the two of the address width are.
+- `safety/review-log/c03-f06d` is rejected with H0301: Plain types included integers of a whole number of bytes that does not fill their storage, such as 24 bits.
 
 ## Cycle 3, finding 7
 
@@ -644,7 +660,7 @@ Blocking, 6.7, 3.2.6. H0314 also forbade the module-level atomics and mutexes th
 
 Resolution: H0314 applies only to module-level constants and `compiletime` results; variables live in writable storage.
 
-- Covered by `safety/example-module-variable-3`: H0314 also forbade the module-level atomics and mutexes that the safety model relies on.
+- `safety/review-log/c03-f09a` runs: H0314 also forbade the module-level atomics and mutexes that the safety model relies on.
 - `safety/review-log/c03-f09b` is rejected with H0314: A compile-time result inside a function could have interior mutability.
 
 ## Cycle 3, finding 10
@@ -661,6 +677,9 @@ Resolution: Seven closed interfaces with exact membership and operations, a tabl
 - `safety/review-log/c03-f10f` is rejected with H0308: The marker interface floatingpoint was satisfied by every type.
 - `safety/review-log/c03-f10g` is rejected with H0308: The marker interface numeric was satisfied by every type.
 - `safety/review-log/c03-f10h` is rejected with H0308: The marker interface of the simd module was satisfied by every type.
+- `safety/review-log/c03-f10i` is accepted: The conformances of the built-in types were unstated: these are the interfaces that they satisfy.
+- `safety/review-log/c03-f10j` is rejected with H0308: The conformances of the built-in types were unstated: an unsigned integer type is not negatable.
+- `safety/review-log/c03-f10k` is rejected with H0308: The conformances of the built-in types were unstated: a tuple is printable only when all its components are.
 
 ## Cycle 3, finding 11
 
@@ -668,7 +687,7 @@ Blocking, 4.17. Anonymous functions passed to function-type bounds, untyped bind
 
 Resolution: All three are specified in the inference rules.
 
-- `safety/review-log/c03-f11a` is accepted: Anonymous functions passed to function-type bounds were unspecified.
+- `safety/review-log/c03-f11a` runs: Anonymous functions passed to function-type bounds were unspecified.
 - `safety/review-log/c03-f11b` runs: Untyped bindings from loans were unspecified.
 - `safety/review-log/c03-f11c` runs: Partial explicit type arguments were unspecified.
 
@@ -688,7 +707,6 @@ Blocking, 9.5, 9.17, 9.20, 8.4. Hardware and GPU device examples could not run a
 
 Resolution: Freestanding-only examples run in a defined harness on an emulated board with their output on its serial port, and device-only examples are kernels that `huros test` launches; the board model is recorded as assumed.
 
-- Covered by `library/hardware/create`, `library/gpu/launch`: Hardware and GPU device examples could not run as bodies of main.
 - Covered by `library/hardware/create`, `library/freestanding-harness`: Hardware examples could not run as bodies of main: they run in the freestanding harness on the emulated board, which prints their output on its serial port.
 - Covered by `library/gpu/mine-launch`, `library/gpu/barrier-launch`, `library/gpu/globalindex-launch`: GPU device examples could not run as bodies of main: they are kernels, launched with one block of 32 threads.
 - No program: The board model of the harness is recorded as assumed. What the emulated board provides is an external claim of the document, recorded there as assumed.
@@ -717,10 +735,16 @@ Non-blocking, 4.6, 6.3, 6.7, 6.8. Missing rules for self-containing types, cycli
 
 Resolution: Rules and codes H0320, H0321 and H0809 added; error values follow the rules for results.
 
-- `safety/review-log/c03-f16a` is rejected with H0320: Self-containing types had no rule.
+- `safety/review-log/c03-f16a` is rejected with H0320: Self-containing types had no rule: a structure that contains itself.
 - `safety/review-log/c03-f16b` is rejected with H0321: Cyclic constants had no rule.
 - `safety/review-log/c03-f16c` is rejected with H0809: Kernel parameters had no rule.
 - Covered by `safety/review-log/c18-f08`: Fresh error values had no rule.
+- `safety/review-log/c03-f16e` is rejected with H0320: Self-containing types had no rule: an enumeration that contains itself.
+- `safety/review-log/c03-f16f` is rejected with H0320: Self-containing types had no rule: a structure that contains itself through an optional.
+- `safety/review-log/c03-f16g` is rejected with H0320: Self-containing types had no rule: a structure that contains itself through a tuple.
+- `safety/review-log/c03-f16h` is rejected with H0320: Self-containing types had no rule: a structure that contains itself through an array.
+- `safety/review-log/c03-f16i` is rejected with H0320: Self-containing types had no rule: two structures that contain each other.
+- `safety/review-log/c03-f16j` runs: Self-containing types had no rule: a pointer, a box and a handle of a pool break the cycle.
 
 ## Cycle 3, finding 17
 
@@ -776,7 +800,7 @@ Non-blocking, 2.7, A.1. Invalid sized words were reserved.
 
 Resolution: Only valid type names and aliases are reserved; other such words are identifiers with warning W0102.
 
-- `safety/review-log/c03-f23` is accepted: Invalid sized words were reserved.
+- `safety/review-log/c03-f23` runs: Invalid sized words were reserved.
 
 ## Cycle 4, finding 1
 
@@ -1098,7 +1122,7 @@ Non-blocking, 3.3.2, 4.11. Binding conditions on places had no stated binding mo
 
 Resolution: They bind a read loan, or an edit loan with `variable`, of a place's contents, and own a temporary's contents, so they never move out of a place.
 
-- `safety/review-log/c05-f13a` is accepted: Binding conditions on places had no stated binding mode.
+- `safety/review-log/c05-f13a` runs: Binding conditions on places had no stated binding mode.
 - `safety/review-log/c05-f13b` runs: A binding condition with variable on a place had no stated meaning.
 - `safety/review-log/c05-f13c` runs: Whether a binding condition on a temporary owns what it binds was unstated: it does, so the name can be moved.
 - `safety/review-log/c05-f13d` is rejected with H0421: A binding condition could have been read as moving the contents out of a place.
@@ -1235,7 +1259,7 @@ Non-blocking, 3.3.2. Binding conditions with tuple targets had no stated meaning
 
 Resolution: Each name binds one element, in the same mode as a single name.
 
-- `safety/review-log/c06-f08a` is accepted: Binding conditions with tuple targets had no stated meaning.
+- `safety/review-log/c06-f08a` runs: Binding conditions with tuple targets had no stated meaning.
 - `safety/review-log/c06-f08b` runs: The mode in which a binding condition binds the names of a tuple target was unstated.
 
 ## Cycle 6, finding 9
@@ -1374,7 +1398,7 @@ Non-blocking, 3.1. The ordering rule read as forbidding declaration pragmas.
 
 Resolution: It names module pragmas and imports only.
 
-- `safety/review-log/c07-f06` is accepted: The ordering rule read as forbidding declaration pragmas.
+- `safety/review-log/c07-f06` runs: The ordering rule read as forbidding declaration pragmas.
 
 ## Cycle 7, finding 7
 
@@ -1548,7 +1572,7 @@ Non-blocking, 6.7. Configuration conditions named constants before name resoluti
 Resolution: Conditions contain only literals, `target` properties and the variants of their enumerations, and the resolver evaluates them first.
 
 - `safety/review-log/c08-f08a` is rejected with H0101: Configuration conditions named constants before name resolution.
-- `safety/review-log/c08-f08b` is accepted: Whether a declaration that a configuration condition leaves out is resolved was unstated: it is not.
+- `safety/review-log/c08-f08b` runs: Whether a declaration that a configuration condition leaves out is resolved was unstated: it is not.
 
 ## Cycle 8, finding 9
 
@@ -1565,7 +1589,7 @@ Non-blocking, A.3. A statement starting with `function` was ambiguous.
 
 Resolution: Rule 12: it is always a function declaration.
 
-- `safety/review-log/c08-f10` is accepted: A statement starting with function was ambiguous.
+- `safety/review-log/c08-f10` runs: A statement starting with function was ambiguous.
 
 ## Cycle 8, finding 11
 
@@ -1695,7 +1719,7 @@ Non-blocking, 4.8, 4.18. Fixed lists were missing from the coercion list.
 
 Resolution: Added.
 
-- `safety/review-log/c09-f06` is accepted: Fixed lists were missing from the coercion list.
+- `safety/review-log/c09-f06` runs: Fixed lists were missing from the coercion list.
 
 ## Cycle 9, finding 7
 
@@ -1868,7 +1892,7 @@ Non-blocking, 2.9.5, 4.18. Holes and generic arguments of loan type relied on an
 
 Resolution: Coercion 7 applies to holes and to arguments of type-parameter type before bounds are checked.
 
-- `safety/review-log/c10-f07a` is accepted: Holes and generic arguments of loan type relied on an unstated coercion.
+- `safety/review-log/c10-f07a` runs: Holes and generic arguments of loan type relied on an unstated coercion.
 - `safety/review-log/c10-f07b` runs: An argument of loan type given for a type parameter relied on an unstated coercion.
 
 ## Cycle 10, finding 8
@@ -1877,7 +1901,7 @@ Non-blocking, 5.4. Elements reached through temporaries were not places.
 
 Resolution: They are, for the rest of the statement.
 
-- `safety/review-log/c10-f08` is accepted: Elements reached through temporaries were not places.
+- `safety/review-log/c10-f08` runs: Elements reached through temporaries were not places.
 
 ## Cycle 10, finding 9
 
@@ -1937,7 +1961,6 @@ Blocking, 1.6, 6.11, 9.26. `process.arguments` and `environment` allocated impli
 
 Resolution: Both return fresh values in the calling statement's result region at each call, and nothing is kept between calls.
 
-- Covered by `library/process/arguments`, `library/process/environment`: process.arguments and environment allocated implicitly outside the result region.
 - `safety/review-log/c11-f03a` is rejected with H0408: process.arguments allocated implicitly outside the result region: its result lies in the region of the calling statement.
 - `safety/review-log/c11-f03b` is rejected with H0408: process.environment allocated implicitly outside the result region: its result lies in the region of the calling statement.
 - `safety/review-log/c11-f03c` runs: process.arguments kept its converted values outside the result region: nothing is kept between calls.
@@ -1990,7 +2013,7 @@ Non-blocking, 3.1, 3.7, A.2. Imports could not be conditional.
 
 Resolution: `pragma when` may precede an import line, in the grammar, the prose and the validator, with a test.
 
-- `safety/review-log/c11-f09` is accepted: Imports could not be conditional.
+- `safety/review-log/c11-f09` runs: Imports could not be conditional.
 
 ## Cycle 11, finding 10
 
@@ -2041,7 +2064,7 @@ Blocking, 4.17, 9.27. `0 until 100` was typed as a range of `integer` where a ra
 
 Resolution: A range takes its bounds' type from an expected `range of T`.
 
-- `safety/review-log/c12-f04` is accepted: 0 until 100 was typed as a range of integer where a range of unsignedinteger was expected.
+- `safety/review-log/c12-f04` runs: 0 until 100 was typed as a range of integer where a range of unsignedinteger was expected.
 
 ## Cycle 12, finding 5
 
@@ -2226,7 +2249,7 @@ Blocking, 4.17, 5.4. Binding a call that returns a loan was read as copying the 
 
 Resolution: Only a named place reached through a loan is copied; any other initializer of loan type binds the loan.
 
-- `safety/review-log/c13-f02a` is accepted: Binding a call that returns a loan was read as copying the referent, which invalidated four samples.
+- `safety/review-log/c13-f02a` runs: Binding a call that returns a loan was read as copying the referent, which invalidated four samples.
 - `safety/review-log/c13-f02b` runs: Binding a named place that is reached through a loan could be read as binding the loan.
 
 ## Cycle 13, finding 3
@@ -2521,7 +2544,6 @@ Non-blocking, 1.5, 9.24, 9.26. Names and values that are not valid UTF-8 could b
 
 Resolution: Byte forms were added: `openraw`, `rawname`, `rawarguments` and `rawenvironment`, cited in 1.5.
 
-- Covered by `library/filesystem/openraw`, `library/process/rawarguments`: Names and values that are not valid UTF-8 could be used only through foreign code.
 - Covered by `safety/review-log/c21-f01`, `library/filesystem/openraw`: Names of files that are not valid UTF-8 could be used only through foreign code.
 - `safety/review-log/c15-f05b` runs: Arguments, and names and values of environment variables, that are not valid UTF-8 could be used only through foreign code.
 
@@ -2540,7 +2562,7 @@ Non-blocking, 3.4.3. `read place` as an argument was not described.
 
 Resolution: Described.
 
-- `safety/review-log/c15-f07` is accepted: read place as an argument was not described.
+- `safety/review-log/c15-f07` runs: read place as an argument was not described.
 
 ## Cycle 15, finding 8
 
@@ -2672,7 +2694,7 @@ Blocking, 4.18, 2.9.1. The fallback of `else`, parameter and field defaults, enu
 
 Resolution: Rule 2 lists these positions and tuple literal elements, with an example.
 
-- `safety/review-log/c17-f02a` is accepted: The fallback of else, parameter defaults and the operand of fail had no expected type, which made samples ill-typed.
+- `safety/review-log/c17-f02a` runs: The fallback of else, parameter defaults and the operand of fail had no expected type, which made samples ill-typed.
 - `safety/review-log/c17-f02b` runs: Field defaults, enumeration values and tuple literal elements had no expected type.
 
 ## Cycle 17, finding 3
@@ -2706,7 +2728,7 @@ Non-blocking, 3.3.1. H0307 literally rejected calls of result type `never` as st
 
 Resolution: Excluded.
 
-- `safety/review-log/c17-f05a` is accepted: H0307 literally rejected calls of result type never as statements.
+- Covered by `semantics/trap-T0009-trap`: H0307 literally rejected calls of result type never as statements.
 - Covered by `safety/review-log/c01-f12a`: A call whose result is neither nothing nor never must be used.
 
 ## Cycle 17, finding 6
@@ -2739,7 +2761,7 @@ Non-blocking, 4.16, 4.19. No coercion produced `editdynamic of I`.
 
 Resolution: An edit loan coerces to it.
 
-- `safety/review-log/c17-f09` is accepted: No coercion produced editdynamic of I.
+- `safety/review-log/c17-f09` runs: No coercion produced editdynamic of I.
 
 ## Cycle 17, finding 10
 
@@ -2816,7 +2838,7 @@ Resolution: Only unguarded cases count, a match over other subject types needs `
 
 - `safety/review-log/c18-f01a` is rejected with H0305: A guarded case counted toward exhaustiveness, so a function could fall off its end when the guard was false.
 - `safety/review-log/c18-f01b` is rejected with H0305: A match over a subject whose values cannot be listed needed no else.
-- `safety/review-log/c18-f01c` is accepted: Which subjects need no else, and whether a match always runs one of its blocks, was stated in two ways.
+- `safety/review-log/c18-f01c` runs: Which subjects need no else, and whether a match always runs one of its blocks, was stated in two ways.
 
 ## Cycle 18, finding 2
 
@@ -2824,7 +2846,7 @@ Non-blocking, 6.4. Whether bindings move before a guard runs was unstated.
 
 Resolution: A guard sees read loans; parts move only once it holds.
 
-- `safety/review-log/c18-f02a` is accepted: Whether bindings move before a guard runs was unstated.
+- `safety/review-log/c18-f02a` runs: Whether bindings move before a guard runs was unstated.
 - `safety/review-log/c18-f02b` runs: Whether an owned part moves into a binding before a guard runs was unstated.
 
 ## Cycle 18, finding 3
@@ -2844,8 +2866,8 @@ Non-blocking, A.1, 2.3. `documentation` inside a comment body was claimed as doc
 
 Resolution: One scan from the top; inside either body neither word begins anything. The validator already worked this way.
 
-- `safety/review-log/c18-f04a` is accepted: documentation inside a comment body was claimed as documentation.
-- `safety/review-log/c18-f04b` is accepted: Whether comment begins a comment inside a documentation body was not stated.
+- `safety/review-log/c18-f04a` runs: documentation inside a comment body was claimed as documentation.
+- `safety/review-log/c18-f04b` runs: Whether comment begins a comment inside a documentation body was not stated.
 
 ## Cycle 18, finding 5
 
@@ -2947,7 +2969,7 @@ Blocking, 6.6, 9.4, 9.13. The overloading rule of cycle 18 forbade pairs that th
 
 Resolution: Only unifiable first parameters are forbidden; a call selects an exact match first and otherwise the one function its argument reaches by a coercion.
 
-- `safety/review-log/c19-f02a` is accepted: The overloading rule of cycle 18 forbade pairs that the library declares, such as feed for integer and for optional of integer.
+- `safety/review-log/c19-f02a` runs: The overloading rule of cycle 18 forbade pairs that the library declares, such as feed for integer and for optional of integer.
 - `safety/review-log/c19-f02b` runs: A call of overloaded functions with an argument that only a coercion matches was undefined.
 - `safety/review-log/c19-f02c` is rejected with H0301: A call of overloaded functions with an argument that reaches several of them by coercions was undefined.
 
@@ -3051,7 +3073,7 @@ Non-blocking, 2.5, 8.13. W0205 fired on parameters, locals and conformance funct
 
 Resolution: It covers only module-level declarations that hide a prelude function, type or constant other than an interface member.
 
-- `safety/review-log/c20-f05a` is accepted: W0205 fired on parameters, locals and conformance functions.
+- `safety/review-log/c20-f05a` runs: W0205 fired on parameters, locals and conformance functions.
 - Covered by `library/standard-interfaces-1`: W0205 covers module-level declarations that hide a prelude name.
 
 ## Cycle 20, finding 6
@@ -3060,7 +3082,7 @@ Non-blocking, 1.7, 4.18, 6.3. `main`'s result type was both inferred and never i
 
 Resolution: It is inferred by rule 6 and must be `nothing`.
 
-- `safety/review-log/c20-f06a` is accepted: main's result type was both inferred and never inferred.
+- `safety/review-log/c20-f06a` runs: main's result type was both inferred and never inferred.
 - `safety/review-log/c20-f06b` is rejected with H0323: Whether main may have an inferred result type other than nothing was stated in two ways.
 
 ## Cycle 20, finding 7
@@ -3110,7 +3132,6 @@ Non-blocking, 3.4.2. The list of unmarked arguments is false for read-mode and c
 
 Resolution: Open. Limit it to edit loans and moves.
 
-- Covered by `safety/review-log/c14-f05a`, `safety/review-log/c05-f03a`: The list of unmarked arguments was false for read-mode and copied arguments (erratum E4).
 - `safety/review-log/c21-f04a` runs: The list of unmarked arguments was false for read-mode and copied arguments, whose mode is never written (erratum E4).
 - Covered by `safety/review-log/c14-f05a`, `safety/review-log/c06-f03`: The list of unmarked arguments covers edit loans and moves, which need a marker everywhere else (erratum E4).
 

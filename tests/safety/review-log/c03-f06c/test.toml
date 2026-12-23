@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which integer types are plain was open: those of 8, 16, 32, 64 and 128 bits and the two of the address width are."
+origin = "documentation/specification/review-log.md, cycle 3, finding 6c"
+section = "5.11"
+source = "widths.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.11: memory.reinterpret takes the integer types of 8, 16, 32, 64 and 128 bits, integer and unsignedinteger, and all bits of -1 are set (Section 4.2)."

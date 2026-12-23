@@ -1,6 +1,6 @@
 import memory
 
 function main()
-    constant unsignedinteger7 small = 5
-    constant value = memory.reinterpret of (unsignedinteger8, unsignedinteger7) (small)
+    constant unsignedinteger8 raw = 255
+    constant value = memory.reinterpret of (unsignedinteger7, unsignedinteger8) (raw)
     print("{value}")

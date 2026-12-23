@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "Alias widths outside the range and with leading zeros were unspecified, and float was missing from the alias table."
 origin = "documentation/specification/review-log.md, cycle 1, finding 27"
 section = "2.7"
 source = "widths.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = ["W0102 in widths.huros at line 3, column 14", "W0102 in widths.huros at line 4, column 14"]
+stdout = "exact"
+stderr = "empty"
 rule = "Sections 2.7 and 2.8: float is an alias of float64, and int1 and int08 are ordinary identifiers with warning W0102, as cycle 3, finding 23 decided, which removed the code H0012 that this finding's resolution names."

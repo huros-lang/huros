@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "The overloading rule of cycle 18 forbade pairs that the library declares, such as feed for integer and for optional of integer."
 origin = "documentation/specification/review-log.md, cycle 19, finding 2a"
 section = "6.6"
 source = "describe.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 6.6: functions whose first parameter types do not unify may share a name, and a call selects an exact match first."

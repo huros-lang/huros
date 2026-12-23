@@ -1,9 +1,11 @@
-kind = "check"
+kind = "run"
 milestone = 7
 title = "The variants of an enumeration in the reference were elided."
 origin = "documentation/specification/review-log.md, cycle 2, finding 20"
 section = "9.8"
 source = "groups.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 9.8, unicode.category: a match without else covers the 30 variants listed, and Section 6.4 accepts it only when no other variant exists."

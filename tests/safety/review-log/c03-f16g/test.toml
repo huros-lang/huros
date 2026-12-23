@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Self-containing types had no rule: a structure that contains itself through a tuple."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16g"
+section = "4.6"
+source = "interval.huros"
+command = "check"
+code = "H0320"
+requires = []
+rule = "Section 4.6: a tuple holds its components inline, so a structure that contains a tuple with a component of its own type is error H0320."

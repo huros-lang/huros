@@ -1,0 +1,28 @@
+import collections
+import memory
+
+structure Linked
+    integer content
+    optional of pointer of Linked next
+
+structure Nested
+    integer content
+    optional of memory.box of Nested next
+
+structure Stored
+    integer content
+    optional of collections.handle of Stored next
+
+function main()
+    constant last = Linked(content = 1, next = none)
+    constant linked = Linked(content = 2, next = addressof(last))
+    constant inner = Nested(content = 3, next = none)
+    constant nested = Nested(content = 4, next = memory.box of Nested (memory.heap, move inner))
+    variable nodes = collections.pool of Stored (memory.heap)
+    constant tail = nodes.add(Stored(content = 5, next = none))
+    constant head = nodes.add(Stored(content = 6, next = tail))
+    print("{linked.next is none} {nested.next is none}")
+    if constant first = nodes.get(head)
+        if constant following = first.next
+            if constant second = nodes.get(following)
+                print("{first.content} {second.content}")

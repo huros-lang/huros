@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked reinterpretation could make a value of a type that has invalid bit patterns."
+origin = "documentation/specification/review-log.md, cycle 1, finding 9d"
+section = "4.2"
+source = "flag.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Sections 4.2 and 5.11: only 0 and 1 are valid bit patterns of a boolean, so boolean is not plain, and memory.reinterpret requires that its result type is; erratum E15 (H0301)."

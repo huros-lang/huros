@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant unsignedinteger32 raw = 4294967295
+    constant value = memory.reinterpret of (unsignedinteger24, unsignedinteger32) (raw)
+    print("{value}")

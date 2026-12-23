@@ -1,0 +1,8 @@
+function runshared(take F action) where F is edit function () and shareable
+    action()
+
+function main()
+    variable start = 0
+    function advance() take start
+        start += 1
+    runshared(move advance)

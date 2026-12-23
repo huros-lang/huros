@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "The fallback of else, parameter defaults and the operand of fail had no expected type, which made samples ill-typed."
 origin = "documentation/specification/review-log.md, cycle 17, finding 2a"
 section = "4.18"
 source = "fallback.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 4.18 rule 2: the fallback of else, parameter defaults and the operand of fail have expected types."

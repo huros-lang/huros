@@ -1,9 +1,11 @@
-kind = "check"
-milestone = 5
+kind = "run"
+milestone = 6
 title = "read place as an argument was not described."
 origin = "documentation/specification/review-log.md, cycle 15, finding 7"
 section = "3.4.3"
 source = "reading.huros"
-requires = []
+requires = ["hosted"]
 compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
 rule = "Section 3.4.3: read place passes a read loan of a named place."

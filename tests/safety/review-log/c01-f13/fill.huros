@@ -1,3 +1,3 @@
 function main()
-    constant zeros = array of (integer, 4) (0)
-    print("{zeros.length} {zeros[3]}")
+    constant sevens = array of (integer, 4) (7)
+    print("{sevens}")

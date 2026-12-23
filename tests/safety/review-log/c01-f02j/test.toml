@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A loan that a call made of its argument could be stored in a captured variable, which outlives the call."
+origin = "documentation/specification/review-log.md, cycle 1, finding 2j"
+section = "5.6"
+source = "keeping.huros"
+command = "check"
+code = "H0416"
+requires = []
+rule = "Section 5.6 and rule R8: kept is captured for editing and outlives the call's loan of its argument, so it may not hold a view of name (H0416)."

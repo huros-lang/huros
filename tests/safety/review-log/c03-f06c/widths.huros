@@ -1,0 +1,15 @@
+import memory
+
+function main()
+    constant integer8 eight = -1
+    constant integer16 sixteen = -1
+    constant integer32 thirtytwo = -1
+    constant integer64 sixtyfour = -1
+    constant integer128 wide = -1
+    constant integer address = -1
+    print("{memory.reinterpret of (unsignedinteger8, integer8) (eight)}")
+    print("{memory.reinterpret of (unsignedinteger16, integer16) (sixteen)}")
+    print("{memory.reinterpret of (unsignedinteger32, integer32) (thirtytwo)}")
+    print("{memory.reinterpret of (unsignedinteger64, integer64) (sixtyfour)}")
+    print("{memory.reinterpret of (unsignedinteger128, integer128) (wide)}")
+    print("{memory.reinterpret of (unsignedinteger, integer) (address) == unsignedinteger.maximum}")

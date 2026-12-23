@@ -1,0 +1,7 @@
+import memory
+import sync
+
+function main()
+    constant counter = memory.shared of integer (memory.heap, 1)
+    constant protected = sync.readwritelock(move counter)
+    ignore(move protected)

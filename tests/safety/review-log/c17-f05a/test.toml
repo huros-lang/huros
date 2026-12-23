@@ -1,9 +1,0 @@
-kind = "check"
-milestone = 5
-title = "H0307 literally rejected calls of result type never as statements."
-origin = "documentation/specification/review-log.md, cycle 17, finding 5a"
-section = "3.3.1"
-source = "stop.huros"
-requires = []
-compiler-warnings = []
-rule = "Section 3.3.1: a call whose result type is never may stand as a statement."

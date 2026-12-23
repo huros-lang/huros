@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 4
-title = "Self-containing types had no rule."
+title = "Self-containing types had no rule: a structure that contains itself."
 origin = "documentation/specification/review-log.md, cycle 3, finding 16a"
 section = "4.6"
 source = "node.huros"

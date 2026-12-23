@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Self-containing types had no rule: two structures that contain each other."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16i"
+section = "4.6"
+source = "mutual.huros"
+command = "check"
+code = "H0320"
+requires = []
+rule = "Section 4.6: Outer contains itself through its field of type Inner, which is error H0320."

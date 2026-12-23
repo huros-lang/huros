@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The thread-safety derivation had no rule for closures: an editing closure is never shareable."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4y"
+section = "6.8"
+source = "editing.huros"
+command = "check"
+code = "H0602"
+requires = []
+rule = "Section 6.8: an editing closure is not shareable, even when everything it captures is (H0602, rule R11)."

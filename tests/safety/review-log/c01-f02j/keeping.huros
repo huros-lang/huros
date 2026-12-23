@@ -1,0 +1,11 @@
+import memory
+from strings import text
+
+function main()
+    variable kept = "none"
+    function keep(text name)
+        kept = name
+    variable names = text(memory.heap)
+    names.append("first")
+    keep(names)
+    print(kept)
