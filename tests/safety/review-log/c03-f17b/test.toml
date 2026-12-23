@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Comparison of NaN under ordered was unspecified: every value has a place, by its sign and its magnitude."
+origin = "documentation/specification/review-log.md, cycle 3, finding 17b"
+section = "4.20"
+source = "places.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.20: the total order places negative NaNs, negative infinity, the negative numbers, negative zero, positive zero, the positive numbers, positive infinity and positive NaNs in this order, and sorting uses it (the bits are those of IEEE 754)."

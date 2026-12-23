@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Marker interfaces without functions provided no operations to generic code: integral gives it integer literals, every arithmetic, bitwise, shift and comparison operator and the type properties of integers."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10l"
+section = "9.4"
+source = "survey.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, closed interfaces: the operations of integral; division rounds toward zero, the remainder has the sign of the dividend and >> on a signed type copies the sign bit (Section 4.20)."

@@ -1,0 +1,7 @@
+import hardware
+
+function requireregistervalue() where T is hardware.registervalue
+    pass
+
+function main()
+    requireregistervalue of integer32 ()

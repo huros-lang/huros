@@ -1,0 +1,73 @@
+import atomics
+import hardware
+import simd
+
+pragma layout bits
+structure Status
+    boolean ready
+    unsignedinteger15 level
+
+function requireintegral() where T is integral
+    pass
+
+function requirebyteintegral() where T is byteintegral
+    pass
+
+function requirefloatingpoint() where T is floatingpoint
+    pass
+
+function requirenumeric() where T is numeric
+    pass
+
+function requireatomicvalue() where T is atomics.atomicvalue
+    pass
+
+function requirevectorelement() where T is simd.vectorelement
+    pass
+
+function requireregistervalue() where T is hardware.registervalue
+    pass
+
+function main()
+    requireintegral of unsignedinteger1 ()
+    requireintegral of integer2 ()
+    requireintegral of unsignedinteger24 ()
+    requireintegral of integer128 ()
+    requireintegral of unsignedinteger ()
+    requirebyteintegral of unsignedinteger8 ()
+    requirebyteintegral of integer16 ()
+    requirebyteintegral of unsignedinteger32 ()
+    requirebyteintegral of integer64 ()
+    requirebyteintegral of unsignedinteger128 ()
+    requirebyteintegral of integer ()
+    requirebyteintegral of unsignedinteger ()
+    requirefloatingpoint of float16 ()
+    requirefloatingpoint of bfloat16 ()
+    requirefloatingpoint of float32 ()
+    requirefloatingpoint of float64 ()
+    requirefloatingpoint of float128 ()
+    requirenumeric of integer3 ()
+    requirenumeric of unsignedinteger ()
+    requirenumeric of bfloat16 ()
+    requirenumeric of float128 ()
+    requireatomicvalue of unsignedinteger8 ()
+    requireatomicvalue of integer16 ()
+    requireatomicvalue of unsignedinteger32 ()
+    requireatomicvalue of integer64 ()
+    requireatomicvalue of integer ()
+    requireatomicvalue of unsignedinteger ()
+    requireatomicvalue of boolean ()
+    requireatomicvalue of pointer of integer ()
+    requirevectorelement of integer8 ()
+    requirevectorelement of unsignedinteger16 ()
+    requirevectorelement of integer32 ()
+    requirevectorelement of unsignedinteger64 ()
+    requirevectorelement of float16 ()
+    requirevectorelement of float32 ()
+    requirevectorelement of float64 ()
+    requirevectorelement of boolean ()
+    requireregistervalue of unsignedinteger8 ()
+    requireregistervalue of unsignedinteger16 ()
+    requireregistervalue of unsignedinteger32 ()
+    requireregistervalue of unsignedinteger64 ()
+    requireregistervalue of Status ()

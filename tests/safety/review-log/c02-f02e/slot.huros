@@ -1,0 +1,4 @@
+constant optional of edit integer slot = none
+
+function main()
+    print("{slot is none}")

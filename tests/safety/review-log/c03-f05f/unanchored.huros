@@ -1,0 +1,7 @@
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.deque of string ()

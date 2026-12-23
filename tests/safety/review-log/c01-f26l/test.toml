@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "Mixing two unary operators was undefined."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26l"
+section = "A.3"
+source = "mixed.huros"
+command = "check"
+code = "H0104"
+requires = []
+rule = "Appendix A.3, rule 4: the prefix operator ~ is bitwise and - is arithmetic, so -~a mixes the two without parentheses (H0104)."

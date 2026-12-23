@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Cyclic constants had no rule: a constant whose own value names it."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16l"
+section = "6.7"
+source = "itself.huros"
+command = "check"
+code = "H0321"
+requires = []
+rule = "Section 6.7: a module-level constant whose value depends on itself is H0321, also without another constant between."

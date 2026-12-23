@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which types satisfy the marker interface of the hardware module was unstated: a signed integer type does not."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10zk"
+section = "9.17"
+source = "signed.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.17: hardware.registervalue is satisfied exactly by the unsigned integers of 8, 16, 32 and 64 bits and by bits structures of those widths whose fields are integers and booleans (H0308, erratum E15)."

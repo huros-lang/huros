@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The flow-fact analysis had no widening, so the claim of identical results in every compiler was unsupported: no compiler may recover a bound that widening removed, for example by a further pass that narrows the result."
+origin = "documentation/specification/review-log.md, cycle 1, finding 6c"
+section = "5.10.1"
+source = "eleventh.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, loop heads: widening removes the upper bound of index, and leaving the loop adds only index >= 10, so index is not known to be 10 after it, although it always is; a conforming compiler proves neither less nor more (H0701 under pragma checks forbid)."

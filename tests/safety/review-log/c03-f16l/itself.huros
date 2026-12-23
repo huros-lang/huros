@@ -1,0 +1,4 @@
+constant integer level = level + 1
+
+function main()
+    print("{level}")

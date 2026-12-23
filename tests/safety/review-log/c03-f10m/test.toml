@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Marker interfaces without functions provided no operations to generic code: byteintegral gives it those of integral."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10m"
+section = "9.4"
+source = "survey.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, closed interfaces: byteintegral gives generic code the operations of integral, which are integer literals, the arithmetic, bitwise and shift operators, comparisons and the type properties of integers."

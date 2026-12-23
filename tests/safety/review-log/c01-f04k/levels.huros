@@ -1,0 +1,22 @@
+import memory
+
+variable level = 3
+variable optional of memory.box of integer cell = none
+
+pragma threadlocal
+variable total = 1
+
+function raise(edit integer value)
+    value += 1
+
+function main()
+    unchecked "no other thread and no handler uses the three variables"
+        level = 4
+        raise(edit level)
+        total = 5
+        raise(edit total)
+        cell = memory.box of integer (memory.heap, 7)
+        constant taken = move cell
+        cell = none
+        print("{taken is none}")
+    print("{level} {total} {cell is none}")

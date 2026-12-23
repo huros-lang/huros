@@ -1,0 +1,51 @@
+import memory
+
+interface shape of T
+    function integer32 area(T value)
+
+structure Square
+    integer32 side
+    integer32 left
+    integer32 top
+
+function cleanup(edit Square value)
+    print("destroyed {value.side}")
+
+function integer32 area(Square value)
+    return value.side * value.side
+
+structure Tracer
+    integer32 number
+
+documentation
+    Takes a block from the heap and prints its layout.
+    safety the block is released once, through this allocator and with the same layout
+unchecked function pointer of unsignedinteger8 allocate(Tracer source, memory.layout request) fails never
+    print("{source.number} allocates {request.size} {request.alignment}")
+    unchecked "the caller releases the block once, with the layout request"
+        return memory.heap.allocate(request)
+
+documentation
+    Gives a block back to the heap and prints its layout.
+    safety allocate returned the block for the same layout, and it was not released before
+unchecked function release(Tracer source, pointer of unsignedinteger8 address, memory.layout request)
+    print("{source.number} releases {request.size} {request.alignment}")
+    unchecked "allocate took the block from the heap with the layout request"
+        memory.heap.release(address, request)
+
+documentation
+    Changes the size of a block and prints its new layout.
+    safety allocate returned the block for the layout old, and it was not released before
+unchecked function pointer of unsignedinteger8 resize(Tracer source, pointer of unsignedinteger8 address,
+        memory.layout old, memory.layout new) fails never
+    print("{source.number} resizes to {new.size} {new.alignment}")
+    unchecked "allocate took the block from the heap with the layout old"
+        return memory.heap.resize(address, old, new)
+
+function keep(take memory.box of (dynamic of shape, Tracer) boxed)
+    print("{boxed.contents().area()}")
+
+function main()
+    constant boxed = memory.box of (Square, Tracer) (Tracer(number = 7), Square(side = 3, left = 0, top = 1))
+    keep(move boxed)
+    print("kept")

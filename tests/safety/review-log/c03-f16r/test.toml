@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Error values had no rule: like a result, one may not depend on a local of the function that fails."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16r"
+section = "6.3"
+source = "refuse.huros"
+command = "check"
+code = "H0407"
+requires = []
+rule = "Sections 6.3 and 5.6: an error value follows every rule for results, and the string of reason depends on a local, so failing with it is H0407."

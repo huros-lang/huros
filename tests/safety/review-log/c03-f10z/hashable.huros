@@ -1,0 +1,7 @@
+import hashing
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function main()
+    requirehashable of array of (float64, 2) ()

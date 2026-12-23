@@ -1,0 +1,13 @@
+import simd
+
+function T larger(T first, T second) where T is simd.vectorelement
+    constant left = simd.splat of (T, 4) (first)
+    constant right = simd.splat of (T, 4) (second)
+    variable lanes = array of (T, 4) (first)
+    simd.store(simd.select(simd.lessthan(left, right), right, left), edit lanes, 0)
+    return lanes[3]
+
+function main()
+    constant integer32 whole = 5
+    constant float32 real = 1.5
+    print("{larger(whole, 7)} {larger(real, 0.5)}")

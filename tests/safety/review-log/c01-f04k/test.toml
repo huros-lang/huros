@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The three rules for module-level variables disagreed on what unchecked code may do: it assigns one, lends one for editing and moves a value out of one, thread-local variables included."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4k"
+section = "3.2.6"
+source = "levels.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 3.2.6 and 5.11: assigning a module-level variable, lending it for editing and moving out of it are allowed in an unchecked context, and checked code reads what was written."

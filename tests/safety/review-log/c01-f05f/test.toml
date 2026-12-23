@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Flow facts about the length of a view survived the assignment of another view to the variable that holds it."
+origin = "documentation/specification/review-log.md, cycle 1, finding 5f"
+section = "5.10.1"
+source = "window.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, other changes: assigning a view local removes the facts about its length, so nothing bounds the index 3 after the assignment (H0701 under pragma checks forbid)."

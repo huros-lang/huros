@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "unanchored was derived as true for a type that keeps values behind pointers: threads.group, which keeps tasks of any type, is always anchored."
+origin = "documentation/specification/review-log.md, cycle 3, finding 5zd"
+section = "5.6"
+source = "unanchored.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 5.6: threads.group stores tasks of any type and is always anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."

@@ -1,0 +1,8 @@
+[package]
+name = "wrapped"
+version = "1.0.0"
+
+[dependencies]
+helper = {
+    path = "helper"
+}

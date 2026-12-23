@@ -1,0 +1,8 @@
+import memory
+import sync
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of sync.sender of (integer, read memory.arena) ()

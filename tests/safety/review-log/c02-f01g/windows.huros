@@ -1,0 +1,7 @@
+function main()
+    variable numbers = [1, 2]
+    variable editview of integer first = edit numbers
+    variable second = first
+    second[0] = 3
+    first[0] = 4
+    print("{numbers[0]}")

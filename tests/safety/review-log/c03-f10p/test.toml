@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Marker interfaces without functions provided no operations to generic code: atomics.atomicvalue gives it copying and the operations of atomics."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10p"
+section = "9.4"
+source = "history.huros"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, closed interfaces: generic code may copy an atomicvalue and use atomics.atomic with it; exchange returns the value that it replaces."

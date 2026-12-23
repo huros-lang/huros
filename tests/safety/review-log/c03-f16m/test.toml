@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Kernel parameters had no rule: a view whose elements are not shareable, which every GPU thread would read."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16m"
+section = "6.8"
+source = "addresses.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = []
+rule = "Section 6.8: a kernel takes views of shareable types, and a pointer is not shareable, so the parameter is H0809."

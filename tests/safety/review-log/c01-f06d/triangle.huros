@@ -1,0 +1,12 @@
+pragma checks forbid bounds
+function integer triangle(view of integer values)
+    variable unsignedinteger row = 0
+    variable sum = 0
+    while row < values.length
+        variable column = row
+        while column < values.length
+            sum += values[column]
+            column += 1
+        sum += values[row]
+        row += 1
+    return sum

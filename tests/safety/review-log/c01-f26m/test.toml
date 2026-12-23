@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Mixing a unary operator with others was undefined: a negative literal belongs to no family, and parentheses separate the families."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26m"
+section = "A.3"
+source = "mixed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Appendix A.3, rule 4: a - directly before a numeric literal forms a negative literal, so mask & -1 is accepted, and so are (~a) + b and (-a) & b."

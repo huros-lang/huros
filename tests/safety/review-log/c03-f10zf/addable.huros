@@ -1,0 +1,5 @@
+function requireaddable() where T is addable
+    pass
+
+function main()
+    requireaddable of character ()

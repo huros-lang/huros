@@ -1,8 +1,11 @@
 pragma checks forbid bounds
-function integer total(view of integer values)
-    variable limit = values.length
+function integer total(view of integer values, unsignedinteger count)
+    if values.length < 1
+        return 0
+    variable limit = count
     variable sum = 0
     for index in 0 until limit
-        limit += 1
-        sum += values[index]
+        if limit <= 1
+            sum += values[index]
+        limit = 1
     return sum

@@ -1,0 +1,9 @@
+pragma checks forbid overflow
+function unsignedinteger distance(unsignedinteger count)
+    variable unsignedinteger first = 0
+    variable unsignedinteger last = 0
+    for index in first until count
+        if first >= 5
+            last = index - 5
+        first = 5
+    return last

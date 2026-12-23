@@ -1,0 +1,5 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function idle(gpu.outputview of float32 output)
+    pass

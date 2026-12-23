@@ -1,0 +1,6 @@
+pragma stackcheck off
+function integer next(integer value)
+    return value + 1
+
+function main()
+    print("{next(1)}")

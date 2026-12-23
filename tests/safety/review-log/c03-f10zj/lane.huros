@@ -1,0 +1,7 @@
+import simd
+
+function requirevectorelement() where T is simd.vectorelement
+    pass
+
+function main()
+    requirevectorelement of bfloat16 ()

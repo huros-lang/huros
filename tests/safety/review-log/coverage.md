@@ -57,6 +57,8 @@ Resolution: One rule everywhere: checked code only reads, and only shareable typ
 - `safety/review-log/c01-f04g` is rejected with H0801: The three rules for module-level variables disagreed on interrupt handlers.
 - `safety/review-log/c01-f04h` is rejected with H0801: The three rules for module-level variables disagreed on lending one for editing.
 - `safety/review-log/c01-f04i` is rejected with H0801: The three rules for module-level variables disagreed on moving a value out of one.
+- `safety/review-log/c01-f04j` is rejected with H0801: The three rules for module-level variables disagreed on thread-local variables whose type is not shareable, which no other thread can name: the one rule covers them as well.
+- `safety/review-log/c01-f04k` runs: The three rules for module-level variables disagreed on what unchecked code may do: it assigns one, lends one for editing and moves a value out of one, thread-local variables included.
 
 ## Cycle 1, finding 5
 
@@ -65,10 +67,13 @@ Blocking, 5.10.1. Facts survived an edit loan; the for-loop fact used the bound'
 Resolution: Edit loans, editing captures, moves and other assignments remove every fact about the local; loop facts are added only for bounds that the body does not change.
 
 - `safety/review-log/c01-f05a` is rejected with H0701: Flow facts survived an edit loan of the compared local.
-- `safety/review-log/c01-f05b` is rejected with H0701: The fact of a for loop used the current value of a bound that the body changes.
+- `safety/review-log/c01-f05b` is rejected with H0701: The fact of a for loop used the current value of a bound that the body changes: the upper bound of a range with until.
 - `safety/review-log/c01-f05c` is rejected with H0701: Flow facts survived the capture of the compared local by a closure that edits it.
 - `safety/review-log/c01-f05d` is rejected with H0701: Flow facts survived an assignment whose value is not a term plus a constant.
 - No program: Flow facts survived a move of the compared local. A place that was moved from is assigned before it can be read again (Section 5.4), and that assignment removes or replaces the facts by itself, so no program shows the move alone.
+- `safety/review-log/c01-f05f` is rejected with H0701: Flow facts about the length of a view survived the assignment of another view to the variable that holds it.
+- `safety/review-log/c01-f05g` is rejected with H0701: The fact of a for loop used the current value of a bound that the body changes: the lower bound of a range.
+- `safety/review-log/c01-f05h` is rejected with H0701: The fact of a for loop used the current value of a bound that the body changes: the upper bound of a range with to.
 
 ## Cycle 1, finding 6
 
@@ -78,6 +83,8 @@ Resolution: A deterministic widening at loop heads with a defined iteration orde
 
 - `safety/review-log/c01-f06a` is accepted: The flow-fact analysis had no widening, so its termination was unsupported.
 - `safety/review-log/c01-f06b` is rejected with H0701: The flow-fact analysis had no widening, so the claim of identical results in every compiler was unsupported.
+- `safety/review-log/c01-f06c` is rejected with H0701: The flow-fact analysis had no widening, so the claim of identical results in every compiler was unsupported: no compiler may recover a bound that widening removed, for example by a further pass that narrows the result.
+- `safety/review-log/c01-f06d` is accepted: The flow-fact analysis had no defined order of iteration, so the results for nested loops could differ between compilers.
 
 ## Cycle 1, finding 7
 
@@ -167,6 +174,7 @@ Blocking, 8.8. Inline tables wrapped across lines, which TOML forbids; the audit
 Resolution: Long dependencies use their own tables, an audit line was added, and the lockfile sample is validated as TOML too.
 
 - Covered by `toolchain/manifest-every-field`, `toolchain/lockfile-canonical`: Inline tables of the manifest wrapped across lines, which TOML forbids, and the audit field was missing.
+- `safety/review-log/c01-f15b` is rejected with H1001: An inline table of a manifest that wraps across lines is not valid TOML 1.0, although version 1.1 of TOML allows it.
 
 ## Cycle 1, finding 16
 
@@ -201,7 +209,8 @@ Blocking, 4.2, 4.3. float128 was said to lack hardware everywhere; 32-bit portab
 
 Resolution: POWER9 and later and z/Architecture are named; the portability statement now names its two exceptions.
 
-- No program: float128 was said to lack hardware everywhere, and 32-bit portability was overstated. The finding concerns statements about hardware, not what a program means.
+- No program: float128 was said to lack hardware everywhere. The sentence names the processors that compute with float128, and a program computes the same values with and without them.
+- Covered by `safety/review-log/c14-f03b`, `safety/review-log/c14-f03c`, `safety/review-log/c14-f03d`, `safety/review-log/c14-f03e`, `safety/review-log/c14-f03f`: The portability of programs to 32-bit targets was overstated: these are the checks that depend on the width of an address.
 
 ## Cycle 1, finding 20
 
@@ -274,6 +283,10 @@ Resolution: All resolved in the grammar and in the validator, with tests.
 - `safety/review-log/c01-f26h` is rejected with H0010: The digit productions were undefined: an underscore stands between two digits.
 - `safety/review-log/c01-f26i` runs: Whether spaces between tokens mean anything was unstated.
 - No program: A note beside a production was wrong. The log does not say which note of Appendix A it was, and a note explains a production without being a rule of its own.
+- `safety/review-log/c01-f26k` is rejected with H0104: Mixing a unary operator with a bitwise one was undefined.
+- `safety/review-log/c01-f26l` is rejected with H0104: Mixing two unary operators was undefined.
+- `safety/review-log/c01-f26m` runs: Mixing a unary operator with others was undefined: a negative literal belongs to no family, and parentheses separate the families.
+- `safety/review-log/c01-f26n` is rejected with H0010: The digit productions were undefined: an octal literal has the digits 0 to 7 only.
 
 ## Cycle 1, finding 27
 
@@ -313,7 +326,8 @@ Non-blocking, 4.15. Owning dynamic values were unspecified.
 
 Resolution: A box of a type that satisfies I coerces to a box of dynamic of I, which destroys and releases through the table.
 
-- `safety/review-log/c01-f31` runs: Owning dynamic values were unspecified.
+- `safety/review-log/c01-f31a` runs: Owning dynamic values were unspecified.
+- `safety/review-log/c01-f31b` runs: Owning dynamic values were unspecified: which size and alignment the box of a value of unknown type gives back to its allocator.
 
 ## Cycle 1, finding 32
 
@@ -343,6 +357,10 @@ Resolution: These are now exclusive values: never copyable, passed only by move 
 - `safety/review-log/c02-f01d` is rejected with H0413: Edit loans passed by value could be duplicated, giving two exclusive windows onto one place.
 - `safety/review-log/c02-f01e` is rejected with H0404: editdynamic values passed by value in read mode could be duplicated, giving two exclusive windows onto one value.
 - `safety/review-log/c02-f01f` is rejected with H0405: A re-lent editview was no edited place of its call, so its elements did not gain the anchors of the other arguments.
+- `safety/review-log/c02-f01g` is rejected with H0413: An editview could be duplicated by a binding, giving two exclusive windows onto one array.
+- `safety/review-log/c02-f01h` is rejected with H0413: An editdynamic value could be duplicated by a binding, giving two exclusive windows onto one value.
+- `safety/review-log/c02-f01i` is rejected with H0409: A place reached through a read loan counted as mutable where an edit loan led to it.
+- `safety/review-log/c02-f01j` is rejected with H0409: A place reached through a view counted as mutable where an edit loan led to it.
 
 ## Cycle 2, finding 2
 
@@ -354,6 +372,8 @@ Resolution: `regionview` is not evaluable at compile time, and module-level cons
 - `safety/review-log/c02-f02b` is rejected with H0314: A module-level constant could contain an exclusive value.
 - Covered by `safety/review-log/c01-f22c`, `safety/review-log/c03-f09b`: A module-level constant, or a compile-time result inside a function, could have interior mutability.
 - `safety/review-log/c02-f02d` is rejected with H0314: A compile-time result inside a function could contain an exclusive value.
+- `safety/review-log/c02-f02e` is rejected with H0314: A module-level constant could contain an edit loan.
+- `safety/review-log/c02-f02f` is rejected with H0314: A module-level constant could contain an editdynamic value.
 
 ## Cycle 2, finding 3
 
@@ -366,6 +386,8 @@ Resolution: Every overlay field must be plain; construction names one field and 
 - `safety/review-log/c02-f03c` is rejected with H0404: Edit loans of two overlay fields could be passed together.
 - `safety/review-log/c02-f03d` is rejected with H0301: An overlay value could be constructed by naming two fields, whose bytes overlap.
 - `safety/review-log/c02-f03e` is rejected with H0301: An overlay value could be constructed without naming a field.
+- `safety/review-log/c02-f03f` is rejected with H0403: One field of an overlay value could be read while another was lent for editing.
+- `safety/review-log/c02-f03g` is rejected with H0402: One field of an overlay value could be changed while another was lent for reading.
 
 ## Cycle 2, finding 4
 
@@ -459,6 +481,7 @@ Resolution: Such parameters take the rule 5 defaults of those literals, checked 
 
 - `safety/review-log/c02-f05a` runs: Inference rule 7 left a type parameter fixed only by literals undetermined, which invalidated many samples.
 - `safety/review-log/c02-f05b` is rejected with H0308: The default type that inference rule 7 gives a type parameter was not said to be checked against the parameter's bounds.
+- `safety/review-log/c02-f05c` runs: Inference rule 7 left a type parameter fixed only by literals undetermined, for floating-point and string literals as well.
 
 ## Cycle 2, finding 6
 
@@ -550,6 +573,7 @@ Resolution: Unchecked operations always need an unchecked block; the pragmas are
 - `safety/review-log/c02-f16b` is rejected with H0802: Assumption pragmas were listed as operations, although no block can hold one: each is an assertion that a package without unchecked code may not make.
 - `safety/review-log/c02-f16c` is rejected with H0801: By one of the two rules, the body of an unchecked function was itself an unchecked context.
 - Covered by `toolchain/unchecked-items`: Assumption pragmas were listed as operations: the audit report lists each one with its reason, as it lists an unchecked block.
+- `safety/review-log/c02-f16e` is rejected with H0802: Assumption pragmas were listed as operations, although no block can hold one: pragma stackcheck off is an assertion that a package without unchecked code may not make.
 
 ## Cycle 2, finding 17
 
@@ -651,6 +675,7 @@ Resolution: Cells, mutexes, read-write locks, once values, shared owners, channe
 - `safety/review-log/c03-f02f` is rejected with H0308: An atomic shared owner accepted contents that depend on a loan, which a clone through a read loan carries past rule R6.
 - `safety/review-log/c03-f02g` is rejected with H0308: A channel accepted values that depend on a loan, so a send through a read loan could escape rule R6.
 - `safety/review-log/c03-f02h` is rejected with H0308: An atomic accepted a pointer to an anchored type, so a store through a read loan could escape rule R6.
+- `safety/review-log/c03-f02i` is rejected with H0308: A channel accepted values that depend on a loan, so a value could leave the storage that it refers to through the receiving end.
 
 ## Cycle 3, finding 3
 
@@ -680,6 +705,35 @@ Resolution: A pointer to an anchored type is anchored, and every library type th
 
 - `safety/review-log/c03-f05a` is rejected with H0603: unanchored was derived as true for pointer-based containers of anchored types.
 - `safety/review-log/c03-f05b` is rejected with H0417: unanchored was derived as true for a pointer to an anchored type.
+- `safety/review-log/c03-f05c` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its keys are.
+- `safety/review-log/c03-f05d` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its values are.
+- `safety/review-log/c03-f05e` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.set is anchored when its elements are.
+- `safety/review-log/c03-f05f` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.deque is anchored when its elements are.
+- `safety/review-log/c03-f05g` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.priorityqueue is anchored when its elements are.
+- `safety/review-log/c03-f05h` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.fixedlist is anchored when its elements are.
+- `safety/review-log/c03-f05i` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.drain is anchored when its elements are.
+- `safety/review-log/c03-f05j` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.pool is anchored when its elements are.
+- `safety/review-log/c03-f05k` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: memory.box is anchored when its contents are.
+- `safety/review-log/c03-f05l` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: memory.uninitialized is anchored when its contents are.
+- `safety/review-log/c03-f05m` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: io.bufferedreader is anchored when its reader is.
+- `safety/review-log/c03-f05n` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: io.bufferedwriter is anchored when its writer is.
+- `safety/review-log/c03-f05o` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.list is anchored when its allocator is.
+- `safety/review-log/c03-f05p` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its allocator is.
+- `safety/review-log/c03-f05q` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.set is anchored when its allocator is.
+- `safety/review-log/c03-f05r` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.deque is anchored when its allocator is.
+- `safety/review-log/c03-f05s` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.priorityqueue is anchored when its allocator is.
+- `safety/review-log/c03-f05t` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.drain is anchored when its allocator is.
+- `safety/review-log/c03-f05u` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: collections.pool is anchored when its allocator is.
+- `safety/review-log/c03-f05v` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: strings.text is anchored when its allocator is.
+- `safety/review-log/c03-f05w` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: memory.box is anchored when its allocator is.
+- `safety/review-log/c03-f05x` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: memory.shared is anchored when its allocator is.
+- `safety/review-log/c03-f05y` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: memory.atomicshared is anchored when its allocator is.
+- `safety/review-log/c03-f05z` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: io.bufferedreader is anchored when its allocator is.
+- `safety/review-log/c03-f05za` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: io.bufferedwriter is anchored when its allocator is.
+- `safety/review-log/c03-f05zb` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: sync.sender is anchored when its allocator is.
+- `safety/review-log/c03-f05zc` is rejected with H0308: unanchored was derived as true for pointer-based containers of anchored types: sync.receiver is anchored when its allocator is.
+- `safety/review-log/c03-f05zd` is rejected with H0308: unanchored was derived as true for a type that keeps values behind pointers: threads.group, which keeps tasks of any type, is always anchored.
+- `safety/review-log/c03-f05ze` is accepted: When a library type is unanchored was unstated: when none of the type arguments whose values it stores is anchored.
 
 ## Cycle 3, finding 6
 
@@ -691,6 +745,7 @@ Resolution: Only integers of 8, 16, 32, 64 and 128 bits and the address-width ty
 - `safety/review-log/c03-f06b` runs: Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is, when its fields are integers and booleans.
 - `safety/review-log/c03-f06c` runs: Which integer types are plain was open: those of 8, 16, 32, 64 and 128 bits and the two of the address width are.
 - `safety/review-log/c03-f06d` is rejected with H0301: Plain types included integers of a whole number of bytes that does not fill their storage, such as 24 bits.
+- `safety/review-log/c03-f06e` is rejected with H0301: Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is not when one of its fields is an enumeration, since some of its bit patterns are no value.
 
 ## Cycle 3, finding 7
 
@@ -738,6 +793,32 @@ Resolution: Seven closed interfaces with exact membership and operations, a tabl
 - `safety/review-log/c03-f10i` is accepted: The conformances of the built-in types were unstated: these are the interfaces that they satisfy.
 - `safety/review-log/c03-f10j` is rejected with H0308: The conformances of the built-in types were unstated: an unsigned integer type is not negatable.
 - `safety/review-log/c03-f10k` is rejected with H0308: The conformances of the built-in types were unstated: a tuple is printable only when all its components are.
+- `safety/review-log/c03-f10l` runs: Marker interfaces without functions provided no operations to generic code: integral gives it integer literals, every arithmetic, bitwise, shift and comparison operator and the type properties of integers.
+- `safety/review-log/c03-f10m` runs: Marker interfaces without functions provided no operations to generic code: byteintegral gives it those of integral.
+- `safety/review-log/c03-f10n` runs: Marker interfaces without functions provided no operations to generic code: floatingpoint gives it floating-point literals, every arithmetic and comparison operator and the type properties of floating-point types.
+- `safety/review-log/c03-f10o` runs: Marker interfaces without functions provided no operations to generic code: numeric gives it integer literals, every arithmetic and comparison operator, T.convert and T.nearest.
+- `safety/review-log/c03-f10p` runs: Marker interfaces without functions provided no operations to generic code: atomics.atomicvalue gives it copying and the operations of atomics.
+- `safety/review-log/c03-f10q` runs: Marker interfaces without functions provided no operations to generic code: simd.vectorelement gives it copying and the operations of simd.
+- `safety/review-log/c03-f10r` is accepted: Marker interfaces without functions provided no operations to generic code: hardware.registervalue gives it copying and the operations of hardware.
+- `safety/review-log/c03-f10s` is rejected with H0308: The conformances of the built-in types were unstated: a tuple is equatable only when all its components are.
+- `safety/review-log/c03-f10t` is rejected with H0308: The conformances of the built-in types were unstated: an array is equatable only when all its elements are.
+- `safety/review-log/c03-f10u` is rejected with H0308: The conformances of the built-in types were unstated: an optional is equatable only when its value is.
+- `safety/review-log/c03-f10v` is rejected with H0308: The conformances of the built-in types were unstated: a tuple is ordered only when all its components are.
+- `safety/review-log/c03-f10w` is rejected with H0308: The conformances of the built-in types were unstated: an array is ordered only when all its elements are.
+- `safety/review-log/c03-f10x` is rejected with H0308: The conformances of the built-in types were unstated: an optional is ordered only when its value is.
+- `safety/review-log/c03-f10y` is rejected with H0308: The conformances of the built-in types were unstated: a tuple is hashable only when all its components are.
+- `safety/review-log/c03-f10z` is rejected with H0308: The conformances of the built-in types were unstated: an array is hashable only when all its elements are.
+- `safety/review-log/c03-f10za` is rejected with H0308: The conformances of the built-in types were unstated: an optional is hashable only when its value is.
+- `safety/review-log/c03-f10zb` is rejected with H0308: The conformances of the built-in types were unstated: an array is printable only when all its elements are.
+- `safety/review-log/c03-f10zc` is rejected with H0308: The conformances of the built-in types were unstated: an optional is printable only when its value is.
+- `safety/review-log/c03-f10zd` is rejected with H0308: The conformances of the built-in types were unstated: a floating-point type is not hashable.
+- `safety/review-log/c03-f10ze` is rejected with H0308: The conformances of the built-in types were unstated: boolean has no arithmetic.
+- `safety/review-log/c03-f10zf` is rejected with H0308: The conformances of the built-in types were unstated: character has no arithmetic.
+- `safety/review-log/c03-f10zg` is rejected with H0308: The conformances of the built-in types were unstated: string has no arithmetic.
+- `safety/review-log/c03-f10zh` is accepted: Which types satisfy the marker interfaces without functions was unstated: these belong to the seven closed interfaces.
+- `safety/review-log/c03-f10zi` is rejected with H0308: Which types satisfy the marker interface of the simd module was unstated: an integer wider than the lanes of a vector does not.
+- `safety/review-log/c03-f10zj` is rejected with H0308: Which types satisfy the marker interface of the simd module was unstated: bfloat16 does not, although float16 does.
+- `safety/review-log/c03-f10zk` is rejected with H0308: Which types satisfy the marker interface of the hardware module was unstated: a signed integer type does not.
 
 ## Cycle 3, finding 11
 
@@ -805,6 +886,14 @@ Resolution: Rules and codes H0320, H0321 and H0809 added; error values follow th
 - `safety/review-log/c03-f16h` is rejected with H0320: Self-containing types had no rule: a structure that contains itself through an array.
 - `safety/review-log/c03-f16i` is rejected with H0320: Self-containing types had no rule: two structures that contain each other.
 - `safety/review-log/c03-f16j` runs: Self-containing types had no rule: a pointer, a box and a handle of a pool break the cycle.
+- `safety/review-log/c03-f16k` is rejected with H0320: Self-containing types had no rule: a structure that contains itself through an enumeration.
+- `safety/review-log/c03-f16l` is rejected with H0321: Cyclic constants had no rule: a constant whose own value names it.
+- `safety/review-log/c03-f16m` is rejected with H0809: Kernel parameters had no rule: a view whose elements are not shareable, which every GPU thread would read.
+- `safety/review-log/c03-f16n` is rejected with H0809: Kernel parameters had no rule: a value that is not copyable, of which every GPU thread would receive a copy.
+- `safety/review-log/c03-f16o` is rejected with H0809: Kernel parameters had no rule: an output view that is not in take mode.
+- `safety/review-log/c03-f16p` is rejected with H0809: Kernel parameters had no rule: an editview, through which every GPU thread could write every element.
+- `safety/review-log/c03-f16q` runs: Fresh error values had no rule: like a result, one belongs to the statement that makes the call, which can read it.
+- `safety/review-log/c03-f16r` is rejected with H0407: Error values had no rule: like a result, one may not depend on a local of the function that fails.
 
 ## Cycle 3, finding 17
 
@@ -812,7 +901,8 @@ Non-blocking, 4.19, 9.4. Comparison of NaN under `ordered` was unspecified.
 
 Resolution: `compare` on floating-point types is the IEEE total order; the operators remain the IEEE comparisons.
 
-- `safety/review-log/c03-f17` runs: Comparison of NaN under ordered was unspecified.
+- `safety/review-log/c03-f17a` runs: Comparison of NaN under ordered was unspecified.
+- `safety/review-log/c03-f17b` runs: Comparison of NaN under ordered was unspecified: every value has a place, by its sign and its magnitude.
 
 ## Cycle 3, finding 18
 
@@ -836,7 +926,8 @@ Non-blocking, 9.13. An example's output depended on how strings are fed to a has
 
 Resolution: Feeding is specified, and the example compares two hashers fed the same bytes.
 
-- `safety/review-log/c03-f20` runs: An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes.
+- `safety/review-log/c03-f20a` runs: An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes.
+- `safety/review-log/c03-f20b` runs: An example's output depended on how values are fed to a hasher, which was unstated: an array feeds its elements.
 
 ## Cycle 3, finding 21
 
@@ -2040,7 +2131,7 @@ Non-blocking, 9.7, 9.13. The conformance functions of `text` and the built-in `f
 
 Resolution: Entries with signatures, columns and runnable examples were added.
 
-- Covered by `library/strings/equals`, `library/hashing/feed`, `safety/review-log/c03-f20`: The conformance functions of text and the built-in feed functions had no entries.
+- Covered by `library/strings/equals`, `library/hashing/feed`, `safety/review-log/c03-f20a`: The conformance functions of text and the built-in feed functions had no entries.
 
 ## Cycle 10, finding 12
 
@@ -2450,7 +2541,7 @@ Non-blocking, 4.16, 6.8, 9.10. The owning dynamic box was described inconsistent
 
 Resolution: It is a form of its own with stated functions and a stated anchoring rule.
 
-- Covered by `safety/review-log/c01-f31`: The owning dynamic box was described inconsistently: its form and its functions.
+- Covered by `safety/review-log/c01-f31a`: The owning dynamic box was described inconsistently: its form and its functions.
 - `safety/review-log/c13-f10b` is rejected with H0417: The owning dynamic box was described inconsistently: when it is anchored.
 - `safety/review-log/c13-f10c` is accepted: The owning dynamic box was described inconsistently: when it is unanchored.
 

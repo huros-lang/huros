@@ -1,0 +1,16 @@
+interface counter of T
+    function increment(edit T value)
+
+structure Tally
+    integer count
+
+function increment(edit Tally tally)
+    tally.count += 1
+
+function main()
+    variable tally = Tally(count = 0)
+    variable editdynamic of counter first = edit tally
+    variable second = first
+    second.increment()
+    first.increment()
+    print("{tally.count}")

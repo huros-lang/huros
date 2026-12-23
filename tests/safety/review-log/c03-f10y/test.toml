@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The conformances of the built-in types were unstated: a tuple is hashable only when all its components are."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10y"
+section = "9.4"
+source = "hashable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.4, conformances of the built-in types: the floating-point types are not hashable, so a tuple that holds one is not hashable (H0308, erratum E15)."

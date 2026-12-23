@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which types satisfy the marker interface of the simd module was unstated: an integer wider than the lanes of a vector does not."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10zi"
+section = "4.15"
+source = "lane.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 4.15 and 9.12: simd.vectorelement is satisfied exactly by the integers of 8, 16, 32 and 64 bits, float16, float32, float64 and boolean (H0308, erratum E15)."

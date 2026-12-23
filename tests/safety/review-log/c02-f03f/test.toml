@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "One field of an overlay value could be read while another was lent for editing."
+origin = "documentation/specification/review-log.md, cycle 2, finding 3f"
+section = "5.5"
+source = "word.huros"
+command = "check"
+code = "H0403"
+requires = []
+rule = "Section 5.5: the fields of an overlay structure all overlap each other, so reading low while the edit loan of whole is live is H0403."

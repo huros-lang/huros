@@ -1,0 +1,7 @@
+interface counter of T
+    function increment(edit T value)
+
+constant optional of editdynamic of counter target = none
+
+function main()
+    print("{target is none}")

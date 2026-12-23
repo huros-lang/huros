@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "An example's output depended on how values are fed to a hasher, which was unstated: an array feeds its elements."
+origin = "documentation/specification/review-log.md, cycle 3, finding 20b"
+section = "9.13"
+source = "elements.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.13: an array feeds its elements in order, without its length, and an integer its bytes in little-endian order."

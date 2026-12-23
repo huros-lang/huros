@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Assumption pragmas were listed as operations, although no block can hold one: pragma stackcheck off is an assertion that a package without unchecked code may not make."
+origin = "documentation/specification/review-log.md, cycle 2, finding 16e"
+section = "5.11"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "main.huros"
+rule = "Section 5.11: pragma stackcheck off is an unchecked assertion, which build.unchecked = \"deny\" rejects (H0802)."

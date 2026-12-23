@@ -1,0 +1,16 @@
+import memory
+
+pragma representation unsignedinteger8
+enumeration Mode
+    idle
+    busy
+
+pragma layout bits
+structure Status
+    Mode mode
+    unsignedinteger8 level
+
+function main()
+    constant unsignedinteger16 raw = 0x0507
+    constant status = memory.reinterpret of (Status, unsignedinteger16) (raw)
+    print("{status.level}")

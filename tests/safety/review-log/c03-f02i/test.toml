@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A channel accepted values that depend on a loan, so a value could leave the storage that it refers to through the receiving end."
+origin = "documentation/specification/review-log.md, cycle 3, finding 2i"
+section = "5.6"
+source = "endpoint.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 5.6: the type of the values that a channel carries must be unanchored, for both endpoints, and string is anchored; erratum E15 (H0308)."

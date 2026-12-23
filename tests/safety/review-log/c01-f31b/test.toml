@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Owning dynamic values were unspecified: which size and alignment the box of a value of unknown type gives back to its allocator."
+origin = "documentation/specification/review-log.md, cycle 1, finding 31b"
+section = "4.16"
+source = "traced.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.16 and 9.10: the table records the size and alignment of Square, three integers of 32 bits, so destroying the box destroys the value and then releases the block with the layout that allocate received."

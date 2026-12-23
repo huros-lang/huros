@@ -1,0 +1,8 @@
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.list of (integer, read memory.arena) ()

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "An inline table of a manifest that wraps across lines is not valid TOML 1.0, although version 1.1 of TOML allows it."
+origin = "documentation/specification/review-log.md, cycle 1, finding 15b"
+section = "8.9"
+source = "package"
+command = "check"
+code = "H1001"
+requires = []
+file = "huros.toml"
+rule = "Section 8.9: manifests are TOML version 1.0, whose inline tables contain no line break outside a value, so the dependency entry is error H1001."

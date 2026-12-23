@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "Mixing a unary operator with a bitwise one was undefined."
+origin = "documentation/specification/review-log.md, cycle 1, finding 26k"
+section = "A.3"
+source = "mixed.huros"
+command = "check"
+code = "H0104"
+requires = []
+rule = "Appendix A.3, rule 4: the prefix operator - is arithmetic unless a numeric literal follows it directly, so -a & b mixes an arithmetic and a bitwise operator without parentheses (H0104)."

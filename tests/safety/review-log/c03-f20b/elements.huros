@@ -1,0 +1,7 @@
+import hashing
+
+function main()
+    constant array of (unsignedinteger16, 2) numbers = [258, 772]
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write([2, 1, 4, 3])
+    print("{hashing.hashvalue(numbers, hashing.fixedkey) == state.finish()}")

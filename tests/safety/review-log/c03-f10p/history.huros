@@ -1,0 +1,12 @@
+import atomics
+
+function tuple of (T, T, T) history(T first, T second) where T is atomics.atomicvalue
+    constant cell = atomics.atomic of T (first)
+    constant held = cell.exchange(second, atomics.ordering.sequential)
+    constant copied = held
+    constant last = cell.load(atomics.ordering.sequential)
+    cell.store(held, atomics.ordering.sequential)
+    return (copied, last, cell.load(atomics.ordering.sequential))
+
+function main()
+    print("{history(3, 4)} {history(true, false)}")

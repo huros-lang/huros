@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is not when one of its fields is an enumeration, since some of its bit patterns are no value."
+origin = "documentation/specification/review-log.md, cycle 3, finding 6e"
+section = "5.11"
+source = "status.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 5.11: a bits structure is plain only when its fields are integers and booleans; memory.reinterpret requires plain types; erratum E15 (H0301)."

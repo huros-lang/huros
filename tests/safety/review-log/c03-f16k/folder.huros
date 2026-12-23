@@ -1,0 +1,7 @@
+structure Folder
+    integer count
+    Entry first
+
+enumeration Entry
+    file(integer size)
+    folder(Folder content)

@@ -1,0 +1,11 @@
+structure Point
+    integer x
+
+function boolean equals(Point first, Point second)
+    return first.x == second.x
+
+function requireordered() where T is ordered
+    pass
+
+function main()
+    requireordered of optional of Point ()

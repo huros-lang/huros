@@ -1,0 +1,7 @@
+import memory
+from strings import text
+
+function refuse() fails string
+    variable reason = text(memory.heap)
+    reason.append("refused")
+    fail reason

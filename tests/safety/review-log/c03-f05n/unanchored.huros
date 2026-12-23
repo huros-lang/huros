@@ -1,0 +1,13 @@
+import io
+
+structure Sink
+    string label
+
+function unsignedinteger write(edit Sink sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedwriter of Sink ()

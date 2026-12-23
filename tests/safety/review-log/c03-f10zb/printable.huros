@@ -1,0 +1,8 @@
+structure Point
+    integer x
+
+function requireprintable() where T is printable
+    pass
+
+function main()
+    requireprintable of array of (Point, 2) ()

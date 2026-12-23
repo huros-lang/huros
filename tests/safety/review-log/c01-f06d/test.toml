@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "The flow-fact analysis had no defined order of iteration, so the results for nested loops could differ between compilers."
+origin = "documentation/specification/review-log.md, cycle 1, finding 6d"
+section = "5.10.1"
+source = "triangle.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 5.10.1, loop heads: the inner loop is analysed completely each time the body of the outer loop is analysed, and the facts row < values.length and column < values.length, which the two conditions give, prove both accesses."

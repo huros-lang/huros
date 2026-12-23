@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A place reached through a view counted as mutable where an edit loan led to it."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1j"
+section = "5.5"
+source = "writers.huros"
+command = "check"
+code = "H0409"
+requires = []
+rule = "Section 5.5, mutability: a path through a view never gives a mutable place, even when it reaches an edit loan (H0409)."

@@ -1,0 +1,18 @@
+import memory
+
+function float64 valueof(unsignedinteger64 bits)
+    return memory.reinterpret of (float64, unsignedinteger64) (bits)
+
+function main()
+    variable values = array of (float64, 8) (0.0)
+    values[0] = valueof(0x7FF8000000000000)
+    values[1] = valueof(0x7FF0000000000000)
+    values[2] = 1.5
+    values[3] = 0.0
+    values[4] = valueof(0x8000000000000000)
+    values[5] = -1.5
+    values[6] = valueof(0xFFF0000000000000)
+    values[7] = valueof(0xFFF8000000000000)
+    values.sortelements()
+    for value in values
+        print("{memory.reinterpret of (unsignedinteger64, float64) (value) as hex}")

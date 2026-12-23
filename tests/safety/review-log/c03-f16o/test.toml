@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Kernel parameters had no rule: an output view that is not in take mode."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16o"
+section = "6.8"
+source = "output.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = []
+rule = "Section 6.8: a kernel takes a gpu.outputview in take mode, and a parameter of any other kind, such as one in read mode, is H0809."

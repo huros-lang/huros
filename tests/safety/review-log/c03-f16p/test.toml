@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Kernel parameters had no rule: an editview, through which every GPU thread could write every element."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16p"
+section = "6.8"
+source = "shared.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = []
+rule = "Section 6.8: kernel parameters are views of shareable types, plain copyable values and output views in take mode, and one of any other type, such as an editview, is H0809."

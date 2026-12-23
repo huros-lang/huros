@@ -1,0 +1,5 @@
+function mix(integer mask, integer a, integer b)
+    print("{mask & -1} {(~a) + b} {(-a) & b}")
+
+function main()
+    mix(12, 5, 3)

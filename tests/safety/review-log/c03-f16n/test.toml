@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Kernel parameters had no rule: a value that is not copyable, of which every GPU thread would receive a copy."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16n"
+section = "6.8"
+source = "scale.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0809"
+requires = []
+rule = "Section 6.8: a kernel takes values of plain copyable types; Scale is plain, but its cleanup function keeps it from being copyable (Section 4.6), so the parameter is H0809."

@@ -1,0 +1,11 @@
+pragma checks forbid bounds
+function integer total(view of integer values, unsignedinteger last)
+    if values.length == 0
+        return 0
+    variable limit = last
+    variable sum = 0
+    for index in 0 to limit
+        if limit == 0
+            sum += values[index]
+        limit = 0
+    return sum

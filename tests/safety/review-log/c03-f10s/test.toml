@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The conformances of the built-in types were unstated: a tuple is equatable only when all its components are."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10s"
+section = "9.4"
+source = "equatable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 9.4, conformances of the built-in types: Point declares no equals function, so a tuple that holds one is not equatable (H0308, erratum E15)."

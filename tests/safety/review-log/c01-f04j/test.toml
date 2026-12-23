@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The three rules for module-level variables disagreed on thread-local variables whose type is not shareable, which no other thread can name: the one rule covers them as well."
+origin = "documentation/specification/review-log.md, cycle 1, finding 4j"
+section = "3.2.6"
+source = "counter.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 3.2.6: the rule is the same for variables with pragma threadlocal, so any use of one whose type is not shareable, such as memory.cell, needs an unchecked context (H0801, Sections 5.11 and 6.8)."

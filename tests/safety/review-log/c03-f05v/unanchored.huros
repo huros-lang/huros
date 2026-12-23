@@ -1,0 +1,8 @@
+import memory
+import strings
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of strings.text of read memory.arena ()

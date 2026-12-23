@@ -1,0 +1,12 @@
+import gpu
+
+structure Scale
+    float32 factor
+
+function cleanup(edit Scale scale)
+    scale.factor = 0.0
+
+pragma callingconvention ptxkernel
+export function apply(view of float32 input, take gpu.outputview of float32 output, Scale scale)
+    constant slot = output.mine()
+    slot = input[0] * scale.factor

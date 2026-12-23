@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Owning dynamic values were unspecified."
+origin = "documentation/specification/review-log.md, cycle 1, finding 31a"
+section = "4.16"
+source = "owned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box, and destroying it destroys the square and releases its storage through the table."

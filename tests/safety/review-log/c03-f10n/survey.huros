@@ -1,0 +1,8 @@
+function survey(T value) where T is floatingpoint and printable
+    print("{value + 0.5} {value - 0.5} {value * 2.0} {value / 2.0} {value % 1.0} {-value}")
+    print("{value == 1.5} {value != 1.5} {value < 2.0} {value <= 1.0} {value > 1.0} {value >= 2.0}")
+    print("{T.size} {T.minimum} {T.maximum}")
+
+function main()
+    constant float32 value = 1.5
+    survey(value)

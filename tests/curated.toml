@@ -2728,6 +2728,59 @@ function main()
 
 [[counterexample]]
 cycle = 1
+finding = 4
+part = "j"
+summary = "The three rules for module-level variables disagreed on thread-local variables whose type is not shareable, which no other thread can name: the one rule covers them as well."
+disposition = "program"
+code = "H0801"
+rule = "Section 3.2.6: the rule is the same for variables with pragma threadlocal, so any use of one whose type is not shareable, such as memory.cell, needs an unchecked context (H0801, Sections 5.11 and 6.8)."
+source = "counter.huros"
+program = '''
+import memory
+
+pragma threadlocal
+variable counter = memory.cell of integer (0)
+
+function main()
+    print("{counter.load()}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 4
+part = "k"
+summary = "The three rules for module-level variables disagreed on what unchecked code may do: it assigns one, lends one for editing and moves a value out of one, thread-local variables included."
+disposition = "run"
+rule = "Sections 3.2.6 and 5.11: assigning a module-level variable, lending it for editing and moving out of it are allowed in an unchecked context, and checked code reads what was written."
+source = "levels.huros"
+program = '''
+import memory
+
+variable level = 3
+variable optional of memory.box of integer cell = none
+
+pragma threadlocal
+variable total = 1
+
+function raise(edit integer value)
+    value += 1
+
+function main()
+    unchecked "no other thread and no handler uses the three variables"
+        level = 4
+        raise(edit level)
+        total = 5
+        raise(edit total)
+        cell = memory.box of integer (memory.heap, 7)
+        constant taken = move cell
+        cell = none
+        print("{taken is none}")
+    print("{level} {total} {cell is none}")
+'''
+stdout = "false\n5 6 true\n"
+
+[[counterexample]]
+cycle = 1
 finding = 5
 part = "a"
 summary = "Flow facts survived an edit loan of the compared local."
@@ -2753,19 +2806,22 @@ function integer peek(view of integer values)
 cycle = 1
 finding = 5
 part = "b"
-summary = "The fact of a for loop used the current value of a bound that the body changes."
+summary = "The fact of a for loop used the current value of a bound that the body changes: the upper bound of a range with until."
 disposition = "program"
 code = "H0701"
-rule = "Section 5.10.1, loops over ranges: a bound contributes only if the loop body does not change it (H0701 under pragma checks forbid)."
+rule = "Section 5.10.1, loops over ranges: a bound contributes only if the loop body does not change it, so nothing bounds index where limit is 1, although index < limit held when the range was evaluated (H0701 under pragma checks forbid)."
 source = "total.huros"
 program = '''
 pragma checks forbid bounds
-function integer total(view of integer values)
-    variable limit = values.length
+function integer total(view of integer values, unsignedinteger count)
+    if values.length < 1
+        return 0
+    variable limit = count
     variable sum = 0
     for index in 0 until limit
-        limit += 1
-        sum += values[index]
+        if limit <= 1
+            sum += values[index]
+        limit = 1
     return sum
 '''
 
@@ -2816,6 +2872,69 @@ part = "e"
 summary = "Flow facts survived a move of the compared local."
 disposition = "none"
 reason = "A place that was moved from is assigned before it can be read again (Section 5.4), and that assignment removes or replaces the facts by itself, so no program shows the move alone."
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "f"
+summary = "Flow facts about the length of a view survived the assignment of another view to the variable that holds it."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, other changes: assigning a view local removes the facts about its length, so nothing bounds the index 3 after the assignment (H0701 under pragma checks forbid)."
+source = "window.huros"
+program = '''
+pragma checks forbid bounds
+function integer fourth(view of integer values, view of integer others)
+    variable window = values
+    if window.length > 3
+        window = others
+        return window[3]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "g"
+summary = "The fact of a for loop used the current value of a bound that the body changes: the lower bound of a range."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loops over ranges: a bound contributes only if the loop body does not change it, so index is not known to be at least first, which the body sets to 5, and the subtraction needs its overflow check (H0701 under pragma checks forbid)."
+source = "distance.huros"
+program = '''
+pragma checks forbid overflow
+function unsignedinteger distance(unsignedinteger count)
+    variable unsignedinteger first = 0
+    variable unsignedinteger last = 0
+    for index in first until count
+        if first >= 5
+            last = index - 5
+        first = 5
+    return last
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 5
+part = "h"
+summary = "The fact of a for loop used the current value of a bound that the body changes: the upper bound of a range with to."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loops over ranges: for i in a to b adds i <= b only if the loop body does not change b, so nothing bounds index where limit is 0, although index <= limit held when the range was evaluated (H0701 under pragma checks forbid)."
+source = "total.huros"
+program = '''
+pragma checks forbid bounds
+function integer total(view of integer values, unsignedinteger last)
+    if values.length == 0
+        return 0
+    variable limit = last
+    variable sum = 0
+    for index in 0 to limit
+        if limit == 0
+            sum += values[index]
+        limit = 0
+    return sum
+'''
 
 [[counterexample]]
 cycle = 1
@@ -3218,6 +3337,96 @@ function main()
 
 [[counterexample]]
 cycle = 2
+finding = 1
+part = "g"
+summary = "An editview could be duplicated by a binding, giving two exclusive windows onto one array."
+disposition = "program"
+code = "H0413"
+rule = "Sections 4.6 and 5.5: an editview is never copyable, so it leaves a named place only with move (H0413)."
+source = "windows.huros"
+program = '''
+function main()
+    variable numbers = [1, 2]
+    variable editview of integer first = edit numbers
+    variable second = first
+    second[0] = 3
+    first[0] = 4
+    print("{numbers[0]}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 1
+part = "h"
+summary = "An editdynamic value could be duplicated by a binding, giving two exclusive windows onto one value."
+disposition = "program"
+code = "H0413"
+rule = "Sections 4.6 and 5.5: an editdynamic value is never copyable, so it leaves a named place only with move (H0413)."
+source = "windows.huros"
+program = '''
+interface counter of T
+    function increment(edit T value)
+
+structure Tally
+    integer count
+
+function increment(edit Tally tally)
+    tally.count += 1
+
+function main()
+    variable tally = Tally(count = 0)
+    variable editdynamic of counter first = edit tally
+    variable second = first
+    second.increment()
+    first.increment()
+    print("{tally.count}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 1
+part = "i"
+summary = "A place reached through a read loan counted as mutable where an edit loan led to it."
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: a path through a read loan never gives a mutable place, even when it reaches an edit loan (H0409)."
+source = "writer.huros"
+program = '''
+structure Writer
+    edit integer target
+
+function main()
+    variable count = 0
+    constant writer = Writer(target = edit count)
+    constant seen = read writer
+    seen.target = 1
+    print("{count}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 1
+part = "j"
+summary = "A place reached through a view counted as mutable where an edit loan led to it."
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: a path through a view never gives a mutable place, even when it reaches an edit loan (H0409)."
+source = "writers.huros"
+program = '''
+structure Writer
+    edit integer target
+
+function reset(view of Writer writers)
+    writers[0].target = 0
+
+function main()
+    variable count = 1
+    reset([Writer(target = edit count)])
+    print("{count}")
+'''
+
+[[counterexample]]
+cycle = 2
 finding = 2
 part = "a"
 summary = "A compile-time regionview produced a static editview that threads could race on."
@@ -3272,6 +3481,41 @@ function optional of editview of integer nowindow()
 function main()
     constant window = compiletime(nowindow())
     print("{window is none}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 2
+part = "e"
+summary = "A module-level constant could contain an edit loan."
+disposition = "program"
+code = "H0314"
+rule = "Section 3.2.6: a module-level constant is placed in read-only storage, so its type may not contain an exclusive value such as an edit loan (H0314)."
+source = "slot.huros"
+program = '''
+constant optional of edit integer slot = none
+
+function main()
+    print("{slot is none}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 2
+part = "f"
+summary = "A module-level constant could contain an editdynamic value."
+disposition = "program"
+code = "H0314"
+rule = "Section 3.2.6: a module-level constant is placed in read-only storage, so its type may not contain an exclusive value such as an editdynamic value (H0314)."
+source = "target.huros"
+program = '''
+interface counter of T
+    function increment(edit T value)
+
+constant optional of editdynamic of counter target = none
+
+function main()
+    print("{target is none}")
 '''
 
 [[counterexample]]
@@ -3378,6 +3622,50 @@ structure Word
 function main()
     constant word = Word()
     print("{word.first}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 3
+part = "f"
+summary = "One field of an overlay value could be read while another was lent for editing."
+disposition = "program"
+code = "H0403"
+rule = "Section 5.5: the fields of an overlay structure all overlap each other, so reading low while the edit loan of whole is live is H0403."
+source = "word.huros"
+program = '''
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    unsignedinteger8 low
+
+function main()
+    variable word = Word(whole = 5)
+    constant slot = edit word.whole
+    print("{word.low}")
+    slot = 1
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 3
+part = "g"
+summary = "One field of an overlay value could be changed while another was lent for reading."
+disposition = "program"
+code = "H0402"
+rule = "Section 5.5: the fields of an overlay structure all overlap each other, so assigning low while the read loan of whole is live is H0402."
+source = "word.huros"
+program = '''
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    unsignedinteger8 low
+
+function main()
+    variable word = Word(whole = 5)
+    constant seen = read word.whole
+    word.low = 2
+    print("{seen}")
 '''
 
 [[counterexample]]
@@ -3550,6 +3838,22 @@ function hold(read atomics.atomic of pointer of string address)
 
 [[counterexample]]
 cycle = 3
+finding = 2
+part = "i"
+summary = "A channel accepted values that depend on a loan, so a value could leave the storage that it refers to through the receiving end."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: the type of the values that a channel carries must be unanchored, for both endpoints, and string is anchored; erratum E15 (H0308)."
+source = "endpoint.huros"
+program = '''
+import sync
+
+function hold(read sync.receiver of string endpoint)
+    pass
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 3
 part = "a"
 summary = "A closure that moved out of an owned capture could be called repeatedly, destroying the value more than once."
@@ -3706,6 +4010,602 @@ function main()
 
 [[counterexample]]
 cycle = 3
+finding = 5
+part = "c"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its keys are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.map of (string, integer) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "d"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its values are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.map of (integer, string) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "e"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.set is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.set of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "f"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.deque is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.deque of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "g"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.priorityqueue is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.priorityqueue of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "h"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.fixedlist is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.fixedlist of (string, 4) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "i"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.drain is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.drain of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "j"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.pool is anchored when its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.pool of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "k"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: memory.box is anchored when its contents are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of memory.box of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "l"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: memory.uninitialized is anchored when its contents are."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and string is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of memory.uninitialized of string ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "m"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: io.bufferedreader is anchored when its reader is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and Source, which holds a view, is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import io
+
+structure Source
+    view of unsignedinteger8 rest
+
+function unsignedinteger readinto(edit Source source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedreader of Source ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "n"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: io.bufferedwriter is anchored when its writer is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and Sink, which holds a string, is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import io
+
+structure Sink
+    string label
+
+function unsignedinteger write(edit Sink sink, view of unsignedinteger8 bytes) fails io.error
+    return bytes.length
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedwriter of Sink ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "o"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.list is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.list of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "p"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.map is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.map of (integer, integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "q"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.set is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.set of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "r"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.deque is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.deque of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "s"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.priorityqueue is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.priorityqueue of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "t"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.drain is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.drain of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "u"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: collections.pool is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import collections
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of collections.pool of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "v"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: strings.text is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+import strings
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of strings.text of read memory.arena ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "w"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: memory.box is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of memory.box of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "x"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: memory.shared is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of memory.shared of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "y"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: memory.atomicshared is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of memory.atomicshared of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "z"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: io.bufferedreader is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import io
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedreader of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "za"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: io.bufferedwriter is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import io
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedwriter of (io.stream, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "zb"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: sync.sender is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+import sync
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of sync.sender of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "zc"
+summary = "unanchored was derived as true for pointer-based containers of anchored types: sync.receiver is anchored when its allocator is."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import memory
+import sync
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of sync.receiver of (integer, read memory.arena) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "zd"
+summary = "unanchored was derived as true for a type that keeps values behind pointers: threads.group, which keeps tasks of any type, is always anchored."
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6: threads.group stores tasks of any type and is always anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."
+source = "unanchored.huros"
+program = '''
+import threads
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of threads.group ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 5
+part = "ze"
+summary = "When a library type is unanchored was unstated: when none of the type arguments whose values it stores is anchored."
+disposition = "accepted"
+rule = "Sections 5.6 and 9.6: a library type that stores values of its type arguments is anchored exactly when one of them is, a pointer to an unanchored type is unanchored, and a handle of a pool stores no value and carries no anchor, even one to a string."
+source = "unanchored.huros"
+program = '''
+import collections
+import io
+import memory
+import strings
+import sync
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of pointer of integer ()
+    requireunanchored of collections.list of integer ()
+    requireunanchored of collections.map of (integer, boolean) ()
+    requireunanchored of collections.set of integer ()
+    requireunanchored of collections.deque of integer ()
+    requireunanchored of collections.priorityqueue of integer ()
+    requireunanchored of collections.fixedlist of (integer, 4) ()
+    requireunanchored of collections.drain of integer ()
+    requireunanchored of collections.pool of integer ()
+    requireunanchored of collections.handle of string ()
+    requireunanchored of strings.text ()
+    requireunanchored of memory.box of integer ()
+    requireunanchored of memory.uninitialized of integer ()
+    requireunanchored of memory.shared of integer ()
+    requireunanchored of memory.atomicshared of integer ()
+    requireunanchored of io.bufferedreader of io.stream ()
+    requireunanchored of io.bufferedwriter of io.stream ()
+    requireunanchored of sync.sender of integer ()
+    requireunanchored of sync.receiver of integer ()
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 6
 part = "a"
 summary = "Plain types included integers whose width is not a whole number of bytes, so checked reinterpretation could create invalid integers."
@@ -3789,6 +4689,34 @@ function main()
     constant unsignedinteger32 raw = 4294967295
     constant value = memory.reinterpret of (unsignedinteger24, unsignedinteger32) (raw)
     print("{value}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 6
+part = "e"
+summary = "Which types besides the integers of whole bytes are plain was open: a structure with the bits layout is not when one of its fields is an enumeration, since some of its bit patterns are no value."
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11: a bits structure is plain only when its fields are integers and booleans; memory.reinterpret requires plain types; erratum E15 (H0301)."
+source = "status.huros"
+program = '''
+import memory
+
+pragma representation unsignedinteger8
+enumeration Mode
+    idle
+    busy
+
+pragma layout bits
+structure Status
+    Mode mode
+    unsignedinteger8 level
+
+function main()
+    constant unsignedinteger16 raw = 0x0507
+    constant status = memory.reinterpret of (Status, unsignedinteger16) (raw)
+    print("{status.level}")
 '''
 
 [[counterexample]]
@@ -9523,6 +10451,49 @@ function integer firstten(view of integer values)
 '''
 
 [[counterexample]]
+cycle = 1
+finding = 6
+part = "c"
+summary = "The flow-fact analysis had no widening, so the claim of identical results in every compiler was unsupported: no compiler may recover a bound that widening removed, for example by a further pass that narrows the result."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loop heads: widening removes the upper bound of index, and leaving the loop adds only index >= 10, so index is not known to be 10 after it, although it always is; a conforming compiler proves neither less nor more (H0701 under pragma checks forbid)."
+source = "eleventh.huros"
+program = '''
+pragma checks forbid bounds
+function integer eleventh(view of integer values)
+    if values.length < 11
+        return 0
+    variable unsignedinteger index = 0
+    while index < 10
+        index += 1
+    return values[index]
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 6
+part = "d"
+summary = "The flow-fact analysis had no defined order of iteration, so the results for nested loops could differ between compilers."
+disposition = "accepted"
+rule = "Section 5.10.1, loop heads: the inner loop is analysed completely each time the body of the outer loop is analysed, and the facts row < values.length and column < values.length, which the two conditions give, prove both accesses."
+source = "triangle.huros"
+program = '''
+pragma checks forbid bounds
+function integer triangle(view of integer values)
+    variable unsignedinteger row = 0
+    variable sum = 0
+    while row < values.length
+        variable column = row
+        while column < values.length
+            sum += values[column]
+            column += 1
+        sum += values[row]
+        row += 1
+    return sum
+'''
+
+[[counterexample]]
 cycle = 4
 finding = 5
 summary = "The order of storing and destroying in cell.store was unspecified, which allowed a double destruction through re-entry."
@@ -9856,9 +10827,49 @@ reason = "The finding concerns how the PDF renders code boxes."
 [[counterexample]]
 cycle = 1
 finding = 15
+part = "a"
 summary = "Inline tables of the manifest wrapped across lines, which TOML forbids, and the audit field was missing."
 disposition = "sample"
 covered_by = ["toolchain/manifest-every-field", "toolchain/lockfile-canonical"]
+
+[[counterexample]]
+cycle = 1
+finding = 15
+part = "b"
+summary = "An inline table of a manifest that wraps across lines is not valid TOML 1.0, although version 1.1 of TOML allows it."
+disposition = "program"
+code = "H1001"
+rule = "Section 8.9: manifests are TOML version 1.0, whose inline tables contain no line break outside a value, so the dependency entry is error H1001."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "wrapped"
+version = "1.0.0"
+
+[dependencies]
+helper = {
+    path = "helper"
+}
+'''
+program = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+
+[counterexample.files]
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
 
 [[counterexample]]
 cycle = 1
@@ -9920,9 +10931,18 @@ reason = "The finding concerns a claim about CI runner images in Chapter 11, not
 [[counterexample]]
 cycle = 1
 finding = 19
-summary = "float128 was said to lack hardware everywhere, and 32-bit portability was overstated."
+part = "a"
+summary = "float128 was said to lack hardware everywhere."
 disposition = "none"
-reason = "The finding concerns statements about hardware, not what a program means."
+reason = "The sentence names the processors that compute with float128, and a program computes the same values with and without them."
+
+[[counterexample]]
+cycle = 1
+finding = 19
+part = "b"
+summary = "The portability of programs to 32-bit targets was overstated: these are the checks that depend on the width of an address."
+disposition = "sample"
+covered_by = ["safety/review-log/c14-f03b", "safety/review-log/c14-f03c", "safety/review-log/c14-f03d", "safety/review-log/c14-f03e", "safety/review-log/c14-f03f"]
 
 [[counterexample]]
 cycle = 1
@@ -10267,20 +11287,88 @@ reason = "The log does not say which note of Appendix A it was, and a note expla
 
 [[counterexample]]
 cycle = 1
+finding = 26
+part = "k"
+summary = "Mixing a unary operator with a bitwise one was undefined."
+disposition = "program"
+code = "H0104"
+rule = "Appendix A.3, rule 4: the prefix operator - is arithmetic unless a numeric literal follows it directly, so -a & b mixes an arithmetic and a bitwise operator without parentheses (H0104)."
+source = "mixed.huros"
+program = '''
+function integer mix(integer a, integer b)
+    return -a & b
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "l"
+summary = "Mixing two unary operators was undefined."
+disposition = "program"
+code = "H0104"
+rule = "Appendix A.3, rule 4: the prefix operator ~ is bitwise and - is arithmetic, so -~a mixes the two without parentheses (H0104)."
+source = "mixed.huros"
+program = '''
+function integer mix(integer a)
+    return -~a
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "m"
+summary = "Mixing a unary operator with others was undefined: a negative literal belongs to no family, and parentheses separate the families."
+disposition = "run"
+rule = "Appendix A.3, rule 4: a - directly before a numeric literal forms a negative literal, so mask & -1 is accepted, and so are (~a) + b and (-a) & b."
+source = "mixed.huros"
+program = '''
+function mix(integer mask, integer a, integer b)
+    print("{mask & -1} {(~a) + b} {(-a) & b}")
+
+function main()
+    mix(12, 5, 3)
+'''
+stdout = "12 -3 3\n"
+
+[[counterexample]]
+cycle = 1
+finding = 26
+part = "n"
+summary = "The digit productions were undefined: an octal literal has the digits 0 to 7 only."
+disposition = "program"
+code = "H0010"
+rule = "Appendix A.1 and Section 2.9.1 with erratum E42: the literal 0o7 ends before the digit 8, and a literal followed directly by a digit that it cannot contain is malformed (H0010)."
+source = "digits.huros"
+program = '''
+function main()
+    print("{0o78}")
+'''
+
+[[counterexample]]
+cycle = 1
 finding = 27
 summary = "Alias widths outside the range and with leading zeros were unspecified, and float was missing from the alias table."
 disposition = "run"
-rule = "Sections 2.7 and 2.8: float is an alias of float64, and int1 and int08 are ordinary identifiers with warning W0102, as cycle 3, finding 23 decided, which removed the code H0012 that this finding's resolution names."
+rule = "Sections 2.7 and 2.8: float is an alias of float64, and int1, int129, int08, uint0 and uint129 are ordinary identifiers with warning W0102, as cycle 3, finding 23 decided, which removed the code H0012 that this finding's resolution names."
 source = "widths.huros"
-compiler-warnings = ["W0102 in widths.huros at line 3, column 14", "W0102 in widths.huros at line 4, column 14"]
 program = '''
 function main()
     constant float half = 0.5
     constant int1 = 1
-    constant int08 = 2
-    print("{half} {int1} {int08}")
+    constant int129 = 2
+    constant int08 = 3
+    constant uint0 = 4
+    constant uint129 = 5
+    print("{half} {int1} {int129} {int08} {uint0} {uint129}")
 '''
-stdout = "0.5 1 2\n"
+compiler-warnings = [
+    "W0102 in widths.huros at line 3, column 14",
+    "W0102 in widths.huros at line 4, column 14",
+    "W0102 in widths.huros at line 5, column 14",
+    "W0102 in widths.huros at line 6, column 14",
+    "W0102 in widths.huros at line 7, column 14",
+]
+stdout = "0.5 1 2 3 4 5\n"
 
 [[counterexample]]
 cycle = 1
@@ -10306,6 +11394,7 @@ reason = "The finding concerns the records of external claims in Appendix B."
 [[counterexample]]
 cycle = 1
 finding = 31
+part = "a"
 summary = "Owning dynamic values were unspecified."
 disposition = "run"
 rule = "Section 4.16: a memory.box of (T, A) whose T satisfies I is coerced to memory.box of (dynamic of I, A), moving the box, and destroying it destroys the square and releases its storage through the table."
@@ -10334,6 +11423,69 @@ function main()
     print("kept")
 '''
 stdout = "9\nreleased 3\nkept\n"
+
+[[counterexample]]
+cycle = 1
+finding = 31
+part = "b"
+summary = "Owning dynamic values were unspecified: which size and alignment the box of a value of unknown type gives back to its allocator."
+disposition = "run"
+rule = "Sections 4.16 and 9.10: the table records the size and alignment of Square, three integers of 32 bits, so destroying the box destroys the value and then releases the block with the layout that allocate received."
+source = "traced.huros"
+program = '''
+import memory
+
+interface shape of T
+    function integer32 area(T value)
+
+structure Square
+    integer32 side
+    integer32 left
+    integer32 top
+
+function cleanup(edit Square value)
+    print("destroyed {value.side}")
+
+function integer32 area(Square value)
+    return value.side * value.side
+
+structure Tracer
+    integer32 number
+
+documentation
+    Takes a block from the heap and prints its layout.
+    safety the block is released once, through this allocator and with the same layout
+unchecked function pointer of unsignedinteger8 allocate(Tracer source, memory.layout request) fails never
+    print("{source.number} allocates {request.size} {request.alignment}")
+    unchecked "the caller releases the block once, with the layout request"
+        return memory.heap.allocate(request)
+
+documentation
+    Gives a block back to the heap and prints its layout.
+    safety allocate returned the block for the same layout, and it was not released before
+unchecked function release(Tracer source, pointer of unsignedinteger8 address, memory.layout request)
+    print("{source.number} releases {request.size} {request.alignment}")
+    unchecked "allocate took the block from the heap with the layout request"
+        memory.heap.release(address, request)
+
+documentation
+    Changes the size of a block and prints its new layout.
+    safety allocate returned the block for the layout old, and it was not released before
+unchecked function pointer of unsignedinteger8 resize(Tracer source, pointer of unsignedinteger8 address,
+        memory.layout old, memory.layout new) fails never
+    print("{source.number} resizes to {new.size} {new.alignment}")
+    unchecked "allocate took the block from the heap with the layout old"
+        return memory.heap.resize(address, old, new)
+
+function keep(take memory.box of (dynamic of shape, Tracer) boxed)
+    print("{boxed.contents().area()}")
+
+function main()
+    constant boxed = memory.box of (Square, Tracer) (Tracer(number = 7), Square(side = 3, left = 0, top = 1))
+    keep(move boxed)
+    print("kept")
+'''
+stdout = "7 allocates 12 4\n9\ndestroyed 3\n7 releases 12 4\nkept\n"
 
 [[counterexample]]
 cycle = 1
@@ -12133,6 +13285,34 @@ function main()
 
 [[counterexample]]
 cycle = 2
+finding = 5
+part = "c"
+summary = "Inference rule 7 left a type parameter fixed only by literals undetermined, for floating-point and string literals as well."
+disposition = "run"
+rule = "Section 4.18 rules 5 and 7: a type parameter that only literals determine takes their default type, which is float64 for floating-point literals and string for string literals."
+source = "defaults.huros"
+program = '''
+function T larger(T first, T second) where T is ordered and copyable
+    if first > second
+        return first
+    return second
+
+function shownumber(float64 value)
+    print("{value}")
+
+function showtext(string value)
+    print(value)
+
+function main()
+    constant number = larger(3.5, 4.5)
+    shownumber(number)
+    constant word = larger("a", "b")
+    showtext(word)
+'''
+stdout = "4.5\nb\n"
+
+[[counterexample]]
+cycle = 2
 finding = 6
 summary = "Library examples used modules that the stated convention did not import."
 disposition = "none"
@@ -12300,6 +13480,32 @@ part = "d"
 summary = "Assumption pragmas were listed as operations: the audit report lists each one with its reason, as it lists an unchecked block."
 disposition = "sample"
 covered_by = ["toolchain/unchecked-items"]
+
+[[counterexample]]
+cycle = 2
+finding = 16
+part = "e"
+summary = "Assumption pragmas were listed as operations, although no block can hold one: pragma stackcheck off is an assertion that a package without unchecked code may not make."
+disposition = "program"
+code = "H0802"
+rule = "Section 5.11: pragma stackcheck off is an unchecked assertion, which build.unchecked = \"deny\" rejects (H0802)."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "unbounded"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"
+'''
+program = '''
+pragma stackcheck off
+function integer next(integer value)
+    return value + 1
+
+function main()
+    print("{next(1)}")
+'''
 
 [[counterexample]]
 cycle = 2
@@ -12860,6 +14066,597 @@ function main()
 
 [[counterexample]]
 cycle = 3
+finding = 10
+part = "l"
+summary = "Marker interfaces without functions provided no operations to generic code: integral gives it integer literals, every arithmetic, bitwise, shift and comparison operator and the type properties of integers."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: the operations of integral; division rounds toward zero, the remainder has the sign of the dividend and >> on a signed type copies the sign bit (Section 4.20)."
+source = "survey.huros"
+program = '''
+function survey(T value) where T is integral and printable
+    print("{value + 1} {value - 1} {value * 2} {value / 2} {value % 2}")
+    print("{value & 6} {value | 1} {value ^ 3} {~value} {value << 1} {value >> 1}")
+    print("{value == 10} {value != 10} {value < 11} {value <= 9} {value > 9} {value >= 11}")
+    print("{T.size} {T.bits} {T.minimum} {T.maximum} {T.truncate(300)}")
+
+function main()
+    constant unsignedinteger8 small = 10
+    survey(small)
+    constant integer16 negative = -7
+    survey(negative)
+'''
+stdout = "11 9 20 5 0\n2 11 9 245 20 5\ntrue false true false true false\n1 8 0 255 44\n-6 -8 -14 -3 -1\n0 -7 -6 6 -14 -4\nfalse true true true false false\n2 16 -32768 32767 300\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "m"
+summary = "Marker interfaces without functions provided no operations to generic code: byteintegral gives it those of integral."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: byteintegral gives generic code the operations of integral, which are integer literals, the arithmetic, bitwise and shift operators, comparisons and the type properties of integers."
+source = "survey.huros"
+program = '''
+function survey(T value) where T is byteintegral and printable
+    print("{value + 1} {value - 1} {value * 2} {value / 2} {value % 2}")
+    print("{value & 6} {value | 1} {value ^ 3} {~value} {value << 1} {value >> 1}")
+    print("{value == 10} {value != 10} {value < 11} {value <= 9} {value > 9} {value >= 11}")
+    print("{T.size} {T.bits} {T.minimum} {T.maximum} {T.truncate(300)}")
+
+function main()
+    constant unsignedinteger32 value = 10
+    survey(value)
+'''
+stdout = "11 9 20 5 0\n2 11 9 4294967285 20 5\ntrue false true false true false\n4 32 0 4294967295 300\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "n"
+summary = "Marker interfaces without functions provided no operations to generic code: floatingpoint gives it floating-point literals, every arithmetic and comparison operator and the type properties of floating-point types."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: the operations of floatingpoint; the largest finite values of float32 print from their shortest digits (Sections 9.3 and 9.4)."
+source = "survey.huros"
+program = '''
+function survey(T value) where T is floatingpoint and printable
+    print("{value + 0.5} {value - 0.5} {value * 2.0} {value / 2.0} {value % 1.0} {-value}")
+    print("{value == 1.5} {value != 1.5} {value < 2.0} {value <= 1.0} {value > 1.0} {value >= 2.0}")
+    print("{T.size} {T.minimum} {T.maximum}")
+
+function main()
+    constant float32 value = 1.5
+    survey(value)
+'''
+stdout = "2.0 1.0 3.0 0.75 0.5 -1.5\ntrue false true false true false\n4 -3.4028235e38 3.4028235e38\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "o"
+summary = "Marker interfaces without functions provided no operations to generic code: numeric gives it integer literals, every arithmetic and comparison operator, T.convert and T.nearest."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: the operations of numeric, which integers and floating-point types share; an integer literal takes the type T, and T.nearest rounds 2.5 to the even integer 2 (Section 4.19)."
+source = "survey.huros"
+program = '''
+function survey(T value) where T is numeric and printable
+    print("{value + 1} {value - 1} {value * 2} {value / 2} {value % 2}")
+    print("{value == 3} {value != 3} {value < 4} {value <= 2} {value > 2} {value >= 4}")
+    print("{T.convert(7)} {T.nearest(2.5)}")
+
+function main()
+    constant integer32 whole = 3
+    survey(whole)
+    constant float64 real = 3.0
+    survey(real)
+'''
+stdout = "4 2 6 1 1\ntrue false true false true false\n7 2\n4.0 2.0 6.0 1.5 1.0\ntrue false true false true false\n7.0 2.5\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "p"
+summary = "Marker interfaces without functions provided no operations to generic code: atomics.atomicvalue gives it copying and the operations of atomics."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: generic code may copy an atomicvalue and use atomics.atomic with it; exchange returns the value that it replaces."
+source = "history.huros"
+program = '''
+import atomics
+
+function tuple of (T, T, T) history(T first, T second) where T is atomics.atomicvalue
+    constant cell = atomics.atomic of T (first)
+    constant held = cell.exchange(second, atomics.ordering.sequential)
+    constant copied = held
+    constant last = cell.load(atomics.ordering.sequential)
+    cell.store(held, atomics.ordering.sequential)
+    return (copied, last, cell.load(atomics.ordering.sequential))
+
+function main()
+    print("{history(3, 4)} {history(true, false)}")
+'''
+stdout = "(3, 4, 3) (true, false, true)\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "q"
+summary = "Marker interfaces without functions provided no operations to generic code: simd.vectorelement gives it copying and the operations of simd."
+disposition = "run"
+rule = "Section 9.4, closed interfaces: generic code may copy a vectorelement, for example to fill an array, and use splat, lessthan, select and store of simd with it."
+source = "larger.huros"
+program = '''
+import simd
+
+function T larger(T first, T second) where T is simd.vectorelement
+    constant left = simd.splat of (T, 4) (first)
+    constant right = simd.splat of (T, 4) (second)
+    variable lanes = array of (T, 4) (first)
+    simd.store(simd.select(simd.lessthan(left, right), right, left), edit lanes, 0)
+    return lanes[3]
+
+function main()
+    constant integer32 whole = 5
+    constant float32 real = 1.5
+    print("{larger(whole, 7)} {larger(real, 0.5)}")
+'''
+stdout = "7 1.5\n"
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "r"
+summary = "Marker interfaces without functions provided no operations to generic code: hardware.registervalue gives it copying and the operations of hardware."
+disposition = "accepted"
+rule = "Section 9.4, closed interfaces: generic code may copy a registervalue and use load and store of hardware with it."
+source = "exchange.huros"
+program = '''
+import hardware
+
+function T exchange(edit hardware.register of T device, T value) where T is hardware.registervalue
+    constant before = device.load()
+    constant copied = value
+    device.store(copied)
+    device.store(value)
+    return before
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zh"
+summary = "Which types satisfy the marker interfaces without functions was unstated: these belong to the seven closed interfaces."
+disposition = "accepted"
+rule = "Sections 4.15, 9.4, 9.11 and 9.17: integral covers every integer type, byteintegral those of 8, 16, 32, 64 and 128 bits, integer and unsignedinteger, floatingpoint the five floating-point types, numeric both, and the interfaces of atomics, simd and hardware the types that their modules list."
+source = "members.huros"
+program = '''
+import atomics
+import hardware
+import simd
+
+pragma layout bits
+structure Status
+    boolean ready
+    unsignedinteger15 level
+
+function requireintegral() where T is integral
+    pass
+
+function requirebyteintegral() where T is byteintegral
+    pass
+
+function requirefloatingpoint() where T is floatingpoint
+    pass
+
+function requirenumeric() where T is numeric
+    pass
+
+function requireatomicvalue() where T is atomics.atomicvalue
+    pass
+
+function requirevectorelement() where T is simd.vectorelement
+    pass
+
+function requireregistervalue() where T is hardware.registervalue
+    pass
+
+function main()
+    requireintegral of unsignedinteger1 ()
+    requireintegral of integer2 ()
+    requireintegral of unsignedinteger24 ()
+    requireintegral of integer128 ()
+    requireintegral of unsignedinteger ()
+    requirebyteintegral of unsignedinteger8 ()
+    requirebyteintegral of integer16 ()
+    requirebyteintegral of unsignedinteger32 ()
+    requirebyteintegral of integer64 ()
+    requirebyteintegral of unsignedinteger128 ()
+    requirebyteintegral of integer ()
+    requirebyteintegral of unsignedinteger ()
+    requirefloatingpoint of float16 ()
+    requirefloatingpoint of bfloat16 ()
+    requirefloatingpoint of float32 ()
+    requirefloatingpoint of float64 ()
+    requirefloatingpoint of float128 ()
+    requirenumeric of integer3 ()
+    requirenumeric of unsignedinteger ()
+    requirenumeric of bfloat16 ()
+    requirenumeric of float128 ()
+    requireatomicvalue of unsignedinteger8 ()
+    requireatomicvalue of integer16 ()
+    requireatomicvalue of unsignedinteger32 ()
+    requireatomicvalue of integer64 ()
+    requireatomicvalue of integer ()
+    requireatomicvalue of unsignedinteger ()
+    requireatomicvalue of boolean ()
+    requireatomicvalue of pointer of integer ()
+    requirevectorelement of integer8 ()
+    requirevectorelement of unsignedinteger16 ()
+    requirevectorelement of integer32 ()
+    requirevectorelement of unsignedinteger64 ()
+    requirevectorelement of float16 ()
+    requirevectorelement of float32 ()
+    requirevectorelement of float64 ()
+    requirevectorelement of boolean ()
+    requireregistervalue of unsignedinteger8 ()
+    requireregistervalue of unsignedinteger16 ()
+    requireregistervalue of unsignedinteger32 ()
+    requireregistervalue of unsignedinteger64 ()
+    requireregistervalue of Status ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zi"
+summary = "Which types satisfy the marker interface of the simd module was unstated: an integer wider than the lanes of a vector does not."
+disposition = "program"
+code = "H0308"
+rule = "Sections 4.15 and 9.12: simd.vectorelement is satisfied exactly by the integers of 8, 16, 32 and 64 bits, float16, float32, float64 and boolean (H0308, erratum E15)."
+source = "lane.huros"
+program = '''
+import simd
+
+function requirevectorelement() where T is simd.vectorelement
+    pass
+
+function main()
+    requirevectorelement of integer128 ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zj"
+summary = "Which types satisfy the marker interface of the simd module was unstated: bfloat16 does not, although float16 does."
+disposition = "program"
+code = "H0308"
+rule = "Sections 4.15 and 9.12: simd.vectorelement is satisfied exactly by the integers of 8, 16, 32 and 64 bits, float16, float32, float64 and boolean (H0308, erratum E15)."
+source = "lane.huros"
+program = '''
+import simd
+
+function requirevectorelement() where T is simd.vectorelement
+    pass
+
+function main()
+    requirevectorelement of bfloat16 ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zk"
+summary = "Which types satisfy the marker interface of the hardware module was unstated: a signed integer type does not."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.17: hardware.registervalue is satisfied exactly by the unsigned integers of 8, 16, 32 and 64 bits and by bits structures of those widths whose fields are integers and booleans (H0308, erratum E15)."
+source = "signed.huros"
+program = '''
+import hardware
+
+function requireregistervalue() where T is hardware.registervalue
+    pass
+
+function main()
+    requireregistervalue of integer32 ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "s"
+summary = "The conformances of the built-in types were unstated: a tuple is equatable only when all its components are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares no equals function, so a tuple that holds one is not equatable (H0308, erratum E15)."
+source = "equatable.huros"
+program = '''
+structure Point
+    integer x
+
+function requireequatable() where T is equatable
+    pass
+
+function main()
+    requireequatable of tuple of (integer, Point) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "t"
+summary = "The conformances of the built-in types were unstated: an array is equatable only when all its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares no equals function, so an array of it is not equatable (H0308, erratum E15)."
+source = "equatable.huros"
+program = '''
+structure Point
+    integer x
+
+function requireequatable() where T is equatable
+    pass
+
+function main()
+    requireequatable of array of (Point, 2) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "u"
+summary = "The conformances of the built-in types were unstated: an optional is equatable only when its value is."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares no equals function, so an optional of it is not equatable (H0308, erratum E15)."
+source = "equatable.huros"
+program = '''
+structure Point
+    integer x
+
+function requireequatable() where T is equatable
+    pass
+
+function main()
+    requireequatable of optional of Point ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "v"
+summary = "The conformances of the built-in types were unstated: a tuple is ordered only when all its components are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares equals but no compare function, so a tuple that holds one is not ordered (H0308, erratum E15)."
+source = "ordered.huros"
+program = '''
+structure Point
+    integer x
+
+function boolean equals(Point first, Point second)
+    return first.x == second.x
+
+function requireordered() where T is ordered
+    pass
+
+function main()
+    requireordered of tuple of (integer, Point) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "w"
+summary = "The conformances of the built-in types were unstated: an array is ordered only when all its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares equals but no compare function, so an array of it is not ordered (H0308, erratum E15)."
+source = "ordered.huros"
+program = '''
+structure Point
+    integer x
+
+function boolean equals(Point first, Point second)
+    return first.x == second.x
+
+function requireordered() where T is ordered
+    pass
+
+function main()
+    requireordered of array of (Point, 2) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "x"
+summary = "The conformances of the built-in types were unstated: an optional is ordered only when its value is."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares equals but no compare function, so an optional of it is not ordered (H0308, erratum E15)."
+source = "ordered.huros"
+program = '''
+structure Point
+    integer x
+
+function boolean equals(Point first, Point second)
+    return first.x == second.x
+
+function requireordered() where T is ordered
+    pass
+
+function main()
+    requireordered of optional of Point ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "y"
+summary = "The conformances of the built-in types were unstated: a tuple is hashable only when all its components are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: the floating-point types are not hashable, so a tuple that holds one is not hashable (H0308, erratum E15)."
+source = "hashable.huros"
+program = '''
+import hashing
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function main()
+    requirehashable of tuple of (integer, float64) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "z"
+summary = "The conformances of the built-in types were unstated: an array is hashable only when all its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: the floating-point types are not hashable, so an array of it is not hashable (H0308, erratum E15)."
+source = "hashable.huros"
+program = '''
+import hashing
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function main()
+    requirehashable of array of (float64, 2) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "za"
+summary = "The conformances of the built-in types were unstated: an optional is hashable only when its value is."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: the floating-point types are not hashable, so an optional of it is not hashable (H0308, erratum E15)."
+source = "hashable.huros"
+program = '''
+import hashing
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function main()
+    requirehashable of optional of float64 ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zb"
+summary = "The conformances of the built-in types were unstated: an array is printable only when all its elements are."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares no format function, so an array of it is not printable (H0308, erratum E15)."
+source = "printable.huros"
+program = '''
+structure Point
+    integer x
+
+function requireprintable() where T is printable
+    pass
+
+function main()
+    requireprintable of array of (Point, 2) ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zc"
+summary = "The conformances of the built-in types were unstated: an optional is printable only when its value is."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: Point declares no format function, so an optional of it is not printable (H0308, erratum E15)."
+source = "printable.huros"
+program = '''
+structure Point
+    integer x
+
+function requireprintable() where T is printable
+    pass
+
+function main()
+    requireprintable of optional of Point ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zd"
+summary = "The conformances of the built-in types were unstated: a floating-point type is not hashable."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: the floating-point types do not satisfy hashing.hashable (H0308, erratum E15)."
+source = "hashable.huros"
+program = '''
+import hashing
+
+function requirehashable() where T is hashing.hashable
+    pass
+
+function main()
+    requirehashable of float64 ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "ze"
+summary = "The conformances of the built-in types were unstated: boolean has no arithmetic."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: boolean is equatable, ordered, printable and hashable, and nothing else, so it is not addable (H0308, erratum E15)."
+source = "addable.huros"
+program = '''
+function requireaddable() where T is addable
+    pass
+
+function main()
+    requireaddable of boolean ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zf"
+summary = "The conformances of the built-in types were unstated: character has no arithmetic."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: character is equatable, ordered, printable and hashable, and nothing else, so it is not addable (H0308, erratum E15)."
+source = "addable.huros"
+program = '''
+function requireaddable() where T is addable
+    pass
+
+function main()
+    requireaddable of character ()
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 10
+part = "zg"
+summary = "The conformances of the built-in types were unstated: string has no arithmetic."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.4, conformances of the built-in types: string is equatable, ordered, printable and hashable, and nothing else, so it is not addable (H0308, erratum E15)."
+source = "addable.huros"
+program = '''
+function requireaddable() where T is addable
+    pass
+
+function main()
+    requireaddable of string ()
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 11
 part = "a"
 summary = "Anonymous functions passed to function-type bounds were unspecified."
@@ -13308,7 +15105,167 @@ stdout = "false false\n6 5\n"
 
 [[counterexample]]
 cycle = 3
+finding = 16
+part = "k"
+summary = "Self-containing types had no rule: a structure that contains itself through an enumeration."
+disposition = "program"
+code = "H0320"
+rule = "Section 4.6: an enumeration holds the payload of its variants inline, so Folder contains itself through Entry, which is error H0320."
+source = "folder.huros"
+program = '''
+structure Folder
+    integer count
+    Entry first
+
+enumeration Entry
+    file(integer size)
+    folder(Folder content)
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "l"
+summary = "Cyclic constants had no rule: a constant whose own value names it."
+disposition = "program"
+code = "H0321"
+rule = "Section 6.7: a module-level constant whose value depends on itself is H0321, also without another constant between."
+source = "itself.huros"
+program = '''
+constant integer level = level + 1
+
+function main()
+    print("{level}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "m"
+summary = "Kernel parameters had no rule: a view whose elements are not shareable, which every GPU thread would read."
+disposition = "program"
+code = "H0809"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.8: a kernel takes views of shareable types, and a pointer is not shareable, so the parameter is H0809."
+source = "addresses.huros"
+program = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function fill(view of pointer of float32 inputs, take gpu.outputview of float32 output)
+    constant slot = output.mine()
+    slot = 1.0
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "n"
+summary = "Kernel parameters had no rule: a value that is not copyable, of which every GPU thread would receive a copy."
+disposition = "program"
+code = "H0809"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.8: a kernel takes values of plain copyable types; Scale is plain, but its cleanup function keeps it from being copyable (Section 4.6), so the parameter is H0809."
+source = "scale.huros"
+program = '''
+import gpu
+
+structure Scale
+    float32 factor
+
+function cleanup(edit Scale scale)
+    scale.factor = 0.0
+
+pragma callingconvention ptxkernel
+export function apply(view of float32 input, take gpu.outputview of float32 output, Scale scale)
+    constant slot = output.mine()
+    slot = input[0] * scale.factor
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "o"
+summary = "Kernel parameters had no rule: an output view that is not in take mode."
+disposition = "program"
+code = "H0809"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.8: a kernel takes a gpu.outputview in take mode, and a parameter of any other kind, such as one in read mode, is H0809."
+source = "output.huros"
+program = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function idle(gpu.outputview of float32 output)
+    pass
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "p"
+summary = "Kernel parameters had no rule: an editview, through which every GPU thread could write every element."
+disposition = "program"
+code = "H0809"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.8: kernel parameters are views of shareable types, plain copyable values and output views in take mode, and one of any other type, such as an editview, is H0809."
+source = "shared.huros"
+program = '''
+pragma callingconvention ptxkernel
+export function clear(editview of float32 output)
+    output[0] = 0.0
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "q"
+summary = "Fresh error values had no rule: like a result, one belongs to the statement that makes the call, which can read it."
+disposition = "run"
+rule = "Section 6.3: a function without a from clause may report a fresh error, whose storage belongs to the calling statement, here the match."
+source = "halves.huros"
+program = '''
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "{value} is odd"
+    return value / 2
+
+function show(integer value)
+    match half(value)
+        case success(result)
+            print("half of {value} is {result}")
+        case failure(reason)
+            print("no half: {reason}")
+
+function main()
+    show(4)
+    show(7)
+'''
+stdout = "half of 4 is 2\nno half: 7 is odd\n"
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "r"
+summary = "Error values had no rule: like a result, one may not depend on a local of the function that fails."
+disposition = "program"
+code = "H0407"
+rule = "Sections 6.3 and 5.6: an error value follows every rule for results, and the string of reason depends on a local, so failing with it is H0407."
+source = "refuse.huros"
+program = '''
+import memory
+from strings import text
+
+function refuse() fails string
+    variable reason = text(memory.heap)
+    reason.append("refused")
+    fail reason
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 17
+part = "a"
 summary = "Comparison of NaN under ordered was unspecified."
 disposition = "run"
 rule = "Section 4.20: compare on floating-point values is the IEEE total order, which places negative zero before zero and gives NaN a place, while the operators are the IEEE comparisons."
@@ -13327,6 +15284,36 @@ stdout = "true true\nfalse true\n"
 
 [[counterexample]]
 cycle = 3
+finding = 17
+part = "b"
+summary = "Comparison of NaN under ordered was unspecified: every value has a place, by its sign and its magnitude."
+disposition = "run"
+rule = "Section 4.20: the total order places negative NaNs, negative infinity, the negative numbers, negative zero, positive zero, the positive numbers, positive infinity and positive NaNs in this order, and sorting uses it (the bits are those of IEEE 754)."
+source = "places.huros"
+program = '''
+import memory
+
+function float64 valueof(unsignedinteger64 bits)
+    return memory.reinterpret of (float64, unsignedinteger64) (bits)
+
+function main()
+    variable values = array of (float64, 8) (0.0)
+    values[0] = valueof(0x7FF8000000000000)
+    values[1] = valueof(0x7FF0000000000000)
+    values[2] = 1.5
+    values[3] = 0.0
+    values[4] = valueof(0x8000000000000000)
+    values[5] = -1.5
+    values[6] = valueof(0xFFF0000000000000)
+    values[7] = valueof(0xFFF8000000000000)
+    values.sortelements()
+    for value in values
+        print("{memory.reinterpret of (unsignedinteger64, float64) (value) as hex}")
+'''
+stdout = "fff8000000000000\nfff0000000000000\nbff8000000000000\n8000000000000000\n0\n3ff8000000000000\n7ff0000000000000\n7ff8000000000000\n"
+
+[[counterexample]]
+cycle = 3
 finding = 18
 summary = "The register example could be called twice."
 disposition = "none"
@@ -13342,6 +15329,7 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 3
 finding = 20
+part = "a"
 summary = "An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes."
 disposition = "run"
 rule = "Section 9.13: a string feeds its bytes and then 0xFF, an integer its bytes in little-endian order, a boolean one byte, a tuple its elements in order, and an optional the byte 0, or the byte 1 and its value."
@@ -13365,6 +15353,25 @@ function main()
     print("{feeds("tag", [0x74, 0x61, 0x67, 0xFF])} {feeds(number, [2, 1])} {feeds(true, [1])}")
     print("{feeds((number, true), [2, 1, 1])} {feeds(present, [1, 1])} {feeds(absent, [0])}")
 '''
+
+[[counterexample]]
+cycle = 3
+finding = 20
+part = "b"
+summary = "An example's output depended on how values are fed to a hasher, which was unstated: an array feeds its elements."
+disposition = "run"
+rule = "Section 9.13: an array feeds its elements in order, without its length, and an integer its bytes in little-endian order."
+source = "elements.huros"
+program = '''
+import hashing
+
+function main()
+    constant array of (unsignedinteger16, 2) numbers = [258, 772]
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write([2, 1, 4, 3])
+    print("{hashing.hashvalue(numbers, hashing.fixedkey) == state.finish()}")
+'''
+stdout = "true\n"
 
 [[counterexample]]
 cycle = 3
@@ -15586,7 +17593,7 @@ cycle = 10
 finding = 11
 summary = "The conformance functions of text and the built-in feed functions had no entries."
 disposition = "sample"
-covered_by = ["library/strings/equals", "library/hashing/feed", "safety/review-log/c03-f20"]
+covered_by = ["library/strings/equals", "library/hashing/feed", "safety/review-log/c03-f20a"]
 
 [[counterexample]]
 cycle = 10
@@ -16614,7 +18621,7 @@ finding = 10
 part = "a"
 summary = "The owning dynamic box was described inconsistently: its form and its functions."
 disposition = "sample"
-covered_by = ["safety/review-log/c01-f31"]
+covered_by = ["safety/review-log/c01-f31a"]
 
 [[counterexample]]
 cycle = 13

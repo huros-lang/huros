@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Fresh error values had no rule: like a result, one belongs to the statement that makes the call, which can read it."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16q"
+section = "6.3"
+source = "halves.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.3: a function without a from clause may report a fresh error, whose storage belongs to the calling statement, here the match."

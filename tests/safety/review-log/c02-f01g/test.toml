@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An editview could be duplicated by a binding, giving two exclusive windows onto one array."
+origin = "documentation/specification/review-log.md, cycle 2, finding 1g"
+section = "4.6"
+source = "windows.huros"
+command = "check"
+code = "H0413"
+requires = []
+rule = "Sections 4.6 and 5.5: an editview is never copyable, so it leaves a named place only with move (H0413)."

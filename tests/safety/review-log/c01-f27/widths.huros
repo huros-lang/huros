@@ -1,5 +1,8 @@
 function main()
     constant float half = 0.5
     constant int1 = 1
-    constant int08 = 2
-    print("{half} {int1} {int08}")
+    constant int129 = 2
+    constant int08 = 3
+    constant uint0 = 4
+    constant uint129 = 5
+    print("{half} {int1} {int129} {int08} {uint0} {uint129}")

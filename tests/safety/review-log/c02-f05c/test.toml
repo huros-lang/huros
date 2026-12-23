@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Inference rule 7 left a type parameter fixed only by literals undetermined, for floating-point and string literals as well."
+origin = "documentation/specification/review-log.md, cycle 2, finding 5c"
+section = "4.18"
+source = "defaults.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.18 rules 5 and 7: a type parameter that only literals determine takes their default type, which is float64 for floating-point literals and string for string literals."

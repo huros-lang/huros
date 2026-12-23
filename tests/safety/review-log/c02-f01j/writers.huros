@@ -1,0 +1,10 @@
+structure Writer
+    edit integer target
+
+function reset(view of Writer writers)
+    writers[0].target = 0
+
+function main()
+    variable count = 1
+    reset([Writer(target = edit count)])
+    print("{count}")

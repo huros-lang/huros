@@ -1,0 +1,13 @@
+import io
+
+structure Source
+    view of unsignedinteger8 rest
+
+function unsignedinteger readinto(edit Source source, editview of unsignedinteger8 buffer) fails io.error
+    return 0
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedreader of Source ()

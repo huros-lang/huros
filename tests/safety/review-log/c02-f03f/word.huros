@@ -1,0 +1,10 @@
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    unsignedinteger8 low
+
+function main()
+    variable word = Word(whole = 5)
+    constant slot = edit word.whole
+    print("{word.low}")
+    slot = 1

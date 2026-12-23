@@ -1,0 +1,11 @@
+function survey(T value) where T is integral and printable
+    print("{value + 1} {value - 1} {value * 2} {value / 2} {value % 2}")
+    print("{value & 6} {value | 1} {value ^ 3} {~value} {value << 1} {value >> 1}")
+    print("{value == 10} {value != 10} {value < 11} {value <= 9} {value > 9} {value >= 11}")
+    print("{T.size} {T.bits} {T.minimum} {T.maximum} {T.truncate(300)}")
+
+function main()
+    constant unsignedinteger8 small = 10
+    survey(small)
+    constant integer16 negative = -7
+    survey(negative)

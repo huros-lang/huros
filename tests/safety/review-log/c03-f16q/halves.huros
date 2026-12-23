@@ -1,0 +1,15 @@
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "{value} is odd"
+    return value / 2
+
+function show(integer value)
+    match half(value)
+        case success(result)
+            print("half of {value} is {result}")
+        case failure(reason)
+            print("no half: {reason}")
+
+function main()
+    show(4)
+    show(7)

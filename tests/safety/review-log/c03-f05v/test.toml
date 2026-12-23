@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "unanchored was derived as true for pointer-based containers of anchored types: strings.text is anchored when its allocator is."
+origin = "documentation/specification/review-log.md, cycle 3, finding 5v"
+section = "5.6"
+source = "unanchored.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 5.6: a library type that stores values of a type argument is anchored when that argument is, and a loan of an arena is anchored, so the bound of requireunanchored is not satisfied (H0308, erratum E15)."

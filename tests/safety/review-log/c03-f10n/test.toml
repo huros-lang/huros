@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Marker interfaces without functions provided no operations to generic code: floatingpoint gives it floating-point literals, every arithmetic and comparison operator and the type properties of floating-point types."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10n"
+section = "9.4"
+source = "survey.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.4, closed interfaces: the operations of floatingpoint; the largest finite values of float32 print from their shortest digits (Sections 9.3 and 9.4)."

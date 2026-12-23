@@ -1,0 +1,29 @@
+import collections
+import io
+import memory
+import strings
+import sync
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of pointer of integer ()
+    requireunanchored of collections.list of integer ()
+    requireunanchored of collections.map of (integer, boolean) ()
+    requireunanchored of collections.set of integer ()
+    requireunanchored of collections.deque of integer ()
+    requireunanchored of collections.priorityqueue of integer ()
+    requireunanchored of collections.fixedlist of (integer, 4) ()
+    requireunanchored of collections.drain of integer ()
+    requireunanchored of collections.pool of integer ()
+    requireunanchored of collections.handle of string ()
+    requireunanchored of strings.text ()
+    requireunanchored of memory.box of integer ()
+    requireunanchored of memory.uninitialized of integer ()
+    requireunanchored of memory.shared of integer ()
+    requireunanchored of memory.atomicshared of integer ()
+    requireunanchored of io.bufferedreader of io.stream ()
+    requireunanchored of io.bufferedwriter of io.stream ()
+    requireunanchored of sync.sender of integer ()
+    requireunanchored of sync.receiver of integer ()

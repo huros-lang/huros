@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "Which types satisfy the marker interfaces without functions was unstated: these belong to the seven closed interfaces."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10zh"
+section = "4.15"
+source = "members.huros"
+requires = ["atomics64"]
+compiler-warnings = []
+rule = "Sections 4.15, 9.4, 9.11 and 9.17: integral covers every integer type, byteintegral those of 8, 16, 32, 64 and 128 bits, integer and unsignedinteger, floatingpoint the five floating-point types, numeric both, and the interfaces of atomics, simd and hardware the types that their modules list."

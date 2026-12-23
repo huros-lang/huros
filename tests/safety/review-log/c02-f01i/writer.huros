@@ -1,0 +1,9 @@
+structure Writer
+    edit integer target
+
+function main()
+    variable count = 0
+    constant writer = Writer(target = edit count)
+    constant seen = read writer
+    seen.target = 1
+    print("{count}")

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A module-level constant could contain an editdynamic value."
+origin = "documentation/specification/review-log.md, cycle 2, finding 2f"
+section = "3.2.6"
+source = "target.huros"
+command = "check"
+code = "H0314"
+requires = []
+rule = "Section 3.2.6: a module-level constant is placed in read-only storage, so its type may not contain an exclusive value such as an editdynamic value (H0314)."

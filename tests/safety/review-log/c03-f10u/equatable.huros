@@ -1,0 +1,8 @@
+structure Point
+    integer x
+
+function requireequatable() where T is equatable
+    pass
+
+function main()
+    requireequatable of optional of Point ()

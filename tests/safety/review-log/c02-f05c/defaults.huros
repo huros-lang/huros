@@ -1,0 +1,16 @@
+function T larger(T first, T second) where T is ordered and copyable
+    if first > second
+        return first
+    return second
+
+function shownumber(float64 value)
+    print("{value}")
+
+function showtext(string value)
+    print(value)
+
+function main()
+    constant number = larger(3.5, 4.5)
+    shownumber(number)
+    constant word = larger("a", "b")
+    showtext(word)

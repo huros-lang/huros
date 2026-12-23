@@ -1,0 +1,8 @@
+import io
+import memory
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of io.bufferedreader of (io.stream, read memory.arena) ()

@@ -1,0 +1,8 @@
+import hardware
+
+function T exchange(edit hardware.register of T device, T value) where T is hardware.registervalue
+    constant before = device.load()
+    constant copied = value
+    device.store(copied)
+    device.store(value)
+    return before

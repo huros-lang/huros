@@ -1,0 +1,2 @@
+function main()
+    print("{0o78}")

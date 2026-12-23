@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "Marker interfaces without functions provided no operations to generic code: hardware.registervalue gives it copying and the operations of hardware."
+origin = "documentation/specification/review-log.md, cycle 3, finding 10r"
+section = "9.4"
+source = "exchange.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 9.4, closed interfaces: generic code may copy a registervalue and use load and store of hardware with it."

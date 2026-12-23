@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer fourth(view of integer values, view of integer others)
+    variable window = values
+    if window.length > 3
+        window = others
+        return window[3]
+    return 0
