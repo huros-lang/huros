@@ -81,8 +81,11 @@ const BUILT_IN_PROFILES: [&str; 3] = ["debug", "release", "small"];
 const DEFAULT_PROFILE: &str = "debug";
 const OUTPUT_FOLDER: &str = "compiled";
 const MODULES_FOLDER: &str = "modules";
-/// The folders of a target and profile directory, which no executable may be named (erratum E21).
-const BUILD_FOLDERS: [&str; 2] = [MODULES_FOLDER, "reports"];
+/**
+    The names of the folders of a target and profile directory, itself and the one above it
+    included, which no executable may have (erratum E21).
+*/
+const BUILD_FOLDERS: [&str; 4] = [".", "..", MODULES_FOLDER, "reports"];
 const SOURCE_EXTENSION: &str = "huros";
 const MANIFEST: &str = "huros.toml";
 /// The extensions of the assembly and the LLVM IR that `--emit` writes (erratum E28).
@@ -97,7 +100,7 @@ enum Requested<'a> {
     Implemented(&'static Target),
     /// A target of the matrix that stage 0 does not implement yet.
     NotImplemented(&'a str),
-    /// A host outside the matrix, for which nothing can be built.
+    /// The machine stage 0 runs on, when it is none of the host targets of decision 0004.
     UnknownHost,
 }
 
@@ -214,7 +217,7 @@ pub fn run(command: Implemented, arguments: &Arguments) -> Result<(), Stop> {
 
 /**
     The source that the command line names, read, and the profile it is built with. The
-    executable it builds, if any, must not be named like a folder of the build (erratum E21).
+    executable it builds, if any, must not have the name of a folder of the build (erratum E21).
 */
 fn validated_source<'a>(
     arguments: &'a Arguments,
@@ -307,7 +310,7 @@ fn check_executable_names(requested: &[Requested<'_>], source: &Source<'_>) -> R
         let executable = format!("{}{}", source.stem, executable_extension(identifier));
         if BUILD_FOLDERS.contains(&executable.as_str()) {
             return Err(Stop::Usage(format!(
-                "the executable of {} would be named {executable}, like a folder of the build (erratum E21)",
+                "the executable of {} would be named {executable}, the name of a folder of the build (erratum E21)",
                 source.name
             )));
         }
@@ -350,7 +353,7 @@ fn refuse_what_is_not_implemented<'a>(
         .map(|target| match target {
             Requested::Implemented(target) => Ok(target),
             Requested::NotImplemented(identifier) => Err(not_implemented(&format!("the target {identifier}"))),
-            Requested::UnknownHost => Err(not_implemented("compiling on a machine outside the matrix")),
+            Requested::UnknownHost => Err(not_implemented("compiling for this machine, which is no host target,")),
         })
         .collect::<Result<_, _>>()?;
     Ok((source, targets))

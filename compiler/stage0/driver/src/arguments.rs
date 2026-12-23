@@ -252,6 +252,11 @@ fn is_option(word: &OsString) -> bool {
     word.as_encoded_bytes().starts_with(OPTION_PREFIX)
 }
 
+/// Decimal digits of any number, not all of them zero.
+fn is_positive_number(word: &str) -> bool {
+    word.bytes().all(|byte| byte.is_ascii_digit()) && word.bytes().any(|byte| byte != b'0')
+}
+
 /// An argument that must be text, such as a command, an option or a target identifier.
 fn text(word: OsString, what: &str) -> Result<String, UsageError> {
     word.into_string().map_err(|word| UsageError(format!("{what} {} is not valid UTF-8", word.to_string_lossy())))
@@ -378,7 +383,7 @@ impl Parser {
     /// Checks the text argument of an option and records what stage 0 uses.
     fn value(&mut self, name: &str, value: String) -> Result<(), UsageError> {
         match name {
-            "--jobs" if !value.parse::<usize>().is_ok_and(|jobs| jobs > 0) => {
+            "--jobs" if !is_positive_number(&value) => {
                 return Err(UsageError(format!("--jobs needs a positive number, not {value}")));
             }
             "--color" => {
@@ -550,6 +555,15 @@ mod tests {
         }
     }
 
+    /// Stage 0 runs one job, so no maximum forbids any, whatever its size (decision 0012).
+    #[test]
+    fn a_number_of_jobs_is_positive_and_has_no_limit() {
+        for jobs in ["1", "007", "18446744073709551615", "18446744073709551616", &"9".repeat(1000)] {
+            assert!(parse(&format!("compile --jobs {jobs}")).is_ok(), "{jobs}");
+        }
+        assert!(Arguments::parse(["compile".into(), "--jobs".into(), OsString::new()]).is_err());
+    }
+
     #[test]
     fn rejects_text_arguments_that_are_not_text() {
         for words in [
@@ -576,6 +590,10 @@ mod tests {
             "compile --report everything",
             "compile one.huros two.huros",
             "compile --jobs 0",
+            "compile --jobs 000",
+            "compile --jobs -1",
+            "compile --jobs +5",
+            "compile --jobs 1.5",
             "compile --jobs many",
             "compile --color blue",
             "compile --profile debug --profile release",

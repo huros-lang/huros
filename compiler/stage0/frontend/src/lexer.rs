@@ -113,15 +113,15 @@ fn indentation(line: &str, start: usize) -> Result<usize, Failure> {
 /// What a physical line holds besides its tokens.
 enum LineEnd {
     Nothing,
-    /// A comment, with its text after the word `comment`, leading spaces removed.
+    /// The word `comment`, and whether text follows it on the line.
     Comment {
         word: Span,
-        text: String,
+        has_text: bool,
     },
-    /// The word `documentation`, with its text on the same line.
+    /// The word `documentation`, and whether text follows it on the line.
     Documentation {
         word: Span,
-        text: String,
+        has_text: bool,
     },
 }
 
@@ -170,13 +170,13 @@ impl Joiner<'_> {
         let previous = self.pending.as_ref().and_then(|line| line.tokens.last()).cloned();
         let (tokens, end) = LineScanner::new(self.text, start, line.end).scan_line(previous.as_ref())?;
         match end {
-            LineEnd::Comment { word, text } => {
-                if self.comment(word, &text, tokens.is_empty(), indent)? {
+            LineEnd::Comment { word, has_text } => {
+                if self.comment(word, has_text, tokens.is_empty(), indent)? {
                     return Ok(());
                 }
             }
-            LineEnd::Documentation { word, text } => {
-                return self.documentation(word, &text, tokens.is_empty(), indent, start);
+            LineEnd::Documentation { word, has_text } => {
+                return self.documentation(word, has_text, tokens.is_empty(), indent, start);
             }
             LineEnd::Nothing => {}
         }
@@ -189,14 +189,14 @@ impl Joiner<'_> {
         form refused (rule 6); after a continuation operator it is removed like any other
         comment, and the logical line continues after its body.
     */
-    fn comment(&mut self, word: Span, text: &str, alone: bool, indent: usize) -> Result<bool, Failure> {
-        if text.is_empty() && !alone {
+    fn comment(&mut self, word: Span, has_text: bool, alone: bool, indent: usize) -> Result<bool, Failure> {
+        if !has_text && !alone {
             return Err(reject("H0004", word, "a trailing comment must contain text"));
         }
         if !alone {
             return Ok(false);
         }
-        if text.is_empty() {
+        if !has_text {
             if self.open_brackets.innermost().is_some() {
                 return Err(reject("H0004", word, "a multi-line comment cannot start inside brackets"));
             }
@@ -210,14 +210,14 @@ impl Joiner<'_> {
     }
 
     /**
-        A documentation line or block becomes one logical line of one token (Section 2.4).
-        `text` is what follows the word on its line: a single-line form when it is not empty,
-        and otherwise a block, whose indented body must not be empty.
+        A documentation line or block becomes one logical line of one token (Section 2.4). It
+        is a single-line form when text follows the word on its line, and otherwise a block,
+        whose indented body must not be empty.
     */
     fn documentation(
         &mut self,
         word: Span,
-        text: &str,
+        has_text: bool,
         alone: bool,
         indent: usize,
         start: usize,
@@ -228,7 +228,7 @@ impl Joiner<'_> {
         if self.pending.is_some() {
             return Err(reject("H0020", word, "documentation cannot appear inside brackets or a continued line"));
         }
-        if text.is_empty() {
+        if !has_text {
             let (next, body_lines) = indented_body(self.text, self.lines, self.next, indent);
             if body_lines == 0 {
                 return Err(reject("H0004", word, "a documentation block must contain text"));
@@ -458,12 +458,12 @@ impl<'a> LineScanner<'a> {
                     let word = self.take_word();
                     if word == "comment" || word == "documentation" {
                         let span = Span::new(start, self.position);
-                        let text = self.rest().trim_start_matches(' ').trim_end_matches(' ').to_string();
+                        let has_text = !is_blank(self.rest());
                         self.position = self.end;
                         let end = if word == "comment" {
-                            LineEnd::Comment { word: span, text }
+                            LineEnd::Comment { word: span, has_text }
                         } else {
-                            LineEnd::Documentation { word: span, text }
+                            LineEnd::Documentation { word: span, has_text }
                         };
                         return Ok((tokens, end));
                     }

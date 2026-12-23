@@ -202,10 +202,10 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 ## E21. Executables named like a folder of the build
 
 - **Location**: pages 118, 124 and 136; Sections 8.2, 8.9 (`package.name`) and 8.13 (`H1003`).
-- **Problem**: Each target and profile directory of the output folder holds the executable, named after the package or, for a single-file program, after the file, with the target's conventional extension, next to the folders `modules` and `reports`. On targets whose executables have no extension, a program named `modules` or `reports` has an executable with the name of one of those folders, so the two cannot both be written.
-- **Resolution**: Compiling an executable whose name, with the target's executable extension, is modules or reports is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package. Either is reported before anything is written.
+- **Problem**: Each target and profile directory of the output folder holds the executable, named after the package or, for a single-file program, after the file, with the target's conventional extension, next to the folders `modules` and `reports`. On targets whose executables have no extension, a program named `modules` or `reports` has an executable with the name of one of those folders, so the two cannot both be written. The files `..huros` and `...huros` have the names `.` and `..` without their extension, which on such a target would name the target and profile directory itself and the directory above it.
+- **Resolution**: Compiling an executable whose name, with the target's executable extension, is modules, reports, a single dot or two dots is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package. Either is reported before anything is written.
 - **Goal**: G3 (every build has the layout of Section 8.2).
-- **Origin**: implementation review of milestone 1, cycle 1, finding 13.
+- **Origin**: implementation review of milestone 1, cycle 1, finding 13, and cycle 8, finding 8 (the names of one and two dots).
 - **Implemented in**: milestone 1 (single-file programs) and milestone 8 (packages).
 
 ## E22. Trap reports in Standard error blocks
@@ -363,7 +363,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E39. The kind of a BPF map
 
-- **Location**: page 106; Section 6.12 (BPF), and Section 2.6 (`type`).
+- **Location**: pages 18 and 106; Sections 2.6 (`type`) and 6.12 (BPF).
 - **Problem**: Section 6.12 declares a map as a structure whose fields describe it "in the form that the kernel's loader library reads from the program's BTF type information", with "the kind of map" as one of the numbers. That library, libbpf, looks each property up by the name of its field, takes the kind of the map from the field named `type`, and refuses a map without it. `type` is a keyword, so no structure can have a field of that name, and no program can declare a map that the library accepts.
 - **Resolution**: In the structure of a map, the type of a module-level variable with `pragma section ".maps"`, the field that gives the kind of the map is named `type_`, and the debug information gives it the name `type`. Every other field keeps its name there.
 - **Goal**: G4 (a program can declare the maps it shares with the kernel and with user space) and G3 (one documented name instead of a general way to write reserved words as names).

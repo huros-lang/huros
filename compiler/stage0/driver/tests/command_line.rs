@@ -29,8 +29,10 @@ const LARGE_OUTPUT_LINES: usize = 3000;
 const CALL_CHAIN_LENGTH: usize = 1_000_000;
 const LARGE_OUTPUT_TEXT: &str =
     "0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890";
-/// The stems of the source files whose executables would be named like a folder of the build (erratum E21).
-const BUILD_FOLDER_NAMES: [&str; 2] = ["modules", "reports"];
+/// The stems of the source files whose executables would have the name of a folder of the build (erratum E21).
+const BUILD_FOLDER_NAMES: [&str; 4] = [".", "..", "modules", "reports"];
+/// The kinds of output of `--emit` that stage 0 writes (Section 8.2, decision 0010).
+const EMITTED_KINDS: [&str; 4] = ["executable", "object", "assembly", "llvm"];
 /**
     A shell script that runs the program given to it and leaves the number of write calls
     that the program made in the file `writes`. The counters of a process in `/proc/self/io`
@@ -201,18 +203,41 @@ fn output_folders_follow_section_8_2() {
     and may be a name that the compiler gives to a file of its own.
 */
 #[test]
-fn every_name_of_a_source_file_can_be_compiled() {
+fn long_names_and_the_names_of_the_compilers_files_can_be_compiled() {
     let work = Work::new("names");
     let longest = "n".repeat(FILE_NAME_BYTES - ".huros".len());
     for stem in [longest.as_str(), "runtime", "program"] {
         let source = format!("{stem}.huros");
         work.write(&source, format!("function main()\n    print(\"{stem}\")\n").as_bytes());
-        for kind in ["executable", "object", "assembly", "llvm"] {
-            let output = work.huros(&["compile", &source, "--emit", kind]);
-            assert_status(&output, 0);
+        for kind in EMITTED_KINDS {
+            assert_status(&work.huros(&["compile", &source, "--emit", kind]), 0);
         }
         let run = Command::new(work.executable(stem)).output().expect("the executable runs");
         assert_eq!(text(&run.stdout), format!("{stem}\n"));
+    }
+}
+
+/**
+    The LLVM tools read the paths of a build as paths, also where a folder is named like one
+    of their options, or like a file of further arguments: `dir` holds an object file at the
+    path that `@dir` would name.
+*/
+#[test]
+fn a_folder_may_be_named_like_an_argument_of_the_tools() {
+    let work = Work::new("folder-names");
+    let built = [format!("{HOST}/debug/hello"), format!("{HOST}/debug/modules/hello.o")];
+    for folder in ["dir", "@dir", "-dir", "-o", "-"] {
+        fs::create_dir(work.path.join(folder)).expect("the work directory is writable");
+        let source = format!("{folder}/hello.huros");
+        work.write(&source, HELLO.as_bytes());
+        for output in ["compiled", "temporary"] {
+            let place = format!("{folder}/{output}");
+            let mut command = work.command(&["compile", &source, "--output", &place].map(OsStr::new));
+            assert_status(&command.env("TMPDIR", folder).output().expect("huros runs"), 0);
+            assert_eq!(files_below(&work.path.join(&place)), built, "{place}");
+            let run = Command::new(work.path.join(&place).join(&built[0])).output().expect("the executable runs");
+            assert_eq!(text(&run.stdout), "hello\n", "{place}");
+        }
     }
 }
 
@@ -496,17 +521,27 @@ fn a_file_name_that_is_not_utf8_is_an_invalid_command_line() {
     }
 }
 
+/// Only the executable of such a program is refused: it can be checked, and compiled to the other kinds of output.
 #[test]
 fn an_executable_named_like_a_build_folder_is_an_invalid_command_line() {
     for name in BUILD_FOLDER_NAMES {
         let work = Work::new(&format!("collision-{name}"));
         let source = format!("{name}.huros");
         work.write(&source, HELLO.as_bytes());
-        let output = work.huros(&["compile", &source]);
-        assert_status(&output, 2);
-        assert!(text(&output.stderr).contains("erratum E21"), "{}", text(&output.stderr));
+        for emitted in [&[][..], &["--emit", "object", "--emit", "executable"]] {
+            let output = work.huros(&[&["compile", &source], emitted].concat());
+            assert_status(&output, 2);
+            let message = format!("the executable of {source} would be named {name}, ");
+            assert!(text(&output.stderr).contains(&message), "{}", text(&output.stderr));
+            assert!(text(&output.stderr).contains("erratum E21"), "{}", text(&output.stderr));
+        }
         assert!(!work.path.join("compiled").exists());
-        assert_status(&work.huros(&["compile", &source, "--emit", "object"]), 0);
+        assert_status(&work.huros(&["check", &source]), 0);
+        for kind in EMITTED_KINDS.into_iter().filter(|&kind| kind != "executable") {
+            assert_status(&work.huros(&["compile", &source, "--emit", kind]), 0);
+        }
+        let written = [".ll", ".o", ".s"].map(|extension| format!("{HOST}/debug/modules/{name}{extension}"));
+        assert_eq!(files_below(&work.path.join("compiled")), written);
     }
 }
 

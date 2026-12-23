@@ -13,7 +13,7 @@ Stage 0 implements the complete checker: the resolver, the type checker and infe
 ## Consequences
 
 - The checker is written twice, once in stage 0 and once in stage 1. Stage 1 ports a design that the suite has already exercised.
-- Every rejected sample of the specification, every worked example of Section 5.12 and every counterexample of the specification's review log is checked against stage 0 in milestone 5, so defects in the rules are found while the design can still change cheaply.
+- By the end of milestone 5, stage 0 is checked against every rejected sample of the specification, those of Section 5.12 included, and against every rejected program of the specification's review log that needs only the checker, so defects in the rules are found while the design can still change cheaply. As the scope of decision 0008 says, the rejected programs that need a package manifest follow in milestone 8 and those for another target in milestone 10, and the worked examples of Section 5.12 that run or trap follow in milestones 6 and 7.
 
 ## Goals and sections
 

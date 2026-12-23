@@ -76,8 +76,8 @@ impl Tools {
             .arg(format!("-filetype={file_type}"))
             .arg(format!("-mtriple={}", target.triple))
             .arg("-o")
-            .arg(output)
-            .arg(input);
+            .arg(path_argument(output))
+            .arg(path_argument(input));
         run(command, "llc", BACKEND)
     }
 
@@ -109,16 +109,25 @@ impl Tools {
                     .arg("-dynamic-linker")
                     .arg(dynamic_linker)
                     .arg("-o")
-                    .arg(output);
+                    .arg(path_argument(output));
                 for start in start_objects {
                     command.arg(directory.join(start));
                 }
-                command.args(objects);
+                command.args(objects.iter().map(|object| path_argument(object)));
                 command.arg(format!("-L{}", directory.display())).arg("-lc").arg(directory.join(end_object));
                 run(command, "ld.lld", LINKER)
             }
         }
     }
+}
+
+/**
+    A path as an argument of a tool. A relative one begins with the current directory, since
+    the tools read an argument that begins with `-` as an option, and one that begins with
+    `@` as the name of a file of further arguments.
+*/
+fn path_argument(path: &Path) -> PathBuf {
+    Path::new(".").join(path)
 }
 
 fn find(name: &str, phase: &'static str) -> Result<PathBuf, ToolError> {
@@ -193,6 +202,19 @@ fn run(mut command: Command, name: &str, phase: &'static str) -> Result<(), Tool
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn no_path_reads_as_an_option_or_a_file_of_arguments() {
+        for (path, argument) in [
+            ("-o/hello.o", "./-o/hello.o"),
+            ("@build/hello.o", "./@build/hello.o"),
+            ("-", "./-"),
+            ("compiled/hello.o", "./compiled/hello.o"),
+            ("/tmp/-o/hello.o", "/tmp/-o/hello.o"),
+        ] {
+            assert_eq!(path_argument(Path::new(path)).to_str(), Some(argument));
+        }
+    }
 
     #[test]
     fn the_release_must_be_named_exactly() {

@@ -213,7 +213,7 @@ pub fn lookup(identifier: &str) -> Lookup {
     if ACCEPTED_TARGETS.contains(&identifier) { Lookup::NotImplemented } else { Lookup::Unknown }
 }
 
-/// The identifier of the machine stage 0 runs on, when it is a target of the matrix.
+/// The identifier of the machine stage 0 runs on, when it is one of the host targets of decision 0004.
 pub fn host_identifier() -> Option<&'static str> {
     if cfg!(all(target_arch = "x86_64", target_os = "linux", target_env = "gnu")) {
         Some("x86_64-unknown-linux-gnu")
