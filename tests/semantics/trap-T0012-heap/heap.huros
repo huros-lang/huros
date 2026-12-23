@@ -2,6 +2,6 @@ import memory
 from collections import list
 
 function main()
-    variable numbers = list of integer (memory.heap)
-    numbers.reserve(17592186044416)
-    print("{numbers.length}")
+    variable bytes = list of unsignedinteger8 (memory.heap)
+    bytes.reserve(unsignedinteger.maximum)
+    print("{bytes.length}")

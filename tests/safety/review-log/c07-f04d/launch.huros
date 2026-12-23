@@ -1,0 +1,18 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (64)
+    constant argument = buffer.asargument()
+    unchecked "total takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        must code.launch("total", [1, 1, 1], [64, 1, 1], [address])
+    must card.synchronize()
+    variable totals = array of (unsignedinteger32, 64) (0)
+    must buffer.download(edit totals)
+    variable right = 0
+    for total in totals
+        if total == 4097
+            right += 1
+    print("{right}")

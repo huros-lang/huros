@@ -14,7 +14,7 @@ The cases come from five places (decision 0008):
 - the library examples of Chapter 9, built into programs by tools/generators.py exactly as
   the PDF build validates them, with the requirements of their availability lines;
 - the freestanding harness of Section 9.5, from tools/generators.py;
-- the toolchain test vectors of Sections 8.5, 8.9, 8.11 and 8.12;
+- the toolchain test vectors of Sections 8.5, 8.9, 8.10, 8.11 and 8.12;
 - tests/curated.toml: the walking skeleton, the trap tests, the packages of the toolchain
   cases, overrides of generated cases, and a disposition for every finding of the
   specification's review log, whose programs the log describes only in prose; the
@@ -39,9 +39,9 @@ from pathlib import Path
 from capabilities import CAPABILITIES, check_availability, requirements
 from cases import CURATED_BASE_FIELDS, GenerationError, TestCase, curated_base, expected_trap_pattern, refuse_unread_fields, write_case
 from command_cases import accepted_targets
+from counterexamples import counterexample_cases
 from declaration_warnings import check_declaration_warnings, hidden_prelude_names
 from library_cases import harness_case, library_cases
-from review_log import counterexample_cases
 from sample_cases import chapter_cases
 from specification import Block, build, chapter_blocks, generators, parse_program
 from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case, targets_list_case
@@ -50,6 +50,8 @@ TESTS = Path(__file__).resolve().parent
 CURATED = TESTS / "curated.toml"
 GENERATED_CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 COVERAGE_PAGE = "safety/review-log/coverage.md"
+MISSING_FILE_CODE = "H0316"
+"""The code that a program gets which embeds a file that its package does not have (Section 9.2)."""
 CURATED_PROGRAM_FIELDS = {"run": {"stdout"}, "trap": {"code", "trap-report"}}
 """The fields that the entry of a curated program may give for each kind, beside those of every entry, source and program."""
 
@@ -65,7 +67,7 @@ def curated_program_case(entry: dict, catalog: dict) -> TestCase:
     refuse_unread_fields(f"curated case {entry['id']}", entry, fields, f"a program of the kind {case.kind}")
     case.source = entry["source"]
     case.files[case.source] = program
-    case.requires = requirements(parser, program, catalog, case.kind)
+    case.requires = requirements(parser, program, catalog, case.kind, entry.get("code", ""))
     if case.kind == "run":
         case.stdout = entry["stdout"]
         case.stderr_mode = "empty"
@@ -107,13 +109,17 @@ def apply_overrides(curated: dict, cases: list[TestCase]) -> None:
 def check_case(case: TestCase, targets: list[str], hidden: frozenset[str]) -> None:
     """
     Refuses a case that every configuration would skip, since its target is none of the matrix
-    or it requires a capability that none has, and one without its declaration warnings.
+    or it requires a capability that none has, one whose programs embed a file that it does
+    not have, and one without its declaration warnings.
     """
     if case.target and case.target not in targets:
         raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
     unknown = sorted(set(case.requires) - CAPABILITIES)
     if unknown:
         raise GenerationError(f"{case.directory()} requires {', '.join(unknown)}, which decision 0008 does not define")
+    missing = case.missing_embedded_files()
+    if missing and case.code != MISSING_FILE_CODE:
+        raise GenerationError(f"{case.directory()} embeds {', '.join(missing)}, which it neither holds nor builds")
     check_declaration_warnings(case, hidden)
 
 

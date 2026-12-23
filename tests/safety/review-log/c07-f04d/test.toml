@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "The size of the stack that each GPU thread of a launch gets was undefined."
+origin = "documentation/specification/review-log.md, cycle 7, finding 4d"
+section = "6.12"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.12, GPU: the driver gives every thread of a launch a stack of at least the size that the kernel needs, here more than 16 KiB for an array of 4096 numbers, so each of the 64 threads counts 4095 ones and a two."

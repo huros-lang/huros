@@ -120,7 +120,7 @@ def accepted_case(block: Block, texts: dict[str, str], source: str, parser, cata
     if case.target:
         case.milestone = Milestone.TARGETS
     else:
-        case.requires = sorted({*stated, *requirements(parser, block.code, catalog, kind)})
+        case.requires = sorted({*stated, *requirements(parser, block.code, catalog, kind, case.code)})
     return case
 
 

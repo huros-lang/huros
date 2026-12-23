@@ -7,10 +7,15 @@ from __future__ import annotations
 
 from capabilities import requirements
 from cases import FREESTANDING_TARGET, GenerationError, Milestone, TestCase
+from commands import KERNEL_TARGET
 from specification import generators, parse_program
 
-GPU_TARGET = "nvptx64-nvidia-cuda"
 EXAMPLE_SOURCE = "example.huros"
+KERNELS_ENTRY, KERNELS_SOURCE = "mine", "kernels.huros"
+"""
+The entry of the gpu module whose example holds the kernel that the examples of its host
+functions load, and the file of it whose PTX text they embed as kernels.ptx (Section 9.20).
+"""
 
 
 def section_of(sections: dict[str, str], heading: str, what: str) -> str:
@@ -66,13 +71,15 @@ def library_case(module: dict, entry: dict, number: int, section: str, catalog: 
         case.target = FREESTANDING_TARGET
     elif not entry.get("example"):
         case.kind = "check"
-        case.target = GPU_TARGET if name == "gpu" else FREESTANDING_TARGET
+        case.target = KERNEL_TARGET if name == "gpu" else FREESTANDING_TARGET
     if case.target:
         case.milestone = Milestone.TARGETS
         return case
     case.requires = requirements(parser, program, catalog, case.kind)
     if name == "gpu" and "embedfile(" in program:
-        case.requires.append("nvptx")
+        kernels = next(entry for entry in example_entries(module) if entry["name"] == KERNELS_ENTRY)
+        case.files[KERNELS_SOURCE] = generators.example_program(module, kernels)
+        case.kernels = KERNELS_SOURCE
         case.milestone = Milestone.TARGETS
     return case
 

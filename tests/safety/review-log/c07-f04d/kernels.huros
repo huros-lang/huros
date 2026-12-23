@@ -1,0 +1,11 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function total(take gpu.outputview of unsignedinteger32 output)
+    variable numbers = array of (unsignedinteger32, 4096) (1)
+    numbers[gpu.globalindex() % numbers.length] = 2
+    variable unsignedinteger32 sum = 0
+    for number in numbers
+        sum += number
+    constant slot = output.mine()
+    slot = sum

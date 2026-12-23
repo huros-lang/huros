@@ -1,0 +1,18 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    variable input = must card.allocatebuffer of unsignedinteger32 (1)
+    constant output = must card.allocatebuffer of unsignedinteger32 (1)
+    must input.upload([5])
+    constant arguments = [input.asargument(), output.asargument()]
+    unchecked "delayed takes a view and an outputview of unsignedinteger32; the buffers are distinct and live until synchronize returns"
+        constant first = pointer of unsignedinteger8.fromaddress(addressof(arguments[0]).address)
+        constant second = pointer of unsignedinteger8.fromaddress(addressof(arguments[1]).address)
+        must code.launch("delayed", [1, 1, 1], [1, 1, 1], [first, second])
+    must input.upload([7])
+    variable result = array of (unsignedinteger32, 1) (0)
+    must output.download(edit result)
+    must card.synchronize()
+    print("{result[0]}")

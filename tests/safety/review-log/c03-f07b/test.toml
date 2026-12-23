@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "GPU buffers held uninitialized device memory."
+origin = "documentation/specification/review-log.md, cycle 3, finding 7b"
+section = "9.20"
+source = "zeroed.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.20: the memory of a buffer is set to zero bytes when it is allocated, also where the driver gives it the memory of a buffer that was released, so no element of the second buffer differs from 0."

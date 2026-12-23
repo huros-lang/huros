@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "globalindex used one dimension."
+origin = "documentation/specification/review-log.md, cycle 1, finding 8a"
+section = "9.20"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.20: globalindex counts through all three dimensions of the grid and of the block, so each of the 64 threads writes an element of its own, which holds the position that the formula of globalindex gives for its indices."

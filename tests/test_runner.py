@@ -146,6 +146,36 @@ class ProgramTests(StandInCompilerCase):
         with self.assertRaisesRegex(commands.CaseFailure, "wrote no executable at compiled/x86_64-unknown-linux-gnu/debug/main"):
             run.run_case(str(write_stand_in(self.root, "sys.exit(0)\n")), directory, HOST, None)
 
+    def test_the_kernels_that_a_program_embeds_are_compiled_before_it(self):
+        """A stand-in writes the kernels in capitals as their PTX text, and a program that prints the file it embeds."""
+        compiling = """
+            command, source, *options = sys.argv[1:]
+            root, name = os.path.split(os.path.splitext(source)[0])
+            is_kernels = "nvptx64-nvidia-cuda" in options
+            folder = os.path.join(root, "compiled", "nvptx64-nvidia-cuda" if is_kernels else "x86_64-unknown-linux-gnu", "debug")
+            os.makedirs(folder, exist_ok=True)
+            if is_kernels:
+                with open(os.path.join(folder, name + ".ptx"), "w") as image, open(source) as kernels:
+                    image.write(kernels.read().upper())
+            else:
+                with open(os.path.join(folder, name), "w") as program, open(os.path.join(root, "kernels.ptx")) as image:
+                    program.write(f"#!{sys.executable}\\nprint({image.read()!r})\\n")
+                os.chmod(os.path.join(folder, name), 0o755)
+            """
+        directory = self.case_directory(
+            {"kind": "run", "milestone": 10, "source": "main.huros", "kernels": "kernels.huros", "stdout": "exact", "stderr": "empty"},
+            {"main.huros": "", "kernels.huros": "scale", "expected.stdout": "SCALE\n"},
+        )
+        run.run_case(str(write_stand_in(self.root, compiling)), directory, HOST, None)
+        failures = {
+            "sys.exit(1)": "huros compile of the kernels ended with exit status 1, expected exit status 0",
+            "sys.stderr.write('warning W0901 in kernels.huros at line 1, column 1\\n')": "huros compile of the kernels printed the diagnostics",
+            "pass": "wrote no file at compiled/nvptx64-nvidia-cuda/debug/kernels.ptx",
+        }
+        for body, reason in failures.items():
+            with self.subTest(body=body), self.assertRaisesRegex(commands.CaseFailure, reason):
+                run.run_case(str(write_stand_in(self.root, body)), directory, HOST, None)
+
     def rejecting(self, command: str, header: str) -> str:
         """A stand-in that accepts every command but one, which it ends with this error."""
         return str(write_stand_in(self.root, f"""

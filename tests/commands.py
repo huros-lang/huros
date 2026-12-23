@@ -15,6 +15,8 @@ DEPENDENCY_FAILURE_STATUS = 3
 # The folder in the source root that holds a folder for each target and profile compiled, and the profile that commands use without --profile.
 OUTPUT_FOLDER = "compiled"
 DEFAULT_PROFILE = "debug"
+# The target of GPU kernels, and the extension of the text file that huros compile writes for it (Section 8.2).
+KERNEL_TARGET, KERNEL_SUFFIX = "nvptx64-nvidia-cuda", ".ptx"
 
 
 class CaseFailure(Exception):

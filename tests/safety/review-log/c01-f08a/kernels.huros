@@ -1,0 +1,11 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function position(take gpu.outputview of unsignedinteger32 output)
+    constant thread = gpu.threadindex()
+    constant block = gpu.blockindex()
+    constant size = gpu.blockdimension()
+    constant grid = gpu.griddimension()
+    constant blocks = (block[2] * grid[1] + block[1]) * grid[0] + block[0]
+    constant slot = output.mine()
+    slot = blocks * size[0] * size[1] * size[2] + (thread[2] * size[1] + thread[1]) * size[0] + thread[0]

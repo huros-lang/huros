@@ -23,6 +23,8 @@ targets = ["x86_64-unknown-linux-gnu"]
 #   and setmode).
 # backtraces: the program can walk its own stack, which WebAssembly cannot
 #   (diagnostics.backtrace).
+# stackreports: a stack overflow writes a trap report, which it does not on WebAssembly
+#   (Section 6.13).
 # atomics64: atomic operations up to 64 bits (the atomics module).
 # posix: a POSIX system with pthreads, pipes and the standard utilities such as true.
 # bytefilenames: file names are byte strings, so a name need not be valid UTF-8.
@@ -37,6 +39,7 @@ capabilities = [
     "processes",
     "permissions",
     "backtraces",
+    "stackreports",
     "atomics64",
     "posix",
     "bytefilenames",

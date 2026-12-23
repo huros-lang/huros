@@ -12,11 +12,11 @@ from cases import GenerationError
 
 HOSTED = "hosted"
 CAPABILITIES = {
-    HOSTED, "threads", "filesystem", "sockets", "processes", "permissions", "backtraces", "atomics64", "gpu-host", "nvptx", "x64", "posix",
-    "bytefilenames", "windows", "wasi",
+    HOSTED, "threads", "filesystem", "sockets", "processes", "permissions", "backtraces", "stackreports", "atomics64", "gpu-host", "nvptx", "x64",
+    "posix", "bytefilenames", "windows", "wasi",
 }
 """Every capability that a case may require and a target configuration may have, as decision 0008 defines them."""
-LACKED_CAPABILITIES = {"wasi": {"processes", "permissions", "backtraces"}}
+LACKED_CAPABILITIES = {"wasi": {"processes", "permissions", "backtraces", "stackreports"}}
 """
 The capabilities that a system never has. A program that requires the system shows what the
 functions behind them do there, so it does not need them.
@@ -55,6 +55,12 @@ out, keyed by module and function: a phrase of the line, which must still be in 
 capabilities. processes: the system creates child processes and gives process identifiers,
 unlike WASI and Emscripten; permissions: the file system has permissions, unlike WASI;
 backtraces: a hosted target that can walk its own stack, unlike WebAssembly.
+"""
+TRAP_REQUIREMENTS = {"T0006": ["stackreports"]}
+"""
+The capabilities that the report of a trap needs from the system, by the code of the trap
+(Section 6.13). stackreports: a stack overflow writes a report, unlike on WebAssembly, whose
+trap path for it is the unreachable instruction.
 """
 
 
@@ -95,14 +101,15 @@ def with_stated_requirements(needed: list[str], stated: list[str]) -> list[str]:
     return sorted((set(needed) - lacked) | set(stated))
 
 
-def requirements(parser, program: str, catalog: dict, kind: str) -> list[str]:
+def requirements(parser, program: str, catalog: dict, kind: str, code: str = "") -> list[str]:
     """
     The capabilities a case on the host needs: those of the modules it imports and of the
-    functions it names that have requirements of their own (Section 9.5), and a hosted target
-    for a program that runs, since print needs standard output (Section 9.2). A program that
-    the reference validator rejects has no parse, and needs only what its kind needs.
+    functions it names that have requirements of their own (Section 9.5), those of the report
+    of the trap code it ends with, and a hosted target for a program that runs, since print
+    needs standard output (Section 9.2). A program that the reference validator rejects has
+    no parse, and needs only what its kind needs.
     """
-    needed = set()
+    needed = set(TRAP_REQUIREMENTS.get(code, []))
     if parser is not None:
         for module in library_modules_used(parser, catalog):
             needed.update(MODULE_REQUIREMENTS.get(module, ("", []))[1])

@@ -5,10 +5,13 @@ pattern of its trap report, and the files that its directory holds.
 
 from __future__ import annotations
 
+import posixpath
 import re
 from dataclasses import dataclass, field
 from enum import IntEnum
 from pathlib import Path
+
+from commands import KERNEL_SUFFIX
 
 
 class Milestone(IntEnum):
@@ -40,6 +43,9 @@ TOML_ESCAPES = str.maketrans({
     **{code: f"\\u{code:04X}" for code in CONTROL_CHARACTERS}, "\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t",
 })
 """The escapes of the characters that a basic string of TOML cannot hold as they are."""
+EMBEDDED_FILE = re.compile(r'\bembedfile\("([^"]*)"\)')
+"""A call of embedfile with the path as a literal, relative to the file of the module (Section 9.2)."""
+PROGRAM_SUFFIX = ".huros"
 CURATED_BASE_FIELDS = {"id", "category", "kind", "milestone", "title", "origin", "section"}
 """The fields that every [[case]] entry of tests/curated.toml gives."""
 FieldValue = str | int | list[str] | dict[str, str | int]
@@ -63,6 +69,7 @@ class TestCase:
     files: dict[str, str] = field(default_factory=dict)
     section: str = ""
     source: str = ""
+    kernels: str = ""
     target: str = ""
     command: str = ""
     requires: list[str] = field(default_factory=list)
@@ -77,6 +84,17 @@ class TestCase:
 
     def directory(self) -> str:
         return f"{self.category}/{self.identifier}"
+
+    def missing_embedded_files(self) -> list[str]:
+        """The files that the programs of the case embed and that it neither holds nor has built from its kernels."""
+        present = set(self.files)
+        if self.kernels:
+            present.add(self.kernels.removesuffix(PROGRAM_SUFFIX) + KERNEL_SUFFIX)
+        embedded = {
+            posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
+            for path, program in self.files.items() if path.endswith(PROGRAM_SUFFIX) for name in EMBEDDED_FILE.findall(program)
+        }
+        return sorted(embedded - present)
 
 
 def refuse_unread_fields(owner: str, entry: dict, read: set[str], reader: str) -> None:
@@ -177,6 +195,7 @@ def test_toml(case: TestCase) -> str:
     optional = {
         "section": case.section,
         "source": case.source,
+        "kernels": case.kernels,
         "target": case.target,
         "command": case.command if case.kind == "reject-code" else "",
         "code": case.code,

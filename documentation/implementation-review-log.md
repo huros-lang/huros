@@ -241,7 +241,7 @@ Reviewed commit c459ba5. **Verdict:** no sign-off, with 1 blocking and 9 non-blo
 - A log that the runner could not write ended it with a traceback after every case had run. An invalid command line now ends it with exit status 2 before any case runs, except that `--keep`, `--jobs`, `--milestone` and a `--filter` that leaves no case were not checked until cycle 7, finding 7.
 - `tests/generate.py`, `tests/run.py` and `tests/test_scripts.py` mixed several concerns. Each is split into modules with one concern each (decision 0008), in a commit that changes neither the generated suite nor the outcome of a case.
 
-**Open for milestone 10**: `gpu.launch` starts a kernel by its name in the source (Section 9.20), while Section 7.5 and erratum E11 give a kernel without `pragma linkname` a symbol that only contains that name, and no rule says which functions a kernel module holds. Both need an erratum before kernel modules are implemented; no case of the suite depends on the answers.
+**Open for milestone 10**: `gpu.launch` starts a kernel by its name in the source (Section 9.20), while Section 7.5 and erratum E11 give a kernel without `pragma linkname` a symbol that only contains that name, and no rule says which functions a kernel module holds. Both need an erratum before kernel modules are implemented. The first answer has to let `launch` find `scale` by that name, as the example of `launch` and the counterexamples that launch kernels do (corrected in cycle 8, finding 2, which found that the suite depends on it).
 
 **Fixed in** 7496b66 (stage 0), 7033232 (the suite and the errata), 7699626 (the split of the scripts), 89e15d4 (the toolchain cases and E16), c1b0603 (the runner's command line) and the commit that adds this entry (the records).
 

@@ -1,0 +1,15 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (1)
+    constant argument = buffer.asargument()
+    unchecked "mark takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        match code.launch("mark", [4294967295, 4294967295, 1], [2, 1, 1], [address])
+            case failure(toolarge)
+                print("too large")
+            else
+                print("started, or refused for another reason")
+    must card.synchronize()

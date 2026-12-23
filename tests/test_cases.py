@@ -194,6 +194,22 @@ class FileTests(unittest.TestCase):
         with self.assertRaisesRegex(cases.GenerationError, "^case safety/example names the file '../main.huros', outside its directory$"):
             self.write({"files": {"../main.huros": ""}})
 
+    def test_the_files_that_programs_embed_lie_beside_them_or_come_from_the_kernels(self):
+        program = 'constant image = embedfile("{}")\n'
+        base = {"identifier": "example", "category": "safety", "kind": "check", "milestone": 10, "title": "A title", "origin": "here"}
+        missing = {
+            ("data/table.bin",): {"files": {"main.huros": program.format("data/table.bin")}},
+            ("package/huros.lock",): {"files": {"package/source/main.huros": program.format("../huros.lock"), "huros.lock": ""}},
+            ("a.ptx", "b.ptx"): {"files": {"a.huros": program.format("b.ptx"), "b.huros": program.format("a.ptx")}},
+            (): {"files": {"main.huros": program.format("data/table.bin"), "data/table.bin": "", "notes.txt": program.format("other.bin")}},
+        }
+        for expected, fields in missing.items():
+            with self.subTest(fields=fields):
+                self.assertEqual(cases.TestCase(**base, **fields).missing_embedded_files(), list(expected))
+        loading = {"main.huros": program.format("kernels.ptx"), "kernels.huros": ""}
+        self.assertEqual(cases.TestCase(**base, files=loading).missing_embedded_files(), ["kernels.ptx"])
+        self.assertEqual(cases.TestCase(**base, files=loading, kernels="kernels.huros").missing_embedded_files(), [])
+
     def test_paths_must_stay_inside_the_case(self):
         self.assertEqual(cases.checked_relative_path("case", "package/source/main.huros"), "package/source/main.huros")
         for path in ("../outside.huros", "/absolute.huros", "", "package/../../outside"):
@@ -209,6 +225,11 @@ class RequirementTests(unittest.TestCase):
         program = 'function main()\n    print("hello")\n'
         self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "run"), ["hosted"])
         self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "check"), [])
+
+    def test_a_program_that_exhausts_its_stack_needs_a_system_that_reports_it(self):
+        program = 'function main()\n    print("hello")\n'
+        self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "trap", "T0006"), ["hosted", "stackreports"])
+        self.assertEqual(capabilities.requirements(self.parse(program), program, {}, "trap", "T0007"), ["hosted"])
 
     def test_a_program_without_a_parse_needs_only_what_its_kind_needs(self):
         self.assertEqual(capabilities.requirements(None, "", {}, "trap"), ["hosted"])

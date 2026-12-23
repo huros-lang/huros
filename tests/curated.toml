@@ -12,26 +12,31 @@
 # [[override]] entries give a generated case an expectation that the specification's blocks
 # cannot carry, such as the warnings that an erratum adds.
 #
-# [[counterexample]] entries account for every finding of the specification's review log
-# (documentation/specification/review-log.md): the generator reads the findings tables of
-# the log and fails unless each finding has at least one entry. A finding that names several
-# rules, codes or behaviours has one entry for each, told apart by part, and the summaries of
-# its entries together say what the finding says. Each entry has one disposition:
+# [[refinement]] entries quote what the specification's review log
+# (documentation/specification/review-log.md) says of a finding after the table of its cycle
+# and that changes its resolution. The generator fails unless the log says it.
+#
+# [[counterexample]] entries account for every finding of the log: the generator reads its
+# findings tables and fails unless each finding has at least one entry. A finding whose text,
+# resolution or refinement names several rules, codes or behaviours has one entry for each,
+# told apart by part, and the summaries of its entries together say what the finding says.
+# Each entry has one disposition:
 #   program   a program written from the finding, rejected with the code the specification
 #             names for the rule (with the errata where the PDF names none or several);
 #   accepted  a program written from the finding that the corrected specification accepts,
 #             checked with huros check, optionally with the warnings compiler-warnings lists;
 #   run       a program written from the finding whose output the finding fixes, in stdout,
 #             repeated stdout-repeat times where the program prints one line many times, and
-#             in stderr and exit-status where it writes to standard error or fails;
+#             in stderr and exit-status where it writes to standard error or fails, with
+#             the GPU kernels that it embeds, if any, in the file that kernels names;
 #   trap      a program written from the finding that traps with the code given;
 #   sample    the finding's program is another case of the suite, named in covered_by by
 #             its directory under tests/;
 #   none      the finding changes neither what a program means nor what a command of the
 #             toolchain does: it concerns the document's text, its external claims or the CI
 #             description; or it concerns a behaviour that no test can produce or observe,
-#             such as one that needs a GPU, or that rests on an assumption or on an
-#             obligation of unchecked code; reason says which.
+#             such as one that rests on an assumption or on an obligation of unchecked code;
+#             reason says which.
 
 # The walking skeleton: the program of the content-hash test vector of Section 8.11.
 
@@ -279,15 +284,15 @@ milestone = 7
 code = "T0012"
 source = "heap.huros"
 origin = "Section 6.13, trap T0012; Section 6.11, memory.heap"
-title = "The heap cannot provide a block, and its failure type is never"
+title = "The heap cannot provide a block as large as the address space, and its failure type is never"
 program = '''
 import memory
 from collections import list
 
 function main()
-    variable numbers = list of integer (memory.heap)
-    numbers.reserve(17592186044416)
-    print("{numbers.length}")
+    variable bytes = list of unsignedinteger8 (memory.heap)
+    bytes.reserve(unsignedinteger.maximum)
+    print("{bytes.length}")
 '''
 
 # Toolchain inputs (Chapter 8).
@@ -1845,6 +1850,43 @@ compiler-warnings = [
     "W0205 in sample.huros at line 43, column 18",
 ]
 
+# What the specification's review log changes in resolutions after the table of their cycle.
+
+[[refinement]]
+cycle = 6
+finding = 1
+text = "parameters are terms of flow facts, and fall under address exposure and the rule for writes into locals, like local variables"
+
+[[refinement]]
+cycle = 6
+finding = 2
+text = "the trap stack keeps a reserve for exceptions that disabling interrupts does not mask, such as the non-maskable interrupt and a hard fault on Cortex-M"
+
+[[refinement]]
+cycle = 6
+finding = 7
+text = "the method-form rule of H0413 applies only to receivers of types that are not copyable"
+
+[[refinement]]
+cycle = 6
+finding = 9
+text = "a second constant in the `vectors` section is H0813"
+
+[[refinement]]
+cycle = 6
+finding = 11
+text = "an erased closure inside a returned value falls under the rule of H0418, as one returned on its own does"
+
+[[refinement]]
+cycle = 6
+finding = 12
+text = "the Arm64 thread pointer is the thread ID register of the exception level the program runs at"
+
+[[refinement]]
+cycle = 7
+finding = 1
+text = "an unconditional exception for a root's own loan would be unsound when a call holds two disjoint editviews of one root, so the exception was narrowed to a call's only edit access"
+
 # Counterexamples of the specification's review log.
 
 [[counterexample]]
@@ -2487,7 +2529,7 @@ part = "b"
 summary = "A sample passed an integer array where bytes were expected."
 disposition = "program"
 code = "H0301"
-rule = "Sections 4.18 and 6.6: an array of integer coerces only to a view of integer, so the argument does not match view of unsignedinteger8 (H0301)."
+rule = "Sections 4.19 and 6.6: an array of integer coerces only to a view of integer, so the argument does not match view of unsignedinteger8 (H0301)."
 source = "bytes.huros"
 program = '''
 function unsignedinteger size(view of unsignedinteger8 bytes)
@@ -2722,7 +2764,7 @@ part = "c"
 summary = "Edit loans of two overlay fields could be passed together."
 disposition = "program"
 code = "H0404"
-rule = "Section 5.4: the fields of an overlay structure all overlap each other, so passing two of them where one is edited is H0404."
+rule = "Section 5.5: the fields of an overlay structure all overlap each other, so passing two of them where one is edited is H0404."
 source = "both.huros"
 program = '''
 pragma layout overlay
@@ -3097,8 +3139,36 @@ cycle = 3
 finding = 7
 part = "b"
 summary = "GPU buffers held uninitialized device memory."
+disposition = "run"
+rule = "Section 9.20: the memory of a buffer is set to zero bytes when it is allocated, also where the driver gives it the memory of a buffer that was released, so no element of the second buffer differs from 0."
+requires = ["nvptx"]
+stdout = "0\n"
+source = "zeroed.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    variable values = array of (unsignedinteger32, 1024) (7)
+    if true
+        variable released = must card.allocatebuffer of unsignedinteger32 (1024)
+        must released.upload(values)
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (1024)
+    must buffer.download(edit values)
+    variable different = 0
+    for value in values
+        if value != 0
+            different += 1
+    print("{different}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 7
+part = "c"
+summary = "The obligations of launch did not require that its outputs hold valid values."
 disposition = "none"
-reason = "The resolution sets a buffer to zero bytes when it is allocated, which a program observes only by reading a buffer back from a GPU, which no host of the suite provides, and makes it an obligation of the unchecked code that calls launch that its outputs hold valid values, which the compiler does not check."
+reason = "That the memory of an output holds valid values is an obligation of the unchecked code that calls launch (Section 9.20), which the compiler does not check."
 
 [[counterexample]]
 cycle = 4
@@ -4513,8 +4583,47 @@ cycle = 7
 finding = 4
 part = "d"
 summary = "The size of the stack that each GPU thread of a launch gets was undefined."
-disposition = "none"
-reason = "The driver gives every thread of a launch a stack of at least the size fixed when it compiles the module, which only a launch on a GPU shows, and no host of the suite has one."
+disposition = "run"
+rule = "Section 6.12, GPU: the driver gives every thread of a launch a stack of at least the size that the kernel needs, here more than 16 KiB for an array of 4096 numbers, so each of the 64 threads counts 4095 ones and a two."
+requires = ["nvptx"]
+stdout = "64\n"
+source = "launch.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (64)
+    constant argument = buffer.asargument()
+    unchecked "total takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        must code.launch("total", [1, 1, 1], [64, 1, 1], [address])
+    must card.synchronize()
+    variable totals = array of (unsignedinteger32, 64) (0)
+    must buffer.download(edit totals)
+    variable right = 0
+    for total in totals
+        if total == 4097
+            right += 1
+    print("{right}")
+'''
+kernels = "kernels.huros"
+
+[counterexample.files]
+"kernels.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function total(take gpu.outputview of unsignedinteger32 output)
+    variable numbers = array of (unsignedinteger32, 4096) (1)
+    numbers[gpu.globalindex() % numbers.length] = 2
+    variable unsignedinteger32 sum = 0
+    for number in numbers
+        sum += number
+    constant slot = output.mine()
+    slot = sum
+'''
 
 [[counterexample]]
 cycle = 7
@@ -5729,7 +5838,7 @@ finding = 2
 part = "b"
 summary = "Whether two indexed places overlap was undefined for constant indices."
 disposition = "run"
-rule = "Section 5.4: two indexed places overlap unless both index sets are compile-time constants and disjoint, so edit values[0] and edit values[3] may be passed together."
+rule = "Section 5.5: two indexed places overlap unless both index sets are compile-time constants and disjoint, so edit values[0] and edit values[3] may be passed together."
 source = "exchanged.huros"
 program = '''
 function exchange(edit integer first, edit integer second)
@@ -6967,10 +7076,10 @@ source = "foreignthread.huros"
 requires = ["posix"]
 program = '''
 pragma linkname "pthread_create"
-foreign function integer32 createthread(pointer of unsignedinteger64 thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+foreign function integer32 createthread(pointer of unsignedinteger thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
 
 pragma linkname "pthread_join"
-foreign function integer32 jointhread(unsignedinteger64 thread, optional of pointer of unsignedinteger8 result)
+foreign function integer32 jointhread(unsignedinteger thread, optional of pointer of unsignedinteger8 result)
 
 pragma callingconvention system
 function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
@@ -6979,7 +7088,7 @@ function optional of pointer of unsignedinteger8 run(optional of pointer of unsi
     return argument
 
 function main()
-    variable unsignedinteger64 thread = 0
+    variable unsignedinteger thread = 0
     unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
         if createthread(addressof(thread), none, run, none) == 0
             ignore(jointhread(thread, none))
@@ -6998,10 +7107,10 @@ source = "callbackregion.huros"
 requires = ["posix"]
 program = '''
 pragma linkname "pthread_create"
-foreign function integer32 createthread(pointer of unsignedinteger64 thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+foreign function integer32 createthread(pointer of unsignedinteger thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
 
 pragma linkname "pthread_join"
-foreign function integer32 jointhread(unsignedinteger64 thread, optional of pointer of unsignedinteger8 result)
+foreign function integer32 jointhread(unsignedinteger thread, optional of pointer of unsignedinteger8 result)
 
 pragma callingconvention system
 pragma region 4096
@@ -7011,7 +7120,7 @@ function optional of pointer of unsignedinteger8 run(optional of pointer of unsi
     return argument
 
 function main()
-    variable unsignedinteger64 thread = 0
+    variable unsignedinteger thread = 0
     unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
         if createthread(addressof(thread), none, run, none) == 0
             ignore(jointhread(thread, none))
@@ -7030,10 +7139,10 @@ source = "emptyview.huros"
 requires = ["posix"]
 program = '''
 pragma linkname "pthread_create"
-foreign function integer32 createthread(pointer of unsignedinteger64 thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+foreign function integer32 createthread(pointer of unsignedinteger thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
 
 pragma linkname "pthread_join"
-foreign function integer32 jointhread(unsignedinteger64 thread, optional of pointer of unsignedinteger8 result)
+foreign function integer32 jointhread(unsignedinteger thread, optional of pointer of unsignedinteger8 result)
 
 pragma callingconvention system
 function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
@@ -7043,7 +7152,7 @@ function optional of pointer of unsignedinteger8 run(optional of pointer of unsi
     return argument
 
 function main()
-    variable unsignedinteger64 thread = 0
+    variable unsignedinteger thread = 0
     unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
         if createthread(addressof(thread), none, run, none) == 0
             ignore(jointhread(thread, none))
@@ -7078,8 +7187,47 @@ cycle = 1
 finding = 8
 part = "a"
 summary = "globalindex used one dimension."
-disposition = "sample"
-covered_by = ["library/gpu/globalindex"]
+disposition = "run"
+rule = "Section 9.20: globalindex counts through all three dimensions of the grid and of the block, so each of the 64 threads writes an element of its own, which holds the position that the formula of globalindex gives for its indices."
+requires = ["nvptx"]
+stdout = "64\n"
+source = "launch.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (64)
+    constant argument = buffer.asargument()
+    unchecked "position takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        must code.launch("position", [2, 2, 2], [2, 2, 2], [address])
+    must card.synchronize()
+    variable positions = array of (unsignedinteger32, 64) (0)
+    must buffer.download(edit positions)
+    variable right = 0
+    for index in 0 until positions.length
+        if positions[index] == unsignedinteger32.truncate(index)
+            right += 1
+    print("{right}")
+'''
+kernels = "kernels.huros"
+
+[counterexample.files]
+"kernels.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function position(take gpu.outputview of unsignedinteger32 output)
+    constant thread = gpu.threadindex()
+    constant block = gpu.blockindex()
+    constant size = gpu.blockdimension()
+    constant grid = gpu.griddimension()
+    constant blocks = (block[2] * grid[1] + block[1]) * grid[0] + block[0]
+    constant slot = output.mine()
+    slot = blocks * size[0] * size[1] * size[2] + (thread[2] * size[1] + thread[1]) * size[0] + thread[0]
+'''
 
 [[counterexample]]
 cycle = 1
@@ -8786,8 +8934,39 @@ cycle = 4
 finding = 17
 part = "b"
 summary = "What a trap in a kernel does was unspecified."
-disposition = "none"
-reason = "A trap in a kernel ends the launch, which the host program learns of from gpu.synchronize; a launch needs a GPU, which no host of the suite provides."
+disposition = "run"
+rule = "Section 6.13: a trap in a kernel ends the launch, which the host learns of when synchronize fails with launchfailed. The second thread traps, since an output of one element has none at its global index (Section 9.20)."
+requires = ["nvptx"]
+stdout = "the launch failed\n"
+source = "launch.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (1)
+    constant argument = buffer.asargument()
+    unchecked "mark takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        must code.launch("mark", [1, 1, 1], [2, 1, 1], [address])
+    match card.synchronize()
+        case failure(launchfailed(_))
+            print("the launch failed")
+        else
+            print("the launch ended")
+'''
+kernels = "kernels.huros"
+
+[counterexample.files]
+"kernels.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function mark(take gpu.outputview of unsignedinteger32 output)
+    constant slot = output.mine()
+    slot = 1
+'''
 
 [[counterexample]]
 cycle = 4
@@ -8947,8 +9126,39 @@ covered_by = ["safety/review-log/c06-f02b"]
 cycle = 5
 finding = 6
 summary = "The GPU global index could wrap for very large launches, giving two threads the same output element."
-disposition = "none"
-reason = "The fix makes launch fail with toolarge for more than 2^64 - 1 threads, which a program can ask for only with a GPU device and a loaded kernel module, which no host of the suite provides."
+disposition = "run"
+rule = "Section 9.20: a launch of more than 2^64 - 1 threads, here 2 times the square of 2^32 - 1, fails with toolarge and is not started."
+requires = ["nvptx"]
+stdout = "too large\n"
+source = "launch.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (1)
+    constant argument = buffer.asargument()
+    unchecked "mark takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        match code.launch("mark", [4294967295, 4294967295, 1], [2, 1, 1], [address])
+            case failure(toolarge)
+                print("too large")
+            else
+                print("started, or refused for another reason")
+    must card.synchronize()
+'''
+kernels = "kernels.huros"
+
+[counterexample.files]
+"kernels.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function mark(take gpu.outputview of unsignedinteger32 output)
+    constant slot = output.mine()
+    slot = 1
+'''
 
 [[counterexample]]
 cycle = 5
@@ -10377,8 +10587,45 @@ covered_by = ["toolchain/targets-list"]
 cycle = 11
 finding = 11
 summary = "GPU transfers were not ordered against running kernels."
-disposition = "none"
-reason = "The ordering is a run-time behaviour of a GPU device, which no host of the suite provides."
+disposition = "run"
+rule = "Section 9.20: upload and download wait until every kernel launched earlier on the device has finished, so the kernel, which reads its input after 100000000 steps, reads 5 and not 7, and the program reads what it wrote."
+requires = ["nvptx"]
+stdout = "100000005\n"
+source = "launch.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    variable input = must card.allocatebuffer of unsignedinteger32 (1)
+    constant output = must card.allocatebuffer of unsignedinteger32 (1)
+    must input.upload([5])
+    constant arguments = [input.asargument(), output.asargument()]
+    unchecked "delayed takes a view and an outputview of unsignedinteger32; the buffers are distinct and live until synchronize returns"
+        constant first = pointer of unsignedinteger8.fromaddress(addressof(arguments[0]).address)
+        constant second = pointer of unsignedinteger8.fromaddress(addressof(arguments[1]).address)
+        must code.launch("delayed", [1, 1, 1], [1, 1, 1], [first, second])
+    must input.upload([7])
+    variable result = array of (unsignedinteger32, 1) (0)
+    must output.download(edit result)
+    must card.synchronize()
+    print("{result[0]}")
+'''
+kernels = "kernels.huros"
+
+[counterexample.files]
+"kernels.huros" = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function delayed(view of unsignedinteger32 input, take gpu.outputview of unsignedinteger32 output)
+    variable unsignedinteger32 steps = 0
+    while steps < 100000000
+        steps += 1
+    constant slot = output.mine()
+    slot = input[gpu.globalindex()] + steps
+'''
 
 [[counterexample]]
 cycle = 12

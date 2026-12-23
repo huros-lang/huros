@@ -1,0 +1,18 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (64)
+    constant argument = buffer.asargument()
+    unchecked "position takes an outputview of unsignedinteger32, and buffer lives until synchronize returns"
+        constant address = pointer of unsignedinteger8.fromaddress(addressof(argument).address)
+        must code.launch("position", [2, 2, 2], [2, 2, 2], [address])
+    must card.synchronize()
+    variable positions = array of (unsignedinteger32, 64) (0)
+    must buffer.download(edit positions)
+    variable right = 0
+    for index in 0 until positions.length
+        if positions[index] == unsignedinteger32.truncate(index)
+            right += 1
+    print("{right}")

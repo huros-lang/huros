@@ -1,6 +1,6 @@
 """
-The toolchain cases of the conformance suite: the vectors of Sections 8.5, 8.9, 8.11 and
-8.12, and the packages of tests/curated.toml that a procedure of decision 0008 checks.
+The toolchain cases of the conformance suite: the vectors of Sections 8.5 and 8.9 to 8.12,
+and the packages of tests/curated.toml that a procedure of decision 0008 checks.
 """
 
 from __future__ import annotations

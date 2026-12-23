@@ -15,7 +15,8 @@ and 2 when the command line is invalid or leaves no case in scope (decision 0008
 
 Programs are compiled into the default output folder of Section 8.2, compiled in the
 source root, and the compiler's standard error must hold exactly the warnings that the
-case lists in compiler-warnings. Toolchain cases run the procedure that their test.toml
+case lists in compiler-warnings. A file of GPU kernels that a program embeds is compiled
+first, for nvptx64-nvidia-cuda. Toolchain cases run the procedure that their test.toml
 names, with HUROS_CACHE set to an empty folder of the case's own and with a git
 configuration of its own that converts line endings.
 """
@@ -38,7 +39,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from commands import (
-    COMPILE_TIMEOUT_SECONDS, DEFAULT_PROFILE, OUTPUT_FOLDER, RUN_TIMEOUT_SECONDS, CaseFailure, decode, describe_status, execute, target_options,
+    COMPILE_TIMEOUT_SECONDS, DEFAULT_PROFILE, KERNEL_SUFFIX, KERNEL_TARGET, OUTPUT_FOLDER, RUN_TIMEOUT_SECONDS, CaseFailure, decode,
+    describe_status, execute, target_options,
 )
 from expectations import compare_output, expect_accepted, expect_first_error, read_text, text_diff
 from procedures import GENERATOR_PROCEDURES, run_toolchain
@@ -94,7 +96,21 @@ def executable_name(source: Path) -> str:
     return source.stem
 
 
+def build_kernels(compiler: str, case: dict, work: Path) -> None:
+    """Compiles the kernels that the program of a case loads, and puts their PTX text beside them, where it embeds the file (Section 9.20)."""
+    kernels = work / case["kernels"]
+    result = execute(compiler_command(compiler, "compile", kernels, {"target": KERNEL_TARGET}), work, COMPILE_TIMEOUT_SECONDS)
+    expect_accepted(result, "huros compile of the kernels", {})
+    embedded = kernels.with_suffix(KERNEL_SUFFIX)
+    written = kernels.parent / OUTPUT_FOLDER / KERNEL_TARGET / DEFAULT_PROFILE / embedded.name
+    if not written.is_file():
+        raise CaseFailure(f"huros compile of the kernels succeeded but wrote no file at {written.relative_to(work)}")
+    shutil.copyfile(written, embedded)
+
+
 def compile_and_run(compiler: str, case: dict, directory: Path, work: Path, target: str) -> None:
+    if "kernels" in case:
+        build_kernels(compiler, case, work)
     source = work / case["source"]
     source_root = source if source.is_dir() else source.parent
     result = execute(compiler_command(compiler, "compile", source, case), work, COMPILE_TIMEOUT_SECONDS)

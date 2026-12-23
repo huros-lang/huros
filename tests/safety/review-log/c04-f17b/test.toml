@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "What a trap in a kernel does was unspecified."
+origin = "documentation/specification/review-log.md, cycle 4, finding 17b"
+section = "6.13"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: a trap in a kernel ends the launch, which the host learns of when synchronize fails with launchfailed. The second thread traps, since an output of one element has none at its global index (Section 9.20)."

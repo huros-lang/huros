@@ -1,8 +1,8 @@
 """
 Unit tests of the generator of the conformance suite, tests/generate.py, and of the programs
 it takes from the specification, tests/specification.py, tests/sample_cases.py and
-tests/library_cases.py. tests/test_cases.py, tests/test_review_log.py and
-tests/test_toolchain_cases.py test its other modules.
+tests/library_cases.py. tests/test_cases.py, tests/test_review_log.py,
+tests/test_counterexamples.py and tests/test_toolchain_cases.py test its other modules.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -313,11 +313,20 @@ class LibraryExampleTests(unittest.TestCase):
         for expected, (case,) in targets.items():
             with self.subTest(expected=expected):
                 self.assertEqual((case.kind, case.target, case.milestone, case.requires), (*expected, 10, []))
-        embedding = {**self.ENTRY, "example": 'print("{embedfile("kernel.o").length}")\n'}
-        for name, requires, milestone in (("gpu", ["hosted", "nvptx"], 10), ("mathematics", ["hosted"], 7)):
+
+    def test_an_example_that_loads_kernels_has_those_of_the_mine_example(self):
+        loading = {**self.ENTRY, "example": 'print("{embedfile("kernels.ptx").length}")\n'}
+        kernels = {"name": "mine", "declarations": "function f()\n    pass\n"}
+        case, *_ = self.cases(loading, kernels, name="gpu")
+        self.assertEqual((case.kind, case.target, case.requires, case.milestone), ("run", "", ["hosted"], 10))
+        self.assertEqual((case.source, case.kernels), ("example.huros", "kernels.huros"))
+        self.assertEqual(case.files["kernels.huros"], "import gpu\n\nfunction f()\n    pass\n")
+        self.assertEqual(tomllib.loads(cases.test_toml(case))["kernels"], "kernels.huros")
+        for name, entry in (("gpu", self.ENTRY), ("mathematics", loading)):
             with self.subTest(module=name):
-                (case,) = self.cases(embedding, name=name)
-                self.assertEqual((case.target, case.requires, case.milestone), ("", requires, milestone))
+                (case,) = self.cases(entry, name=name)
+                self.assertEqual((case.kernels, list(case.files), case.milestone), ("", ["example.huros"], 7))
+                self.assertNotIn("kernels", tomllib.loads(cases.test_toml(case)))
 
     def test_a_module_without_entries_has_no_case(self):
         self.assertEqual(library_cases.library_cases({"stdlib": {"modules": [{"name": "text"}]}}, {}, {"library-text": "9.7"}), [])
@@ -383,14 +392,16 @@ class CaseCheckTests(unittest.TestCase):
 
     FIELDS = {"identifier": "example", "category": "safety", "kind": "check", "milestone": 10, "title": "A title", "origin": "here"}
 
-    def test_a_case_needs_a_target_of_the_matrix_known_capabilities_and_its_warnings(self):
+    def test_a_case_needs_a_target_of_the_matrix_known_capabilities_its_files_and_its_warnings(self):
         targets = command_cases.accepted_targets(specification.build.load_data())
-        for fields in ({}, {"target": "wasm32-unknown-unknown"}, {"requires": ["hosted", "wasi"]}):
+        embedding = {"source": "a.huros", "files": {"a.huros": 'constant image = embedfile("b.ptx")\n'}}
+        for fields in ({}, {"target": "wasm32-unknown-unknown"}, {"requires": ["hosted", "wasi"]}, {**embedding, "code": "H0316"}):
             with self.subTest(fields=fields):
                 generate.check_case(cases.TestCase(**self.FIELDS, **fields), targets, frozenset())
         refused = {
             "safety/example names the target wasm32-unknown, which Section 8.10 does not accept": {"target": "wasm32-unknown"},
             "safety/example requires gpu, wasip1, which decision 0008 does not define": {"requires": ["wasip1", "hosted", "gpu"]},
+            "safety/example embeds b.ptx, which it neither holds nor builds": embedding,
             "safety/example lists the warnings": {"source": "a.huros", "files": {"a.huros": "function trap()\n    pass\n"}},
         }
         for reason, fields in refused.items():

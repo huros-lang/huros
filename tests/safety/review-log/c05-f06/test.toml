@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "The GPU global index could wrap for very large launches, giving two threads the same output element."
+origin = "documentation/specification/review-log.md, cycle 5, finding 6"
+section = "9.20"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.20: a launch of more than 2^64 - 1 threads, here 2 times the square of 2^32 - 1, fails with toolarge and is not started."

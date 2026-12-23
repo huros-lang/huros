@@ -1,6 +1,6 @@
 kind = "trap"
 milestone = 7
-title = "The heap cannot provide a block, and its failure type is never"
+title = "The heap cannot provide a block as large as the address space, and its failure type is never"
 origin = "Section 6.13, trap T0012; Section 6.11, memory.heap"
 section = "6.13"
 source = "heap.huros"

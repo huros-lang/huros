@@ -1,0 +1,15 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    variable values = array of (unsignedinteger32, 1024) (7)
+    if true
+        variable released = must card.allocatebuffer of unsignedinteger32 (1024)
+        must released.upload(values)
+    constant buffer = must card.allocatebuffer of unsignedinteger32 (1024)
+    must buffer.download(edit values)
+    variable different = 0
+    for value in values
+        if value != 0
+            different += 1
+    print("{different}")

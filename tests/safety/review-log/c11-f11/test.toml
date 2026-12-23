@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "GPU transfers were not ordered against running kernels."
+origin = "documentation/specification/review-log.md, cycle 11, finding 11"
+section = "9.20"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.20: upload and download wait until every kernel launched earlier on the device has finished, so the kernel, which reads its input after 100000000 steps, reads 5 and not 7, and the program reads what it wrote."

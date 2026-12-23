@@ -1,0 +1,6 @@
+import gpu
+
+pragma callingconvention ptxkernel
+export function mark(take gpu.outputview of unsignedinteger32 output)
+    constant slot = output.mine()
+    slot = 1
