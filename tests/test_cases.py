@@ -261,7 +261,7 @@ class RequirementTests(unittest.TestCase):
 
 
 class DeclarationWarningTests(unittest.TestCase):
-    """The warnings that errata E19 and E23 require, which the generator checks for every accepted program."""
+    """The warnings that errata E19 and E23 require, which the generator checks for every program that a case has the compiler accept."""
 
     @classmethod
     def setUpClass(cls):
@@ -334,6 +334,37 @@ class DeclarationWarningTests(unittest.TestCase):
     def test_a_listed_warning_has_the_form_of_a_header(self):
         with self.assertRaisesRegex(cases.GenerationError, "'W0101 at line 1' is not a warning header of Section 8.13"):
             declaration_warnings.check_declaration_warnings(self.case("function main()\n    pass\n", ["W0101 at line 1"]), self.hidden)
+
+    def test_a_further_program_of_a_case_must_need_no_warning(self):
+        plain = "function main()\n    pass\n"
+        hiding = "function trap()\n    pass\n"
+        resembling = "function greet()\n    constant Match = 1\n    print(\"{Match}\")\n"
+        for kind, source, further in [
+            ("run", "sample.huros", "kernels.huros"),
+            ("check", "package", "package/source/main.huros"),
+            ("toolchain", "package", "dependency/source/library.huros"),
+        ]:
+            for program in (hiding, resembling):
+                case = cases.TestCase(
+                    identifier="case", category="safety", kind=kind, milestone=5, title="", origin="",
+                    source=source, files={"sample.huros": plain, further: program, "package/huros.toml": "trap"},
+                )
+                refusal = f"lists the warnings .* for {further}; "
+                with self.subTest(kind=kind, program=program), self.assertRaisesRegex(cases.GenerationError, refusal):
+                    declaration_warnings.check_declaration_warnings(case, self.hidden)
+                case.files[further] = plain
+                declaration_warnings.check_declaration_warnings(case, self.hidden)
+
+    def test_a_case_of_a_package_lists_no_declaration_warning(self):
+        case = self.case("function trap()\n    pass\n", ["W0205 in sample.huros at line 1, column 10"])
+        case.hold_package(case.files)
+        with self.assertRaisesRegex(cases.GenerationError, "the generator compares those of a single file only"):
+            declaration_warnings.check_declaration_warnings(case, self.hidden)
+
+    def test_a_rejected_program_lists_no_warning(self):
+        case = self.case("function trap()\n    pass\n", [])
+        case.kind = "reject-code"
+        declaration_warnings.check_declaration_warnings(case, self.hidden)
 
     def test_the_hidden_names_come_from_the_table_of_builtins_and_the_sample_of_the_interfaces(self):
         def block(language: str, heading: str, *interfaces: str) -> specification.Block:

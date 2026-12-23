@@ -462,6 +462,11 @@ class CaseCheckTests(unittest.TestCase):
         creating, other = 'function string label(integer count)\n    return "tick {count}"\n', 'constant label = "tick \\{count\\}"\n'
         manifest = "[package]\n\n[build]\nresultregion = 0\n"
         board, kernel = "thumbv7em-none-eabihf", "nvptx64-nvidia-cuda"
+
+        def check(target: str, code: str, files: dict[str, str]) -> None:
+            fields = {**self.FIELDS, "kind": "reject-code" if code else "check", "code": code}
+            generate.check_case(cases.TestCase(**fields, target=target, files=files), [target], frozenset())
+
         accepted = [
             ("", "", {"a.huros": creating}),
             ("wasm32-wasip1", "", {"a.huros": creating}),
@@ -473,7 +478,7 @@ class CaseCheckTests(unittest.TestCase):
         ]
         for target, code, files in accepted:
             with self.subTest(target=target, code=code, files=files):
-                generate.check_case(cases.TestCase(**self.FIELDS, target=target, code=code, files=files), [target], frozenset())
+                check(target, code, files)
         without = {"package/huros.toml": "[package]\n", "package/source/a.huros": creating}
         refused = [
             (board, "", without, "no manifest sets build.resultregion"),
@@ -485,7 +490,7 @@ class CaseCheckTests(unittest.TestCase):
         for target, code, files, reason in refused:
             message = f"^safety/example creates a string for {target}, .*{reason} \\(H0408\\)$"
             with self.subTest(target=target, code=code, files=files), self.assertRaisesRegex(cases.GenerationError, message):
-                generate.check_case(cases.TestCase(**self.FIELDS, target=target, code=code, files=files), [target], frozenset())
+                check(target, code, files)
 
     def test_a_generation_checks_the_availability_lines_and_every_case(self):
         with tempfile.TemporaryDirectory() as folder:

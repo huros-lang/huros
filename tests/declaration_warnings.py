@@ -1,6 +1,6 @@
 """
-The warnings that errata E19 and E23 require at the declarations of an accepted program,
-which every accepted case must list (decision 0008).
+The warnings that errata E19 and E23 require at the declarations of the programs of a case
+that the compiler accepts, which the case must list (decision 0008).
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import re
 from itertools import takewhile
 from pathlib import Path
 
-from cases import GenerationError, TestCase
+from cases import PROGRAM_SUFFIX, GenerationError, TestCase
 from specification import SAMPLE_LANGUAGES, Block, classify_word, tokenize
 
 PRELUDE_TYPES = (
@@ -36,6 +36,8 @@ SIZED_TYPE_FORM = re.compile(r"(?:unsignedinteger|integer|uint|int)[0-9]+")
 DECLARATION_WARNINGS = ("W0101", "W0102", "W0205")
 DECLARATION_MODIFIERS = ("export", "unchecked", "foreign")
 HEADER_POSITION = re.compile(r"^(W[0-9]{4}) in \S+ at line ([0-9]+), column ([0-9]+)$")
+ACCEPTED_KINDS = ("check", "run", "trap", "toolchain")
+"""The kinds of the cases whose programs the runner has compiled without any warning that the case does not list."""
 
 
 def hidden_prelude_names(data: dict, blocks: list[Block]) -> frozenset[str]:
@@ -129,18 +131,15 @@ def header_position(header: str) -> tuple[str, int, int]:
     return match.group(1), int(match.group(2)), int(match.group(3))
 
 
-def check_declaration_warnings(case: TestCase, hidden: frozenset[str]) -> None:
+def check_program_warnings(case: TestCase, path: str, listed: list[str], hidden: frozenset[str]) -> None:
     """
-    Fails when an accepted program does not list, in the order of their positions, exactly
-    the declaration warnings that errata E19 and E23 require: those of its module-level
-    declarations, which are computed, and one at a declaration of each other name that could
-    give W0101 or W0102, which the case must list at one of that name's places, since the
-    generator does not find declarations inside bodies.
+    Fails when these listed warnings are not, in the order of their positions, exactly the
+    declaration warnings that errata E19 and E23 require for one program of a case: those of
+    its module-level declarations, which are computed, and one at a declaration of each other
+    name that could give W0101 or W0102, which must stand at one of that name's places, since
+    the generator does not find declarations inside bodies.
     """
-    if case.kind not in ("check", "run", "trap") or case.source not in case.files:
-        return
-    module_level, elsewhere = declaration_warnings(case.files[case.source], Path(case.source).name, hidden)
-    listed = [warning for warning in case.compiler_warnings if warning.partition(" ")[0] in DECLARATION_WARNINGS]
+    module_level, elsewhere = declaration_warnings(case.files[path], Path(path).name, hidden)
     places = {place: name for name, found in elsewhere.items() for place in found}
     others = [warning for warning in listed if warning not in module_level]
     covered = {places.get(header_position(warning)) for warning in others}
@@ -152,4 +151,21 @@ def check_declaration_warnings(case: TestCase, hidden: frozenset[str]) -> None:
     if sorted(listed, key=lambda warning: header_position(warning)[1:]) != listed:
         problems.append("the order of their positions")
     if problems:
-        raise GenerationError(f"{case.directory()} lists the warnings {listed}; errata E19 and E23 require {'; '.join(problems)}")
+        required = "; ".join(problems)
+        raise GenerationError(f"{case.directory()} lists the warnings {listed} for {path}; errata E19 and E23 require {required}")
+
+
+def check_declaration_warnings(case: TestCase, hidden: frozenset[str]) -> None:
+    """
+    Checks the declaration warnings of every program that a case has the compiler accept. The
+    warnings that the case lists are those of its source. The modules of a package and the
+    kernels that a program embeds must need none, since no case lists warnings for them.
+    """
+    if case.kind not in ACCEPTED_KINDS:
+        return
+    listed = [warning for warning in case.compiler_warnings if warning.partition(" ")[0] in DECLARATION_WARNINGS]
+    if listed and case.source not in case.files:
+        raise GenerationError(f"{case.directory()} lists the warnings {listed}, and the generator compares those of a single file only")
+    for path in case.files:
+        if path.endswith(PROGRAM_SUFFIX):
+            check_program_warnings(case, path, listed if path == case.source else [], hidden)
