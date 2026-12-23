@@ -36,6 +36,9 @@ both are made of the bytes that git stores (Section 8.11).
 # A target identifier of Section 8.10, or a word, in a line of huros targets, whatever punctuation stands around it.
 LISTED_WORD = re.compile(r"[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_]+)*")
 SHOWN_OUTPUT_BYTES = 200
+C_COMPILER_COMMAND = "cc"
+"""The command that builds C programs for the target on a machine with the capability c-compiler."""
+FOREIGN_EXECUTABLE = "foreign-program"
 
 
 def profile_options(case: dict) -> list[str]:
@@ -100,20 +103,41 @@ def check_output(case: dict, written: bytes) -> None:
             raise CaseFailure(f"{case['output']} exports the functions {exported}, expected {case['exported-functions']} among them")
 
 
-def procedure_compile_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
-    """
-    huros compile, for the case's target and with its profile, accepts the package and writes
-    the file output (Section 8.2), which begins as output-pattern describes, is a static
-    archive with the archive-symbols, is a Windows executable with the dwarf-version, or is a
-    WebAssembly module with the exported-functions.
-    """
+def compile_package(compiler: str, case: dict, package: Path, environment: dict[str, str]) -> None:
+    """huros compile, for the case's target and with its profile, accepts the package."""
     command = [compiler, "compile", *target_options(case), *profile_options(case), "--color", "never"]
     expect_accepted(execute(command, package, COMPILE_TIMEOUT_SECONDS, environment), "huros compile", case)
+
+
+def procedure_compile_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros compile accepts the package and writes the file output (Section 8.2), which begins
+    as output-pattern describes, is a static archive with the archive-symbols, is a Windows
+    executable with the dwarf-version, or is a WebAssembly module with the
+    exported-functions.
+    """
+    compile_package(compiler, case, package, environment)
     try:
         written = (package / case["output"]).read_bytes()
     except OSError as error:
         raise CaseFailure(f"huros compile succeeded but {case['output']} cannot be read: {error}") from error
     check_output(case, written)
+
+
+def procedure_foreign_program(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros compile writes the library output (Section 8.2), and the C compiler builds the
+    case's foreign-program, a file beside the package, with it. The program ends with exit
+    status 0 and prints the expected output (Section 6.10).
+    """
+    compile_package(compiler, case, package, environment)
+    work = package.parent
+    executable = str(work / FOREIGN_EXECUTABLE)
+    command = [C_COMPILER_COMMAND, "-o", executable, str(work / case["foreign-program"]), str(package / case["output"])]
+    expect_status(execute(command, work, COMPILE_TIMEOUT_SECONDS, environment), C_COMPILER_COMMAND, 0)
+    result = execute([executable], work, RUN_TIMEOUT_SECONDS, environment)
+    expect_status(result, "the foreign program", 0)
+    compare_stdout(case, directory, decode(result.stdout, "standard output"))
 
 
 def procedure_targets_list(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -150,6 +174,7 @@ PROCEDURES = {
     "command-statuses": procedure_command_statuses,
     "package-run": procedure_package_run,
     "compile-output": procedure_compile_output,
+    "foreign-program": procedure_foreign_program,
     "targets-list": procedure_targets_list,
     "unchecked-report": procedure_unchecked_report,
     "content-hash": procedure_content_hash,

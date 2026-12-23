@@ -10,6 +10,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import struct
+import subprocess
 import sys
 import tomllib
 import unittest
@@ -22,6 +23,7 @@ import object_files  # noqa: E402
 import run  # noqa: E402
 from commands import CaseFailure  # noqa: E402
 from packages import content_hash, package_files  # noqa: E402
+from procedures import C_COMPILER_COMMAND  # noqa: E402
 from stand_in_compiler import HOST, StandInCompilerCase, write_stand_in, write_test_toml  # noqa: E402
 
 TOOLCHAIN = TESTS / "toolchain"
@@ -218,7 +220,8 @@ class CommandProcedureTests(StandInCompilerCase):
             "debug-information-windows-gnu": debugged,
             "debug-information-cygwin": debugged,
         }
-        self.assertEqual(set(outputs), {test.parent.name for test in TOOLCHAIN.glob("*/test.toml") if "output" in suite_case(test.parent.name)})
+        names = {test.parent.name for test in TOOLCHAIN.glob("*/test.toml")}
+        self.assertEqual(set(outputs), {name for name in names if suite_case(name).get("procedure") == "compile-output"})
         for name, (right, wrong) in outputs.items():
             with self.subTest(case=name):
                 run.run_case(self.compiling(suite_case(name), right), TOOLCHAIN / name, HOST, None)
@@ -238,6 +241,35 @@ class CommandProcedureTests(StandInCompilerCase):
         for reason, line in faults.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(CaseFailure, reason):
                 run.run_case(self.compiling(case, archive, line), TOOLCHAIN / name, HOST, None)
+
+    def c_library(self, statements: str, declarations: str = "") -> bytes:
+        """
+        A library whose function counting_difference holds these statements: an object file,
+        which a linker recognizes by its content, so it may stand where an archive is expected.
+        """
+        source, built = self.root / "library.c", self.root / "library.o"
+        function = f"int counting_difference(int first, int second)\n{{\n    {statements}\n}}\n"
+        source.write_text(f"#include <signal.h>\n#include <stdlib.h>\n{declarations}\n{function}", encoding="utf-8")
+        subprocess.run([C_COMPILER_COMMAND, "-c", "-o", str(built), str(source)], check=True)
+        return built.read_bytes()
+
+    def test_foreign_program_tells_a_library_that_leaves_the_signals_alone_from_others(self):
+        name = "foreign-program-links-a-library"
+        case = suite_case(name)
+        difference, ignoring = "return first - second;", "signal(SIGPIPE, SIG_IGN);"
+        run.run_case(self.compiling(case, self.c_library(difference)), TOOLCHAIN / name, HOST, None)
+        initializer = f"__attribute__((constructor)) static void initialize(void) {{ {ignoring} }}"
+        faults = {
+            "another result": ("standard output differs", self.c_library("return second - first;"), ""),
+            "a function that ignores the signal": ("standard output differs", self.c_library(ignoring + difference), ""),
+            "an initializer that ignores the signal": ("standard output differs", self.c_library(difference, initializer), ""),
+            "a function that ends the program": ("the foreign program ended with exit status 3", self.c_library("exit(3);"), ""),
+            "no library": (f"{C_COMPILER_COMMAND} ended with exit status 1", self.c_library(difference), f"os.remove({case['output']!r})"),
+            "a refused package": ("huros compile ended with exit status 1", self.c_library(difference), "sys.exit(1)"),
+        }
+        for fault, (reason, library, line) in faults.items():
+            with self.subTest(fault=fault), self.assertRaisesRegex(CaseFailure, reason):
+                run.run_case(self.compiling(case, library, line), TOOLCHAIN / name, HOST, None)
 
     def test_targets_list_needs_one_line_for_each_target_and_its_kind(self):
         case = suite_case("targets-list")

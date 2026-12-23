@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 8
+title = "A C program links a Huros library, calls its function, and keeps its own disposition of SIGPIPE"
+origin = "Section 6.10, the Huros functions that foreign code calls, and the library kind of Section 8.2, with erratum E12; review log cycle 21, finding 12"
+section = "6.10"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+requires = ["c-compiler"]
+stdout = "exact"
+foreign-program = "foreign/main.c"
+output = "compiled/x86_64-unknown-linux-gnu/debug/libcounting.a"
+procedure = "foreign-program"

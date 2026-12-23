@@ -98,6 +98,17 @@ class ToolchainEntryTests(unittest.TestCase):
         for properties in ({}, {"dwarf-version": 5, "archive-symbols": ["entry"]}):
             self.assert_refused("does not give one of output-pattern, archive-symbols, dwarf-version, exported-functions", **fields, **properties)
 
+    def test_a_foreign_program_is_a_file_of_its_case_and_needs_a_c_compiler(self):
+        target = "x86_64-unknown-linux-gnu"
+        fields = {"procedure": "foreign-program", "target": target, "output": f"compiled/{target}/debug/libexample.a", "stdout": "line\n"}
+        files = {**self.ENTRY["files"], "foreign/main.c": "int main(void) { return 0; }\n"}
+        case = self.case(**fields, files=files, **{"foreign-program": "foreign/main.c"})
+        self.assertEqual((case.requires, case.stdout), (["c-compiler"], "line\n"))
+        self.assertEqual(case.extra, {"procedure": "foreign-program", "output": fields["output"], "foreign-program": "foreign/main.c"})
+        self.assert_refused("does not hold its foreign program main.c", **fields, files=files, **{"foreign-program": "main.c"})
+        self.assert_refused("is not a file below the folder of the case's target and profile",
+                            **{**fields, "output": "libexample.a"}, files=files, **{"foreign-program": "foreign/main.c"})
+
     def test_a_line_of_an_unchecked_report_has_the_fields_of_section_8_5(self):
         line = "board\t{any}\tboards/board.ld\t{any}\t{any}\t{content}\t{any}"
         self.assertEqual(self.case(procedure="unchecked-report", **{"unchecked-lines": [line]}).extra["unchecked-lines"], [line])

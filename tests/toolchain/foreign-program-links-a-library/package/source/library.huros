@@ -1,0 +1,8 @@
+documentation
+    Returns the first number less the second, wrapped to 32 bits.
+    parameter first the number to subtract from
+    parameter second the number to subtract
+pragma linkname "counting_difference"
+pragma callingconvention system
+export function integer32 difference(integer32 first, integer32 second)
+    return wrapping(first - second)

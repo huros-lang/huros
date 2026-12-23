@@ -3533,3 +3533,4 @@ Resolution: Open. Ignore the signal in the start-up glue, suppress it on sockets
 - `safety/review-log/c21-f12a` runs: A write to a closed pipe raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12).
 - `safety/review-log/c21-f12b` runs: A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12): socket writes suppress the signal themselves, whatever its disposition is.
 - `safety/review-log/c21-f12c` runs: A child process would inherit the ignored SIGPIPE of its parent (erratum E12).
+- Covered by `toolchain/foreign-program-links-a-library`: Whether a Huros library changes the disposition of SIGPIPE in a program of another language that links it was unstated (erratum E12): that program keeps its disposition.

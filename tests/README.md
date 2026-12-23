@@ -31,7 +31,7 @@ Run every case up to a milestone against a compiler. Programs are compiled into 
 python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone 1
 ```
 
-Test the generator and the runner themselves, from the repository root:
+Test the generator and the runner themselves, from the repository root. These tests need git and a C compiler with the name `cc`:
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"

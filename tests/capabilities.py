@@ -11,9 +11,10 @@ import re
 from cases import GenerationError
 
 HOSTED = "hosted"
+C_COMPILER = "c-compiler"
 CAPABILITIES = {
     HOSTED, "threads", "filesystem", "sockets", "processes", "permissions", "backtraces", "stackreports", "atomics64", "gpu-host", "nvptx", "x64",
-    "posix", "bytefilenames", "windows", "wasi",
+    "posix", "bytefilenames", "windows", "wasi", C_COMPILER,
 }
 """Every capability that a case may require and a target configuration may have, as decision 0008 defines them."""
 LACKED_CAPABILITIES = {"wasi": {"processes", "permissions", "backtraces", "stackreports"}}

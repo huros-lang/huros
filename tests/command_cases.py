@@ -1,13 +1,14 @@
 """
 What the toolchain cases about the commands of huros expect (decision 0008): the exit
-statuses of command lines, the file that huros compile writes, the list of targets, and the
-unchecked report of a package.
+statuses of command lines, the file that huros compile writes and a C program linked with
+it, the list of targets, and the unchecked report of a package.
 """
 
 from __future__ import annotations
 
 import re
 
+from capabilities import C_COMPILER
 from cases import GenerationError, TestCase, checked_relative_path
 from commands import DEFAULT_PROFILE, OUTPUT_FOLDER
 from unchecked_reports import FIELDS
@@ -45,17 +46,31 @@ def command_status_expectations(entry: dict, case: TestCase) -> None:
         case.extra["standard-input"] = entry["standard-input"]
 
 
-def compile_output_expectations(entry: dict, case: TestCase) -> None:
-    """Sets the file that huros compile writes, below the folder of the case's target and profile (Section 8.2), and what it holds."""
-    identifier = entry["id"]
+def checked_output(entry: dict, case: TestCase) -> str:
+    """The file that huros compile writes for an entry, below the folder of the case's target and profile (Section 8.2)."""
     folder = f"{OUTPUT_FOLDER}/{case.target}/{entry.get('profile', DEFAULT_PROFILE)}/"
-    output = checked_relative_path(identifier, entry["output"])
+    output = checked_relative_path(entry["id"], entry["output"])
     if not case.target or not output.startswith(folder):
-        raise GenerationError(f"curated case {identifier}: {output} is not a file below the folder of the case's target and profile")
+        raise GenerationError(f"curated case {entry['id']}: {output} is not a file below the folder of the case's target and profile")
+    return output
+
+
+def compile_output_expectations(entry: dict, case: TestCase) -> None:
+    """Sets the file that huros compile writes, and what it holds."""
+    output = checked_output(entry, case)
     properties = {name: entry[name] for name in OUTPUT_PROPERTIES if name in entry}
     if len(properties) != 1:
-        raise GenerationError(f"curated case {identifier} does not give one of {', '.join(OUTPUT_PROPERTIES)}")
+        raise GenerationError(f"curated case {entry['id']} does not give one of {', '.join(OUTPUT_PROPERTIES)}")
     case.extra.update(output=output, **properties)
+
+
+def foreign_program_expectations(entry: dict, case: TestCase) -> None:
+    """Sets the library that huros compile writes and the C program that is built with it, which needs a C compiler."""
+    program = entry["foreign-program"]
+    if program not in entry["files"]:
+        raise GenerationError(f"curated case {entry['id']} does not hold its foreign program {program}")
+    case.extra.update({"output": checked_output(entry, case), "foreign-program": program})
+    case.requires = [C_COMPILER]
 
 
 def unchecked_report_expectations(entry: dict, case: TestCase) -> None:

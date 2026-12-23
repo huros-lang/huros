@@ -810,6 +810,71 @@ function integer32 version()
 '''
 
 [[case]]
+id = "foreign-program-links-a-library"
+section = "6.10"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 6.10, the Huros functions that foreign code calls, and the library kind of Section 8.2, with erratum E12; review log cycle 21, finding 12"
+title = "A C program links a Huros library, calls its function, and keeps its own disposition of SIGPIPE"
+procedure = "foreign-program"
+target = "x86_64-unknown-linux-gnu"
+output = "compiled/x86_64-unknown-linux-gnu/debug/libcounting.a"
+foreign-program = "foreign/main.c"
+stdout = """
+difference -2
+disposition when main began: default
+disposition after the call: kept
+"""
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "counting"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns the first number less the second, wrapped to 32 bits.
+    parameter first the number to subtract from
+    parameter second the number to subtract
+pragma linkname "counting_difference"
+pragma callingconvention system
+export function integer32 difference(integer32 first, integer32 second)
+    return wrapping(first - second)
+'''
+"foreign/main.c" = '''
+/*
+    Calls the function of the Huros library, and tells whether SIGPIPE had its default
+    disposition when main began and still had this program's own after the call.
+*/
+#include <signal.h>
+#include <stdint.h>
+#include <stdio.h>
+
+int32_t counting_difference(int32_t first, int32_t second);
+
+static void handle(int number)
+{
+    (void)number;
+}
+
+int main(void)
+{
+    /* signal returns the disposition that it replaces. */
+    int began_with_default = signal(SIGPIPE, handle) == SIG_DFL;
+    int32_t difference = counting_difference(5, 7);
+    int kept_own = signal(SIGPIPE, SIG_DFL) == handle;
+
+    printf("difference %d\n", (int)difference);
+    printf("disposition when main began: %s\n", began_with_default ? "default" : "changed");
+    printf("disposition after the call: %s\n", kept_own ? "kept" : "changed");
+    return 0;
+}
+'''
+
+[[case]]
 id = "compile-library-windows"
 section = "8.2"
 category = "toolchain"
@@ -23901,3 +23966,11 @@ function main()
     print("ended")
 '''
 stdout = "ended\n"
+
+[[counterexample]]
+cycle = 21
+finding = 12
+part = "d"
+summary = "Whether a Huros library changes the disposition of SIGPIPE in a program of another language that links it was unstated (erratum E12): that program keeps its disposition."
+disposition = "sample"
+covered_by = ["toolchain/foreign-program-links-a-library"]

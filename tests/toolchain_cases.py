@@ -9,7 +9,8 @@ import tomllib
 
 from cases import CURATED_BASE_FIELDS, PACKAGE, GenerationError, Milestone, TestCase, curated_base, refuse_unread_fields
 from command_cases import (
-    OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, targets_list_expectations, unchecked_report_expectations,
+    OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, foreign_program_expectations,
+    targets_list_expectations, unchecked_report_expectations,
 )
 from dependency_cases import audit_expectations, fetch_expectations
 from packages import content_hash
@@ -26,6 +27,7 @@ PROCEDURE_FIELDS = {
     "package-run": {"profile", "stdout"},
     "command-statuses": {"command-statuses", "standard-input"},
     "compile-output": {"profile", "output", *OUTPUT_PROPERTIES},
+    "foreign-program": {"profile", "output", "foreign-program", "stdout"},
     "targets-list": {"targets"},
     "unchecked-report": {"unchecked-lines"},
     "fetch": {"lock", "code", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths", "executable-files"},
@@ -35,6 +37,7 @@ PROCEDURE_FIELDS = {
 EXPECTATIONS = {
     "command-statuses": command_status_expectations,
     "compile-output": compile_output_expectations,
+    "foreign-program": foreign_program_expectations,
     "targets-list": targets_list_expectations,
     "unchecked-report": unchecked_report_expectations,
     "fetch": fetch_expectations,
