@@ -28,7 +28,7 @@ Resolution: Places now have roots that follow loans to the places they came from
 - `safety/review-log/c01-f02e` is rejected with H0402: A variable captured for editing was not in use at the exit of the closure, so what the closure stored there could be changed before it returned.
 - `safety/review-log/c01-f02f` is rejected with H0402: Destroying a value with a cleanup function was not a use of the value, so the function could read storage that had changed.
 - `safety/review-log/c01-f02g` is rejected with H0405: Calls of closures did not pass the variables captured for editing in edit mode, so an argument could be stored in one of them without a trace.
-- Covered by `safety/review-log/c03-f02a`, `safety/review-log/c03-f02b`, `safety/review-log/c03-f02e`: Parameters with interior mutability were to be in use at every exit as well. Cycle 3, finding 2 replaced that rule: a type with interior mutability holds only values that depend on no loan.
+- Covered by `safety/review-log/c03-f02a`, `safety/review-log/c03-f02b`, `safety/review-log/c03-f02c`, `safety/review-log/c03-f02d`, `safety/review-log/c03-f02e`, `safety/review-log/c03-f02f`, `safety/review-log/c03-f02g`, `safety/review-log/c03-f02h`, `safety/review-log/c03-f02i`: Parameters with interior mutability were to be in use at every exit as well. Cycle 3, finding 2 replaced that rule: a type with interior mutability holds only values that depend on no loan.
 - `safety/review-log/c01-f02i` is rejected with H0416: A loan of a local could be stored in a place that a parameter lends for editing, which outlives the local.
 - `safety/review-log/c01-f02j` is rejected with H0416: A loan that a call made of its argument could be stored in a captured variable, which outlives the call.
 
@@ -400,12 +400,12 @@ Resolution: Derivation rules per type kind, `pragma assume` conditional on type 
 - `safety/review-log/c02-f04b` is rejected with H0601: The thread-safety derivation could not express that a type built on pointers has a property only when its type arguments have it.
 - `safety/review-log/c02-f04c` runs: The thread-safety derivation could not express conditional properties of pointer-based generic types.
 - `safety/review-log/c02-f04d` is accepted: The thread-safety derivation had no rule for each kind of type: these have the properties that their components or referents have.
-- `safety/review-log/c02-f04e` is rejected with H0308: The thread-safety derivation had no rule for pointers: they have neither property.
-- `safety/review-log/c02-f04f` is rejected with H0308: The thread-safety derivation had no rule for erased function values: they have neither property.
+- `safety/review-log/c02-f04e` is rejected with H0308: The thread-safety derivation had no rule for pointers: they are not sendable.
+- `safety/review-log/c02-f04f` is rejected with H0308: The thread-safety derivation had no rule for erased function values: they are not sendable.
 - `safety/review-log/c02-f04g` is rejected with H0308: The thread-safety derivation had no rule for edit loans: they are never shareable.
 - `safety/review-log/c02-f04h` is rejected with H0308: The thread-safety derivation had no rule for editviews: they are never shareable.
-- `safety/review-log/c02-f04i` is rejected with H0308: The thread-safety derivation had no rule for structures: one with a component that lacks a property lacks it too.
-- `safety/review-log/c02-f04j` is rejected with H0308: The containers had no stated thread-safety properties: one is shareable only when all its type arguments are.
+- `safety/review-log/c02-f04i` is rejected with H0308: The thread-safety derivation had no rule for structures: one with a component that is not sendable is not sendable.
+- `safety/review-log/c02-f04j` is rejected with H0308: collections.list had no stated thread-safety properties: it is not shareable when its elements are not.
 - `safety/review-log/c02-f04k` is rejected with H0308: memory.shared had no stated thread-safety properties: it is never shareable, since its count is not atomic.
 - `safety/review-log/c02-f04l` is rejected with H0308: memory.atomicshared had no stated thread-safety properties: it is not sendable when its contents are not shareable, since the threads that own it read them at the same time.
 - `safety/review-log/c02-f04m` is rejected with H0308: sync.mutex had no stated thread-safety properties: it is not shareable when its contents are not sendable, since each thread that locks it uses them.
@@ -421,7 +421,7 @@ Resolution: Derivation rules per type kind, `pragma assume` conditional on type 
 - Covered by `library/threads/join`, `library/threads/parallelfor`, `safety/review-log/c07-f07`: The thread-safety derivation had no rule for closures: one is sendable when all its captures are, and shareable when all of them are and it is not an editing closure.
 - `safety/review-log/c02-f04x` is rejected with H0602: The thread-safety derivation had no rule for closures: one that owns something that is not shareable is not shareable either.
 - `safety/review-log/c02-f04y` is rejected with H0602: The thread-safety derivation had no rule for closures: an editing closure is never shareable.
-- Covered by `safety/review-log/c05-f02a`, `safety/review-log/c05-f02b`, `safety/review-log/c05-f02c`, `safety/review-log/c05-f02d`, `safety/review-log/c05-f02e`, `safety/review-log/c05-f02f`: The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: each has a property only when its interface requires it.
+- Covered by `safety/review-log/c05-f02a`, `safety/review-log/c05-f02b`, `safety/review-log/c05-f02c`, `safety/review-log/c05-f02d`, `safety/review-log/c05-f02e`, `safety/review-log/c05-f02f`, `safety/review-log/c05-f02g`, `safety/review-log/c05-f02h`, `safety/review-log/c05-f02i`, `safety/review-log/c05-f02j`, `safety/review-log/c05-f02k`: The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: what the interface requires decides, except that a loan for editing is never shareable.
 - `safety/review-log/c02-f04za` is accepted: The thread-safety derivation did not say that the two properties are derived one by one: a type that has one of them gives that one alone to the types built from it.
 - `safety/review-log/c02-f04zb` is rejected with H0308: The thread-safety derivation had no rule for pointers: they are not shareable either.
 - `safety/review-log/c02-f04zc` is rejected with H0308: The thread-safety derivation had no rule for erased function values: they are not shareable either.
@@ -929,6 +929,7 @@ Resolution: Feeding is specified, and the example compares two hashers fed the s
 
 - `safety/review-log/c03-f20a` runs: An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes.
 - `safety/review-log/c03-f20b` runs: An example's output depended on how values are fed to a hasher, which was unstated: an array feeds its elements.
+- `safety/review-log/c03-f20c` runs: An example's output depended on how values are fed to a hasher, which was unstated: a character feeds its scalar value in four bytes.
 
 ## Cycle 3, finding 21
 
@@ -2209,7 +2210,7 @@ Non-blocking, 9.7, 9.13. The conformance functions of `text` and the built-in `f
 
 Resolution: Entries with signatures, columns and runnable examples were added.
 
-- Covered by `library/strings/equals`, `library/hashing/feed`, `safety/review-log/c03-f20a`: The conformance functions of text and the built-in feed functions had no entries.
+- Covered by `library/strings/equals`, `library/hashing/feed`, `safety/review-log/c03-f20a`, `safety/review-log/c03-f20b`, `safety/review-log/c03-f20c`, `safety/review-log/c20-f08`: The conformance functions of text and the built-in feed functions had no entries.
 
 ## Cycle 10, finding 12
 
@@ -3447,7 +3448,9 @@ Non-blocking, 9.28. The sync introduction states a shareability rule that is fal
 Resolution: Open. Refer to the table of 6.8.
 
 - `safety/review-log/c21-f02a` is rejected with H0602: The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are shareable.
-- `safety/review-log/c21-f02b` is rejected with H0602: The sync introduction stated a false shareability rule (erratum E2): guards are never shareable.
+- `safety/review-log/c21-f02b` is rejected with H0602: The sync introduction stated a false shareability rule (erratum E2): the guard of a reader is never shareable.
+- Covered by `safety/review-log/c02-f04zzs`: The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are sendable as well.
+- Covered by `safety/review-log/c02-f04zzt`, `safety/review-log/c02-f04zzu`: The sync introduction stated a false shareability rule (erratum E2): the guards of a mutex and of a writer are never shareable either.
 
 ## Cycle 21, finding 3
 

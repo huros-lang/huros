@@ -109,8 +109,8 @@ class ObjectFileTests(unittest.TestCase):
                 self.assertEqual(object_files.dwarf_version(debugged_executable(version)), version)
 
     def test_the_functions_of_a_module_are_those_of_its_exports(self):
-        """A name or a section of more than 127 bytes has a length of two bytes."""
-        for functions in ([], ["scaled"], ["touch", "scaled"], ["a" * 200, "caf\u00e9"]):
+        """A name or a section of more than 127 bytes has a length of two bytes, whose first is 0x80 for a name of 128."""
+        for functions in ([], ["scaled"], ["touch", "scaled"], ["a" * 200, "caf\u00e9"], ["b" * 128]):
             for memories in ((), ("memory",)):
                 with self.subTest(functions=functions, memories=memories):
                     self.assertEqual(object_files.exported_functions(webassembly_module(functions, memories)), functions)
@@ -228,6 +228,11 @@ class CommandProcedureTests(StandInCompilerCase):
             for content in wrong:
                 with self.subTest(case=name, content=content), self.assertRaises(CaseFailure):
                     run.run_case(self.compiling(suite_case(name), content), TOOLCHAIN / name, HOST, None)
+
+    def test_a_module_that_exports_just_the_functions_of_its_case_passes(self):
+        name = "compile-webassembly-module"
+        case = suite_case(name)
+        run.run_case(self.compiling(case, webassembly_module(case["exported-functions"][::-1])), TOOLCHAIN / name, HOST, None)
 
     def test_compile_output_needs_a_compiler_that_accepts_the_package_and_writes_the_file(self):
         name = "compile-library"

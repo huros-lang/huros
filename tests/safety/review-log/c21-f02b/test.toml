@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "The sync introduction stated a false shareability rule (erratum E2): guards are never shareable."
+title = "The sync introduction stated a false shareability rule (erratum E2): the guard of a reader is never shareable."
 origin = "documentation/specification/review-log.md, cycle 21, finding 2b"
 section = "6.8"
 source = "guard.huros"

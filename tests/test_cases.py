@@ -355,6 +355,11 @@ class DeclarationWarningTests(unittest.TestCase):
                 case.files[further] = plain
                 declaration_warnings.check_declaration_warnings(case, self.hidden)
 
+    def test_the_listed_warnings_are_those_of_the_source_alone(self):
+        case = self.case("function trap()\n    pass\n", ["W0205 in sample.huros at line 1, column 10"])
+        case.files["kernels.huros"] = "function greet()\n    pass\n"
+        declaration_warnings.check_declaration_warnings(case, self.hidden)
+
     def test_a_case_of_a_package_lists_no_declaration_warning(self):
         case = self.case("function trap()\n    pass\n", ["W0205 in sample.huros at line 1, column 10"])
         case.hold_package(case.files)

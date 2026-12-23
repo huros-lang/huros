@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "An example's output depended on how values are fed to a hasher, which was unstated: a character feeds its scalar value in four bytes."
+origin = "documentation/specification/review-log.md, cycle 3, finding 20c"
+section = "9.13"
+source = "scalars.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.13: a character is fed as its scalar value in four bytes. The section does not state their order, so the program accepts both."

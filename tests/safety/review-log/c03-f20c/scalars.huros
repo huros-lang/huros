@@ -1,0 +1,13 @@
+import hashing
+
+function unsignedinteger64 written(view of unsignedinteger8 bytes)
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write(bytes)
+    return state.finish()
+
+function main()
+    constant character wind = "\u{1F32C}"
+    constant fed = hashing.hashvalue(wind, hashing.fixedkey)
+    constant lowestfirst = written([0x2C, 0xF3, 0x01, 0x00])
+    constant highestfirst = written([0x00, 0x01, 0xF3, 0x2C])
+    print("{fed == lowestfirst or fed == highestfirst}")

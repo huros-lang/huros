@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 4
-title = "The thread-safety derivation had no rule for structures: one with a component that lacks a property lacks it too."
+title = "The thread-safety derivation had no rule for structures: one with a component that is not sendable is not sendable."
 origin = "documentation/specification/review-log.md, cycle 2, finding 4i"
 section = "6.8"
 source = "sendable.huros"

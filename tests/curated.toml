@@ -2591,7 +2591,17 @@ finding = 2
 part = "h"
 summary = "Parameters with interior mutability were to be in use at every exit as well. Cycle 3, finding 2 replaced that rule: a type with interior mutability holds only values that depend on no loan."
 disposition = "sample"
-covered_by = ["safety/review-log/c03-f02a", "safety/review-log/c03-f02b", "safety/review-log/c03-f02e"]
+covered_by = [
+    "safety/review-log/c03-f02a",
+    "safety/review-log/c03-f02b",
+    "safety/review-log/c03-f02c",
+    "safety/review-log/c03-f02d",
+    "safety/review-log/c03-f02e",
+    "safety/review-log/c03-f02f",
+    "safety/review-log/c03-f02g",
+    "safety/review-log/c03-f02h",
+    "safety/review-log/c03-f02i",
+]
 
 [[counterexample]]
 cycle = 1
@@ -13584,7 +13594,7 @@ function main()
 cycle = 2
 finding = 4
 part = "e"
-summary = "The thread-safety derivation had no rule for pointers: they have neither property."
+summary = "The thread-safety derivation had no rule for pointers: they are not sendable."
 disposition = "program"
 code = "H0308"
 rule = "Section 6.8: pointers are neither sendable nor shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
@@ -13601,7 +13611,7 @@ function main()
 cycle = 2
 finding = 4
 part = "f"
-summary = "The thread-safety derivation had no rule for erased function values: they have neither property."
+summary = "The thread-safety derivation had no rule for erased function values: they are not sendable."
 disposition = "program"
 code = "H0308"
 rule = "Sections 4.12 and 6.8: an erased function value is neither sendable nor shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
@@ -13652,7 +13662,7 @@ function main()
 cycle = 2
 finding = 4
 part = "i"
-summary = "The thread-safety derivation had no rule for structures: one with a component that lacks a property lacks it too."
+summary = "The thread-safety derivation had no rule for structures: one with a component that is not sendable is not sendable."
 disposition = "program"
 code = "H0308"
 rule = "Section 6.8: a structure is sendable when all its components are, and the optional pointer of Node is not, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
@@ -13673,7 +13683,7 @@ function main()
 cycle = 2
 finding = 4
 part = "j"
-summary = "The containers had no stated thread-safety properties: one is shareable only when all its type arguments are."
+summary = "collections.list had no stated thread-safety properties: it is not shareable when its elements are not."
 disposition = "program"
 code = "H0308"
 rule = "Section 6.8: collections.list is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
@@ -13973,7 +13983,7 @@ function main()
 cycle = 2
 finding = 4
 part = "z"
-summary = "The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: each has a property only when its interface requires it."
+summary = "The thread-safety derivation had no rule for dynamic values, loans of them for editing and boxes of them: what the interface requires decides, except that a loan for editing is never shareable."
 disposition = "sample"
 covered_by = [
     "safety/review-log/c05-f02a",
@@ -13982,6 +13992,11 @@ covered_by = [
     "safety/review-log/c05-f02d",
     "safety/review-log/c05-f02e",
     "safety/review-log/c05-f02f",
+    "safety/review-log/c05-f02g",
+    "safety/review-log/c05-f02h",
+    "safety/review-log/c05-f02i",
+    "safety/review-log/c05-f02j",
+    "safety/review-log/c05-f02k",
 ]
 
 [[counterexample]]
@@ -17284,6 +17299,31 @@ stdout = "true\n"
 
 [[counterexample]]
 cycle = 3
+finding = 20
+part = "c"
+summary = "An example's output depended on how values are fed to a hasher, which was unstated: a character feeds its scalar value in four bytes."
+disposition = "run"
+rule = "Section 9.13: a character is fed as its scalar value in four bytes. The section does not state their order, so the program accepts both."
+source = "scalars.huros"
+program = '''
+import hashing
+
+function unsignedinteger64 written(view of unsignedinteger8 bytes)
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write(bytes)
+    return state.finish()
+
+function main()
+    constant character wind = "\u{1F32C}"
+    constant fed = hashing.hashvalue(wind, hashing.fixedkey)
+    constant lowestfirst = written([0x2C, 0xF3, 0x01, 0x00])
+    constant highestfirst = written([0x00, 0x01, 0xF3, 0x2C])
+    print("{fed == lowestfirst or fed == highestfirst}")
+'''
+stdout = "true\n"
+
+[[counterexample]]
+cycle = 3
 finding = 21
 summary = "A tool name embedded another language's abbreviation."
 disposition = "none"
@@ -19731,7 +19771,14 @@ cycle = 10
 finding = 11
 summary = "The conformance functions of text and the built-in feed functions had no entries."
 disposition = "sample"
-covered_by = ["library/strings/equals", "library/hashing/feed", "safety/review-log/c03-f20a"]
+covered_by = [
+    "library/strings/equals",
+    "library/hashing/feed",
+    "safety/review-log/c03-f20a",
+    "safety/review-log/c03-f20b",
+    "safety/review-log/c03-f20c",
+    "safety/review-log/c20-f08",
+]
 
 [[counterexample]]
 cycle = 10
@@ -23696,7 +23743,7 @@ function main()
 cycle = 21
 finding = 2
 part = "b"
-summary = "The sync introduction stated a false shareability rule (erratum E2): guards are never shareable."
+summary = "The sync introduction stated a false shareability rule (erratum E2): the guard of a reader is never shareable."
 disposition = "program"
 code = "H0602"
 rule = "Section 6.8 with erratum E2: sync.readguard is never shareable (H0602 for a type parameter bounded by shareable, erratum E15)."
@@ -23712,6 +23759,22 @@ function main()
     constant held = table.readlock()
     requireshared(held)
 '''
+
+[[counterexample]]
+cycle = 21
+finding = 2
+part = "c"
+summary = "The sync introduction stated a false shareability rule (erratum E2): a readwritelock needs contents that are sendable as well."
+disposition = "sample"
+covered_by = ["safety/review-log/c02-f04zzs"]
+
+[[counterexample]]
+cycle = 21
+finding = 2
+part = "d"
+summary = "The sync introduction stated a false shareability rule (erratum E2): the guards of a mutex and of a writer are never shareable either."
+disposition = "sample"
+covered_by = ["safety/review-log/c02-f04zzt", "safety/review-log/c02-f04zzu"]
 
 [[counterexample]]
 cycle = 21

@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 5
-title = "The containers had no stated thread-safety properties: one is shareable only when all its type arguments are."
+title = "collections.list had no stated thread-safety properties: it is not shareable when its elements are not."
 origin = "documentation/specification/review-log.md, cycle 2, finding 4j"
 section = "6.8"
 source = "shareable.huros"

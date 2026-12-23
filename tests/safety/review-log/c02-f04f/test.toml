@@ -1,6 +1,6 @@
 kind = "reject-code"
 milestone = 4
-title = "The thread-safety derivation had no rule for erased function values: they have neither property."
+title = "The thread-safety derivation had no rule for erased function values: they are not sendable."
 origin = "documentation/specification/review-log.md, cycle 2, finding 4f"
 section = "4.12"
 source = "sendable.huros"
