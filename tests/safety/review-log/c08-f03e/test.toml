@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that take the conforming type by ownership, which a call through a loan cannot give."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3e"
+section = "4.16"
+source = "finisher.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function takes the conforming type in take mode cannot be used dynamically (H0327)."

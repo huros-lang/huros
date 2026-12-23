@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether a constant index overlaps a range that contains it was undefined: it does."
+origin = "documentation/specification/review-log.md, cycle 12, finding 2f"
+section = "5.5"
+source = "contained.huros"
+command = "check"
+code = "H0404"
+requires = []
+rule = "Section 5.5 and rule R6: a range of elements overlaps every element that it contains, so edit values[2] and edit values[1 until 4] may not be passed together (H0404)."

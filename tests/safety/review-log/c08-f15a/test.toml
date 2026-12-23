@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Destroying packed fields that need cleanup required a forbidden loan."
+origin = "documentation/specification/review-log.md, cycle 8, finding 15a"
+section = "4.21.2"
+source = "record.huros"
+command = "check"
+code = "H0322"
+requires = []
+rule = "Section 4.21.2: a packed field with alignment above 1 whose type needs cleanup is error H0322."

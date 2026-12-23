@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "H0412 disagreed with the layout table about the fields of bits structures."
+origin = "documentation/specification/review-log.md, cycle 15, finding 11c"
+section = "4.21.2"
+source = "level.huros"
+command = "check"
+code = "H0412"
+requires = []
+rule = "Section 4.21.2: a loan of a field of a bits structure is error H0412."

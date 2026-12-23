@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Edit access moved into a call as an edit loan did not make the edited places gain the call's anchors."
+origin = "documentation/specification/review-log.md, cycle 7, finding 1f"
+section = "5.6"
+source = "direct.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6 and rule R6: a call can edit the place of an edit loan that an argument is, so holder gains the loan of owned, which is destroyed first (H0405)."

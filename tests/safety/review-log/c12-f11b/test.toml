@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the text that a module-level constant builds by interpolation is static was not said."
+origin = "documentation/specification/review-log.md, cycle 12, finding 11b"
+section = "6.7"
+source = "title.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.7: the value of a module-level constant becomes static data together with every block of storage it refers to, such as text built by interpolation, so title may be kept in a variable outside the loop and returned."

@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "Whether an interrupt handler with pragma region may call through function values and dynamic values was unstated: it may, since a callee that allocates uses the handler's own region."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2i"
+section = "6.12"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12: only a handler without pragma region begins handler code, so this one may call through a function value and a dynamic value."

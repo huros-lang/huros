@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "pragma assume was said to assert copyable, which it cannot."
+origin = "documentation/specification/review-log.md, cycle 19, finding 8b"
+section = "9.4"
+source = "copied.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Section 9.4: only sendable and shareable can be asserted with pragma assume, since copyable is always derived, so it is an invalid argument (H0101, Section 3.7)."

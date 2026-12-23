@@ -1,0 +1,16 @@
+import memory
+
+interface job of T where T is unanchored
+    function perform(T value)
+
+structure Label
+    string text
+
+function perform(Label value)
+    print(value.text)
+
+function finish(take memory.box of (dynamic of job, memory.heapallocator) pending)
+    pending.contents().perform()
+
+function main()
+    finish(memory.box of Label (memory.heap, Label(text = "first")))

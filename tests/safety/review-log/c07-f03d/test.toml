@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "The evaluation order of the elements of a tuple literal was unspecified."
+origin = "documentation/specification/review-log.md, cycle 7, finding 3d"
+section = "6.1"
+source = "paired.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.1: the elements of a literal are evaluated in the order written."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether arctangent2 gives the multiples of pi divided by 2 on the axes exactly rounded was unstated."
+origin = "documentation/specification/review-log.md, cycle 7, finding 9c"
+section = "9.9"
+source = "axes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.9: arctangent2 gives the correctly rounded multiples of pi divided by 2 on the axes, with the sign of a zero y deciding between pi and minus pi, in float64 and in float32."

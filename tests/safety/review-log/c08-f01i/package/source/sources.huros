@@ -1,0 +1,12 @@
+export interface source of T
+    documentation
+        Returns the next number.
+        safety none
+    unchecked function integer pull(T value)
+
+export function integer drained(T value) where T is source
+    variable result = 0
+    unchecked "pull has no obligation"
+        constant function integer (T) next = pull
+        result = next(value)
+    return result

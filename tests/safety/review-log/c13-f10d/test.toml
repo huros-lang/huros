@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The owning dynamic box was described inconsistently: it is anchored when its allocator is, whatever the interface requires."
+origin = "documentation/specification/review-log.md, cycle 13, finding 10d"
+section = "4.16"
+source = "arena.huros"
+command = "check"
+code = "H0417"
+requires = []
+rule = "Section 4.16: the box is unanchored only when its allocator is, and read memory.arena is a loan, so the box cannot be the type of a module-level variable (H0417)."

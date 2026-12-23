@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether two ranges that meet at a bound known only at run time overlap was undefined: they do, although they share no element."
+origin = "documentation/specification/review-log.md, cycle 12, finding 2g"
+section = "5.5"
+source = "divided.huros"
+command = "check"
+code = "H0404"
+requires = []
+rule = "Section 5.5: two indexed places overlap unless both index sets are compile-time constants, and middle is none (H0404)."

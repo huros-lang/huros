@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "What a handler without pragma region may call was unstated: a function with pragma region, which has a region of its own, may create fresh values."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2h"
+section = "6.12"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+rule = "Section 6.12: handler code is what a handler without pragma region reaches without passing through a function with pragma region, so describe is none and may allocate in its own region."

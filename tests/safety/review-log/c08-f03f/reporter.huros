@@ -1,0 +1,5 @@
+interface reporter of T
+    function report(T value, E extra) where E is printable
+
+function show(dynamic of reporter item)
+    pass

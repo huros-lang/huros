@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The freestanding entry sample lacked a trap handler, so it did not show the parameter that one takes."
+origin = "documentation/specification/review-log.md, cycle 1, finding 21c"
+section = "6.13"
+source = "handler.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0323"
+requires = []
+rule = "Sections 6.13 and 8.13: a trap handler whose signature differs from function never name(diagnostics.trapinfo information) is error H0323."

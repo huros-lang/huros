@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether ranges with constant bounds overlap was undefined when they share no element, with each other or with a constant index: they do not."
+origin = "documentation/specification/review-log.md, cycle 12, finding 2e"
+section = "5.5"
+source = "disjoint.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.5: two indexed places overlap unless both index sets are compile-time constants and disjoint, whether they are ranges or single elements, so each pair may be passed together."

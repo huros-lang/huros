@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Where a == 0 does not hold for a signed a, nothing is added: only an unsigned one is then at least 1."
+origin = "documentation/specification/review-log.md, cycle 12, finding 21h"
+section = "5.10.1"
+source = "signed.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 5.10.1, conditions: an inequality gives a >= 1 for an unsigned a only, so count may be the least integer, for which count - 1 overflows (H0701 under pragma checks forbid)."

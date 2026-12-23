@@ -1,0 +1,15 @@
+structure Flag
+    unsignedinteger8 value
+
+function cleanup(edit Flag item)
+    print("destroyed {item.value}")
+
+pragma layout packed
+structure Record
+    Flag first
+    unsignedinteger32 number
+    Flag second
+
+function main()
+    constant entry = Record(first = Flag(value = 2), number = 3, second = Flag(value = 4))
+    print("{entry.number}")

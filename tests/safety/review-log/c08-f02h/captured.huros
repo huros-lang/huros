@@ -1,0 +1,10 @@
+function string called(F action) where F is function string ()
+    return action()
+
+function main()
+    constant count = 3
+    function string describe()
+        if count > 2
+            return "many"
+        return "few"
+    print(called(describe))

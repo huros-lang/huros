@@ -1,0 +1,3 @@
+function never stop(boolean wanted)
+    if wanted
+        trap("stopped")

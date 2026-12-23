@@ -1,0 +1,7 @@
+constant integer count = 3
+
+function main()
+    variable string kept = "none"
+    for index in 0 until 2
+        kept = compiletime("step {count}")
+    print(kept)

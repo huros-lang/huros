@@ -1,0 +1,6 @@
+function integer noted(integer value)
+    printerror("{value}")
+    return value
+
+function main()
+    printerror("{noted(1)} {noted(2)}")

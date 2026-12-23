@@ -1,0 +1,6 @@
+import process
+
+function main()
+    ignore(process.spawn("ls", []))
+    ignore(process.spawnwith("ls", [], process.spawnoptions()))
+    ignore(process.currentdirectory())

@@ -396,3 +396,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
 - **Origin**: implementation of milestone 1, after review cycle 9.
 - **Implemented in**: milestone 1.
+
+## E43. The code of a value that cannot become a dynamic value
+
+- **Location**: pages 43, 44, 46, 47 and 133; Sections 4.16, 4.19 and 8.13 (`H0301` and `H0308`).
+- **Problem**: A value whose type satisfies I is coerced to `dynamic of I` where one is expected, an edit loan of such a value to `editdynamic of I`, and a `memory.box of (T, A)` whose T satisfies I to `memory.box of (dynamic of I, A)`, for which T must be unanchored when I requires its conforming type to be. When the type does not satisfy I, no coercion applies, and the program falls under two codes: `H0301`, a type mismatch, and `H0308`, "an interface that is not satisfied". Erratum E15 chooses the code of an unsatisfied bound, and a coercion has no bound.
+- **Resolution**: Where `dynamic of I`, `editdynamic of I` or `memory.box of (dynamic of I, A)` is expected, a value, an edit loan or a box that would be coerced to it if its type, or for a box its T, satisfied I is error H0308, reported at that value. A type that lacks a property that I requires of its conforming type, such as unanchored, does not satisfy I. A value that no conformance could make fit, such as a box with another allocator, is error H0301.
+- **Goal**: G3: the diagnostic names the interface that is missing, as it does where generic code needs it (Section 5.12.14).
+- **Origin**: implementation, milestone 1: the expected code of a program for cycle 13, finding 10 of the specification's review log (decision 0008).
+- **Implemented in**: milestone 4.

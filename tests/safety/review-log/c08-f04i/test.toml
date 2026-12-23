@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether a while ends a path when its condition is a constant with the value true was undefined: it does not, the condition is the literal true or it does not count."
+origin = "documentation/specification/review-log.md, cycle 8, finding 4i"
+section = "3.3.5"
+source = "named.huros"
+command = "check"
+code = "H0328"
+requires = []
+rule = "Section 3.3.5: a loop never completes only when its condition is the literal true, so the end of searched is reachable (H0328)."

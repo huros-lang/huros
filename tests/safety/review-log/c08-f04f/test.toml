@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Whether a while true ends a path when a break leaves a loop inside it was undefined: it does, since that break does not leave the outer loop."
+origin = "documentation/specification/review-log.md, cycle 8, finding 4f"
+section = "3.3.5"
+source = "inner.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.3.5: only a break that leaves the while true itself makes it a loop that may complete."

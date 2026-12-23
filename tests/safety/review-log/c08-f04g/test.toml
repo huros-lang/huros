@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Whether a while true that a labelled break leaves from an inner loop ends a path was undefined: it does not."
+origin = "documentation/specification/review-log.md, cycle 8, finding 4g"
+section = "3.3.5"
+source = "labelled.huros"
+command = "check"
+code = "H0328"
+requires = []
+rule = "Section 3.3.5: break search leaves the while true, so the end of rounds is reachable (H0328)."

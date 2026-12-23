@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A result of a call through a bound that is a function type lost its dependency on what the called value captured."
+origin = "documentation/specification/review-log.md, cycle 8, finding 2h"
+section = "5.6"
+source = "captured.huros"
+command = "check"
+code = "H0415"
+requires = []
+rule = "Section 5.6 and rule R7: a call through a type parameter bounded by a function type gives an anchored result the anchors of the called value, here of the parameter action, which no from clause of called covers (H0415)."

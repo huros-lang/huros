@@ -1,0 +1,7 @@
+function integer noted(integer value)
+    print("{value}")
+    return value
+
+function main()
+    constant pair = (noted(1), noted(2), noted(3))
+    print("{pair.0} {pair.1} {pair.2}")

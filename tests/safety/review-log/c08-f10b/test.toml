@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "A statement starting with function was ambiguous: it is never an anonymous function."
+origin = "documentation/specification/review-log.md, cycle 8, finding 10b"
+section = "A.3"
+source = "anonymous.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Appendix A.3 rule 12: a statement that starts with function declares a function, whose parameters have types and whose body is a block (H0101)."

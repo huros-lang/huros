@@ -1,0 +1,7 @@
+function raise(edit integer target, editview of integer others)
+    target += others[0]
+
+function main()
+    variable values = [1, 2, 3, 4]
+    raise(edit values[2], edit values[1 until 4])
+    print("{values}")

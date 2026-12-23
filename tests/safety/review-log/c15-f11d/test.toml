@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Passing fields of bits structures was unspecified."
+origin = "documentation/specification/review-log.md, cycle 15, finding 11d"
+section = "5.5"
+source = "passed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.5: a copyable value read from a field of a bits structure is passed as a copy."

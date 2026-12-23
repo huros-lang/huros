@@ -1,0 +1,5 @@
+from tokens.forging import Token, forge
+
+function main()
+    constant token = forge of Token (5)
+    ignore(token)

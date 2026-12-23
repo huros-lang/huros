@@ -1,0 +1,9 @@
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop()
+    while true
+        pass

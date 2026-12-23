@@ -1,0 +1,11 @@
+pragma layout bits
+structure Control
+    unsignedinteger3 level
+    unsignedinteger5 rest
+
+function inspect(read unsignedinteger3 value)
+    print("{value}")
+
+function main()
+    constant item = Control(level = 1, rest = 2)
+    inspect(read item.level)

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether text may be formatted into standard error before every hole has run was unspecified: it may not."
+origin = "documentation/specification/review-log.md, cycle 7, finding 3e"
+section = "2.9.5"
+source = "errors.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "exact"
+rule = "Sections 2.9.5 and 6.1: every hole is evaluated before any text is formatted into the destination, so what the holes write to standard error comes first."

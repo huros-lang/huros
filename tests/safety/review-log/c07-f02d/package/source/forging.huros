@@ -1,0 +1,4 @@
+import memory
+
+export function T forge(unsignedinteger64 bits) where T is plain
+    return memory.reinterpret of (T, unsignedinteger64) (bits)

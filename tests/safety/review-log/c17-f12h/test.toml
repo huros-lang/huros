@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The behaviour of a function that cannot fail and has no interface on Emscripten was undefined, as on WASI."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12h"
+section = "9.26"
+source = "identified.huros"
+target = "wasm32-unknown-emscripten"
+command = "check"
+code = "H0207"
+requires = []
+rule = "Section 9.26: process.identifier is not available on Emscripten, which has no process identifiers of its own (H0207)."

@@ -1,0 +1,14 @@
+import diagnostics
+import hardware
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    constant message = "stopped at line {information.line}"
+    ignore(message)
+    while true
+        hardware.waitforinterrupt()

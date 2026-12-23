@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 8
+title = "Whether generic code may reinterpret bytes into a type whose fields its own module cannot see was undefined: it may, for an instantiation in a module that sees them all."
+origin = "documentation/specification/review-log.md, cycle 7, finding 2d"
+section = "4.17"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.17: a bound T is plain is assumed inside the generic declaration and checked where the instantiation is written, and that module declares Token, so it sees number."

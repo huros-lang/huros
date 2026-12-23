@@ -1,0 +1,38 @@
+interface measured of T
+    function integer measure(T value)
+
+structure Box
+    integer edge
+
+structure Rod
+    integer length
+
+structure Slot
+    edit integer target
+
+function integer measure(Box value)
+    return value.edge * 2
+
+function integer measure(Rod value)
+    return value.length
+
+function integer one()
+    return 1
+
+function integer two()
+    return 2
+
+function main()
+    variable string word = "first"
+    constant kept = word
+    word = "second"
+    constant box = Box(edge = 4)
+    constant rod = Rod(length = 3)
+    variable dynamic of measured shape = box
+    shape = rod
+    variable function integer () action = one
+    action = two
+    variable count = 5
+    variable slot = Slot(target = edit count)
+    slot.target = 6
+    print("{kept} {word} {box.edge} {shape.measure()} {action()} {count}")

@@ -1,0 +1,6 @@
+pragma assume copyable "every copy refers to the same byte"
+structure holder
+    pointer of unsignedinteger8 data
+
+function main()
+    pass

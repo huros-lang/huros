@@ -1,0 +1,17 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function store(take optional of edit Holder target, string label)
+    if constant held = move target
+        held.label = label
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        store(edit holder, owned)
+    print(holder.label)

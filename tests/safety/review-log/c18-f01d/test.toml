@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A match over characters needed no else when its ranges cover every character."
+origin = "documentation/specification/review-log.md, cycle 18, finding 1d"
+section = "6.4"
+source = "letters.huros"
+command = "check"
+code = "H0305"
+requires = []
+rule = "Section 6.4: a match without else over a subject other than enumerations, booleans, optionals, outcomes, tuples of these and integers is H0305, whatever its cases cover."

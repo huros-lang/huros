@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 8
+title = "Whether an unchecked block may make a function value of an unchecked interface member was unstated."
+origin = "documentation/specification/review-log.md, cycle 8, finding 1i"
+section = "4.12"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.12 and 5.11: an unchecked member of an interface becomes a function value in an unchecked context, whose obligation covers every call made through the value."

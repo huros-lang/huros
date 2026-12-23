@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The owning dynamic box was described inconsistently: its function editcontents gives an editdynamic value."
+origin = "documentation/specification/review-log.md, cycle 13, finding 10f"
+section = "4.16"
+source = "edited.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.16: editcontents returns editdynamic of I from the box, through which a function that takes the conforming type in edit mode changes the boxed value."

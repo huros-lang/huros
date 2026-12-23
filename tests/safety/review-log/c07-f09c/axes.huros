@@ -1,0 +1,9 @@
+import math
+
+function main()
+    print("{math.arctangent2(0.0, 1.0)} {math.arctangent2(-0.0, 1.0)}")
+    print("{math.arctangent2(1.0, 0.0)} {math.arctangent2(-1.0, 0.0)}")
+    print("{math.arctangent2(0.0, -1.0)} {math.arctangent2(-0.0, -1.0)}")
+    constant float32 one = 1.0
+    constant float32 zero = 0.0
+    print("{math.arctangent2(one, zero)} {math.arctangent2(zero, -one)}")

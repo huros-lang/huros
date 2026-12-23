@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that do not take the conforming type, so that no value leads a dynamic call to its table."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3g"
+section = "4.16"
+source = "counted.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function does not take the conforming type cannot be used dynamically (H0327)."

@@ -1,0 +1,11 @@
+pragma layout bits
+structure Control
+    unsignedinteger3 level
+    unsignedinteger5 rest
+
+function show(unsignedinteger3 level, unsignedinteger5 rest)
+    print("{level} {rest}")
+
+function main()
+    constant item = Control(level = 5, rest = 17)
+    show(item.level, item.rest)

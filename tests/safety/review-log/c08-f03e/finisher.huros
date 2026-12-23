@@ -1,0 +1,5 @@
+interface finisher of T
+    function finish(take T value)
+
+function show(dynamic of finisher item)
+    pass

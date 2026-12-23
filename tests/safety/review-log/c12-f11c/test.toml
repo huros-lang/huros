@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the text that compiletime builds inside a function is static was not said."
+origin = "documentation/specification/review-log.md, cycle 12, finding 11c"
+section = "6.7"
+source = "kept.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.7: the value of compiletime(...) becomes static data together with the text built by interpolation that it refers to, so it is not a fresh value of the loop body, and a variable outside the loop may keep it."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Assignment to places of loan type was underspecified: a string, a dynamic value, an erased function value, and an edit loan in a field."
+origin = "documentation/specification/review-log.md, cycle 8, finding 9c"
+section = "3.3.1"
+source = "replaced.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.1: a string, dynamic or function value held in a variable is replaced by assignment, which leaves what it referred to as it was, and assigning to a field of type edit T writes the referent."

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members with a parameter of an associated type, which is unknown at a dynamic call, for editdynamic as well."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3i"
+section = "4.16"
+source = "sink.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function mentions an associated type in a parameter cannot be used dynamically, with dynamic or with editdynamic (H0327)."

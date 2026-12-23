@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "pragma assume was said to assert unanchored, which it cannot."
+origin = "documentation/specification/review-log.md, cycle 19, finding 8c"
+section = "9.4"
+source = "released.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Section 9.4: only sendable and shareable can be asserted with pragma assume, since unanchored is always derived, so it is an invalid argument (H0101, Section 3.7)."

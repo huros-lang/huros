@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A cleanup function of a field could store through an edit loan in that field when the whole value around it is destroyed, outside rule R6."
+origin = "documentation/specification/review-log.md, cycle 13, finding 1e"
+section = "5.8"
+source = "whole.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.8: destroying pair destroys its field writer, which calls cleanup under the rules for calls, so holder gains the loan of owned, which is destroyed first (H0405)."

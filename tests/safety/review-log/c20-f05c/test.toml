@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "W0205 covers module-level declarations of every kind that hide a prelude function, type or constant, and not one that has the name of a sequence's member."
+origin = "documentation/specification/review-log.md, cycle 20, finding 5c"
+section = "2.5"
+source = "hiding.huros"
+requires = []
+compiler-warnings = ["W0205 in hiding.huros at line 1, column 11", "W0205 in hiding.huros at line 4, column 6", "W0205 in hiding.huros at line 6, column 10", "W0205 in hiding.huros at line 8, column 10", "W0205 in hiding.huros at line 10, column 10", "W0205 in hiding.huros at line 13, column 10"]
+rule = "Section 2.5 with erratum E23: a module-level structure, type alias, constant, variable or function hides a prelude type, constant, function or form of its name, and fill, a member of sequences, hides nothing."

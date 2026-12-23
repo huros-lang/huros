@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which failure orderings of compareexchange are valid was undefined."
+origin = "documentation/specification/review-log.md, cycle 13, finding 6c"
+section = "9.11"
+source = "valid.huros"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.11: onfailure is relaxed, acquire or sequential, and a failed exchange leaves the value as it was."

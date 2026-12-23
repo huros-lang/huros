@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that take the conforming type after another parameter."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3h"
+section = "4.16"
+source = "placed.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function takes the conforming type other than as its first parameter cannot be used dynamically (H0327)."

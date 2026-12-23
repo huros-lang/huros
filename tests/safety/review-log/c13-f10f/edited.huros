@@ -1,0 +1,19 @@
+import memory
+
+interface counter of T
+    function increment(edit T value)
+    function integer total(T value)
+
+structure Tally
+    integer count
+
+function increment(edit Tally value)
+    value.count += 1
+
+function integer total(Tally value)
+    return value.count
+
+function main()
+    variable memory.box of (dynamic of counter, memory.heapallocator) owned = memory.box of Tally (memory.heap, Tally(count = 4))
+    owned.editcontents().increment()
+    print("{owned.contents().total()}")

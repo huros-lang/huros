@@ -1,0 +1,2 @@
+function main()
+    function next(value) value + 1

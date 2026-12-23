@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A result of a call through a bound that is a function type lost its dependency on the loans that the call makes of its arguments."
+origin = "documentation/specification/review-log.md, cycle 8, finding 2g"
+section = "5.6"
+source = "loans.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Section 5.6: a call through a type parameter bounded by a function type gives an anchored result the loans that the call makes of its arguments, although itemsof drops them, so kept depends on holder, which is destroyed while kept is live (H0405)."

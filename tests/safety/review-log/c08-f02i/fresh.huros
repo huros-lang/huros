@@ -1,0 +1,11 @@
+function string same(string text) from text
+    return text
+
+function relay(F chooser) where F is function string (string)
+    variable string kept = "none"
+    for index in 0 until 2
+        kept = chooser("fixed")
+    print(kept)
+
+function main()
+    relay(same)

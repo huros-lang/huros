@@ -1,0 +1,6 @@
+interface sink of T
+    type item
+    function put(edit T value, item next)
+
+function show(editdynamic of sink target)
+    pass

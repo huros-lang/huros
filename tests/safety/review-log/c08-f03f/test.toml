@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members with type parameters of their own, for which a table of functions would need an entry per type argument."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3f"
+section = "4.16"
+source = "reporter.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function has a type parameter of its own cannot be used dynamically (H0327)."

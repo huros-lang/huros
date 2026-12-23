@@ -1,0 +1,6 @@
+function integer half(character letter)
+    match letter
+        case "\0" to "m"
+            return 1
+        case "n" to "\u{10FFFF}"
+            return 2

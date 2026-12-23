@@ -1,0 +1,13 @@
+documentation
+    Returns the answer.
+    Parameter words in a capitalized line are text.
+    A line that names parameter words in its middle is text.
+    \parameter begins this line as text.
+    example
+        variable parameter = answer()
+        parameter += 1
+        print("{parameter}")
+    output
+        43
+export function integer answer()
+    return 42

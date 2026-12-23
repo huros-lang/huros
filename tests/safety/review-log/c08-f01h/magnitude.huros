@@ -1,0 +1,10 @@
+foreign function integer32 abs(integer32 value)
+
+function integer32 applied(function integer32 (integer32) action, integer32 value)
+    return action(value)
+
+function main()
+    variable integer32 result = 0
+    unchecked "abs accepts every value but the least, and applied passes it -42 alone"
+        result = applied(abs, -42)
+    print("{result}")

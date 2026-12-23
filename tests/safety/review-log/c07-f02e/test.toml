@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Generic code could reinterpret bytes into a type with private fields when its own module could see them, although the module that instantiates it cannot."
+origin = "documentation/specification/review-log.md, cycle 7, finding 2e"
+section = "4.17"
+source = "package"
+command = "check"
+code = "H0301"
+requires = []
+file = "main.huros"
+rule = "Section 4.17 with erratum E15: plain is checked in the module where the instantiation is written, which cannot see the field number of Token, although the module of forge can (H0301)."

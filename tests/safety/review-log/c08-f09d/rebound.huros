@@ -1,0 +1,9 @@
+structure Reader
+    read integer source
+
+function main()
+    variable count = 1
+    variable other = 2
+    variable reader = Reader(source = read count)
+    reader.source = read other
+    print("{reader.source}")

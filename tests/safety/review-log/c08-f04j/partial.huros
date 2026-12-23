@@ -1,0 +1,6 @@
+function sign(integer value)
+    if value > 0
+        return 1
+
+function main()
+    sign(5)

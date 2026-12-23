@@ -1,0 +1,7 @@
+import memory
+
+export structure Token
+    unsignedinteger64 number
+
+export function T forge(unsignedinteger64 bits) where T is plain
+    return memory.reinterpret of (T, unsignedinteger64) (bits)

@@ -1,0 +1,11 @@
+constant integer count = 3
+constant string title = "total {count}"
+
+function string heading()
+    return title
+
+function main()
+    variable string kept = "none"
+    for index in 0 until 2
+        kept = title
+    print("{kept}, {heading()}")

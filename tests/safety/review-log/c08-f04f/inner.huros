@@ -1,0 +1,10 @@
+function integer rounds(view of integer values)
+    variable count = 0
+    while true
+        for value in values
+            if value == 0
+                break
+            count += 1
+        if count > 10
+            return count
+        count += 1

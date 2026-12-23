@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Assignment to places of loan type was underspecified: a field that holds a read loan is not rebound."
+origin = "documentation/specification/review-log.md, cycle 8, finding 9d"
+section = "3.3.1"
+source = "rebound.huros"
+command = "check"
+code = "H0409"
+requires = []
+rule = "Section 3.3.1: loans are never rebound, so assigning a loan to a field whose type is read T is H0409."

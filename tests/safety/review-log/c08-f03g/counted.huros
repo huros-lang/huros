@@ -1,0 +1,5 @@
+interface counted of T
+    function integer total()
+
+function show(dynamic of counted item)
+    pass

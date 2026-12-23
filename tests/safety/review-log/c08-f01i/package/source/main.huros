@@ -1,0 +1,13 @@
+from streams.sources import drained
+
+structure Counter
+    integer number
+
+documentation
+    Returns the number of a counter.
+    safety none
+unchecked function integer pull(Counter value)
+    return value.number
+
+function main()
+    print("{drained(Counter(number = 7))}")

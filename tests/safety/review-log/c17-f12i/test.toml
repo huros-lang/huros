@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "The behaviour of process functions without an interface on Emscripten was undefined, as on WASI: whether they compile."
+origin = "documentation/specification/review-log.md, cycle 17, finding 12i"
+section = "9.26"
+source = "spawned.huros"
+target = "wasm32-unknown-emscripten"
+requires = []
+compiler-warnings = []
+rule = "Section 9.26: spawn, spawnwith and currentdirectory compile on Emscripten, where they report unsupported."

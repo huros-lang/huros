@@ -1,17 +1,56 @@
 import hashing
 
+function extend(edit hashing.hasher state, unsignedinteger8 first, unsignedinteger8 rest, unsignedinteger size)
+    state.write([first])
+    for index in 1 until size
+        state.write([rest])
+
 function main()
-    constant integer8 first = -1
+    constant integer8 lowest = -1
     constant integer16 second = -2
-    constant integer32 third = -3
-    constant unsignedinteger16 fourth = 5
-    constant unsignedinteger24 fifth = 6
+    constant integer24 third = -3
+    constant integer32 fourth = -4
+    constant integer64 fifth = -5
+    constant integer128 sixth = -6
+    constant integer own = -7
     variable values = hashing.hasher(hashing.fixedkey)
-    hashing.feed(first, edit values)
+    hashing.feed(lowest, edit values)
     hashing.feed(second, edit values)
     hashing.feed(third, edit values)
     hashing.feed(fourth, edit values)
     hashing.feed(fifth, edit values)
+    hashing.feed(sixth, edit values)
+    hashing.feed(own, edit values)
     variable bytes = hashing.hasher(hashing.fixedkey)
-    bytes.write([255, 254, 255, 253, 255, 255, 255, 5, 0, 6, 0, 0, 0])
+    extend(edit bytes, 255, 255, 1)
+    extend(edit bytes, 254, 255, 2)
+    extend(edit bytes, 253, 255, 4)
+    extend(edit bytes, 252, 255, 4)
+    extend(edit bytes, 251, 255, 8)
+    extend(edit bytes, 250, 255, 16)
+    extend(edit bytes, 249, 255, integer.size)
     print("{values.finish() == bytes.finish()}")
+    constant unsignedinteger8 byte = 201
+    constant unsignedinteger16 pair = 202
+    constant unsignedinteger24 triple = 203
+    constant unsignedinteger32 word = 204
+    constant unsignedinteger64 double = 205
+    constant unsignedinteger128 quadruple = 206
+    constant unsignedinteger address = 207
+    variable naturals = hashing.hasher(hashing.fixedkey)
+    hashing.feed(byte, edit naturals)
+    hashing.feed(pair, edit naturals)
+    hashing.feed(triple, edit naturals)
+    hashing.feed(word, edit naturals)
+    hashing.feed(double, edit naturals)
+    hashing.feed(quadruple, edit naturals)
+    hashing.feed(address, edit naturals)
+    variable zeros = hashing.hasher(hashing.fixedkey)
+    extend(edit zeros, 201, 0, 1)
+    extend(edit zeros, 202, 0, 2)
+    extend(edit zeros, 203, 0, 4)
+    extend(edit zeros, 204, 0, 4)
+    extend(edit zeros, 205, 0, 8)
+    extend(edit zeros, 206, 0, 16)
+    extend(edit zeros, 207, 0, unsignedinteger.size)
+    print("{naturals.finish() == zeros.finish()}")

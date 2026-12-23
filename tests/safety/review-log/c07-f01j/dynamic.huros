@@ -1,0 +1,23 @@
+import memory
+from strings import text
+
+interface labelled of T
+    function relabel(edit T value, string label)
+
+structure Holder
+    string label
+
+function relabel(edit Holder value, string label)
+    value.label = label
+
+function store(take editdynamic of labelled target, string label)
+    target.relabel(label)
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        constant editdynamic of labelled slot = edit holder
+        store(move slot, owned)
+    print(holder.label)

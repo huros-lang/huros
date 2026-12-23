@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The owning dynamic box was described inconsistently: a box of an anchored type does not become one of an interface that requires its conforming type to be unanchored."
+origin = "documentation/specification/review-log.md, cycle 13, finding 10e"
+section = "4.16"
+source = "label.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 4.16 with erratum E43: the coercion requires T to be unanchored when the interface does, and Label holds a string (H0308)."

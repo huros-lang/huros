@@ -1,0 +1,13 @@
+function exchange(editview of integer first, editview of integer second)
+    constant kept = first[0]
+    first[0] = second[0]
+    second[0] = kept
+
+function scale(edit integer target, editview of integer others)
+    target = others[0] * 10
+
+function main()
+    variable values = [1, 2, 3, 4]
+    exchange(edit values[0 until 2], edit values[2 to 3])
+    scale(edit values[1], edit values[2 until 4])
+    print("{values}")

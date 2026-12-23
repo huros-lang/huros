@@ -1,0 +1,25 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+structure Writer
+    edit Holder target
+    string source
+
+structure Pair
+    Writer writer
+    integer number
+
+function cleanup(edit Writer writer)
+    writer.target.label = writer.source
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        constant pair = Pair(writer = Writer(target = edit holder, source = owned), number = 1)
+        print("{pair.number}")
+    print(holder.label)

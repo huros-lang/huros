@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Which result type a function has that omits it, returns a value on one path and reaches its end on another was undefined: nothing."
+origin = "documentation/specification/review-log.md, cycle 8, finding 4j"
+section = "3.3.5"
+source = "partial.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 3.3.5: a function whose result type is inferred and whose end is reachable has the result type nothing, so its return may carry no value (H0301)."

@@ -1,0 +1,7 @@
+function integer searched(view of integer values)
+    variable unsignedinteger index = 0
+    repeat
+        if values[index] > 0
+            return values[index]
+        index += 1
+    until false

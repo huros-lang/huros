@@ -1,0 +1,8 @@
+from tokens.forging import forge
+
+structure Token
+    unsignedinteger64 number
+
+function main()
+    constant token = forge of Token (5)
+    print("{token.number}")

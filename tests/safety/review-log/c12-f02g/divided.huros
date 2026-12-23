@@ -1,0 +1,7 @@
+function exchange(editview of integer first, editview of integer second)
+    constant kept = first[0]
+    first[0] = second[0]
+    second[0] = kept
+
+function divide(editview of integer values, unsignedinteger middle)
+    exchange(edit values[0 until middle], edit values[middle until 4])

@@ -1,0 +1,9 @@
+import collections
+
+function setfirst(editview of integer items)
+    items[0] = 1
+
+function main()
+    variable numbers = collections.fixedlist of (integer, 4) ()
+    must numbers.append(5)
+    setfirst(numbers)

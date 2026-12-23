@@ -228,6 +228,7 @@ Resolution: Samples are labelled program, module fragment or statements automati
 
 - No program: Sample categories did not cover module fragments. The finding concerns how the document labels its samples, not what a program means.
 - `safety/review-log/c01-f21b` is rejected with H0808: The freestanding entry sample lacked a trap handler.
+- `safety/review-log/c01-f21c` is rejected with H0323: The freestanding entry sample lacked a trap handler, so it did not show the parameter that one takes.
 
 ## Cycle 1, finding 22
 
@@ -1567,6 +1568,12 @@ Refined after the table: an unconditional exception for a root's own loan would 
 - `safety/review-log/c07-f01c` runs: Whether an edited place gains the edit loan through which the call edits it was unstated: it does not, so the place can be edited again.
 - `safety/review-log/c07-f01d` runs: Whether an edited place of unanchored type gains the anchors of the call's arguments was unstated: it does not, so it may outlive them.
 - `safety/review-log/c07-f01e` is rejected with H0403: A call that holds two disjoint editviews of one place could store one of them in that place through the other, and the place gained neither loan: the exception covers only a call's single edit access to a root, so a root with several gains them all.
+- `safety/review-log/c07-f01f` is rejected with H0405: Edit access moved into a call as an edit loan did not make the edited places gain the call's anchors.
+- `safety/review-log/c07-f01g` is rejected with H0405: Edit access moved into a call inside a tuple did not make the edited places gain the call's anchors.
+- `safety/review-log/c07-f01h` is rejected with H0405: Edit access moved into a call inside an optional did not make the edited places gain the call's anchors.
+- `safety/review-log/c07-f01i` is rejected with H0405: Edit access moved into a call as an editview did not make the edited places gain the call's anchors.
+- `safety/review-log/c07-f01j` is rejected with H0405: Edit access moved into a call as an editdynamic value did not make the edited places gain the call's anchors.
+- Covered by `safety/review-log/c01-f02g`: Edit access that the called closure itself holds did not make the edited places gain the call's anchors.
 
 ## Cycle 7, finding 2
 
@@ -1577,6 +1584,8 @@ Resolution: `plain` holds at a place only when every field is visible there. It 
 - `safety/review-log/c07-f02a` is rejected with H0301: Generic code could reinterpret bytes into a type with private fields, because visibility was undefined for type parameters.
 - `safety/review-log/c07-f02b` is rejected with H0322: An overlay field could have a type that contains a type parameter.
 - `safety/review-log/c07-f02c` is rejected with H0301: The sizes that a reinterpretation in generic code compares were not stated for each instantiation.
+- `safety/review-log/c07-f02d` runs: Whether generic code may reinterpret bytes into a type whose fields its own module cannot see was undefined: it may, for an instantiation in a module that sees them all.
+- `safety/review-log/c07-f02e` is rejected with H0301: Generic code could reinterpret bytes into a type with private fields when its own module could see them, although the module that instantiates it cannot.
 
 ## Cycle 7, finding 3
 
@@ -1587,6 +1596,8 @@ Resolution: Holes are evaluated left to right, each completely, before any text 
 - `safety/review-log/c07-f03a` runs: The evaluation order of interpolation holes and literal elements was unspecified, while sample outputs depended on it.
 - `safety/review-log/c07-f03b` runs: The order in which the arguments of a type call are evaluated was unspecified.
 - `safety/review-log/c07-f03c` runs: Whether the text of one interpolation hole is formatted before the next hole is evaluated was unspecified: every hole is evaluated first.
+- `safety/review-log/c07-f03d` runs: The evaluation order of the elements of a tuple literal was unspecified.
+- `safety/review-log/c07-f03e` runs: Whether text may be formatted into standard error before every hole has run was unspecified: it may not.
 
 ## Cycle 7, finding 4
 
@@ -1641,6 +1652,7 @@ Resolution: Exactly representable results, IEEE 754 special values and the axis 
 
 - Covered by `library/math/arctangent2`, `library/math/squareroot`, `library/math/exponential`: Math examples printed exact values beyond the stated accuracy.
 - `safety/review-log/c07-f09b` runs: Whether math functions return the infinities, NaN and signed zeros of IEEE 754 exactly was unstated.
+- `safety/review-log/c07-f09c` runs: Whether arctangent2 gives the multiples of pi divided by 2 on the axes exactly rounded was unstated.
 
 ## Cycle 7, finding 10
 
@@ -1691,6 +1703,9 @@ Resolution: Required, whatever the parameter's mode, and it makes the edit loan 
 - `safety/review-log/c07-f15a` is rejected with H0414: The edit marker for places coerced to editviews was undefined.
 - `safety/review-log/c07-f15b` is rejected with H0414: The edit marker for a place coerced to an editview was undefined for a parameter in take mode.
 - `safety/review-log/c07-f15c` runs: Whether the edit marker makes the edit loan of a call that coerces a place to an editview was unstated.
+- `safety/review-log/c07-f15d` is rejected with H0414: The edit marker for a list coerced to an editview was undefined.
+- `safety/review-log/c07-f15e` is rejected with H0414: The edit marker for a fixed list coerced to an editview was undefined.
+- Covered by `safety/review-log/c09-f02b`: Whether edit coerces a list and a fixed list to an editview was unstated.
 
 ## Cycle 7, finding 16
 
@@ -1721,6 +1736,8 @@ Resolution: Using an unchecked function, an unchecked interface member or a fore
 - `safety/review-log/c08-f01e` is rejected with H0801: An unchecked function could be passed for a bound that is a function type and called from checked code.
 - `safety/review-log/c08-f01f` runs: Whether an unchecked block may make a function value of an unchecked function was unstated.
 - `safety/review-log/c08-f01g` runs: Functions with a convention that the huros convention cannot match were called through values with the wrong convention.
+- `safety/review-log/c08-f01h` runs: Whether an unchecked block may make a function value of a foreign function, and which convention a call of it uses, was unstated.
+- `safety/review-log/c08-f01i` runs: Whether an unchecked block may make a function value of an unchecked interface member was unstated.
 
 ## Cycle 8, finding 2
 
@@ -1734,6 +1751,9 @@ Resolution: A call through a function value, or through a type parameter bounded
 - `safety/review-log/c08-f02d` is rejected with H0405: A result of a call through a function value lost its dependency on what the called closure captured.
 - `safety/review-log/c08-f02e` is rejected with H0405: A result of a call through a function value lost its dependency on the loans that the call makes of its arguments.
 - `safety/review-log/c08-f02f` is rejected with H0408: A result of a call through a function value could be fresh without the caller seeing it.
+- `safety/review-log/c08-f02g` is rejected with H0405: A result of a call through a bound that is a function type lost its dependency on the loans that the call makes of its arguments.
+- `safety/review-log/c08-f02h` is rejected with H0415: A result of a call through a bound that is a function type lost its dependency on what the called value captured.
+- `safety/review-log/c08-f02i` is rejected with H0408: A result of a call through a bound that is a function type could be fresh without the caller seeing it.
 
 ## Cycle 8, finding 3
 
@@ -1745,6 +1765,11 @@ Resolution: Required functions may mention neither the conforming type outside t
 - `safety/review-log/c08-f03b` is rejected with H0327: Dynamic interfaces admitted members that mention an associated type, which is unknown at a dynamic call.
 - `safety/review-log/c08-f03c` is rejected with H0327: Dynamic interfaces admitted members that take a second value of the conforming type, whose type is unknown at a dynamic call.
 - `safety/review-log/c08-f03d` is rejected with H0327: Dynamic interfaces admitted members that mention the conforming type inside the type of another parameter.
+- `safety/review-log/c08-f03e` is rejected with H0327: Dynamic interfaces admitted members that take the conforming type by ownership, which a call through a loan cannot give.
+- `safety/review-log/c08-f03f` is rejected with H0327: Dynamic interfaces admitted members with type parameters of their own, for which a table of functions would need an entry per type argument.
+- `safety/review-log/c08-f03g` is rejected with H0327: Dynamic interfaces admitted members that do not take the conforming type, so that no value leads a dynamic call to its table.
+- `safety/review-log/c08-f03h` is rejected with H0327: Dynamic interfaces admitted members that take the conforming type after another parameter.
+- `safety/review-log/c08-f03i` is rejected with H0327: Dynamic interfaces admitted members with a parameter of an associated type, which is unknown at a dynamic call, for editdynamic as well.
 
 ## Cycle 8, finding 4
 
@@ -1756,6 +1781,12 @@ Resolution: Reachability is defined by `return`, `fail`, expressions of type `ne
 - `safety/review-log/c08-f04b` is rejected with H0328: A function whose result type is never could return.
 - `safety/review-log/c08-f04c` is accepted: Which statements end a path of a function that has a result was undefined.
 - `safety/review-log/c08-f04d` is rejected with H0328: Whether a while true that a break leaves ends a path was undefined: it does not.
+- `safety/review-log/c08-f04e` is rejected with H0328: A path could reach the end of a function whose result type is never.
+- `safety/review-log/c08-f04f` is accepted: Whether a while true ends a path when a break leaves a loop inside it was undefined: it does, since that break does not leave the outer loop.
+- `safety/review-log/c08-f04g` is rejected with H0328: Whether a while true that a labelled break leaves from an inner loop ends a path was undefined: it does not.
+- `safety/review-log/c08-f04h` is rejected with H0328: Whether a repeat with the condition false ends a path was undefined: it does not, only a while true does.
+- `safety/review-log/c08-f04i` is rejected with H0328: Whether a while ends a path when its condition is a constant with the value true was undefined: it does not, the condition is the literal true or it does not count.
+- `safety/review-log/c08-f04j` is rejected with H0301: Which result type a function has that omits it, returns a value on one path and reaches its end on another was undefined: nothing.
 
 ## Cycle 8, finding 5
 
@@ -1801,6 +1832,8 @@ Resolution: Loans are never rebound. Assigning to an edit loan writes the refere
 
 - `safety/review-log/c08-f09a` is rejected with H0409: Assignment to places of loan type was underspecified: a read loan.
 - `safety/review-log/c08-f09b` runs: Assignment to places of loan type was underspecified: an edit loan and a view.
+- `safety/review-log/c08-f09c` runs: Assignment to places of loan type was underspecified: a string, a dynamic value, an erased function value, and an edit loan in a field.
+- `safety/review-log/c08-f09d` is rejected with H0409: Assignment to places of loan type was underspecified: a field that holds a read loan is not rebound.
 
 ## Cycle 8, finding 10
 
@@ -1808,7 +1841,8 @@ Non-blocking, A.3. A statement starting with `function` was ambiguous.
 
 Resolution: Rule 12: it is always a function declaration.
 
-- `safety/review-log/c08-f10` runs: A statement starting with function was ambiguous.
+- `safety/review-log/c08-f10a` runs: A statement starting with function was ambiguous.
+- `safety/review-log/c08-f10b` is rejected with H0101: A statement starting with function was ambiguous: it is never an anonymous function.
 
 ## Cycle 8, finding 11
 
@@ -1856,7 +1890,8 @@ Non-blocking, 4.21.2. Destroying packed fields that need cleanup required a forb
 
 Resolution: Such fields with alignment above 1 are H0322.
 
-- `safety/review-log/c08-f15` is rejected with H0322: Destroying packed fields that need cleanup required a forbidden loan.
+- `safety/review-log/c08-f15a` is rejected with H0322: Destroying packed fields that need cleanup required a forbidden loan.
+- `safety/review-log/c08-f15b` runs: Whether a packed structure may have fields that need cleanup and have the alignment 1 was unstated: it may, since they can be lent to their cleanup function.
 
 ## Cycle 8, finding 16
 
@@ -2303,6 +2338,9 @@ Resolution: A range index is a place made of its elements, and slicing an editvi
 - `safety/review-log/c12-f02b` runs: Whether two indexed places overlap was undefined for constant indices.
 - `safety/review-log/c12-f02c` is rejected with H0403: Whether slicing an editview lends its elements was undefined, so the editview could be used while the slice was live.
 - Covered by `safety/example-aliasing-1`: Whether two indexed places overlap was undefined for indices known only at run time.
+- `safety/review-log/c12-f02e` runs: Whether ranges with constant bounds overlap was undefined when they share no element, with each other or with a constant index: they do not.
+- `safety/review-log/c12-f02f` is rejected with H0404: Whether a constant index overlaps a range that contains it was undefined: it does.
+- `safety/review-log/c12-f02g` is rejected with H0404: Whether two ranges that meet at a bound known only at run time overlap was undefined: they do, although they share no element.
 
 ## Cycle 12, finding 3
 
@@ -2380,7 +2418,9 @@ Non-blocking, 6.7. Storage referred to by compile-time results was not said to b
 
 Resolution: All of it becomes static data.
 
-- `safety/review-log/c12-f11` runs: Storage referred to by compile-time results was not said to be static.
+- `safety/review-log/c12-f11a` runs: Storage referred to by compile-time results was not said to be static.
+- `safety/review-log/c12-f11b` runs: Whether the text that a module-level constant builds by interpolation is static was not said.
+- `safety/review-log/c12-f11c` runs: Whether the text that compiletime builds inside a function is static was not said.
 
 ## Cycle 12, finding 12
 
@@ -2470,6 +2510,7 @@ Resolution: Each is defined exactly.
 - `safety/review-log/c12-f21e` is rejected with H0701: Where a == b does not hold, nothing is added.
 - `safety/review-log/c12-f21f` is rejected with H0701: Where a != b holds, nothing is added.
 - `safety/review-log/c12-f21g` is accepted: Where an unsigned length != 0 holds, the length is at least 1.
+- `safety/review-log/c12-f21h` is rejected with H0701: Where a == 0 does not hold for a signed a, nothing is added: only an unsigned one is then at least 1.
 
 ## Cycle 12, finding 22
 
@@ -2479,6 +2520,7 @@ Resolution: Both aligned with the prose.
 
 - `safety/review-log/c12-f22a` is rejected with H0004: H0004 omitted the multi-line comment that starts inside brackets.
 - `safety/review-log/c12-f22b` is rejected with H0017: The escape grammar allowed any number of digits.
+- `safety/review-log/c12-f22c` is rejected with H0017: The escape grammar allowed no digit at all in a \u escape.
 
 ## Cycle 12, finding 23
 
@@ -2498,6 +2540,7 @@ Resolution: Every destruction of a value with a cleanup function is a call of it
 - `safety/review-log/c13-f01b` is rejected with H0405: A cleanup function that an assignment runs could store through an edit loan in the value it destroys, outside rule R6.
 - `safety/review-log/c13-f01c` is rejected with H0405: A cleanup function that runs at the end of a statement could store through an edit loan in the temporary it destroys, outside rule R6.
 - `safety/review-log/c13-f01d` is rejected with H0405: A cleanup function of a field that a partial move leaves behind could store through an edit loan in that field, outside rule R6.
+- `safety/review-log/c13-f01e` is rejected with H0405: A cleanup function of a field could store through an edit loan in that field when the whole value around it is destroyed, outside rule R6.
 
 ## Cycle 13, finding 2
 
@@ -2553,6 +2596,7 @@ Resolution: Valid orderings are listed, and the others trap with T0007.
 
 - `safety/review-log/c13-f06a` traps with T0007: Invalid failure orderings of compareexchange were undefined.
 - `safety/review-log/c13-f06b` traps with T0007: The failure ordering acquirerelease of compareexchange was undefined.
+- `safety/review-log/c13-f06c` runs: Which failure orderings of compareexchange are valid was undefined.
 
 ## Cycle 13, finding 7
 
@@ -2587,6 +2631,9 @@ Resolution: It is a form of its own with stated functions and a stated anchoring
 - Covered by `safety/review-log/c01-f31a`: The owning dynamic box was described inconsistently: its form and its functions.
 - `safety/review-log/c13-f10b` is rejected with H0417: The owning dynamic box was described inconsistently: when it is anchored.
 - `safety/review-log/c13-f10c` is accepted: The owning dynamic box was described inconsistently: when it is unanchored.
+- `safety/review-log/c13-f10d` is rejected with H0417: The owning dynamic box was described inconsistently: it is anchored when its allocator is, whatever the interface requires.
+- `safety/review-log/c13-f10e` is rejected with H0308: The owning dynamic box was described inconsistently: a box of an anchored type does not become one of an interface that requires its conforming type to be unanchored.
+- `safety/review-log/c13-f10f` runs: The owning dynamic box was described inconsistently: its function editcontents gives an editdynamic value.
 
 ## Cycle 13, finding 11
 
@@ -2858,6 +2905,8 @@ Resolution: Aligned, and copyable values of such fields are passed as copies.
 
 - `safety/review-log/c15-f11a` is rejected with H0412: H0412 disagreed with the layout table.
 - `safety/review-log/c15-f11b` runs: Passing fields of packed structures was unspecified.
+- `safety/review-log/c15-f11c` is rejected with H0412: H0412 disagreed with the layout table about the fields of bits structures.
+- `safety/review-log/c15-f11d` runs: Passing fields of bits structures was unspecified.
 
 ## Cycle 15, finding 12
 
@@ -2889,6 +2938,9 @@ Resolution: No handler allocates in the region of the code it interrupts. Handle
 - Covered by `safety/review-log/c17-f03a`: A function that a handler calls directly could allocate in the region of the code that the handler interrupts.
 - No program: An asynchronous foreign callback, such as a signal handler, could allocate in the region of the code it interrupts. Section 6.10 makes this rule part of the obligation of the unchecked code that hands the callback to foreign code, so the compiler checks nothing and no program shows it.
 - `safety/review-log/c16-f02g` runs: The region of interrupted code and that of a handler with pragma region rested on an order of top updates: both keep their storage whatever the handler interrupts.
+- `safety/review-log/c16-f02h` is accepted: What a handler without pragma region may call was unstated: a function with pragma region, which has a region of its own, may create fresh values.
+- `safety/review-log/c16-f02i` is accepted: Whether an interrupt handler with pragma region may call through function values and dynamic values was unstated: it may, since a callee that allocates uses the handler's own region.
+- `safety/review-log/c16-f02j` is accepted: Whether a trap handler may allocate in the region of the code that trapped was unstated: it may, since it never returns to that code.
 
 ## Cycle 16, finding 3
 
@@ -3068,6 +3120,8 @@ Resolution: Each is stated, with the examples guarded by the availability lines.
 - `safety/review-log/c17-f12e` is accepted: WASI behaviour of filesystem functions without an interface there was undefined: whether they compile.
 - `safety/review-log/c17-f12f` runs: WASI behaviour of filesystem functions without an interface there was undefined: what they report.
 - `safety/review-log/c17-f12g` runs: WASI behaviour of diagnostics.backtrace, whose stack WebAssembly programs cannot walk, was undefined.
+- `safety/review-log/c17-f12h` is rejected with H0207: The behaviour of a function that cannot fail and has no interface on Emscripten was undefined, as on WASI.
+- `safety/review-log/c17-f12i` is accepted: The behaviour of process functions without an interface on Emscripten was undefined, as on WASI: whether they compile.
 
 ## Cycle 17, finding 13
 
@@ -3111,6 +3165,7 @@ Resolution: Only unguarded cases count, a match over other subject types needs `
 - `safety/review-log/c18-f01a` is rejected with H0305: A guarded case counted toward exhaustiveness, so a function could fall off its end when the guard was false.
 - `safety/review-log/c18-f01b` is rejected with H0305: A match over a subject whose values cannot be listed needed no else.
 - `safety/review-log/c18-f01c` runs: Which subjects need no else, and whether a match always runs one of its blocks, was stated in two ways.
+- `safety/review-log/c18-f01d` is rejected with H0305: A match over characters needed no else when its ranges cover every character.
 
 ## Cycle 18, finding 2
 
@@ -3295,7 +3350,9 @@ Non-blocking, 9.4. `pragma assume` was said to assert properties it cannot.
 
 Resolution: Only `sendable` and `shareable` can be asserted.
 
-- `safety/review-log/c19-f08` is rejected with H0101: pragma assume was said to assert properties it cannot.
+- `safety/review-log/c19-f08a` is rejected with H0101: pragma assume was said to assert properties it cannot.
+- `safety/review-log/c19-f08b` is rejected with H0101: pragma assume was said to assert copyable, which it cannot.
+- `safety/review-log/c19-f08c` is rejected with H0101: pragma assume was said to assert unanchored, which it cannot.
 
 ## Cycle 20, finding 1
 
@@ -3348,6 +3405,7 @@ Resolution: It covers only module-level declarations that hide a prelude functio
 
 - `safety/review-log/c20-f05a` runs: W0205 fired on parameters, locals and conformance functions.
 - Covered by `library/standard-interfaces-1`: W0205 covers module-level declarations that hide a prelude name.
+- `safety/review-log/c20-f05c` is accepted: W0205 covers module-level declarations of every kind that hide a prelude function, type or constant, and not one that has the name of a sequence's member.
 
 ## Cycle 20, finding 6
 

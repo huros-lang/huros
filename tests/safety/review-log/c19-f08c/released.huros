@@ -1,0 +1,6 @@
+pragma assume unanchored "the text is static"
+structure holder
+    string text
+
+function main()
+    pass

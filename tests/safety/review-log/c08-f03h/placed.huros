@@ -1,0 +1,5 @@
+interface placed of T
+    function place(integer position, T value)
+
+function show(dynamic of placed item)
+    pass

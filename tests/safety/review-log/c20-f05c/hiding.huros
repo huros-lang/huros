@@ -1,0 +1,17 @@
+structure formatter
+    integer width
+
+type range = integer
+
+constant less = 1
+
+variable trap = 2
+
+function ignore(integer value)
+    pass
+
+function checked()
+    pass
+
+function fill()
+    pass
