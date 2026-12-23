@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body could call a callable that it owns more than once, although it may be a consuming closure."
+origin = "documentation/specification/review-log.md, cycle 3, finding 3d"
+section = "6.5"
+source = "twice.huros"
+command = "check"
+code = "H0401"
+requires = []
+rule = "Section 6.5, call capability: a take function bound lets the body call its parameter only by ownership, which consumes it, so the second call is H0401 (Section 5.4)."

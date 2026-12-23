@@ -1,0 +1,9 @@
+structure Node
+    integer content
+    optional of pointer of Node next
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Node ()

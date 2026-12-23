@@ -1,0 +1,13 @@
+import network
+
+pragma linkname "dup2"
+foreign function integer32 duplicate(integer32 source, integer32 destination)
+
+function main()
+    constant first = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    constant second = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    print("{first.localaddress().port == second.localaddress().port}")
+    unchecked "both handles are open, and each listener still closes a handle of its own"
+        constant status = duplicate(integer32.truncate(second.handle()), integer32.truncate(first.handle()))
+        assert(status >= 0)
+    print("{first.localaddress().port == second.localaddress().port}")

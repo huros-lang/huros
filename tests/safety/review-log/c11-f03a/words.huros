@@ -1,0 +1,12 @@
+import process
+
+structure Settings
+    optional of view of string words
+
+function load(edit Settings settings)
+    settings.words = process.arguments()
+
+function main()
+    variable settings = Settings(words = none)
+    load(edit settings)
+    print("{settings.words is none}")

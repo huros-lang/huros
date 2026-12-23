@@ -1,0 +1,5 @@
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of (function integer (integer)) ()

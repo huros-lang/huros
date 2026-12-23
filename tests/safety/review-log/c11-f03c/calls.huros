@@ -1,0 +1,6 @@
+import process
+
+function main()
+    constant first = process.arguments()
+    constant second = process.arguments()
+    print("{first[0] == second[0]} {first.start.address == second.start.address}")

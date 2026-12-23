@@ -1,0 +1,29 @@
+import memory
+
+structure Point
+    integer x
+    float64 y
+
+enumeration Shape
+    circle(float64 radius)
+    empty
+
+function requireboth() where T is sendable and shareable
+    pass
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requireboth of integer ()
+    requireboth of string ()
+    requireboth of Point ()
+    requireboth of Shape ()
+    requireboth of tuple of (integer, string) ()
+    requireboth of array of (Point, 4) ()
+    requireboth of optional of Shape ()
+    requireboth of view of Point ()
+    requireboth of read integer ()
+    requiresendable of edit integer ()
+    requiresendable of editview of Point ()
+    requiresendable of array of (memory.cell of integer, 4) ()

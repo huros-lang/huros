@@ -1,0 +1,21 @@
+import memory
+
+function exchange(edit memory.box of integer first, edit memory.box of integer second)
+    swap(edit first, edit second)
+
+function memory.box of integer renew(edit memory.box of integer place, integer content)
+    return replace(edit place, memory.box of integer (memory.heap, content))
+
+function optional of memory.box of integer collect(edit optional of memory.box of integer slot)
+    return slot.takevalue()
+
+function main()
+    variable left = memory.box of integer (memory.heap, 1)
+    variable right = memory.box of integer (memory.heap, 2)
+    exchange(edit left, edit right)
+    print("{left.contents()} {right.contents()}")
+    constant old = renew(edit left, 3)
+    print("{old.contents()} {left.contents()}")
+    variable optional of memory.box of integer slot = memory.box of integer (memory.heap, 4)
+    constant found = collect(edit slot) else memory.box of integer (memory.heap, 0)
+    print("{found.contents()} {slot is none}")

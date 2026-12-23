@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Library statements about caching in the network module contradicted each other: localaddress asks the system at every call."
+origin = "documentation/specification/review-log.md, cycle 5, finding 14c"
+section = "9.25"
+source = "addresses.huros"
+requires = ["hosted", "posix", "sockets"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.25: localaddress makes one system call on every call and caches nothing, so it gives the address of the socket that the handle refers to at that time, which dup2 changes."

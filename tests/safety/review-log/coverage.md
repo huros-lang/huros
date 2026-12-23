@@ -361,9 +361,27 @@ Blocking, 6.8, 3.7. The thread-safety derivation could not express conditional p
 
 Resolution: Derivation rules per type kind, `pragma assume` conditional on type arguments by default or with an explicit `when` clause, and a table of every library type built on pointers or system handles.
 
-- Covered by `library/sync/create`, `library/threads/spawn`, `safety/review-log/c05-f02a`: Several library types built on pointers or system handles had no stated thread-safety properties.
+- `safety/review-log/c02-f04a` is accepted: Several library types built on pointers or system handles had no stated thread-safety properties: these are the ones that they have.
 - `safety/review-log/c02-f04b` is rejected with H0601: The thread-safety derivation could not express that a type built on pointers has a property only when its type arguments have it.
 - `safety/review-log/c02-f04c` runs: The thread-safety derivation could not express conditional properties of pointer-based generic types.
+- `safety/review-log/c02-f04d` is accepted: The thread-safety derivation had no rule for each kind of type: these have the properties that their components or referents have.
+- `safety/review-log/c02-f04e` is rejected with H0308: The thread-safety derivation had no rule for pointers: they have neither property.
+- `safety/review-log/c02-f04f` is rejected with H0308: The thread-safety derivation had no rule for erased function values: they have neither property.
+- `safety/review-log/c02-f04g` is rejected with H0308: The thread-safety derivation had no rule for edit loans: they are never shareable.
+- `safety/review-log/c02-f04h` is rejected with H0308: The thread-safety derivation had no rule for editviews: they are never shareable.
+- `safety/review-log/c02-f04i` is rejected with H0308: The thread-safety derivation had no rule for structures: one with a component that lacks a property lacks it too.
+- `safety/review-log/c02-f04j` is rejected with H0308: The containers had no stated thread-safety properties: one is shareable only when all its type arguments are.
+- `safety/review-log/c02-f04k` is rejected with H0308: memory.shared had no stated thread-safety properties: it is never shareable, since its count is not atomic.
+- `safety/review-log/c02-f04l` is rejected with H0308: memory.atomicshared had no stated thread-safety properties: it is not sendable when its contents are not shareable, since the threads that own it read them at the same time.
+- `safety/review-log/c02-f04m` is rejected with H0308: sync.mutex had no stated thread-safety properties: it is not shareable when its contents are not sendable, since each thread that locks it uses them.
+- `safety/review-log/c02-f04n` is rejected with H0308: sync.readwritelock had no stated thread-safety properties: it is not sendable when its contents are not.
+- `safety/review-log/c02-f04o` is rejected with H0308: The guard of a mutex had no stated thread-safety properties: it belongs to the thread that created it.
+- `safety/review-log/c02-f04p` is rejected with H0308: The guard of a reader had no stated thread-safety properties: it belongs to the thread that created it.
+- `safety/review-log/c02-f04q` is rejected with H0308: The guard of a writer had no stated thread-safety properties: it belongs to the thread that created it.
+- `safety/review-log/c02-f04r` is rejected with H0308: threads.group had no stated thread-safety properties: it belongs to the thread that created it.
+- `safety/review-log/c02-f04s` is rejected with H0308: gpu.device had no stated thread-safety properties: it is used on the thread that opened it.
+- `safety/review-log/c02-f04t` is rejected with H0308: gpu.devicebuffer had no stated thread-safety properties: it is used on the thread that opened its device.
+- `safety/review-log/c02-f04u` is rejected with H0308: gpu.kernelmodule had no stated thread-safety properties: it is used on the thread that opened its device.
 
 ## Cycle 2, finding 5
 
@@ -574,7 +592,7 @@ Resolution: Such a closure is a consuming closure: calling it consumes it, it is
 - `safety/review-log/c03-f03a` is rejected with H0401: A closure that moved out of an owned capture could be called repeatedly, destroying the value more than once.
 - `safety/review-log/c03-f03b` is rejected with H0418: A consuming closure could be erased.
 - `safety/review-log/c03-f03c` is rejected with H0418: A consuming closure could be given to generic code that calls it more than once.
-- Covered by `safety/review-log/c04-f01b`: A generic body could call a callable that it owns more than once, although it may be a consuming closure.
+- `safety/review-log/c03-f03d` is rejected with H0401: A generic body could call a callable that it owns more than once, although it may be a consuming closure.
 
 ## Cycle 3, finding 4
 
@@ -591,7 +609,7 @@ Blocking, 5.6, 6.8. `unanchored` was derived as true for pointer-based container
 Resolution: A pointer to an anchored type is anchored, and every library type that stores values of a type argument is anchored exactly when one of its type arguments is.
 
 - `safety/review-log/c03-f05a` is rejected with H0603: unanchored was derived as true for pointer-based containers of anchored types.
-- Covered by `safety/review-log/c03-f02h`: unanchored was derived as true for a pointer to an anchored type.
+- `safety/review-log/c03-f05b` is rejected with H0417: unanchored was derived as true for a pointer to an anchored type.
 
 ## Cycle 3, finding 6
 
@@ -671,6 +689,9 @@ Blocking, 9.5, 9.17, 9.20, 8.4. Hardware and GPU device examples could not run a
 Resolution: Freestanding-only examples run in a defined harness on an emulated board with their output on its serial port, and device-only examples are kernels that `huros test` launches; the board model is recorded as assumed.
 
 - Covered by `library/hardware/create`, `library/gpu/launch`: Hardware and GPU device examples could not run as bodies of main.
+- Covered by `library/hardware/create`, `library/freestanding-harness`: Hardware examples could not run as bodies of main: they run in the freestanding harness on the emulated board, which prints their output on its serial port.
+- Covered by `library/gpu/mine-launch`, `library/gpu/barrier-launch`, `library/gpu/globalindex-launch`: GPU device examples could not run as bodies of main: they are kernels, launched with one block of 32 threads.
+- No program: The board model of the harness is recorded as assumed. What the emulated board provides is an external claim of the document, recorded there as assumed.
 
 ## Cycle 3, finding 14
 
@@ -954,7 +975,7 @@ Resolution: A value can be moved only out of a place the function owns: a local,
 
 - Covered by `safety/example-borrowed-move-1`: A callee could move a box out of a read parameter, which caused a use after free and a double free.
 - `safety/review-log/c05-f01b` is rejected with H0421: A closure could move a variable it captured by a loan.
-- Covered by `library/builtins-4`: swap, replace and takevalue serve the places that a function does not own.
+- `safety/review-log/c05-f01c` runs: swap, replace and takevalue serve the places that a function does not own.
 - `safety/review-log/c05-f01d` is rejected with H0421: A value could be moved out of an element that a view reaches, which the function does not own.
 - `safety/review-log/c05-f01e` is rejected with H0421: A value could be moved out of an element that an editview reaches, which the function does not own.
 - `safety/review-log/c05-f01f` is rejected with H0411: A value could be moved out of an element of an array that the function owns, which would leave a hole in the array.
@@ -1088,8 +1109,10 @@ Non-blocking, 9.13, 9.7, 9.25. Three library statements contradicted other secti
 
 Resolution: Floats are excluded from the hashable scalars, `text` conforms through functions that take `text`, and the two network address functions cache nothing.
 
-- Covered by `library/strings/equals`, `library/network/parseaddress`: Library statements about the conformances of text and about caching in the network module contradicted other sections.
+- Covered by `library/strings/equals`: Library statements about the conformances of text contradicted another section: text conforms through functions that take text.
 - `safety/review-log/c05-f14b` is rejected with H0308: A library statement made floating-point values hashable, which contradicted another section.
+- `safety/review-log/c05-f14c` runs: Library statements about caching in the network module contradicted each other: localaddress asks the system at every call.
+- No program: Library statements about caching in the network module contradicted each other: socketaddressof asks the system at every call. The address of a bound datagram socket does not change, and the module gives no handle through which a program could change it, so no program tells an address read again from one kept.
 
 ## Cycle 5, finding 15
 
@@ -1721,7 +1744,7 @@ Non-blocking, 7.11, 9.26. Capturing arguments and environment at start-up implie
 
 Resolution: The start-up glue only records where they are; `process` converts them on first use and documents that allocation.
 
-- Covered by `library/process/arguments`, `library/process/environment`: Capturing arguments and environment at start-up implied an unaccounted allocation.
+- No program: Capturing arguments and environment at start-up implied an unaccounted allocation. What the start-up code allocates before main runs is not visible to a program. The programs of cycle 11, finding 3 show that each call of the process module allocates in its caller's region.
 
 ## Cycle 9, finding 13
 
@@ -1915,6 +1938,9 @@ Blocking, 1.6, 6.11, 9.26. `process.arguments` and `environment` allocated impli
 Resolution: Both return fresh values in the calling statement's result region at each call, and nothing is kept between calls.
 
 - Covered by `library/process/arguments`, `library/process/environment`: process.arguments and environment allocated implicitly outside the result region.
+- `safety/review-log/c11-f03a` is rejected with H0408: process.arguments allocated implicitly outside the result region: its result lies in the region of the calling statement.
+- `safety/review-log/c11-f03b` is rejected with H0408: process.environment allocated implicitly outside the result region: its result lies in the region of the calling statement.
+- `safety/review-log/c11-f03c` runs: process.arguments kept its converted values outside the result region: nothing is kept between calls.
 
 ## Cycle 11, finding 4
 
@@ -2496,6 +2522,8 @@ Non-blocking, 1.5, 9.24, 9.26. Names and values that are not valid UTF-8 could b
 Resolution: Byte forms were added: `openraw`, `rawname`, `rawarguments` and `rawenvironment`, cited in 1.5.
 
 - Covered by `library/filesystem/openraw`, `library/process/rawarguments`: Names and values that are not valid UTF-8 could be used only through foreign code.
+- Covered by `safety/review-log/c21-f01`, `library/filesystem/openraw`: Names of files that are not valid UTF-8 could be used only through foreign code.
+- `safety/review-log/c15-f05b` runs: Arguments, and names and values of environment variables, that are not valid UTF-8 could be used only through foreign code.
 
 ## Cycle 15, finding 6
 
@@ -2603,7 +2631,7 @@ Non-blocking, 9.2, 9.19, 9.23. Four examples wrote to standard error without sho
 
 Resolution: Each shows a Standard error block, and the log line format is defined.
 
-- Covered by `library/diagnostics/log`, `library/diagnostics/debugprint`, `library/builtins-1`: Four examples wrote to standard error without showing it, and the log line format was undefined.
+- Covered by `library/diagnostics/log`, `library/diagnostics/debugprint`, `library/builtins-1`, `library/io/standardoutput`: Four examples wrote to standard error without showing it, and the log line format was undefined.
 
 ## Cycle 16, finding 6
 
@@ -3083,6 +3111,8 @@ Non-blocking, 3.4.2. The list of unmarked arguments is false for read-mode and c
 Resolution: Open. Limit it to edit loans and moves.
 
 - Covered by `safety/review-log/c14-f05a`, `safety/review-log/c05-f03a`: The list of unmarked arguments was false for read-mode and copied arguments (erratum E4).
+- `safety/review-log/c21-f04a` runs: The list of unmarked arguments was false for read-mode and copied arguments, whose mode is never written (erratum E4).
+- Covered by `safety/review-log/c14-f05a`, `safety/review-log/c06-f03`: The list of unmarked arguments covers edit loans and moves, which need a marker everywhere else (erratum E4).
 
 ## Cycle 21, finding 5
 

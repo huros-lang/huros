@@ -1,0 +1,8 @@
+import memory
+import sync
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.mutex of memory.shared of integer ()

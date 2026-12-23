@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "process.environment allocated implicitly outside the result region: its result lies in the region of the calling statement."
+origin = "documentation/specification/review-log.md, cycle 11, finding 3b"
+section = "9.26"
+source = "home.huros"
+command = "check"
+code = "H0408"
+requires = ["hosted"]
+rule = "Section 9.26 and rule R10: environment returns a fresh value in the result region of the calling statement, and a fresh value may not reach a parameter (H0408, Section 5.7)."

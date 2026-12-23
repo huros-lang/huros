@@ -1,0 +1,17 @@
+import process
+
+function main()
+    constant words = process.arguments()
+    if words.length == 1
+        constant script = "env VALUE=\"$(printf 'a\\377')\" \"$(printf 'n\\377')=c\" \"$0\" \"$(printf 'b\\377')\""
+        variable shell = must process.spawn("sh", ["-c", script, words[0]])
+        assert(must shell.wait() == 0)
+        return
+    constant argument = process.rawarguments()[1]
+    print("{words[1]} {argument.length} {argument[1]}")
+    constant value = must process.rawenvironment("VALUE".bytes)
+    constant text = must process.environment("VALUE")
+    print("{text} {value.length} {value[1]}")
+    constant array of (unsignedinteger8, 2) name = [0x6E, 0xFF]
+    constant named = must process.rawenvironment(name)
+    print("{named.length} {named[0]}")

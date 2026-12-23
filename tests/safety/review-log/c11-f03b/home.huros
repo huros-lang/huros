@@ -1,0 +1,12 @@
+import process
+
+structure Settings
+    string home
+
+function load(edit Settings settings)
+    settings.home = process.environment("HOME") else "none"
+
+function main()
+    variable settings = Settings(home = "")
+    load(edit settings)
+    print(settings.home)

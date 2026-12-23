@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "memory.shared had no stated thread-safety properties: it is never shareable, since its count is not atomic."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4k"
+section = "6.8"
+source = "shareable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: memory.shared is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."

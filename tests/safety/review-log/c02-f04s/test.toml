@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "gpu.device had no stated thread-safety properties: it is used on the thread that opened it."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4s"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = ["gpu-host"]
+rule = "Section 6.8: gpu.device is never sendable, because it is used on the thread that opened it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

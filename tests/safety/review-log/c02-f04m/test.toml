@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "sync.mutex had no stated thread-safety properties: it is not shareable when its contents are not sendable, since each thread that locks it uses them."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4m"
+section = "6.8"
+source = "shareable.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: sync.mutex is shareable when its contents are sendable, and memory.shared never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."

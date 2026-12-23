@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "The thread-safety derivation had no rule for each kind of type: these have the properties that their components or referents have."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4d"
+section = "6.8"
+source = "kinds.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 6.8: scalars and string have both properties; a structure, tuple, array, optional or enumeration has those that all its components have; read T and view of T have both when T is shareable; edit T and editview of T are sendable when T is."

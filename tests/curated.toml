@@ -3102,8 +3102,23 @@ cycle = 3
 finding = 3
 part = "d"
 summary = "A generic body could call a callable that it owns more than once, although it may be a consuming closure."
-disposition = "sample"
-covered_by = ["safety/review-log/c04-f01b"]
+disposition = "program"
+code = "H0401"
+rule = "Section 6.5, call capability: a take function bound lets the body call its parameter only by ownership, which consumes it, so the second call is H0401 (Section 5.4)."
+source = "twice.huros"
+program = '''
+import memory
+
+function calltwice(take F action) where F is take function ()
+    action()
+    action()
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume() take box
+        ignore(move box)
+    calltwice(move consume)
+'''
 
 [[counterexample]]
 cycle = 3
@@ -3154,8 +3169,16 @@ cycle = 3
 finding = 5
 part = "b"
 summary = "unanchored was derived as true for a pointer to an anchored type."
-disposition = "sample"
-covered_by = ["safety/review-log/c03-f02h"]
+disposition = "program"
+code = "H0417"
+rule = "Section 5.6: a pointer to string, an anchored type, is anchored, and the type of a module-level variable must be unanchored (H0417, Section 3.2.6)."
+source = "kept.huros"
+program = '''
+variable optional of pointer of string kept = none
+
+function main()
+    pass
+'''
 
 [[counterexample]]
 cycle = 3
@@ -3699,8 +3722,33 @@ cycle = 5
 finding = 1
 part = "c"
 summary = "swap, replace and takevalue serve the places that a function does not own."
-disposition = "sample"
-covered_by = ["library/builtins-4"]
+disposition = "run"
+rule = "Section 5.4: swap, replace and optional.takevalue exchange values in places that a function does not own, such as the ones its edit parameters refer to."
+source = "exchanged.huros"
+program = '''
+import memory
+
+function exchange(edit memory.box of integer first, edit memory.box of integer second)
+    swap(edit first, edit second)
+
+function memory.box of integer renew(edit memory.box of integer place, integer content)
+    return replace(edit place, memory.box of integer (memory.heap, content))
+
+function optional of memory.box of integer collect(edit optional of memory.box of integer slot)
+    return slot.takevalue()
+
+function main()
+    variable left = memory.box of integer (memory.heap, 1)
+    variable right = memory.box of integer (memory.heap, 2)
+    exchange(edit left, edit right)
+    print("{left.contents()} {right.contents()}")
+    constant old = renew(edit left, 3)
+    print("{old.contents()} {left.contents()}")
+    variable optional of memory.box of integer slot = memory.box of integer (memory.heap, 4)
+    constant found = collect(edit slot) else memory.box of integer (memory.heap, 0)
+    print("{found.contents()} {slot is none}")
+'''
+stdout = "2 1\n2 3\n4 true\n"
 
 [[counterexample]]
 cycle = 5
@@ -8304,9 +8352,68 @@ covered_by = ["semantics/hardware-2", "library/gpu/launch"]
 cycle = 2
 finding = 4
 part = "a"
-summary = "Several library types built on pointers or system handles had no stated thread-safety properties."
-disposition = "sample"
-covered_by = ["library/sync/create", "library/threads/spawn", "safety/review-log/c05-f02a"]
+summary = "Several library types built on pointers or system handles had no stated thread-safety properties: these are the ones that they have."
+disposition = "accepted"
+rule = "Section 6.8: the table of the library's types that hold pointers or system handles states when each of them is sendable and when it is shareable."
+source = "table.huros"
+program = '''
+import atomics
+import collections
+import filesystem
+import hardware
+import io
+import memory
+import network
+import process
+import strings
+import sync
+import threads
+
+function requireboth() where T is sendable and shareable
+    pass
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requireboth of collections.list of integer ()
+    requireboth of collections.map of (integer, string) ()
+    requireboth of collections.set of integer ()
+    requireboth of collections.deque of integer ()
+    requireboth of collections.priorityqueue of integer ()
+    requireboth of collections.fixedlist of (integer, 4) ()
+    requireboth of collections.pool of integer ()
+    requireboth of memory.box of integer ()
+    requireboth of memory.uninitialized of integer ()
+    requireboth of strings.text ()
+    requireboth of io.bufferedreader of io.stream ()
+    requireboth of io.bufferedwriter of io.stream ()
+    requiresendable of memory.cell of integer ()
+    requiresendable of memory.arena ()
+    requireboth of memory.atomicshared of integer ()
+    requireboth of memory.heapallocator ()
+    requireboth of memory.fallibleheapallocator ()
+    requireboth of atomics.atomic of integer ()
+    requireboth of sync.mutex of memory.cell of integer ()
+    requireboth of sync.sender of memory.cell of integer ()
+    requireboth of sync.receiver of memory.cell of integer ()
+    requiresendable of sync.readwritelock of memory.cell of integer ()
+    requireboth of sync.readwritelock of integer ()
+    requireboth of sync.condition ()
+    requireboth of sync.barrier ()
+    requireboth of sync.semaphore ()
+    requireboth of sync.once of integer ()
+    requireboth of threads.handle of memory.cell of integer ()
+    requireboth of io.stream ()
+    requireboth of io.poller ()
+    requireboth of filesystem.file ()
+    requireboth of filesystem.directorylisting ()
+    requireboth of network.tcplistener ()
+    requireboth of network.tcpstream ()
+    requireboth of network.udpsocket ()
+    requireboth of process.child ()
+    requireboth of hardware.register of unsignedinteger32 ()
+'''
 
 [[counterexample]]
 cycle = 2
@@ -8370,6 +8477,366 @@ function main()
     print("{first} {second}")
 '''
 stdout = "3 4\n"
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "d"
+summary = "The thread-safety derivation had no rule for each kind of type: these have the properties that their components or referents have."
+disposition = "accepted"
+rule = "Section 6.8: scalars and string have both properties; a structure, tuple, array, optional or enumeration has those that all its components have; read T and view of T have both when T is shareable; edit T and editview of T are sendable when T is."
+source = "kinds.huros"
+program = '''
+import memory
+
+structure Point
+    integer x
+    float64 y
+
+enumeration Shape
+    circle(float64 radius)
+    empty
+
+function requireboth() where T is sendable and shareable
+    pass
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requireboth of integer ()
+    requireboth of string ()
+    requireboth of Point ()
+    requireboth of Shape ()
+    requireboth of tuple of (integer, string) ()
+    requireboth of array of (Point, 4) ()
+    requireboth of optional of Shape ()
+    requireboth of view of Point ()
+    requireboth of read integer ()
+    requiresendable of edit integer ()
+    requiresendable of editview of Point ()
+    requiresendable of array of (memory.cell of integer, 4) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "e"
+summary = "The thread-safety derivation had no rule for pointers: they have neither property."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: pointers are neither sendable nor shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of pointer of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "f"
+summary = "The thread-safety derivation had no rule for erased function values: they have neither property."
+disposition = "program"
+code = "H0308"
+rule = "Sections 4.12 and 6.8: an erased function value is neither sendable nor shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of (function integer (integer)) ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "g"
+summary = "The thread-safety derivation had no rule for edit loans: they are never shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: edit T is never shareable, since one thread at a time may edit a value, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of edit integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "h"
+summary = "The thread-safety derivation had no rule for editviews: they are never shareable."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: editview of T is never shareable, since one thread at a time may edit its elements, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of editview of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "i"
+summary = "The thread-safety derivation had no rule for structures: one with a component that lacks a property lacks it too."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: a structure is sendable when all its components are, and the optional pointer of Node is not, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+structure Node
+    integer content
+    optional of pointer of Node next
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of Node ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "j"
+summary = "The containers had no stated thread-safety properties: one is shareable only when all its type arguments are."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: collections.list is shareable when all its type arguments are, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import collections
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of collections.list of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "k"
+summary = "memory.shared had no stated thread-safety properties: it is never shareable, since its count is not atomic."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.shared is never shareable, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "l"
+summary = "memory.atomicshared had no stated thread-safety properties: it is not sendable when its contents are not shareable, since the threads that own it read them at the same time."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: memory.atomicshared is sendable when its contents are sendable and shareable, and memory.cell is not shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of memory.atomicshared of memory.cell of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "m"
+summary = "sync.mutex had no stated thread-safety properties: it is not shareable when its contents are not sendable, since each thread that locks it uses them."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.mutex is shareable when its contents are sendable, and memory.shared never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+source = "shareable.huros"
+program = '''
+import memory
+import sync
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of sync.mutex of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "n"
+summary = "sync.readwritelock had no stated thread-safety properties: it is not sendable when its contents are not."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.readwritelock is sendable when its contents are, and memory.shared never is, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import memory
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.readwritelock of memory.shared of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "o"
+summary = "The guard of a mutex had no stated thread-safety properties: it belongs to the thread that created it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.guard is never sendable, because it belongs to the thread that created it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.guard of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "p"
+summary = "The guard of a reader had no stated thread-safety properties: it belongs to the thread that created it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.readguard is never sendable, because it belongs to the thread that created it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.readguard of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "q"
+summary = "The guard of a writer had no stated thread-safety properties: it belongs to the thread that created it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: sync.writeguard is never sendable, because it belongs to the thread that created it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import sync
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of sync.writeguard of integer ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "r"
+summary = "threads.group had no stated thread-safety properties: it belongs to the thread that created it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: threads.group is never sendable, because it belongs to the thread that created it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import threads
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of threads.group ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "s"
+summary = "gpu.device had no stated thread-safety properties: it is used on the thread that opened it."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.device is never sendable, because it is used on the thread that opened it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import gpu
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of gpu.device ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "t"
+summary = "gpu.devicebuffer had no stated thread-safety properties: it is used on the thread that opened its device."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.devicebuffer is never sendable, because it is used on the thread that opened the device, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import gpu
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of gpu.devicebuffer of float32 ()
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 4
+part = "u"
+summary = "gpu.kernelmodule had no stated thread-safety properties: it is used on the thread that opened its device."
+disposition = "program"
+code = "H0308"
+rule = "Section 6.8: gpu.kernelmodule is never sendable, because it is used on the thread that opened the device, so the bound of requiresendable is not satisfied (H0308, erratum E15)."
+source = "sendable.huros"
+program = '''
+import gpu
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of gpu.kernelmodule ()
+'''
 
 [[counterexample]]
 cycle = 2
@@ -9092,6 +9559,30 @@ finding = 13
 summary = "Hardware and GPU device examples could not run as bodies of main."
 disposition = "sample"
 covered_by = ["library/hardware/create", "library/gpu/launch"]
+
+[[counterexample]]
+cycle = 3
+finding = 13
+part = "a"
+summary = "Hardware examples could not run as bodies of main: they run in the freestanding harness on the emulated board, which prints their output on its serial port."
+disposition = "sample"
+covered_by = ["library/hardware/create", "library/freestanding-harness"]
+
+[[counterexample]]
+cycle = 3
+finding = 13
+part = "b"
+summary = "GPU device examples could not run as bodies of main: they are kernels, launched with one block of 32 threads."
+disposition = "sample"
+covered_by = ["library/gpu/mine-launch", "library/gpu/barrier-launch", "library/gpu/globalindex-launch"]
+
+[[counterexample]]
+cycle = 3
+finding = 13
+part = "c"
+summary = "The board model of the harness is recorded as assumed."
+disposition = "none"
+reason = "What the emulated board provides is an external claim of the document, recorded there as assumed."
 
 [[counterexample]]
 cycle = 3
@@ -9828,9 +10319,9 @@ function main()
 cycle = 5
 finding = 14
 part = "a"
-summary = "Library statements about the conformances of text and about caching in the network module contradicted other sections."
+summary = "Library statements about the conformances of text contradicted another section: text conforms through functions that take text."
 disposition = "sample"
-covered_by = ["library/strings/equals", "library/network/parseaddress"]
+covered_by = ["library/strings/equals"]
 
 [[counterexample]]
 cycle = 5
@@ -9848,6 +10339,40 @@ function main()
     constant float64 half = 0.5
     print("{hashing.hashvalue(half, hashing.fixedkey) != 0}")
 '''
+
+[[counterexample]]
+cycle = 5
+finding = 14
+part = "c"
+summary = "Library statements about caching in the network module contradicted each other: localaddress asks the system at every call."
+disposition = "run"
+requires = ["posix"]
+rule = "Section 9.25: localaddress makes one system call on every call and caches nothing, so it gives the address of the socket that the handle refers to at that time, which dup2 changes."
+source = "addresses.huros"
+program = '''
+import network
+
+pragma linkname "dup2"
+foreign function integer32 duplicate(integer32 source, integer32 destination)
+
+function main()
+    constant first = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    constant second = must network.listen(must network.parseaddress("127.0.0.1:0"))
+    print("{first.localaddress().port == second.localaddress().port}")
+    unchecked "both handles are open, and each listener still closes a handle of its own"
+        constant status = duplicate(integer32.truncate(second.handle()), integer32.truncate(first.handle()))
+        assert(status >= 0)
+    print("{first.localaddress().port == second.localaddress().port}")
+'''
+stdout = "false\ntrue\n"
+
+[[counterexample]]
+cycle = 5
+finding = 14
+part = "d"
+summary = "Library statements about caching in the network module contradicted each other: socketaddressof asks the system at every call."
+disposition = "none"
+reason = "The address of a bound datagram socket does not change, and the module gives no handle through which a program could change it, so no program tells an address read again from one kept."
 
 [[counterexample]]
 cycle = 5
@@ -10814,8 +11339,8 @@ function main()
 cycle = 9
 finding = 12
 summary = "Capturing arguments and environment at start-up implied an unaccounted allocation."
-disposition = "sample"
-covered_by = ["library/process/arguments", "library/process/environment"]
+disposition = "none"
+reason = "What the start-up code allocates before main runs is not visible to a program. The programs of cycle 11, finding 3 show that each call of the process module allocates in its caller's region."
 
 [[counterexample]]
 cycle = 9
@@ -11104,6 +11629,72 @@ finding = 3
 summary = "process.arguments and environment allocated implicitly outside the result region."
 disposition = "sample"
 covered_by = ["library/process/arguments", "library/process/environment"]
+
+[[counterexample]]
+cycle = 11
+finding = 3
+part = "a"
+summary = "process.arguments allocated implicitly outside the result region: its result lies in the region of the calling statement."
+disposition = "program"
+code = "H0408"
+rule = "Section 9.26 and rule R10: arguments returns fresh values in the result region of the calling statement, and a fresh value may not reach a parameter (H0408, Section 5.7)."
+source = "words.huros"
+program = '''
+import process
+
+structure Settings
+    optional of view of string words
+
+function load(edit Settings settings)
+    settings.words = process.arguments()
+
+function main()
+    variable settings = Settings(words = none)
+    load(edit settings)
+    print("{settings.words is none}")
+'''
+
+[[counterexample]]
+cycle = 11
+finding = 3
+part = "b"
+summary = "process.environment allocated implicitly outside the result region: its result lies in the region of the calling statement."
+disposition = "program"
+code = "H0408"
+rule = "Section 9.26 and rule R10: environment returns a fresh value in the result region of the calling statement, and a fresh value may not reach a parameter (H0408, Section 5.7)."
+source = "home.huros"
+program = '''
+import process
+
+structure Settings
+    string home
+
+function load(edit Settings settings)
+    settings.home = process.environment("HOME") else "none"
+
+function main()
+    variable settings = Settings(home = "")
+    load(edit settings)
+    print(settings.home)
+'''
+
+[[counterexample]]
+cycle = 11
+finding = 3
+part = "c"
+summary = "process.arguments kept its converted values outside the result region: nothing is kept between calls."
+disposition = "run"
+rule = "Section 9.26: each call of arguments converts what the system holds and returns fresh values, so two live results lie in different storage."
+source = "calls.huros"
+program = '''
+import process
+
+function main()
+    constant first = process.arguments()
+    constant second = process.arguments()
+    print("{first[0] == second[0]} {first.start.address == second.start.address}")
+'''
+stdout = "true false\n"
 
 [[counterexample]]
 cycle = 11
@@ -12318,6 +12909,44 @@ covered_by = ["library/filesystem/openraw", "library/process/rawarguments"]
 
 [[counterexample]]
 cycle = 15
+finding = 5
+part = "a"
+summary = "Names of files that are not valid UTF-8 could be used only through foreign code."
+disposition = "sample"
+covered_by = ["safety/review-log/c21-f01", "library/filesystem/openraw"]
+
+[[counterexample]]
+cycle = 15
+finding = 5
+part = "b"
+summary = "Arguments, and names and values of environment variables, that are not valid UTF-8 could be used only through foreign code."
+disposition = "run"
+requires = ["posix"]
+rule = "Section 9.26 with Section 1.5: rawarguments and rawenvironment give the exact bytes, and arguments and environment replace what is not valid UTF-8 with U+FFFD."
+source = "bytes.huros"
+program = '''
+import process
+
+function main()
+    constant words = process.arguments()
+    if words.length == 1
+        constant script = "env VALUE=\"$(printf 'a\\377')\" \"$(printf 'n\\377')=c\" \"$0\" \"$(printf 'b\\377')\""
+        variable shell = must process.spawn("sh", ["-c", script, words[0]])
+        assert(must shell.wait() == 0)
+        return
+    constant argument = process.rawarguments()[1]
+    print("{words[1]} {argument.length} {argument[1]}")
+    constant value = must process.rawenvironment("VALUE".bytes)
+    constant text = must process.environment("VALUE")
+    print("{text} {value.length} {value[1]}")
+    constant array of (unsignedinteger8, 2) name = [0x6E, 0xFF]
+    constant named = must process.rawenvironment(name)
+    print("{named.length} {named[0]}")
+'''
+stdout = "b\uFFFD 2 255\na\uFFFD 2 255\n1 99\n"
+
+[[counterexample]]
+cycle = 15
 finding = 6
 part = "a"
 summary = "The prelude's properties other than length were undefined."
@@ -12529,7 +13158,7 @@ cycle = 16
 finding = 5
 summary = "Four examples wrote to standard error without showing it, and the log line format was undefined."
 disposition = "sample"
-covered_by = ["library/diagnostics/log", "library/diagnostics/debugprint", "library/builtins-1"]
+covered_by = ["library/diagnostics/log", "library/diagnostics/debugprint", "library/builtins-1", "library/io/standardoutput"]
 
 [[counterexample]]
 cycle = 16
@@ -14157,6 +14786,39 @@ finding = 4
 summary = "The list of unmarked arguments was false for read-mode and copied arguments (erratum E4)."
 disposition = "sample"
 covered_by = ["safety/review-log/c14-f05a", "safety/review-log/c05-f03a"]
+
+[[counterexample]]
+cycle = 21
+finding = 4
+part = "a"
+summary = "The list of unmarked arguments was false for read-mode and copied arguments, whose mode is never written (erratum E4)."
+disposition = "run"
+rule = "Section 3.4.2 with erratum E4: an argument passed by a read loan, or copied into a take parameter, has no marker; the sentence covers only edit loans and moves."
+source = "unmarked.huros"
+program = '''
+import memory
+
+function show(memory.box of integer box)
+    print("{box.contents()}")
+
+function integer doubled(take integer value)
+    return value * 2
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    constant count = 4
+    show(box)
+    print("{doubled(count)}")
+'''
+stdout = "1\n8\n"
+
+[[counterexample]]
+cycle = 21
+finding = 4
+part = "b"
+summary = "The list of unmarked arguments covers edit loans and moves, which need a marker everywhere else (erratum E4)."
+disposition = "sample"
+covered_by = ["safety/review-log/c14-f05a", "safety/review-log/c06-f03"]
 
 [[counterexample]]
 cycle = 21

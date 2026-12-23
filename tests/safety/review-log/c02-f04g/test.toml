@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The thread-safety derivation had no rule for edit loans: they are never shareable."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4g"
+section = "6.8"
+source = "shareable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Section 6.8: edit T is never shareable, since one thread at a time may edit a value, so the bound of requireshareable is not satisfied (H0308, erratum E15)."

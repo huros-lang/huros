@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "gpu.kernelmodule had no stated thread-safety properties: it is used on the thread that opened its device."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4u"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = ["gpu-host"]
+rule = "Section 6.8: gpu.kernelmodule is never sendable, because it is used on the thread that opened the device, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

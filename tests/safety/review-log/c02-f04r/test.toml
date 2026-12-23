@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "threads.group had no stated thread-safety properties: it belongs to the thread that created it."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4r"
+section = "6.8"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: threads.group is never sendable, because it belongs to the thread that created it, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

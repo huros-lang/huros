@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "The thread-safety derivation had no rule for erased function values: they have neither property."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4f"
+section = "4.12"
+source = "sendable.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 4.12 and 6.8: an erased function value is neither sendable nor shareable, so the bound of requiresendable is not satisfied (H0308, erratum E15)."

@@ -1,0 +1,56 @@
+import atomics
+import collections
+import filesystem
+import hardware
+import io
+import memory
+import network
+import process
+import strings
+import sync
+import threads
+
+function requireboth() where T is sendable and shareable
+    pass
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requireboth of collections.list of integer ()
+    requireboth of collections.map of (integer, string) ()
+    requireboth of collections.set of integer ()
+    requireboth of collections.deque of integer ()
+    requireboth of collections.priorityqueue of integer ()
+    requireboth of collections.fixedlist of (integer, 4) ()
+    requireboth of collections.pool of integer ()
+    requireboth of memory.box of integer ()
+    requireboth of memory.uninitialized of integer ()
+    requireboth of strings.text ()
+    requireboth of io.bufferedreader of io.stream ()
+    requireboth of io.bufferedwriter of io.stream ()
+    requiresendable of memory.cell of integer ()
+    requiresendable of memory.arena ()
+    requireboth of memory.atomicshared of integer ()
+    requireboth of memory.heapallocator ()
+    requireboth of memory.fallibleheapallocator ()
+    requireboth of atomics.atomic of integer ()
+    requireboth of sync.mutex of memory.cell of integer ()
+    requireboth of sync.sender of memory.cell of integer ()
+    requireboth of sync.receiver of memory.cell of integer ()
+    requiresendable of sync.readwritelock of memory.cell of integer ()
+    requireboth of sync.readwritelock of integer ()
+    requireboth of sync.condition ()
+    requireboth of sync.barrier ()
+    requireboth of sync.semaphore ()
+    requireboth of sync.once of integer ()
+    requireboth of threads.handle of memory.cell of integer ()
+    requireboth of io.stream ()
+    requireboth of io.poller ()
+    requireboth of filesystem.file ()
+    requireboth of filesystem.directorylisting ()
+    requireboth of network.tcplistener ()
+    requireboth of network.tcpstream ()
+    requireboth of network.udpsocket ()
+    requireboth of process.child ()
+    requireboth of hardware.register of unsignedinteger32 ()

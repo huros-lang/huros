@@ -1,0 +1,13 @@
+import memory
+
+function show(memory.box of integer box)
+    print("{box.contents()}")
+
+function integer doubled(take integer value)
+    return value * 2
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    constant count = 4
+    show(box)
+    print("{doubled(count)}")

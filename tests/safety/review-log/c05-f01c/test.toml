@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "swap, replace and takevalue serve the places that a function does not own."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1c"
+section = "5.4"
+source = "exchanged.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.4: swap, replace and optional.takevalue exchange values in places that a function does not own, such as the ones its edit parameters refer to."

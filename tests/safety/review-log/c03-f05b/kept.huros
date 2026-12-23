@@ -1,0 +1,4 @@
+variable optional of pointer of string kept = none
+
+function main()
+    pass

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 7
+title = "Several library types built on pointers or system handles had no stated thread-safety properties: these are the ones that they have."
+origin = "documentation/specification/review-log.md, cycle 2, finding 4a"
+section = "6.8"
+source = "table.huros"
+requires = ["atomics64", "filesystem", "hosted", "sockets", "threads"]
+compiler-warnings = []
+rule = "Section 6.8: the table of the library's types that hold pointers or system handles states when each of them is sendable and when it is shareable."

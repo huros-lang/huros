@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "unanchored was derived as true for a pointer to an anchored type."
+origin = "documentation/specification/review-log.md, cycle 3, finding 5b"
+section = "5.6"
+source = "kept.huros"
+command = "check"
+code = "H0417"
+requires = []
+rule = "Section 5.6: a pointer to string, an anchored type, is anchored, and the type of a module-level variable must be unanchored (H0417, Section 3.2.6)."

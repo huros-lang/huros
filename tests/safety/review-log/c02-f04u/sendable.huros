@@ -1,0 +1,7 @@
+import gpu
+
+function requiresendable() where T is sendable
+    pass
+
+function main()
+    requiresendable of gpu.kernelmodule ()

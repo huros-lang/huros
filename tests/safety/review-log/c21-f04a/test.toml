@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The list of unmarked arguments was false for read-mode and copied arguments, whose mode is never written (erratum E4)."
+origin = "documentation/specification/review-log.md, cycle 21, finding 4a"
+section = "3.4.2"
+source = "unmarked.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.2 with erratum E4: an argument passed by a read loan, or copied into a take parameter, has no marker; the sentence covers only edit loans and moves."
