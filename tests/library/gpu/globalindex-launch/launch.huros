@@ -1,0 +1,12 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant outputbuffer = must card.allocatebuffer of unsignedinteger32 (32)
+    constant arguments = [outputbuffer.asargument()]
+    unchecked "the arguments match the parameters of indices, and no buffer overlaps another"
+        constant addresses = [
+            pointer of unsignedinteger8.fromaddress(addressof(arguments[0]).address)]
+        must code.launch("indices", [1, 1, 1], [32, 1, 1], addresses)
+    must card.synchronize()

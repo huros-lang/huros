@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "gpu.barrier, whose kernel is launched as huros test launches it"
+origin = "documentation/specification/source/data, module gpu, entry barrier #1"
+section = "9.20"
+source = "launch.huros"
+kernels = "kernels.huros"
+requires = ["gpu-host", "hosted", "nvptx"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

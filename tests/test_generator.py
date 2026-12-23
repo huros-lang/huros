@@ -269,6 +269,14 @@ class LibraryExampleTests(unittest.TestCase):
     """The cases of the examples of Chapter 9, tests/library_cases.py."""
 
     ENTRY = {"name": "area", "example": "pass\n", "output": "area\n"}
+    KERNEL = {
+        "name": "mine",
+        "declarations": (
+            "pragma callingconvention ptxkernel\n"
+            "export function copy(view of float32 input, take gpu.outputview of integer output)\n"
+            "    pass\n"
+        ),
+    }
 
     def cases(self, *entries: dict, name: str = "mathematics", **fields) -> list[cases.TestCase]:
         module = {"name": name, "functions": list(entries), **fields}
@@ -308,25 +316,56 @@ class LibraryExampleTests(unittest.TestCase):
         targets = {
             ("run", "thumbv7em-none-eabihf"): self.cases({**self.ENTRY, "harness": "freestanding"}),
             ("check", "thumbv7em-none-eabihf"): self.cases(declaration),
-            ("check", "nvptx64-nvidia-cuda"): self.cases(declaration, name="gpu"),
+            ("check", "nvptx64-nvidia-cuda"): self.cases(self.KERNEL, name="gpu"),
         }
-        for expected, (case,) in targets.items():
+        for expected, (case, *_) in targets.items():
             with self.subTest(expected=expected):
                 self.assertEqual((case.kind, case.target, case.milestone, case.requires), (*expected, 10, []))
 
     def test_an_example_that_loads_kernels_has_those_of_the_mine_example(self):
         loading = {**self.ENTRY, "example": 'print("{embedfile("kernels.ptx").length}")\n'}
-        kernels = {"name": "mine", "declarations": "function f()\n    pass\n"}
-        case, *_ = self.cases(loading, kernels, name="gpu")
+        case, *_ = self.cases(loading, self.KERNEL, name="gpu")
         self.assertEqual((case.kind, case.target, case.requires, case.milestone), ("run", "", ["hosted"], 10))
         self.assertEqual((case.source, case.kernels), ("example.huros", "kernels.huros"))
-        self.assertEqual(case.files["kernels.huros"], "import gpu\n\nfunction f()\n    pass\n")
+        self.assertEqual(case.files["kernels.huros"], f"import gpu\n\n{self.KERNEL['declarations']}")
         self.assertEqual(tomllib.loads(cases.test_toml(case))["kernels"], "kernels.huros")
         for name, entry in (("gpu", self.ENTRY), ("mathematics", loading)):
             with self.subTest(module=name):
                 (case,) = self.cases(entry, name=name)
                 self.assertEqual((case.kernels, list(case.files), case.milestone), ("", ["example.huros"], 7))
                 self.assertNotIn("kernels", tomllib.loads(cases.test_toml(case)))
+
+    def test_the_kernel_of_an_example_is_checked_and_launched(self):
+        """Section 9.5: one block of 32 threads, and a buffer of 32 elements for each view and outputview."""
+        checked, launched = self.cases(self.KERNEL, name="gpu")
+        self.assertEqual((checked.directory(), checked.kind, checked.kernels), ("library/gpu/mine", "check", ""))
+        self.assertEqual((launched.directory(), launched.kind, launched.target), ("library/gpu/mine-launch", "run", ""))
+        self.assertEqual((launched.requires, launched.milestone, launched.section), (["hosted", "nvptx"], 10, "9.6"))
+        self.assertEqual((launched.stdout, launched.stderr, launched.stderr_mode), ("", "", "empty"))
+        self.assertEqual((launched.source, launched.kernels), ("launch.huros", "kernels.huros"))
+        self.assertEqual(launched.files["kernels.huros"], checked.files["example.huros"])
+        self.assertEqual(launched.missing_embedded_files(), [])
+        for line in (
+            "    constant inputbuffer = must card.allocatebuffer of float32 (32)\n",
+            "    constant outputbuffer = must card.allocatebuffer of integer (32)\n",
+            "    constant arguments = [inputbuffer.asargument(), outputbuffer.asargument()]\n",
+            "            pointer of unsignedinteger8.fromaddress(addressof(arguments[0]).address),\n",
+            "            pointer of unsignedinteger8.fromaddress(addressof(arguments[1]).address)]\n",
+            '        must code.launch("copy", [1, 1, 1], [32, 1, 1], addresses)\n    must card.synchronize()\n',
+        ):
+            self.assertEqual(launched.files["launch.huros"].count(line), 1, line)
+
+    def test_a_kernel_that_no_generated_program_can_launch_is_refused(self):
+        kernel = self.KERNEL["declarations"]
+        refused = {
+            "no kernel": kernel.replace("pragma callingconvention ptxkernel\n", ""),
+            "no parameter": kernel.replace("view of float32 input, take gpu.outputview of integer output", ""),
+            "a parameter that is no buffer": kernel.replace("view of float32 input", "integer count"),
+        }
+        for reason, declarations in refused.items():
+            message = "library gpu.mine: the example declares no kernel whose parameters are views and outputviews"
+            with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, message):
+                self.cases({**self.KERNEL, "declarations": declarations}, name="gpu")
 
     def test_a_module_without_entries_has_no_case(self):
         self.assertEqual(library_cases.library_cases({"stdlib": {"modules": [{"name": "text"}]}}, {}, {"library-text": "9.7"}), [])

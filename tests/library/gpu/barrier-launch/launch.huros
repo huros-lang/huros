@@ -1,0 +1,14 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant code = must card.loadmodule(embedfile("kernels.ptx"))
+    constant inputbuffer = must card.allocatebuffer of float32 (32)
+    constant outputbuffer = must card.allocatebuffer of float32 (32)
+    constant arguments = [inputbuffer.asargument(), outputbuffer.asargument()]
+    unchecked "the arguments match the parameters of rotate, and no buffer overlaps another"
+        constant addresses = [
+            pointer of unsignedinteger8.fromaddress(addressof(arguments[0]).address),
+            pointer of unsignedinteger8.fromaddress(addressof(arguments[1]).address)]
+        must code.launch("rotate", [1, 1, 1], [32, 1, 1], addresses)
+    must card.synchronize()
