@@ -576,8 +576,9 @@ impl<'a> LineScanner<'a> {
     /**
         A numeric literal (Sections 2.9.1 and 2.9.2). Immediately after the symbol `.`,
         digits form a decimal literal and never a floating-point literal (Appendix A.1).
-        A literal followed directly by a letter, digit or underscore, and a decimal literal
-        other than 0 that starts with 0, are H0010.
+        A literal followed directly by a letter, an underscore or a digit that it cannot
+        contain (erratum E42), and a decimal literal other than 0 that starts with 0, are
+        H0010.
     */
     fn scan_number(&mut self, previous: Option<&Token>) -> Result<Token, Failure> {
         let start = self.position;

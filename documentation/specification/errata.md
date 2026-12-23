@@ -387,3 +387,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 9, finding 1.
 - **Implemented in**: milestone 1 (functions without parameters and calls of them) and milestone 4 (every function and call).
+
+## E42. A digit that a numeric literal cannot contain
+
+- **Location**: pages 21, 132 and 325; Sections 2.9.1 and 8.13 (`H0010`); Appendix A.1.
+- **Problem**: Section 2.9.1 makes a literal followed directly by a letter or underscore error H0010 and does not name a digit. The digits of a binary literal are 0 and 1 and those of an octal literal 0 to 7, so in `0b102` the longest literal is `0b10`, and in `0o78` it is `0o7`. Each spelling could then be one malformed literal (H0010), or two literals side by side, which no production of Appendix A.2 allows (H0101 at the second).
+- **Resolution**: A numeric literal followed directly by a digit is error H0010 as well, at the first character of the literal (erratum E29).
+- **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
+- **Origin**: implementation of milestone 1, after review cycle 9.
+- **Implemented in**: milestone 1.
