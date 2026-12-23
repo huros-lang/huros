@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "The bound on kept region storage ignored recursion: every active call of a recursive function that returns fresh values keeps its storage, until the region is exhausted."
+origin = "documentation/specification/review-log.md, cycle 10, finding 9"
+section = "5.7"
+source = "nested.huros"
+code = "T0005"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0005\\ in\\ nested\\.huros\\ at\\ line\\ 5,\\ column\\ [0-9]+,\\ in\\ function\\ nested$"
+rule = "Section 5.7: along a path that returns a fresh value nothing is released, and a function does not move its result to compact the region, so every level keeps its million bytes of padding, and the ninth finds no room in the 8 MiB of the main thread's region."

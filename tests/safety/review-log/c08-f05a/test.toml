@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The memory model promised every program without data races the behaviour of an interleaving, which it has only when all its atomic operations are sequential."
+origin = "documentation/specification/review-log.md, cycle 8, finding 5a"
+section = "6.8"
+source = "storebuffering.huros"
+requires = ["atomics64", "hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.8: a program without data races whose atomics are all sequential behaves as an interleaving of its threads, so when each of two threads stores 1 and then reads what the other stores, they never both read 0."

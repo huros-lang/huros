@@ -1,6 +1,12 @@
 import network
 
+pragma linkname "signal"
+foreign function optional of foreignfunction of (function (integer32)) setdisposition(integer32 number,
+        optional of foreignfunction of (function (integer32)) action)
+
 function main()
+    unchecked "13 is SIGPIPE, and its default disposition, a zero address, calls no function"
+        ignore(setdisposition(13, none))
     variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
     variable client = must network.connect(listener.localaddress())
     must client.shutdown(network.shutdownmode.writing)

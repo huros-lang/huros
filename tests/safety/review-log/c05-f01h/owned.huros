@@ -1,0 +1,24 @@
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function memory.box of integer secondof(take tuple of (memory.box of integer, memory.box of integer) boxes)
+    return move boxes.1
+
+function main()
+    constant one = memory.box of integer (memory.heap, 1)
+    constant two = memory.box of integer (memory.heap, 2)
+    constant three = memory.box of integer (memory.heap, 3)
+    constant four = memory.box of integer (memory.heap, 4)
+    constant pair = Pair(left = move one, right = move two)
+    constant left = move pair.left
+    constant right = move pair.right
+    constant fourth = secondof((move three, move four))
+    print("{left.contents()} {right.contents()} {fourth.contents()}")
+    constant kept = Pair(left = move left, right = move right)
+    function memory.box of integer release() take kept
+        return move kept.right
+    constant released = release()
+    print("{released.contents()}")

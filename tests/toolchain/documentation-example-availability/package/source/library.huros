@@ -1,0 +1,12 @@
+import process
+
+documentation
+    Returns the name of a program that does nothing.
+    example
+        ignore(must process.spawn(programname(), []))
+export function string programname()
+    return "true"
+
+pragma test
+function namesaprogram()
+    assert(programname().length > 0)

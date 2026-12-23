@@ -1,0 +1,14 @@
+documentation
+    Returns the answer, to which no comment adds anything.
+    example
+        variable output = answer()
+        output += 1
+        print(output)
+        print("")
+        print("comment")
+    output
+        43
+
+        comment
+export function integer answer()
+    return 42

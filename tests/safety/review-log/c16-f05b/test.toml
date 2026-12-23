@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The format of a log line was undefined for a message with a line feed or a backslash."
+origin = "documentation/specification/review-log.md, cycle 16, finding 5b"
+section = "9.19"
+source = "logged.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "exact"
+rule = "Section 9.19: a line holds the severity as level declares it, a colon, a space and the message, in which a backslash is written as two and a line feed as a backslash followed by n."

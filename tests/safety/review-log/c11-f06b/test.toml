@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which of two equal arguments minimum and maximum give was unstated: the first, also of two that are NaN."
+origin = "documentation/specification/review-log.md, cycle 11, finding 6b"
+section = "9.2"
+source = "firstof.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.2: minimum and maximum give the first argument when both are equal, and the first when both are NaN, whose payloads tell them apart here."

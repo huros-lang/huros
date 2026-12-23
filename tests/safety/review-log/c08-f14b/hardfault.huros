@@ -1,0 +1,23 @@
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 faults = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function hardfault()
+    ignore(faults.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 2) vectors = [hardware.defaulthandler(), hardware.handler(hardfault)]
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

@@ -1,0 +1,4 @@
+import memory
+
+function giveback(pointer of unsignedinteger8 address, memory.layout request)
+    memory.heap.release(address, request)

@@ -1,0 +1,56 @@
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 begun = atomics.atomic of unsignedinteger32 (0)
+variable atomics.atomic of unsignedinteger32 completed = atomics.atomic of unsignedinteger32 (0)
+
+pragma inline never
+function unsignedinteger32 fill(unsignedinteger32 seed)
+    variable block = array of (unsignedinteger32, 96) (seed)
+    for index in 0 until block.length
+        block[index] = block[(index + unsignedinteger(seed % 96)) % block.length] ^ seed
+    ignore(completed.add(1, atomics.ordering.relaxed))
+    return block[unsignedinteger(seed % 96)]
+
+pragma inline never
+function unsignedinteger32 descend(unsignedinteger32 level)
+    ignore(begun.add(1, atomics.ordering.relaxed))
+    constant own = fill(level)
+    return (descend(level ^ 1) >> 1) ^ own
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    ignore(descend(0))
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    constant unfinished = begun.load(atomics.ordering.relaxed) != completed.load(atomics.ordering.relaxed)
+    ignore(fill(1))
+    if information.code == 6 and unfinished
+        report("fill had no room")
+    else
+        report("fill ran without room")
+    while true
+        hardware.waitforinterrupt()

@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == illumos, "target.os is illumos")
+    staticassert(target.hosted, "the target is hosted")

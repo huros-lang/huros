@@ -455,6 +455,83 @@ function string defaultname()
 '''
 
 [[case]]
+id = "documentation-example-fields"
+section = "2.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 2.4 and 8.4; review log cycle 12, finding 15, and cycle 13, finding 12"
+title = "A documentation example has a line that begins with output, and its output a blank line and the word comment"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"test" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "answers"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns the answer, to which no comment adds anything.
+    example
+        variable output = answer()
+        output += 1
+        print(output)
+        print("")
+        print("comment")
+    output
+        43
+
+        comment
+export function integer answer()
+    return 42
+'''
+
+[[case]]
+id = "test-standard-input"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.4; review log cycle 15, finding 12"
+title = "A test and a documentation example see the end of standard input at once, although huros test itself has input"
+procedure = "command-statuses"
+standard-input = "a line that only huros test could read\n"
+
+[case.command-statuses]
+"test" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "reading"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+import io
+
+documentation
+    Returns the number of bytes that one read of standard input gives, at most 64.
+    example
+        print(readcount())
+    output
+        0
+export function unsignedinteger readcount()
+    variable input = io.standardinput()
+    variable buffer = array of (unsignedinteger8, 64) (0)
+    return must input.readinto(edit buffer)
+
+pragma test
+function readstheend()
+    assert(readcount() == 0)
+'''
+
+[[case]]
 id = "interface-reached-declarations"
 section = "7.10"
 category = "toolchain"
@@ -776,6 +853,52 @@ function never stop(diagnostics.trapinfo information)
 '''
 
 [[case]]
+id = "trap-stack-size"
+section = "6.13"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.13 and 8.9; review log cycle 6, finding 2"
+title = "A trap handler that needs more than the default trap stack fits the one that build.trapstack gives it"
+procedure = "command-statuses"
+target = "thumbv7em-none-eabihf"
+
+[case.command-statuses]
+"compile" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "handlerstack"
+version = "1.0.0"
+
+[build]
+trapstack = 32768
+'''
+"package/source/main.huros" = '''
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    variable block = array of (unsignedinteger32, 1024) (1)
+    constant offset = unsignedinteger(seed.load(atomics.ordering.relaxed))
+    for index in 0 until block.length
+        block[index] = block[(index + offset) % block.length] + 1
+    seed.store(block[0], atomics.ordering.relaxed)
+    while true
+        pass
+'''
+
+[[case]]
 id = "compile-kernel-module"
 section = "8.2"
 category = "toolchain"
@@ -875,6 +998,148 @@ function main()
 '''
 
 [[case]]
+id = "target-systems"
+section = "9.21"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 8.10 and 9.21, the systems of the target matrix; review log cycle 10, finding 12"
+title = "target.os and target.hosted have the documented value for every system in the matrix"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"check linux.huros --target x86_64-unknown-linux-gnu" = 0
+"check android.huros --target aarch64-linux-android" = 0
+"check windows.huros --target x86_64-pc-windows-msvc" = 0
+"check macos.huros --target aarch64-apple-darwin" = 0
+"check ios.huros --target aarch64-apple-ios" = 0
+"check tvos.huros --target aarch64-apple-tvos" = 0
+"check watchos.huros --target aarch64-apple-watchos" = 0
+"check visionos.huros --target aarch64-apple-visionos" = 0
+"check freebsd.huros --target x86_64-unknown-freebsd" = 0
+"check netbsd.huros --target x86_64-unknown-netbsd" = 0
+"check openbsd.huros --target x86_64-unknown-openbsd" = 0
+"check dragonfly.huros --target x86_64-unknown-dragonfly" = 0
+"check illumos.huros --target x86_64-unknown-illumos" = 0
+"check solaris.huros --target x86_64-pc-solaris" = 0
+"check cygwin.huros --target x86_64-pc-cygwin" = 0
+"check wasi.huros --target wasm32-wasip1" = 0
+"check wasi.huros --target wasm32-wasip1-threads" = 0
+"check wasi.huros --target wasm32-wasip2" = 0
+"check wasi.huros --target wasm32-wasip3" = 0
+"check emscripten.huros --target wasm32-unknown-emscripten" = 0
+"check uefi.huros --target x86_64-unknown-uefi" = 0
+"check freestanding.huros --target aarch64-unknown-none" = 0
+"check freestanding.huros --target thumbv7em-none-eabihf" = 0
+"check freestanding.huros --target riscv32imac-unknown-none-elf" = 0
+"check freestanding.huros --target bpfel-unknown-none" = 0
+"check freestanding.huros --target nvptx64-nvidia-cuda" = 0
+"check freestanding.huros --target wasm32-unknown-unknown" = 0
+"check freestanding.huros --target wasm32v1-none" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "systems"
+version = "1.0.0"
+'''
+"package/linux.huros" = '''
+function checksystem()
+    staticassert(target.os == linux, "target.os is linux")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/android.huros" = '''
+function checksystem()
+    staticassert(target.os == android, "target.os is android")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/windows.huros" = '''
+function checksystem()
+    staticassert(target.os == windows, "target.os is windows")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/macos.huros" = '''
+function checksystem()
+    staticassert(target.os == macos, "target.os is macos")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/ios.huros" = '''
+function checksystem()
+    staticassert(target.os == ios, "target.os is ios")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/tvos.huros" = '''
+function checksystem()
+    staticassert(target.os == tvos, "target.os is tvos")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/watchos.huros" = '''
+function checksystem()
+    staticassert(target.os == watchos, "target.os is watchos")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/visionos.huros" = '''
+function checksystem()
+    staticassert(target.os == visionos, "target.os is visionos")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/freebsd.huros" = '''
+function checksystem()
+    staticassert(target.os == freebsd, "target.os is freebsd")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/netbsd.huros" = '''
+function checksystem()
+    staticassert(target.os == netbsd, "target.os is netbsd")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/openbsd.huros" = '''
+function checksystem()
+    staticassert(target.os == openbsd, "target.os is openbsd")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/dragonfly.huros" = '''
+function checksystem()
+    staticassert(target.os == dragonfly, "target.os is dragonfly")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/illumos.huros" = '''
+function checksystem()
+    staticassert(target.os == illumos, "target.os is illumos")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/solaris.huros" = '''
+function checksystem()
+    staticassert(target.os == solaris, "target.os is solaris")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/cygwin.huros" = '''
+function checksystem()
+    staticassert(target.os == cygwin, "target.os is cygwin")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/wasi.huros" = '''
+function checksystem()
+    staticassert(target.os == wasi, "target.os is wasi")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/emscripten.huros" = '''
+function checksystem()
+    staticassert(target.os == emscripten, "target.os is emscripten")
+    staticassert(target.hosted, "the target is hosted")
+'''
+"package/uefi.huros" = '''
+function checksystem()
+    staticassert(target.os == uefi, "target.os is uefi")
+    staticassert(not target.hosted, "the target is freestanding")
+'''
+"package/freestanding.huros" = '''
+function checksystem()
+    staticassert(target.os == freestanding, "target.os is freestanding")
+    staticassert(not target.hosted, "the target is freestanding")
+'''
+
+[[case]]
 id = "unchecked-linker-script"
 section = "8.5"
 category = "toolchain"
@@ -949,6 +1214,44 @@ pragma traphandler
 function never stop(diagnostics.trapinfo information)
     while true
         pass
+'''
+
+[[case]]
+id = "unchecked-items"
+section = "8.5"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 5.11 and 8.5; review log cycle 2, finding 16, cycle 13, finding 4, and cycle 14, finding 11"
+title = "The unchecked report lists a foreign declaration, an assumption pragma, an unchecked function and an unchecked block in the order of their lines"
+procedure = "unchecked-report"
+unchecked-lines = [
+    "slots\t{any}\tsource/library.huros\t1\t{any}\t{content}\t{any}",
+    "slots\t{any}\tsource/library.huros\t3\t{any}\t{content}\tonly this value refers to the byte",
+    "slots\t{any}\tsource/library.huros\t{any}\t{any}\t{content}\tThe address is that of a byte.",
+    "slots\t{any}\tsource/library.huros\t11\t{any}\t{content}\tthe caller promises a byte:\\na line feed and a \\\\ are bytes too",
+]
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "slots"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+foreign function integer32 getpagesize()
+
+pragma assume sendable "only this value refers to the byte"
+export structure Slot
+    pointer of unsignedinteger8 address
+
+documentation
+    Reads the byte of a slot.
+    safety The address is that of a byte.
+export unchecked function unsignedinteger8 readslot(read Slot slot)
+    unchecked "the caller promises a byte:\na line feed and a \\ are bytes too"
+        return slot.address.load()
 '''
 
 [[case]]
@@ -1122,6 +1425,78 @@ function traps()
 
 function integer doubled(integer value)
     return value * 2
+'''
+
+[[case]]
+id = "documentation-example-on-a-board"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Section 8.4; review log cycle 9, finding 9"
+title = "huros test for a freestanding board runs the tests and skips a documentation example that prints, which needs a hosted target"
+procedure = "command-statuses"
+target = "thumbv7em-none-eabihf"
+
+[case.command-statuses]
+"test" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "doubling"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+documentation
+    Returns twice a value.
+    example
+        print(doubled(21))
+    output
+        42
+export function integer doubled(integer value)
+    return value * 2
+
+pragma test
+function doublesavalue()
+    assert(doubled(21) == 42)
+'''
+
+[[case]]
+id = "documentation-example-availability"
+section = "9.5"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 8.4, 9.5 and 9.26; review log cycle 12, finding 18"
+title = "On WASI, huros test compiles a documentation example that starts a process and does not run it"
+procedure = "command-statuses"
+target = "wasm32-wasip1"
+
+[case.command-statuses]
+"test" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "starting"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+import process
+
+documentation
+    Returns the name of a program that does nothing.
+    example
+        ignore(must process.spawn(programname(), []))
+export function string programname()
+    return "true"
+
+pragma test
+function namesaprogram()
+    assert(programname().length > 0)
 '''
 
 # Dependency resolution, run by the fetch procedure of decision 0008. Each release of a
@@ -3599,6 +3974,17 @@ stdout = "greet\ngreet\ngreet\ngreet\ngreet\n2\n12\n5\n"
 
 [[counterexample]]
 cycle = 4
+finding = 1
+part = "h"
+summary = "The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, and parallelfor, which calls it from several threads, takes only one that is neither editing nor consuming."
+disposition = "sample"
+covered_by = [
+    "library/threads/join", "library/threads/scope", "library/threads/start", "library/hardware/criticalsection",
+    "library/threads/parallelfor",
+]
+
+[[counterexample]]
+cycle = 4
 finding = 2
 summary = "from p.f dropped the call's loan even for fields holding editviews, so two exclusive views of one element could exist."
 disposition = "program"
@@ -3660,6 +4046,38 @@ function main()
     constant request = memory.layout(size = 8, alignment = 8)
     constant block = memory.heap.allocate(request)
     print("{block.address % 8}")
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 3
+part = "c"
+summary = "Checked code could call an allocator's release function, which frees a block that others may still use."
+disposition = "program"
+code = "H0801"
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling release outside an unchecked context is H0801 (Section 5.11)."
+source = "giveback.huros"
+program = '''
+import memory
+
+function giveback(pointer of unsignedinteger8 address, memory.layout request)
+    memory.heap.release(address, request)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 3
+part = "d"
+summary = "Checked code could call an allocator's resize function, which frees the block that it replaces."
+disposition = "program"
+code = "H0801"
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling resize outside an unchecked context is H0801 (Section 5.11)."
+source = "enlarge.huros"
+program = '''
+import memory
+
+function enlarge(pointer of unsignedinteger8 address, memory.layout old, memory.layout new)
+    ignore(memory.heap.resize(address, old, new))
 '''
 
 [[counterexample]]
@@ -3959,6 +4377,58 @@ function main()
     ignore(move boxes[0])
     print("{boxes[1].contents()}")
 '''
+
+[[counterexample]]
+cycle = 5
+finding = 1
+part = "g"
+summary = "A value could be moved out of an edit parameter, which the function does not own."
+disposition = "program"
+code = "H0421"
+rule = "Section 5.4 and rule R3: an edit parameter lends a place of the caller, so moving out of it is H0421."
+source = "emptied.huros"
+program = '''
+import memory
+
+function discard(edit memory.box of integer box)
+    ignore(move box)
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 1
+part = "h"
+summary = "The places out of which a function may move a value were not listed: a local, a take parameter, a variable captured by ownership, and the fields and tuple elements of these."
+disposition = "run"
+rule = "Section 5.4: a value is moved out of a local, a take parameter or a variable that a closure captured by ownership, or out of a field or tuple element of such a place."
+source = "owned.huros"
+program = '''
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function memory.box of integer secondof(take tuple of (memory.box of integer, memory.box of integer) boxes)
+    return move boxes.1
+
+function main()
+    constant one = memory.box of integer (memory.heap, 1)
+    constant two = memory.box of integer (memory.heap, 2)
+    constant three = memory.box of integer (memory.heap, 3)
+    constant four = memory.box of integer (memory.heap, 4)
+    constant pair = Pair(left = move one, right = move two)
+    constant left = move pair.left
+    constant right = move pair.right
+    constant fourth = secondof((move three, move four))
+    print("{left.contents()} {right.contents()} {fourth.contents()}")
+    constant kept = Pair(left = move left, right = move right)
+    function memory.box of integer release() take kept
+        return move kept.right
+    constant released = release()
+    print("{released.contents()}")
+'''
+stdout = "1 2 4\n2\n"
 
 [[counterexample]]
 cycle = 5
@@ -4371,6 +4841,31 @@ stdout = "0 0\n"
 
 [[counterexample]]
 cycle = 5
+finding = 9
+part = "e"
+summary = "pragma section was not allowed on a module-level constant, and nothing said that the choice of a section is an assumption."
+disposition = "program"
+code = "H0802"
+rule = "Sections 3.7 and 5.11: section on a module-level constant is an assumption pragma, which build.unchecked = \"deny\" rejects (H0802)."
+manifest = '''
+[package]
+name = "sections"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"
+'''
+source = "source/main.huros"
+program = '''
+pragma section ".marks"
+constant array of (unsignedinteger8, 4) marks = [1, 2, 3, 4]
+
+function main()
+    print("{marks[0]}")
+'''
+
+[[counterexample]]
+cycle = 5
 finding = 10
 part = "a"
 summary = "BPF programs had no rules for recursion."
@@ -4542,6 +5037,27 @@ function touch()
 '''
 
 [[counterexample]]
+cycle = 5
+finding = 10
+part = "k"
+summary = "The code of a freestanding program without an entry function was not aligned with that of a wrong signature."
+disposition = "program"
+code = "H0323"
+command = "compile"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.12 with erratum E16: compiling an executable for a freestanding target whose main module declares no function with pragma entry is H0323."
+source = "entryless.huros"
+program = '''
+import diagnostics
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
 cycle = 6
 finding = 1
 part = "a"
@@ -4707,17 +5223,86 @@ function never stop(diagnostics.trapinfo information)
 cycle = 6
 finding = 2
 part = "c"
-summary = "Functions reachable from the trap handler were compiled without the stack comparison but also called from ordinary code, and interrupt frames pushed below the limit were not counted."
-disposition = "none"
-reason = "Which functions hold the comparison, and what the reserve below the limit holds, are properties of the generated code and of the board's start-up code that no program can read."
+summary = "Functions reachable from the trap handler were compiled without the stack comparison, but also called from ordinary code, where they could run past the end of the stack."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.13: no function is compiled without the stack comparison, so of the calls that descend makes, that of fill, whose frame is the largest, is the first that finds no room: it has begun but not completed when the trap handler, which calls fill too, runs."
+manifest = '''
+[package]
+name = "comparison"
+version = "1.0.0"
+
+[build]
+trapstack = 4096
+'''
+source = "source/main.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 begun = atomics.atomic of unsignedinteger32 (0)
+variable atomics.atomic of unsignedinteger32 completed = atomics.atomic of unsignedinteger32 (0)
+
+pragma inline never
+function unsignedinteger32 fill(unsignedinteger32 seed)
+    variable block = array of (unsignedinteger32, 96) (seed)
+    for index in 0 until block.length
+        block[index] = block[(index + unsignedinteger(seed % 96)) % block.length] ^ seed
+    ignore(completed.add(1, atomics.ordering.relaxed))
+    return block[unsignedinteger(seed % 96)]
+
+pragma inline never
+function unsignedinteger32 descend(unsignedinteger32 level)
+    ignore(begun.add(1, atomics.ordering.relaxed))
+    constant own = fill(level)
+    return (descend(level ^ 1) >> 1) ^ own
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    ignore(descend(0))
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    constant unfinished = begun.load(atomics.ordering.relaxed) != completed.load(atomics.ordering.relaxed)
+    ignore(fill(1))
+    if information.code == 6 and unfinished
+        report("fill had no room")
+    else
+        report("fill ran without room")
+    while true
+        hardware.waitforinterrupt()
+'''
+stdout = "fill had no room\n"
 
 [[counterexample]]
 cycle = 6
 finding = 2
 part = "d"
-summary = "The size of the trap stack was not a setting of the package."
+summary = "The size of the trap stack was not a setting of the package, and the handler was not checked against it."
 disposition = "sample"
-covered_by = ["toolchain/manifest-every-field"]
+covered_by = ["toolchain/trap-stack-size", "toolchain/manifest-every-field"]
 
 [[counterexample]]
 cycle = 6
@@ -4726,6 +5311,107 @@ part = "e"
 summary = "An exception that disabling interrupts does not mask, such as a non-maskable interrupt or a hard fault on Cortex-M, could push its frame past the end of the trap stack."
 disposition = "none"
 reason = "The reserve that holds those frames lies between the limit of the trap stack and its end, and a missing reserve overwrites what lies below that end. The support package's linker script places both, and the specification gives a program no name for either."
+
+[[counterexample]]
+cycle = 6
+finding = 2
+part = "f"
+summary = "An interrupt could run while the trap path of a stack overflow does, and need room that nothing keeps for it."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.13: the trap path of a stack overflow first disables interrupts, so the system timer, whose handler counted before the trap, counts nothing while the trap handler waits for three of its periods."
+source = "masked.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function systemtick()
+    ignore(ticks.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]
+
+function starttimer()
+    unchecked "0xE000E014, 0xE000E018 and 0xE000E010 are the reload, value and control registers of the system timer"
+        constant reloadaddress = pointer of unsignedinteger32.fromaddress(0xE000E014)
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        variable reload = hardware.register of unsignedinteger32 (reloadaddress)
+        variable value = hardware.register of unsignedinteger32 (valueaddress)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        reload.store(24999)
+        value.store(0)
+        control.store(7)
+
+function waitforperiods(unsignedinteger32 count)
+    unchecked "0xE000E010 is the control register of the system timer, whose bit 16 says that a period has ended"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        constant control = hardware.register of unsignedinteger32 (controladdress)
+        for period in 0 until count
+            while (control.load() & 0x10000) == 0
+                pass
+
+function unsignedinteger32 descend(unsignedinteger32 level)
+    return (descend(level ^ 1) >> 1) ^ level
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    starttimer()
+    while ticks.load(atomics.ordering.relaxed) == 0
+        hardware.waitforinterrupt()
+    ignore(descend(0))
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    constant before = ticks.load(atomics.ordering.relaxed)
+    waitforperiods(3)
+    if information.code == 6 and ticks.load(atomics.ordering.relaxed) == before
+        report("interrupts are disabled")
+    else
+        report("interrupts are enabled")
+    while true
+        hardware.waitforinterrupt()
+'''
+stdout = "interrupts are disabled\n"
+
+[[counterexample]]
+cycle = 6
+finding = 2
+part = "g"
+summary = "Interrupt frames pushed below the limit of the stack were not counted: each support package sizes a reserve for them."
+disposition = "none"
+reason = "The reserve lies between the limit of the stack and its real end, and a reserve that is too small overwrites what lies below that end. The support package's linker script places both, and the specification gives a program no name for either (Section 6.13)."
 
 [[counterexample]]
 cycle = 6
@@ -4778,9 +5464,20 @@ function main()
 cycle = 6
 finding = 5
 part = "b"
-summary = "How a template of assembly names its operands without interpolation was unspecified."
-disposition = "sample"
-covered_by = ["safety/review-log/c12-f12a"]
+summary = "How a template of assembly names its operands without interpolation was unspecified: \\{0\\} and \\{1\\} name them in their order."
+disposition = "run"
+requires = ["x64"]
+rule = "Section 6.12: the escaped braces name the operands in order, so the instruction exchanges the values of its two operands."
+source = "exchange.huros"
+program = '''
+function main()
+    variable unsignedinteger64 first = 5
+    variable unsignedinteger64 second = 7
+    unchecked "the instruction exchanges its two operands and changes nothing else"
+        assembly("xchg \{0\}, \{1\}", inputoutput(first, "register"), inputoutput(second, "register"))
+    print("{first} {second}")
+'''
+stdout = "7 5\n"
 
 [[counterexample]]
 cycle = 6
@@ -5881,6 +6578,14 @@ function main()
 
 [[counterexample]]
 cycle = 9
+finding = 1
+part = "c"
+summary = "Whether a closure could keep a fresh value of one call in a variable that it captured by ownership was unstated."
+disposition = "sample"
+covered_by = ["safety/review-log/c20-f02d"]
+
+[[counterexample]]
+cycle = 9
 finding = 2
 part = "a"
 summary = "A text place could be coerced to an editview of its bytes, letting checked code write invalid UTF-8."
@@ -6498,6 +7203,29 @@ stdout = "1\n2\n"
 
 [[counterexample]]
 cycle = 11
+finding = 2
+part = "c"
+summary = "Writing read before a type parameter in the function type of a bound bypassed the rule for exclusive type arguments."
+disposition = "program"
+code = "H0301"
+rule = "Sections 3.2.1 and 6.6: a parameter written with read is in the same mode as one written without a mode, in a function type of a bound as well, so T does not accept an editview (H0301)."
+source = "relayed.huros"
+program = '''
+function relay(take T value, F action) where T is type, F is function (read T)
+    action(value)
+
+function show(editview of integer values)
+    print("{values.length}")
+
+function main()
+    variable numbers = [1, 2, 3]
+    constant (front, back) = numbers.editsplitat(1)
+    ignore(move front)
+    relay(move back, show)
+'''
+
+[[counterexample]]
+cycle = 11
 finding = 7
 part = "a"
 summary = "A take capture of a parameter that holds a loan of a value that is not copyable was unspecified."
@@ -6535,6 +7263,27 @@ function main()
     print("{kept()} {count}")
 '''
 stdout = "5 9\n"
+
+[[counterexample]]
+cycle = 11
+finding = 7
+part = "c"
+summary = "Whether a take capture may name a parameter was unspecified: it may, and one that the function owns moves into the closure."
+disposition = "run"
+rule = "Section 3.2.1: take names local variables or parameters that a nested function captures by ownership, and a function owns its take parameters."
+source = "parameter.huros"
+program = '''
+import memory
+
+function showlater(take memory.box of integer box)
+    function show() take box
+        print("{box.contents()}")
+    show()
+
+function main()
+    showlater(memory.box of integer (memory.heap, 7))
+'''
+stdout = "7\n"
 
 [[counterexample]]
 cycle = 12
@@ -7044,6 +7793,14 @@ function main()
 '''
 
 [[counterexample]]
+cycle = 13
+finding = 4
+part = "c"
+summary = "Foreign declarations escaped the audit boundary: the audit report lists each one."
+disposition = "sample"
+covered_by = ["toolchain/unchecked-items"]
+
+[[counterexample]]
 cycle = 14
 finding = 1
 part = "a"
@@ -7076,6 +7833,14 @@ function show(T value) where T is namer
 function main()
     show(Thing(id = 7))
 '''
+
+[[counterexample]]
+cycle = 14
+finding = 1
+part = "c"
+summary = "filesystem.consume had no from clause, so it did not satisfy the interface that a loop over a listing needs."
+disposition = "sample"
+covered_by = ["library/filesystem/consume"]
 
 [[counterexample]]
 cycle = 14
@@ -7224,6 +7989,33 @@ import diagnostics
 
 constant array of (unsignedinteger8, 8) source = [1, 2, 3, 4, 5, 6, 7, 8]
 constant array of (unsignedinteger8, integer.size) bytes = source
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 14
+finding = 3
+part = "g"
+summary = "Type checking was said to depend on the address width in only two ways: a compile-time value that overflows with 32 bits does."
+disposition = "program"
+code = "H0318"
+target = "thumbv7em-none-eabihf"
+rule = "Section 4.3: a compile-time computation uses the widths of the compilation target, where 3000 * 1000000 does not fit integer, which has 32 bits (H0318)."
+source = "product.huros"
+program = '''
+import diagnostics
+
+constant integer total = 3000 * 1000000
 
 pragma entry
 function never start()
@@ -7439,6 +8231,105 @@ part = "f"
 summary = "An asynchronous foreign callback, such as a signal handler, could allocate in the region of the code it interrupts."
 disposition = "none"
 reason = "Section 6.10 makes this rule part of the obligation of the unchecked code that hands the callback to foreign code, so the compiler checks nothing and no program shows it."
+
+[[counterexample]]
+cycle = 16
+finding = 2
+part = "g"
+summary = "The region of interrupted code and that of a handler with pragma region rested on an order of top updates: both keep their storage whatever the handler interrupts."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Sections 5.7 and 6.12: a handler with pragma region runs with a region in its own stack frame and restores the top and the limit exactly, so each of two equal texts keeps its bytes on both sides."
+manifest = '''
+[package]
+name = "ticker"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+'''
+source = "source/main.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 damaged = atomics.atomic of unsignedinteger32 (0)
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+pragma region 256
+pragma callingconvention interrupt
+function systemtick()
+    constant count = ticks.add(1, atomics.ordering.relaxed)
+    constant message = "tick {count}"
+    constant copy = "tick {count}"
+    if message != copy
+        ignore(damaged.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]
+
+function starttimer()
+    unchecked "0xE000E014, 0xE000E018 and 0xE000E010 are the reload, value and control registers of the system timer"
+        constant reloadaddress = pointer of unsignedinteger32.fromaddress(0xE000E014)
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        variable reload = hardware.register of unsignedinteger32 (reloadaddress)
+        variable value = hardware.register of unsignedinteger32 (valueaddress)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        reload.store(2499)
+        value.store(0)
+        control.store(7)
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    starttimer()
+    variable unsignedinteger32 round = 0
+    while ticks.load(atomics.ordering.relaxed) < 200
+        constant message = "round {round}"
+        constant copy = "round {round}"
+        if message != copy
+            ignore(damaged.add(1, atomics.ordering.relaxed))
+        round = wrapping(round + 1)
+    if damaged.load(atomics.ordering.relaxed) == 0
+        report("both kept their storage")
+    else
+        report("storage was overwritten")
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    report(information.message)
+    while true
+        hardware.waitforinterrupt()
+'''
+stdout = "both kept their storage\n"
 
 [[counterexample]]
 cycle = 18
@@ -7765,6 +8656,25 @@ function main()
         kept = buffer
         buffer.append("more")
     remember()
+'''
+
+[[counterexample]]
+cycle = 20
+finding = 2
+part = "d"
+summary = "An owned closure capture counted as a local for stores, so it could keep a fresh value of one call, whose storage ends with that call."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.7 and rule R10: a variable captured by ownership outlives the call, so a fresh value may not reach it (H0408)."
+source = "label.huros"
+program = '''
+function main()
+    variable label = "none"
+    function relabel(integer number) take label
+        print(label)
+        label = "number {number}"
+    relabel(1)
+    relabel(2)
 '''
 
 [[counterexample]]
@@ -9337,6 +10247,14 @@ function main()
 
 [[counterexample]]
 cycle = 2
+finding = 16
+part = "d"
+summary = "Assumption pragmas were listed as operations: the audit report lists each one with its reason, as it lists an unchecked block."
+disposition = "sample"
+covered_by = ["toolchain/unchecked-items"]
+
+[[counterexample]]
+cycle = 2
 finding = 17
 summary = "Atomics on every target were stated as fact."
 disposition = "sample"
@@ -10326,9 +11244,34 @@ stdout = "200\n"
 [[counterexample]]
 cycle = 4
 finding = 6
-summary = "Bare-metal programs had no defined start-up code, linker script or vector table, and test reporting contradicted itself."
+part = "a"
+summary = "Bare-metal programs had no defined start-up code, linker script or vector table."
 disposition = "sample"
-covered_by = ["library/hardware/create", "semantics/hardware-1", "library/freestanding-harness", "toolchain/manifest-every-field"]
+covered_by = ["library/hardware/create", "library/freestanding-harness", "semantics/hardware-1", "safety/review-log/c06-f09d"]
+
+[[counterexample]]
+cycle = 4
+finding = 6
+part = "b"
+summary = "A package had no setting for a linker script or start-up code of its own: build.linkerscript and build.startup."
+disposition = "sample"
+covered_by = ["toolchain/unchecked-linker-script", "toolchain/unchecked-startup-code", "toolchain/manifest-every-field"]
+
+[[counterexample]]
+cycle = 4
+finding = 6
+part = "c"
+summary = "How a program that replaces the board's linker script or start-up code links and starts was undefined."
+disposition = "none"
+reason = "Assumption A1 of Section 5.2 leaves to the package that its script and start-up code describe the board and start the program as the support package's would. Beside the section vectors, the specification names neither the symbols and sections that a script defines for the start-up code and the trap path nor the reset symbol, so a package with a script of its own would rest on names that only the support package chooses."
+
+[[counterexample]]
+cycle = 4
+finding = 6
+part = "d"
+summary = "The reporting of tests on a board contradicted itself: tests and examples report through the serial port in the same way."
+disposition = "sample"
+covered_by = ["toolchain/test-model-board", "library/hardware/create"]
 
 [[counterexample]]
 cycle = 4
@@ -10622,9 +11565,46 @@ stdout = "the stack is exhausted\n"
 [[counterexample]]
 cycle = 4
 finding = 19
+part = "a"
 summary = "Enumeration layout could differ between compilers."
 disposition = "none"
 reason = "The fix declares the layout implementation-defined, which no portable program can observe."
+
+[[counterexample]]
+cycle = 4
+finding = 19
+part = "b"
+summary = "Enumeration layout could differ between compilers, except for the optionals whose representation is guaranteed."
+disposition = "run"
+rule = "Section 4.21.3: optional of T has the size and representation of T, with none as the all-zero address, when T is a pointer, a loan, a view, an editview, a string, an erased function value, a dynamic value, a foreignfunction or memory.box."
+source = "guaranteed.huros"
+program = '''
+import memory
+
+function show(string name) where T is type
+    print("{name} {optional of T.size == T.size}")
+
+function main()
+    show of (pointer of integer) ("pointer")
+    show of (read integer) ("read loan")
+    show of (edit integer) ("edit loan")
+    show of (view of integer) ("view")
+    show of (editview of integer) ("editview")
+    show of string ("string")
+    show of (function integer (integer)) ("function value")
+    show of (dynamic of printable) ("dynamic")
+    show of (editdynamic of printable) ("editdynamic")
+    show of (foreignfunction of (function integer32 ())) ("foreignfunction")
+    show of (memory.box of integer) ("box")
+    constant number = 7
+    constant optional of pointer of integer absent = none
+    constant optional of pointer of integer present = addressof(number)
+    unchecked "an optional pointer is one address, and every address is a valid unsignedinteger"
+        print("{memory.uncheckedreinterpret of (unsignedinteger, optional of pointer of integer) (absent)}")
+        constant address = memory.uncheckedreinterpret of (unsignedinteger, optional of pointer of integer) (present)
+        print("{address == addressof(number).address}")
+'''
+stdout = "pointer true\nread loan true\nedit loan true\nview true\neditview true\nstring true\nfunction value true\ndynamic true\neditdynamic true\nforeignfunction true\nbox true\n0\ntrue\n"
 
 [[counterexample]]
 cycle = 4
@@ -10704,8 +11684,48 @@ cycle = 5
 finding = 5
 part = "c"
 summary = "A trap inside the trap handler called the handler again."
-disposition = "none"
-reason = "The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path or the handler traps. A hosted program has no handler in which to trap, and on a board only the end of the output would show the loop, after which huros test waits for nothing (Section 8.4)."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.13: a trap that occurs while the trap handler is running does not call the handler again; the processor stops in a loop, so nothing follows the first report."
+source = "twice.huros"
+program = '''
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    assert(false)
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    if information.code == 7
+        report("the program trapped")
+    else
+        report("the handler trapped")
+    trap("the handler traps")
+'''
+stdout = "the program trapped\n"
 
 [[counterexample]]
 cycle = 5
@@ -10714,6 +11734,14 @@ part = "d"
 summary = "A trap handler could need more stack than the trap path keeps for it."
 disposition = "sample"
 covered_by = ["safety/review-log/c06-f02b"]
+
+[[counterexample]]
+cycle = 5
+finding = 5
+part = "e"
+summary = "A trap while the trap path of a hosted program writes its report started another report."
+disposition = "none"
+reason = "On hosted targets the trap path runs only code of the runtime, and a program has no trap handler, so no program can make it trap (Section 6.13)."
 
 [[counterexample]]
 cycle = 5
@@ -11102,9 +12130,99 @@ function never stop(diagnostics.trapinfo information)
 cycle = 6
 finding = 9
 part = "c"
-summary = "The library's vector example installed its handler as the hard fault entry, and how the program's array combines with the start-up table was unstated."
+summary = "The library's vector example installed its handler as the hard fault entry."
 disposition = "sample"
 covered_by = ["library/hardware/create-2", "semantics/hardware-1"]
+
+[[counterexample]]
+cycle = 6
+finding = 9
+part = "d"
+summary = "How the program's vector array combines with the board's table was unstated: it follows the two entries of the start-up code, and the compiler completes it with default entries."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.12: the fourteenth entry of the array is entry 15 of the table, the system timer, and an interrupt whose entry the array leaves out, here the first external one, calls the trap handler with T0009 and the message unexpected interrupt."
+source = "table.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function systemtick()
+    ignore(ticks.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]
+
+function starttimer()
+    unchecked "0xE000E014, 0xE000E018 and 0xE000E010 are the reload, value and control registers of the system timer"
+        constant reloadaddress = pointer of unsignedinteger32.fromaddress(0xE000E014)
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        variable reload = hardware.register of unsignedinteger32 (reloadaddress)
+        variable value = hardware.register of unsignedinteger32 (valueaddress)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        reload.store(24999)
+        value.store(0)
+        control.store(7)
+
+function raiseinterrupt()
+    unchecked "0xE000E100 and 0xE000E200 enable external interrupt 0 and make it pending"
+        constant enableaddress = pointer of unsignedinteger32.fromaddress(0xE000E100)
+        constant pendingaddress = pointer of unsignedinteger32.fromaddress(0xE000E200)
+        variable enable = hardware.register of unsignedinteger32 (enableaddress)
+        variable pending = hardware.register of unsignedinteger32 (pendingaddress)
+        enable.store(1)
+        pending.store(1)
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    starttimer()
+    while ticks.load(atomics.ordering.relaxed) == 0
+        hardware.waitforinterrupt()
+    report("tick")
+    raiseinterrupt()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    if information.code == 9
+        report(information.message)
+    else
+        report("another trap")
+    while true
+        hardware.waitforinterrupt()
+'''
+stdout = "tick\nunexpected interrupt\n"
 
 [[counterexample]]
 cycle = 6
@@ -11382,9 +12500,55 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 8
 finding = 5
-summary = "The memory model promised interleaving behaviour that the weaker atomic orderings do not give."
+part = "a"
+summary = "The memory model promised every program without data races the behaviour of an interleaving, which it has only when all its atomic operations are sequential."
+disposition = "run"
+rule = "Section 6.8: a program without data races whose atomics are all sequential behaves as an interleaving of its threads, so when each of two threads stores 1 and then reads what the other stores, they never both read 0."
+source = "storebuffering.huros"
+program = '''
+import atomics
+import threads
+
+function main()
+    constant left = atomics.atomic of integer (0)
+    constant right = atomics.atomic of integer (0)
+    constant seen = atomics.atomic of integer (0)
+    constant arrived = atomics.atomic of integer (0)
+    variable missed = 0
+    function meet(integer arrivals)
+        ignore(arrived.add(1, atomics.ordering.sequential))
+        while arrived.load(atomics.ordering.sequential) < arrivals
+            threads.yieldnow()
+    function first()
+        for round in 0 until 20000
+            meet(6 * round + 2)
+            left.store(1, atomics.ordering.sequential)
+            constant own = right.load(atomics.ordering.sequential)
+            meet(6 * round + 4)
+            if own == 0 and seen.load(atomics.ordering.sequential) == 0
+                missed += 1
+            left.store(0, atomics.ordering.sequential)
+            right.store(0, atomics.ordering.sequential)
+            meet(6 * round + 6)
+    function second()
+        for round in 0 until 20000
+            meet(6 * round + 2)
+            right.store(1, atomics.ordering.sequential)
+            seen.store(left.load(atomics.ordering.sequential), atomics.ordering.sequential)
+            meet(6 * round + 4)
+            meet(6 * round + 6)
+    threads.join(move first, move second)
+    print("{missed}")
+'''
+stdout = "0\n"
+
+[[counterexample]]
+cycle = 8
+finding = 5
+part = "b"
+summary = "What a program whose atomic operations use weaker orderings may observe was not stated: the behaviours of LLVM's model, such as both reads of the store-buffering example giving 0."
 disposition = "none"
-reason = "The fix states which behaviours relaxed orderings allow, which no test can force to happen."
+reason = "The rule allows these behaviours and requires none of them, so a program that shows one on some processor proves nothing about a compiler, and one that does not show it proves nothing either (Section 6.8)."
 
 [[counterexample]]
 cycle = 8
@@ -11532,9 +12696,34 @@ stdout = "hello\n"
 [[counterexample]]
 cycle = 8
 finding = 12
+part = "a"
 summary = "The loop variable was described as always a read loan."
 disposition = "sample"
 covered_by = ["library/standard-interfaces-4", "syntax/loops-1"]
+
+[[counterexample]]
+cycle = 8
+finding = 12
+part = "b"
+summary = "The loop variable was described as always a read loan: a loop that consumes its subject gives each item by ownership."
+disposition = "run"
+rule = "Section 3.3.3: for item in move subject consumes the subject and binds each element by ownership, so the body may move it on."
+source = "consumed.huros"
+program = '''
+import memory
+from collections import list
+
+function openbox(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable boxes = list of memory.box of integer (memory.heap)
+    boxes.append(memory.box of integer (memory.heap, 1))
+    boxes.append(memory.box of integer (memory.heap, 2))
+    for box in move boxes
+        openbox(move box)
+'''
+stdout = "1\n2\n"
 
 [[counterexample]]
 cycle = 8
@@ -11555,6 +12744,7 @@ reason = "The convention says what the document prints beside an example, and a 
 [[counterexample]]
 cycle = 8
 finding = 14
+part = "a"
 summary = "Atomics emulated by disabling interrupts were not atomic against non-maskable exceptions."
 disposition = "program"
 code = "H0207"
@@ -11582,6 +12772,42 @@ function never start()
 
 pragma traphandler
 function never stop(diagnostics.trapinfo information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 14
+part = "b"
+summary = "Atomics emulated by disabling interrupts were not atomic against a hard fault, which that does not mask either."
+disposition = "program"
+code = "H0207"
+target = "thumbv6m-none-eabi"
+rule = "Section 9.11: an emulated atomic width in code that the handler of a hard fault reaches is error H0207; on Cortex-M processors that handler is the second entry after those of the start-up code (Section 6.12)."
+source = "hardfault.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 faults = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function hardfault()
+    ignore(faults.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 2) vectors = [hardware.defaulthandler(), hardware.handler(hardfault)]
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
     while true
         pass
 '''
@@ -11734,6 +12960,24 @@ function main()
 
 [[counterexample]]
 cycle = 9
+finding = 5
+part = "d"
+summary = "The definitions of interior mutability left out the shared owner whose reference count is atomic."
+disposition = "program"
+code = "H0314"
+rule = "Section 5.6: memory.atomicshared has interior mutability, as memory.shared does, since its reference count changes when it is shared through a read loan, so a module-level constant may not hold one (H0314, Section 3.2.6)."
+source = "atomicowner.huros"
+program = '''
+import memory
+
+constant optional of memory.atomicshared of integer owner = none
+
+function main()
+    pass
+'''
+
+[[counterexample]]
+cycle = 9
 finding = 6
 summary = "Fixed lists were missing from the coercion list."
 disposition = "run"
@@ -11815,9 +13059,9 @@ stdout = "body\nblock 1 3000000\nblock 1 3000000\nblock 1 3000000\nafter\n"
 [[counterexample]]
 cycle = 9
 finding = 9
-summary = "Documentation examples that print could not run on freestanding targets."
+summary = "Documentation examples that print could not run on freestanding targets: only those labelled for the harness run on a board, and the others are left to hosted targets."
 disposition = "sample"
-covered_by = ["library/freestanding-harness", "library/hardware/enableinterrupts"]
+covered_by = ["library/hardware/enableinterrupts", "toolchain/documentation-example-on-a-board", "toolchain/documentation-example-scope"]
 
 [[counterexample]]
 cycle = 9
@@ -12110,9 +13354,23 @@ stdout = "2\n"
 [[counterexample]]
 cycle = 10
 finding = 9
-summary = "The bound on kept region storage ignored recursion."
-disposition = "none"
-reason = "The finding concerns the text of the document, not what a program means."
+summary = "The bound on kept region storage ignored recursion: every active call of a recursive function that returns fresh values keeps its storage, until the region is exhausted."
+disposition = "trap"
+code = "T0005"
+trap-report = "trap T0005 in nested.huros at line 5, column {column}, in function nested"
+rule = "Section 5.7: along a path that returns a fresh value nothing is released, and a function does not move its result to compact the region, so every level keeps its million bytes of padding, and the ninth finds no room in the 8 MiB of the main thread's region."
+source = "nested.huros"
+program = '''
+function string nested(integer level)
+    if level == 0
+        return "end"
+    constant inner = nested(level - 1)
+    constant padding = regionview(1000000, true)
+    return "{inner} {padding.length}"
+
+function main()
+    print(nested(20))
+'''
 
 [[counterexample]]
 cycle = 10
@@ -12171,6 +13429,14 @@ function integer32 answer()
     staticassert(not target.hosted, "a WebAssembly module without a system is not hosted")
     return 42
 '''
+
+[[counterexample]]
+cycle = 10
+finding = 12
+part = "c"
+summary = "target.os and target.hosted were not defined for every system in the matrix."
+disposition = "sample"
+covered_by = ["toolchain/target-systems"]
 
 [[counterexample]]
 cycle = 11
@@ -12240,6 +13506,25 @@ stdout = "true false\n"
 
 [[counterexample]]
 cycle = 11
+finding = 3
+part = "d"
+summary = "process.environment kept its converted value outside the result region: nothing is kept between calls."
+disposition = "run"
+requires = ["processes"]
+rule = "Section 9.26: each call of environment converts what the system holds and returns a fresh value, so two live results lie in different storage. A system that starts processes, unlike WASI, gives them PATH."
+source = "variables.huros"
+program = '''
+import process
+
+function main()
+    constant first = process.environment("PATH") else ""
+    constant second = process.environment("PATH") else ""
+    print("{first.length > 0} {first == second} {first.bytes.start.address == second.bytes.start.address}")
+'''
+stdout = "true true false\n"
+
+[[counterexample]]
+cycle = 11
 finding = 4
 summary = "The optional direct formatting into a writer was observable when a hole's type had a format written in Huros."
 disposition = "run"
@@ -12268,6 +13553,7 @@ reason = "The fix makes valid arguments from foreign callers part of assumption 
 [[counterexample]]
 cycle = 11
 finding = 6
+part = "a"
 summary = "minimum and maximum were ambiguous for floats."
 disposition = "run"
 rule = "Section 9.2: a NaN argument gives that NaN, and otherwise the numeric order decides, with negative zero smaller than zero."
@@ -12283,20 +13569,63 @@ stdout = "-0.0 0.0\nnan nan nan\n"
 
 [[counterexample]]
 cycle = 11
+finding = 6
+part = "b"
+summary = "Which of two equal arguments minimum and maximum give was unstated: the first, also of two that are NaN."
+disposition = "run"
+rule = "Section 9.2: minimum and maximum give the first argument when both are equal, and the first when both are NaN, whose payloads tell them apart here."
+source = "firstof.huros"
+program = '''
+import memory
+
+structure Entry
+    integer key
+    string label
+
+function boolean equals(Entry first, Entry second)
+    return first.key == second.key
+
+function order compare(Entry first, Entry second)
+    if first.key < second.key
+        return less
+    if first.key > second.key
+        return greater
+    return equal
+
+function unsignedinteger64 payload(float64 value)
+    return memory.reinterpret of (unsignedinteger64, float64) (value) & 0xFF
+
+function main()
+    constant one = Entry(key = 5, label = "one")
+    constant two = Entry(key = 5, label = "two")
+    print("{minimum(one, two).label} {maximum(one, two).label}")
+    constant left = memory.reinterpret of (float64, unsignedinteger64) (0x7FF8000000000001)
+    constant right = memory.reinterpret of (float64, unsignedinteger64) (0x7FF8000000000002)
+    print("{payload(minimum(left, right))} {payload(maximum(left, right))}")
+'''
+stdout = "one one\n1 1\n"
+
+[[counterexample]]
+cycle = 11
 finding = 8
 part = "a"
 summary = "The printed text of composite and built-in types was undefined."
 disposition = "run"
-rule = "Section 9.4, text of the built-in types: an array prints in brackets, a tuple in parentheses and a present optional as its value, while debug writes present(value) and quotes a string with its escapes."
-source = "printed.huros"
+rule = "Section 9.4, text of the built-in types: arrays and views print in brackets, tuples in parentheses and a present optional as its value, while debug quotes strings and characters with their escapes, writes an optional as present(value) or none, and leaves every other built-in type as it is."
+source = "texts.huros"
 program = '''
 function main()
+    constant numbers = [1, 2, 3]
+    constant view of integer last = numbers[1 until 3]
+    constant character letter = "b"
     constant optional of integer filled = 7
     constant optional of integer empty = none
-    print("{[1, 2, 3]} {(1, true)} {filled} {empty}")
-    print("{filled as debug} {empty as debug} {"a\n" as debug}")
+    print("{numbers} {last} {(1, true)} {filled} {empty}")
+    print("{false} {letter} {"text"} {-5}")
+    print("{filled as debug} {empty as debug} {"a\n" as debug} {letter as debug}")
+    print("{numbers as debug} {last as debug} {(1, true) as debug} {false as debug} {-5 as debug}")
 '''
-stdout = "[1, 2, 3] (1, true) 7 none\npresent(7) none \"a\\n\"\n"
+stdout = "[1, 2, 3] [2, 3] (1, true) 7 none\nfalse b text -5\npresent(7) none \"a\\n\" \"b\"\n[1, 2, 3] [2, 3] (1, true) false -5\n"
 
 [[counterexample]]
 cycle = 11
@@ -12553,6 +13882,14 @@ function Table withreset(Table table)
 
 [[counterexample]]
 cycle = 12
+finding = 10
+part = "f"
+summary = "foreignfunction was never defined: converting a function to one and calling it in unchecked code."
+disposition = "sample"
+covered_by = ["safety/review-log/c17-f04g"]
+
+[[counterexample]]
+cycle = 12
 finding = 11
 summary = "Storage referred to by compile-time results was not said to be static."
 disposition = "run"
@@ -12646,6 +13983,7 @@ reason = "The fix states an obligation of unchecked code, which no checker verif
 [[counterexample]]
 cycle = 12
 finding = 15
+part = "a"
 summary = "Field words inside examples and blank lines in outputs were ambiguous."
 disposition = "accepted"
 rule = "Section 2.4: field words count only at the body's indentation, and example and output fields span their indented lines, blank lines included."
@@ -12654,16 +13992,26 @@ program = '''
 documentation
     Returns the answer.
     example
-        print(answer())
+        variable output = answer()
+        output += 1
+        print(output)
         print("")
         print(answer())
     output
-        42
+        43
 
         42
 export function integer answer()
     return 42
 '''
+
+[[counterexample]]
+cycle = 12
+finding = 15
+part = "b"
+summary = "Where an example and its output end was ambiguous, so huros test could compile another example or compare another output."
+disposition = "sample"
+covered_by = ["toolchain/documentation-example-fields"]
 
 [[counterexample]]
 cycle = 12
@@ -12684,7 +14032,7 @@ cycle = 12
 finding = 18
 summary = "Examples were run on targets where their functions are unavailable."
 disposition = "sample"
-covered_by = ["library/process/spawn", "library/filesystem/setreadonly", "library/diagnostics/backtrace"]
+covered_by = ["toolchain/documentation-example-availability", "library/process/spawn"]
 
 [[counterexample]]
 cycle = 12
@@ -13077,6 +14425,7 @@ covered_by = ["library/hardware/criticalsection"]
 [[counterexample]]
 cycle = 13
 finding = 12
+part = "a"
 summary = "The word comment in documentation text would start a comment."
 disposition = "accepted"
 rule = "Section 2.3 rule 7 and Appendix A.1: documentation bodies are set aside first, so comment in them is text."
@@ -13087,6 +14436,14 @@ documentation
 export function integer one()
     return 1
 '''
+
+[[counterexample]]
+cycle = 13
+finding = 12
+part = "b"
+summary = "The word comment in documentation text would start a comment, in the text of an output as well."
+disposition = "sample"
+covered_by = ["toolchain/documentation-example-fields"]
 
 [[counterexample]]
 cycle = 13
@@ -13328,9 +14685,18 @@ stdout = "true true\n"
 [[counterexample]]
 cycle = 14
 finding = 11
+part = "a"
 summary = "The audit report had no canonical format, so audit hashes could differ between compilers."
 disposition = "sample"
 covered_by = ["toolchain/audit-covers-the-whole-package"]
+
+[[counterexample]]
+cycle = 14
+finding = 11
+part = "b"
+summary = "The audit report had no canonical format: its lines for each kind of item, in the order of their positions."
+disposition = "sample"
+covered_by = ["toolchain/unchecked-items"]
 
 [[counterexample]]
 cycle = 15
@@ -13623,9 +14989,9 @@ stdout = "40\n"
 [[counterexample]]
 cycle = 15
 finding = 12
-summary = "Examples that read standard input could block."
+summary = "Examples that read standard input could block: tests and examples see its end at once, whatever input huros test has."
 disposition = "sample"
-covered_by = ["library/io/readinto"]
+covered_by = ["toolchain/test-standard-input"]
 
 [[counterexample]]
 cycle = 16
@@ -13697,10 +15063,38 @@ function main()
 
 [[counterexample]]
 cycle = 16
+finding = 4
+part = "f"
+summary = "Whether the mode of a file counts in the content hash was unspecified: it does not."
+disposition = "sample"
+covered_by = ["toolchain/fetch-vendor"]
+
+[[counterexample]]
+cycle = 16
 finding = 5
+part = "a"
 summary = "Four examples wrote to standard error without showing it, and the log line format was undefined."
 disposition = "sample"
 covered_by = ["library/diagnostics/log", "library/diagnostics/debugprint", "library/builtins-1", "library/io/standardoutput"]
+
+[[counterexample]]
+cycle = 16
+finding = 5
+part = "b"
+summary = "The format of a log line was undefined for a message with a line feed or a backslash."
+disposition = "run"
+rule = "Section 9.19: a line holds the severity as level declares it, a colon, a space and the message, in which a backslash is written as two and a line feed as a backslash followed by n."
+source = "logged.huros"
+program = '''
+import diagnostics
+
+function main()
+    diagnostics.log(diagnostics.level.failure, "left \\ right\nbelow")
+    diagnostics.log(diagnostics.level.information, "started")
+    diagnostics.log(diagnostics.level.detail, "step 1 of 2")
+'''
+stdout = ""
+stderr = "failure: left \\\\ right\\nbelow\ninformation: started\ndetail: step 1 of 2\n"
 
 [[counterexample]]
 cycle = 16
@@ -14226,6 +15620,36 @@ stdout = "48\n"
 
 [[counterexample]]
 cycle = 17
+finding = 10
+part = "f"
+summary = "What integer vector arithmetic and negation give inside wrapping and saturating was unspecified."
+disposition = "run"
+rule = "Section 4.15: inside wrapping or saturating, each lane of +, -, * and negation has the result that the form gives a scalar (Section 4.20)."
+source = "lanes.huros"
+program = '''
+import simd
+
+function show(vector of (integer8, 16) lanes)
+    variable values = array of (integer8, 16) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[15]}")
+
+function main()
+    constant large = simd.splat of (integer8, 16) (100)
+    constant lowest = simd.splat of (integer8, 16) (-128)
+    show(wrapping(large + large))
+    show(saturating(large + large))
+    show(wrapping(lowest - large))
+    show(saturating(lowest - large))
+    show(wrapping(large * large))
+    show(saturating(large * large))
+    show(wrapping(-lowest))
+    show(saturating(-lowest))
+'''
+stdout = "-56 -56\n127 127\n28 28\n-128 -128\n16 16\n127 127\n-128 -128\n127 127\n"
+
+[[counterexample]]
+cycle = 17
 finding = 11
 summary = "Optionals were hashable without a feed."
 disposition = "run"
@@ -14296,13 +15720,18 @@ part = "d"
 summary = "WASI behaviour of process functions without an interface there was undefined: what they report."
 disposition = "run"
 requires = ["wasi"]
-rule = "Section 9.26: spawn and currentdirectory report unsupported on WASI."
-source = "reported.huros"
+rule = "Section 9.26: spawn, spawnwith and currentdirectory report unsupported on WASI."
+source = "started.huros"
 program = '''
 import process
 
 function main()
     match process.spawn("ls", [])
+        case success(started)
+            print("started")
+        case failure(problem)
+            print("{problem is unsupported}")
+    match process.spawnwith("ls", [], process.spawnoptions())
         case success(started)
             print("started")
         case failure(problem)
@@ -14313,7 +15742,7 @@ function main()
         case failure(problem)
             print("{problem is unsupported}")
 '''
-stdout = "true\ntrue\n"
+stdout = "true\ntrue\ntrue\n"
 
 [[counterexample]]
 cycle = 17
@@ -14730,23 +16159,31 @@ finding = 14
 part = "a"
 summary = "Windows batch files run through the command interpreter, which reinterprets arguments."
 disposition = "run"
+requires = ["windows"]
 rule = "Section 9.26: on Windows, a program that resolves to a file whose name ends in .bat or .cmd, in any letter case, is refused with invalidinput."
 source = "batch.huros"
-requires = ["windows"]
 program = '''
 import process
 
-function main()
-    match process.spawn("./script.BAT", [])
+function attempt(string program)
+    match process.spawn(program, [])
         case success(child)
             print("started")
         case failure(problem)
             print("{problem is invalidinput}")
+
+function main()
+    attempt("./script.BAT")
+    attempt("./tool.cmd")
 '''
-stdout = "true\n"
+stdout = "true\ntrue\n"
 
 [counterexample.files]
 "script.bat" = '''
+@echo off
+echo started
+'''
+"tool.cmd" = '''
 @echo off
 echo started
 '''
@@ -15527,15 +16964,21 @@ stdout = "true\n"
 cycle = 21
 finding = 12
 part = "b"
-summary = "A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12)."
+summary = "A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12): socket writes suppress the signal themselves, whatever its disposition is."
 disposition = "run"
-rule = "Section 7.11 with erratum E12: a write to a socket whose writing direction has ended reports io.error.brokenpipe."
-source = "socket.huros"
 requires = ["posix"]
+rule = "Section 9.25 with erratum E12: socket writes use MSG_NOSIGNAL or SO_NOSIGPIPE, so one to a socket whose writing direction has ended reports io.error.brokenpipe although the program has restored the default disposition of SIGPIPE."
+source = "socket.huros"
 program = '''
 import network
 
+pragma linkname "signal"
+foreign function optional of foreignfunction of (function (integer32)) setdisposition(integer32 number,
+        optional of foreignfunction of (function (integer32)) action)
+
 function main()
+    unchecked "13 is SIGPIPE, and its default disposition, a zero address, calls no function"
+        ignore(setdisposition(13, none))
     variable listener = must network.listen(must network.parseaddress("127.0.0.1:0"))
     variable client = must network.connect(listener.localaddress())
     must client.shutdown(network.shutdownmode.writing)

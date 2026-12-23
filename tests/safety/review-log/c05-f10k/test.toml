@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "The code of a freestanding program without an entry function was not aligned with that of a wrong signature."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10k"
+section = "6.12"
+source = "entryless.huros"
+target = "thumbv7em-none-eabihf"
+command = "compile"
+code = "H0323"
+requires = []
+rule = "Section 6.12 with erratum E16: compiling an executable for a freestanding target whose main module declares no function with pragma entry is H0323."

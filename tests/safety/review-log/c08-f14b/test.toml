@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Atomics emulated by disabling interrupts were not atomic against a hard fault, which that does not mask either."
+origin = "documentation/specification/review-log.md, cycle 8, finding 14b"
+section = "9.11"
+source = "hardfault.huros"
+target = "thumbv6m-none-eabi"
+command = "check"
+code = "H0207"
+requires = []
+rule = "Section 9.11: an emulated atomic width in code that the handler of a hard fault reaches is error H0207; on Cortex-M processors that handler is the second entry after those of the start-up code (Section 6.12)."

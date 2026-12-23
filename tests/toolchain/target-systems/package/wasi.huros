@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == wasi, "target.os is wasi")
+    staticassert(target.hosted, "the target is hosted")

@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "Functions reachable from the trap handler were compiled without the stack comparison, but also called from ordinary code, where they could run past the end of the stack."
+origin = "documentation/specification/review-log.md, cycle 6, finding 2c"
+section = "6.13"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: no function is compiled without the stack comparison, so of the calls that descend makes, that of fill, whose frame is the largest, is the first that finds no room: it has begun but not completed when the trap handler, which calls fill too, runs."

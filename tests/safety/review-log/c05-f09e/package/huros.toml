@@ -1,0 +1,6 @@
+[package]
+name = "sections"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"

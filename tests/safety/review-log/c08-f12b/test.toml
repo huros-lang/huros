@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The loop variable was described as always a read loan: a loop that consumes its subject gives each item by ownership."
+origin = "documentation/specification/review-log.md, cycle 8, finding 12b"
+section = "3.3.3"
+source = "consumed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.3.3: for item in move subject consumes the subject and binds each element by ownership, so the body may move it on."

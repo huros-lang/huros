@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == uefi, "target.os is uefi")
+    staticassert(not target.hosted, "the target is freestanding")

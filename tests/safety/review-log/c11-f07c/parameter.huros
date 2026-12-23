@@ -1,0 +1,9 @@
+import memory
+
+function showlater(take memory.box of integer box)
+    function show() take box
+        print("{box.contents()}")
+    show()
+
+function main()
+    showlater(memory.box of integer (memory.heap, 7))

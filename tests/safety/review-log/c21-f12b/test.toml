@@ -1,11 +1,11 @@
 kind = "run"
 milestone = 7
-title = "A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12)."
+title = "A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12): socket writes suppress the signal themselves, whatever its disposition is."
 origin = "documentation/specification/review-log.md, cycle 21, finding 12b"
-section = "7.11"
+section = "9.25"
 source = "socket.huros"
 requires = ["hosted", "posix", "sockets"]
 compiler-warnings = []
 stdout = "exact"
 stderr = "empty"
-rule = "Section 7.11 with erratum E12: a write to a socket whose writing direction has ended reports io.error.brokenpipe."
+rule = "Section 9.25 with erratum E12: socket writes use MSG_NOSIGNAL or SO_NOSIGPIPE, so one to a socket whose writing direction has ended reports io.error.brokenpipe although the program has restored the default disposition of SIGPIPE."

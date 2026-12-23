@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "What integer vector arithmetic and negation give inside wrapping and saturating was unspecified."
+origin = "documentation/specification/review-log.md, cycle 17, finding 10f"
+section = "4.15"
+source = "lanes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.15: inside wrapping or saturating, each lane of +, -, * and negation has the result that the form gives a scalar (Section 4.20)."

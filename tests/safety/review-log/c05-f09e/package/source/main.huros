@@ -1,0 +1,5 @@
+pragma section ".marks"
+constant array of (unsignedinteger8, 4) marks = [1, 2, 3, 4]
+
+function main()
+    print("{marks[0]}")

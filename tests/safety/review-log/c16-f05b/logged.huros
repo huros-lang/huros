@@ -1,0 +1,6 @@
+import diagnostics
+
+function main()
+    diagnostics.log(diagnostics.level.failure, "left \\ right\nbelow")
+    diagnostics.log(diagnostics.level.information, "started")
+    diagnostics.log(diagnostics.level.detail, "step 1 of 2")

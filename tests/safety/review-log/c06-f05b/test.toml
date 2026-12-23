@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "How a template of assembly names its operands without interpolation was unspecified: \\{0\\} and \\{1\\} name them in their order."
+origin = "documentation/specification/review-log.md, cycle 6, finding 5b"
+section = "6.12"
+source = "exchange.huros"
+requires = ["hosted", "x64"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.12: the escaped braces name the operands in order, so the instruction exchanges the values of its two operands."

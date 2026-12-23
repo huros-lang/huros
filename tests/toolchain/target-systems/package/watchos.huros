@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == watchos, "target.os is watchos")
+    staticassert(target.hosted, "the target is hosted")

@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "An interrupt could run while the trap path of a stack overflow does, and need room that nothing keeps for it."
+origin = "documentation/specification/review-log.md, cycle 6, finding 2f"
+section = "6.13"
+source = "masked.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: the trap path of a stack overflow first disables interrupts, so the system timer, whose handler counted before the trap, counts nothing while the trap handler waits for three of its periods."

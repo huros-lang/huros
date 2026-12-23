@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 10
+title = "huros test for a freestanding board runs the tests and skips a documentation example that prints, which needs a hosted target"
+origin = "Section 8.4; review log cycle 9, finding 9"
+section = "8.4"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test" = 0

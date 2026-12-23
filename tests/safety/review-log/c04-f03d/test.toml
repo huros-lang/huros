@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked code could call an allocator's resize function, which frees the block that it replaces."
+origin = "documentation/specification/review-log.md, cycle 4, finding 3d"
+section = "9.10"
+source = "enlarge.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling resize outside an unchecked context is H0801 (Section 5.11)."

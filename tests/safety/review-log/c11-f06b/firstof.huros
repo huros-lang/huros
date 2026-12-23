@@ -1,0 +1,26 @@
+import memory
+
+structure Entry
+    integer key
+    string label
+
+function boolean equals(Entry first, Entry second)
+    return first.key == second.key
+
+function order compare(Entry first, Entry second)
+    if first.key < second.key
+        return less
+    if first.key > second.key
+        return greater
+    return equal
+
+function unsignedinteger64 payload(float64 value)
+    return memory.reinterpret of (unsignedinteger64, float64) (value) & 0xFF
+
+function main()
+    constant one = Entry(key = 5, label = "one")
+    constant two = Entry(key = 5, label = "two")
+    print("{minimum(one, two).label} {maximum(one, two).label}")
+    constant left = memory.reinterpret of (float64, unsignedinteger64) (0x7FF8000000000001)
+    constant right = memory.reinterpret of (float64, unsignedinteger64) (0x7FF8000000000002)
+    print("{payload(minimum(left, right))} {payload(maximum(left, right))}")

@@ -1,0 +1,16 @@
+import io
+
+documentation
+    Returns the number of bytes that one read of standard input gives, at most 64.
+    example
+        print(readcount())
+    output
+        0
+export function unsignedinteger readcount()
+    variable input = io.standardinput()
+    variable buffer = array of (unsignedinteger8, 64) (0)
+    return must input.readinto(edit buffer)
+
+pragma test
+function readstheend()
+    assert(readcount() == 0)

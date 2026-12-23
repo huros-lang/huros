@@ -1,0 +1,12 @@
+foreign function integer32 getpagesize()
+
+pragma assume sendable "only this value refers to the byte"
+export structure Slot
+    pointer of unsignedinteger8 address
+
+documentation
+    Reads the byte of a slot.
+    safety The address is that of a byte.
+export unchecked function unsignedinteger8 readslot(read Slot slot)
+    unchecked "the caller promises a byte:\na line feed and a \\ are bytes too"
+        return slot.address.load()

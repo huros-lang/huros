@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == dragonfly, "target.os is dragonfly")
+    staticassert(target.hosted, "the target is hosted")

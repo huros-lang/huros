@@ -1,0 +1,4 @@
+import memory
+
+function enlarge(pointer of unsignedinteger8 address, memory.layout old, memory.layout new)
+    ignore(memory.heap.resize(address, old, new))

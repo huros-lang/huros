@@ -1,0 +1,12 @@
+import memory
+from collections import list
+
+function openbox(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable boxes = list of memory.box of integer (memory.heap)
+    boxes.append(memory.box of integer (memory.heap, 1))
+    boxes.append(memory.box of integer (memory.heap, 2))
+    for box in move boxes
+        openbox(move box)

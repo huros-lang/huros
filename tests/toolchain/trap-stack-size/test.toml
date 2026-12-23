@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 10
+title = "A trap handler that needs more than the default trap stack fits the one that build.trapstack gives it"
+origin = "Sections 6.13 and 8.9; review log cycle 6, finding 2"
+section = "6.13"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"compile" = 0

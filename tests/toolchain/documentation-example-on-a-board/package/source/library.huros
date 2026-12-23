@@ -1,0 +1,12 @@
+documentation
+    Returns twice a value.
+    example
+        print(doubled(21))
+    output
+        42
+export function integer doubled(integer value)
+    return value * 2
+
+pragma test
+function doublesavalue()
+    assert(doubled(21) == 42)

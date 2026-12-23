@@ -1,0 +1,6 @@
+function main()
+    variable unsignedinteger64 first = 5
+    variable unsignedinteger64 second = 7
+    unchecked "the instruction exchanges its two operands and changes nothing else"
+        assembly("xchg \{0\}, \{1\}", inputoutput(first, "register"), inputoutput(second, "register"))
+    print("{first} {second}")

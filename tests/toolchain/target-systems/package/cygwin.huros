@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == cygwin, "target.os is cygwin")
+    staticassert(target.hosted, "the target is hosted")

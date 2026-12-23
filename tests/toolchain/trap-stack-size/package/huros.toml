@@ -1,0 +1,6 @@
+[package]
+name = "handlerstack"
+version = "1.0.0"
+
+[build]
+trapstack = 32768

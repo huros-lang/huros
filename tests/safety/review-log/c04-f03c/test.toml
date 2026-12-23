@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Checked code could call an allocator's release function, which frees a block that others may still use."
+origin = "documentation/specification/review-log.md, cycle 4, finding 3c"
+section = "9.10"
+source = "giveback.huros"
+command = "check"
+code = "H0801"
+requires = []
+rule = "Section 9.10: every function of memory.allocator is unchecked, so calling release outside an unchecked context is H0801 (Section 5.11)."

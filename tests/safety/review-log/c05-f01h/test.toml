@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The places out of which a function may move a value were not listed: a local, a take parameter, a variable captured by ownership, and the fields and tuple elements of these."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1h"
+section = "5.4"
+source = "owned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.4: a value is moved out of a local, a take parameter or a variable that a closure captured by ownership, or out of a field or tuple element of such a place."

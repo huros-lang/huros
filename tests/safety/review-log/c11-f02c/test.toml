@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Writing read before a type parameter in the function type of a bound bypassed the rule for exclusive type arguments."
+origin = "documentation/specification/review-log.md, cycle 11, finding 2c"
+section = "3.2.1"
+source = "relayed.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Sections 3.2.1 and 6.6: a parameter written with read is in the same mode as one written without a mode, in a function type of a bound as well, so T does not accept an editview (H0301)."

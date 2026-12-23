@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "The region of interrupted code and that of a handler with pragma region rested on an order of top updates: both keep their storage whatever the handler interrupts."
+origin = "documentation/specification/review-log.md, cycle 16, finding 2g"
+section = "5.7"
+source = "package"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 5.7 and 6.12: a handler with pragma region runs with a region in its own stack frame and restores the top and the limit exactly, so each of two equal texts keeps its bytes on both sides."

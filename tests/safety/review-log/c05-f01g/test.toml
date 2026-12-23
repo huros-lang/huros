@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A value could be moved out of an edit parameter, which the function does not own."
+origin = "documentation/specification/review-log.md, cycle 5, finding 1g"
+section = "5.4"
+source = "emptied.huros"
+command = "check"
+code = "H0421"
+requires = []
+rule = "Section 5.4 and rule R3: an edit parameter lends a place of the caller, so moving out of it is H0421."

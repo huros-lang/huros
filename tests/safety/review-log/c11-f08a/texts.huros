@@ -1,0 +1,10 @@
+function main()
+    constant numbers = [1, 2, 3]
+    constant view of integer last = numbers[1 until 3]
+    constant character letter = "b"
+    constant optional of integer filled = 7
+    constant optional of integer empty = none
+    print("{numbers} {last} {(1, true)} {filled} {empty}")
+    print("{false} {letter} {"text"} {-5}")
+    print("{filled as debug} {empty as debug} {"a\n" as debug} {letter as debug}")
+    print("{numbers as debug} {last as debug} {(1, true) as debug} {false as debug} {-5 as debug}")

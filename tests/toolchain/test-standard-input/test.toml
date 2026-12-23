@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 8
+title = "A test and a documentation example see the end of standard input at once, although huros test itself has input"
+origin = "Section 8.4; review log cycle 15, finding 12"
+section = "8.4"
+source = "package"
+requires = []
+procedure = "command-statuses"
+standard-input = "a line that only huros test could read\n"
+
+[command-statuses]
+"test" = 0

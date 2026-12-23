@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == freestanding, "target.os is freestanding")
+    staticassert(not target.hosted, "the target is freestanding")

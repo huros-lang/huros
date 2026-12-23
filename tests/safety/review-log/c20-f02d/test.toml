@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "An owned closure capture counted as a local for stores, so it could keep a fresh value of one call, whose storage ends with that call."
+origin = "documentation/specification/review-log.md, cycle 20, finding 2d"
+section = "5.7"
+source = "label.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.7 and rule R10: a variable captured by ownership outlives the call, so a fresh value may not reach it (H0408)."

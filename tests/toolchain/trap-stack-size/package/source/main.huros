@@ -1,0 +1,20 @@
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    variable block = array of (unsignedinteger32, 1024) (1)
+    constant offset = unsignedinteger(seed.load(atomics.ordering.relaxed))
+    for index in 0 until block.length
+        block[index] = block[(index + offset) % block.length] + 1
+    seed.store(block[0], atomics.ordering.relaxed)
+    while true
+        pass

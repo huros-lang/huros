@@ -1,0 +1,77 @@
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+pragma callingconvention interrupt
+function systemtick()
+    ignore(ticks.add(1, atomics.ordering.relaxed))
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]
+
+function starttimer()
+    unchecked "0xE000E014, 0xE000E018 and 0xE000E010 are the reload, value and control registers of the system timer"
+        constant reloadaddress = pointer of unsignedinteger32.fromaddress(0xE000E014)
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        variable reload = hardware.register of unsignedinteger32 (reloadaddress)
+        variable value = hardware.register of unsignedinteger32 (valueaddress)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        reload.store(24999)
+        value.store(0)
+        control.store(7)
+
+function raiseinterrupt()
+    unchecked "0xE000E100 and 0xE000E200 enable external interrupt 0 and make it pending"
+        constant enableaddress = pointer of unsignedinteger32.fromaddress(0xE000E100)
+        constant pendingaddress = pointer of unsignedinteger32.fromaddress(0xE000E200)
+        variable enable = hardware.register of unsignedinteger32 (enableaddress)
+        variable pending = hardware.register of unsignedinteger32 (pendingaddress)
+        enable.store(1)
+        pending.store(1)
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    starttimer()
+    while ticks.load(atomics.ordering.relaxed) == 0
+        hardware.waitforinterrupt()
+    report("tick")
+    raiseinterrupt()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    if information.code == 9
+        report(information.message)
+    else
+        report("another trap")
+    while true
+        hardware.waitforinterrupt()

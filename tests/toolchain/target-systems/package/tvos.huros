@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == tvos, "target.os is tvos")
+    staticassert(target.hosted, "the target is hosted")

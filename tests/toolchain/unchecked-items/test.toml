@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "The unchecked report lists a foreign declaration, an assumption pragma, an unchecked function and an unchecked block in the order of their lines"
+origin = "Sections 5.11 and 8.5; review log cycle 2, finding 16, cycle 13, finding 4, and cycle 14, finding 11"
+section = "8.5"
+source = "package"
+requires = []
+procedure = "unchecked-report"
+unchecked-lines = ["slots\t{any}\tsource/library.huros\t1\t{any}\t{content}\t{any}", "slots\t{any}\tsource/library.huros\t3\t{any}\t{content}\tonly this value refers to the byte", "slots\t{any}\tsource/library.huros\t{any}\t{any}\t{content}\tThe address is that of a byte.", "slots\t{any}\tsource/library.huros\t11\t{any}\t{content}\tthe caller promises a byte:\\na line feed and a \\\\ are bytes too"]

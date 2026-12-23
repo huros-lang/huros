@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Field words inside examples and blank lines in outputs were ambiguous."
+origin = "documentation/specification/review-log.md, cycle 12, finding 15a"
+section = "2.4"
+source = "documented.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 2.4: field words count only at the body's indentation, and example and output fields span their indented lines, blank lines included."

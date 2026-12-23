@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Type checking was said to depend on the address width in only two ways: a compile-time value that overflows with 32 bits does."
+origin = "documentation/specification/review-log.md, cycle 14, finding 3g"
+section = "4.3"
+source = "product.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0318"
+requires = []
+rule = "Section 4.3: a compile-time computation uses the widths of the compilation target, where 3000 * 1000000 does not fit integer, which has 32 bits (H0318)."

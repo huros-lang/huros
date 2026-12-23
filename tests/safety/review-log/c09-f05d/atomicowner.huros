@@ -1,0 +1,6 @@
+import memory
+
+constant optional of memory.atomicshared of integer owner = none
+
+function main()
+    pass

@@ -1,0 +1,14 @@
+import diagnostics
+
+constant integer total = 3000 * 1000000
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

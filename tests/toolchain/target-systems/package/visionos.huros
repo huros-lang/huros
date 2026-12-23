@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == visionos, "target.os is visionos")
+    staticassert(target.hosted, "the target is hosted")

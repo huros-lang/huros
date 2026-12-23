@@ -494,6 +494,7 @@ Resolution: Unchecked operations always need an unchecked block; the pragmas are
 - `safety/review-log/c02-f16a` is rejected with H0801: There were two rules for calling unchecked functions.
 - `safety/review-log/c02-f16b` is rejected with H0802: Assumption pragmas were listed as operations, although no block can hold one: each is an assertion that a package without unchecked code may not make.
 - `safety/review-log/c02-f16c` is rejected with H0801: By one of the two rules, the body of an unchecked function was itself an unchecked context.
+- Covered by `toolchain/unchecked-items`: Assumption pragmas were listed as operations: the audit report lists each one with its reason, as it lists an unchecked block.
 
 ## Cycle 2, finding 17
 
@@ -815,6 +816,7 @@ Resolution: Function-type bounds state a call capability, `function`, `edit func
 - `safety/review-log/c04-f01e` is rejected with H0418: A generic body could call a parameter with an edit function bound through a read loan.
 - `safety/review-log/c04-f01f` is rejected with H0418: A generic body could pass its callable on to a parameter whose bound asks for more than its own.
 - `safety/review-log/c04-f01g` runs: Which bounds a closure satisfies was undefined: every bound that asks for no more than the closure's own call capability.
+- Covered by `library/threads/join`, `library/threads/scope`, `library/threads/start`, `library/hardware/criticalsection`, `library/threads/parallelfor`: The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, and parallelfor, which calls it from several threads, takes only one that is neither editing nor consuming.
 
 ## Cycle 4, finding 2
 
@@ -832,6 +834,8 @@ Resolution: All allocator functions are unchecked, a required unchecked function
 
 - `safety/review-log/c04-f03a` is rejected with H0308: A checked type could satisfy the allocator interface with a wrong allocate, which the library's unchecked code would trust.
 - `safety/review-log/c04-f03b` is rejected with H0801: Checked code could call the functions of an allocator, which hand out raw memory.
+- `safety/review-log/c04-f03c` is rejected with H0801: Checked code could call an allocator's release function, which frees a block that others may still use.
+- `safety/review-log/c04-f03d` is rejected with H0801: Checked code could call an allocator's resize function, which frees the block that it replaces.
 
 ## Cycle 4, finding 4
 
@@ -862,7 +866,10 @@ Blocking, 6.12, 7.9, 8.2, 8.4, 8.9, 9.5, 11.6.6. Bare-metal programs had no defi
 
 Resolution: Support packages provide start-up code, vector tables and linker scripts for a reference board, with `build.linkerscript` and `build.startup` to replace them; one serial-port protocol for tests and examples, also used by the CI description.
 
-- Covered by `library/hardware/create`, `semantics/hardware-1`, `library/freestanding-harness`, `toolchain/manifest-every-field`: Bare-metal programs had no defined start-up code, linker script or vector table, and test reporting contradicted itself.
+- Covered by `library/hardware/create`, `library/freestanding-harness`, `semantics/hardware-1`, `safety/review-log/c06-f09d`: Bare-metal programs had no defined start-up code, linker script or vector table.
+- Covered by `toolchain/unchecked-linker-script`, `toolchain/unchecked-startup-code`, `toolchain/manifest-every-field`: A package had no setting for a linker script or start-up code of its own: build.linkerscript and build.startup.
+- No program: How a program that replaces the board's linker script or start-up code links and starts was undefined. Assumption A1 of Section 5.2 leaves to the package that its script and start-up code describe the board and start the program as the support package's would. Beside the section vectors, the specification names neither the symbols and sections that a script defines for the start-up code and the trap path nor the reset symbol, so a package with a script of its own would rest on names that only the support package chooses.
+- Covered by `toolchain/test-model-board`, `library/hardware/create`: The reporting of tests on a board contradicted itself: tests and examples report through the serial port in the same way.
 
 ## Cycle 4, finding 7
 
@@ -974,6 +981,7 @@ Non-blocking, 4.21.3. Enumeration layout could differ between compilers.
 Resolution: Declared implementation-defined, with the guaranteed representations kept and the figure attributed to the reference compiler.
 
 - No program: Enumeration layout could differ between compilers. The fix declares the layout implementation-defined, which no portable program can observe.
+- `safety/review-log/c04-f19b` runs: Enumeration layout could differ between compilers, except for the optionals whose representation is guaranteed.
 
 ## Cycle 4, finding 20
 
@@ -1003,6 +1011,8 @@ Resolution: A value can be moved only out of a place the function owns: a local,
 - `safety/review-log/c05-f01d` is rejected with H0421: A value could be moved out of an element that a view reaches, which the function does not own.
 - `safety/review-log/c05-f01e` is rejected with H0421: A value could be moved out of an element that an editview reaches, which the function does not own.
 - `safety/review-log/c05-f01f` is rejected with H0411: A value could be moved out of an element of an array that the function owns, which would leave a hole in the array.
+- `safety/review-log/c05-f01g` is rejected with H0421: A value could be moved out of an edit parameter, which the function does not own.
+- `safety/review-log/c05-f01h` runs: The places out of which a function may move a value were not listed: a local, a take parameter, a variable captured by ownership, and the fields and tuple elements of these.
 
 ## Cycle 5, finding 2
 
@@ -1045,8 +1055,9 @@ Resolution: A trap during the trap path or handler never calls the handler again
 
 - `safety/review-log/c05-f05a` is rejected with H0811: A trap inside the trap handler could run past the end of the stack through recursion.
 - `safety/review-log/c05-f05b` is rejected with H0811: A trap handler could call through a function value, whose stack use is unknown.
-- No program: A trap inside the trap handler called the handler again. The resolution ends a hosted process at once and stops a freestanding processor in a loop when the trap path or the handler traps. A hosted program has no handler in which to trap, and on a board only the end of the output would show the loop, after which huros test waits for nothing (Section 8.4).
+- `safety/review-log/c05-f05c` runs: A trap inside the trap handler called the handler again.
 - Covered by `safety/review-log/c06-f02b`: A trap handler could need more stack than the trap path keeps for it.
+- No program: A trap while the trap path of a hosted program writes its report started another report. On hosted targets the trap path runs only code of the runtime, and a program has no trap handler, so no program can make it trap (Section 6.13).
 
 ## Cycle 5, finding 6
 
@@ -1082,6 +1093,7 @@ Resolution: `section` and `alignment` are allowed on module-level constants, wit
 - Covered by `semantics/hardware-1`, `library/hardware/create-2`: The documented way to install interrupt vectors broke two rules of the document.
 - `safety/review-log/c05-f09c` is rejected with H0810: hardware.handler had no rule for a function that is not an interrupt handler.
 - `safety/review-log/c05-f09d` runs: pragma alignment was not allowed on a module-level constant, although a vector table needs an alignment.
+- `safety/review-log/c05-f09e` is rejected with H0802: pragma section was not allowed on a module-level constant, and nothing said that the choice of a section is an assumption.
 
 ## Cycle 5, finding 10
 
@@ -1099,6 +1111,7 @@ Resolution: 6.12 defines a model for each: exported entry functions with scalar 
 - Covered by `toolchain/test-model-webassembly`, `toolchain/test-model-bpf`, `toolchain/test-model-uefi`: The traps and test models of WebAssembly without a system, BPF and UEFI were unspecified.
 - Covered by `toolchain/compile-kernel-module`, `safety/review-log/c07-f04a`, `safety/review-log/c07-f04b`, `safety/review-log/c07-f04c`: The program model of GPU kernel modules was not stated with those of the other targets.
 - `safety/review-log/c05-f10j` is accepted: The program model of WebAssembly without a system was unspecified: a module has any number of entry functions and no trap handler.
+- `safety/review-log/c05-f10k` is rejected with H0323: The code of a freestanding program without an entry function was not aligned with that of a wrong signature.
 
 ## Cycle 5, finding 11
 
@@ -1205,9 +1218,11 @@ Refined after the table: the trap stack keeps a reserve for exceptions that disa
 
 - `safety/review-log/c06-f02a` is rejected with H0811: The trap handler could run past the end of the stack, since its calls could recurse.
 - `safety/review-log/c06-f02b` is rejected with H0811: The trap handler could run past the end of the stack, since its calls could need more than the trap stack.
-- No program: Functions reachable from the trap handler were compiled without the stack comparison but also called from ordinary code, and interrupt frames pushed below the limit were not counted. Which functions hold the comparison, and what the reserve below the limit holds, are properties of the generated code and of the board's start-up code that no program can read.
-- Covered by `toolchain/manifest-every-field`: The size of the trap stack was not a setting of the package.
+- `safety/review-log/c06-f02c` runs: Functions reachable from the trap handler were compiled without the stack comparison, but also called from ordinary code, where they could run past the end of the stack.
+- Covered by `toolchain/trap-stack-size`, `toolchain/manifest-every-field`: The size of the trap stack was not a setting of the package, and the handler was not checked against it.
 - No program: An exception that disabling interrupts does not mask, such as a non-maskable interrupt or a hard fault on Cortex-M, could push its frame past the end of the trap stack. The reserve that holds those frames lies between the limit of the trap stack and its end, and a missing reserve overwrites what lies below that end. The support package's linker script places both, and the specification gives a program no name for either.
+- `safety/review-log/c06-f02f` runs: An interrupt could run while the trap path of a stack overflow does, and need room that nothing keeps for it.
+- No program: Interrupt frames pushed below the limit of the stack were not counted: each support package sizes a reserve for them. The reserve lies between the limit of the stack and its real end, and a reserve that is too small overwrites what lies below that end. The support package's linker script places both, and the specification gives a program no name for either (Section 6.13).
 
 ## Cycle 6, finding 3
 
@@ -1232,7 +1247,7 @@ Blocking, 6.12, 2.9.4. Operand references `{0}` in assembly templates were inter
 Resolution: Templates are strings without interpolation (H0101), and operand references are written with escaped braces, `\{0\}`.
 
 - `safety/review-log/c06-f05a` is rejected with H0101: Operand references in assembly templates were interpolation under the lexical grammar.
-- Covered by `safety/review-log/c12-f12a`: How a template of assembly names its operands without interpolation was unspecified.
+- `safety/review-log/c06-f05b` runs: How a template of assembly names its operands without interpolation was unspecified: \{0\} and \{1\} name them in their order.
 
 ## Cycle 6, finding 6
 
@@ -1272,7 +1287,8 @@ Refined after the table: a second constant in the `vectors` section is H0813.
 
 - `safety/review-log/c06-f09a` is rejected with H0813: A second array in the vectors section could replace the program's vector table.
 - `safety/review-log/c06-f09b` is rejected with H0813: A vector array longer than the board's table was accepted.
-- Covered by `library/hardware/create-2`, `semantics/hardware-1`: The library's vector example installed its handler as the hard fault entry, and how the program's array combines with the start-up table was unstated.
+- Covered by `library/hardware/create-2`, `semantics/hardware-1`: The library's vector example installed its handler as the hard fault entry.
+- `safety/review-log/c06-f09d` runs: How the program's vector array combines with the board's table was unstated: it follows the two entries of the start-up code, and the compiler completes it with default entries.
 
 ## Cycle 6, finding 10
 
@@ -1545,7 +1561,8 @@ Blocking, 6.8. The memory model promised interleaving behaviour that the weaker 
 
 Resolution: The interleaving guarantee holds for race-free programs whose atomics are all `sequential`. Weaker orderings have exactly the behaviours of LLVM's model, with the store-buffering example stated.
 
-- No program: The memory model promised interleaving behaviour that the weaker atomic orderings do not give. The fix states which behaviours relaxed orderings allow, which no test can force to happen.
+- `safety/review-log/c08-f05a` runs: The memory model promised every program without data races the behaviour of an interleaving, which it has only when all its atomic operations are sequential.
+- No program: What a program whose atomic operations use weaker orderings may observe was not stated: the behaviours of LLVM's model, such as both reads of the store-buffering example giving 0. The rule allows these behaviours and requires none of them, so a program that shows one on some processor proves nothing about a compiler, and one that does not show it proves nothing either (Section 6.8).
 
 ## Cycle 8, finding 6
 
@@ -1611,6 +1628,7 @@ Non-blocking, 1.7, 3.3.3. The loop variable was described as always a read loan.
 Resolution: It has the item type of the subject's conformance.
 
 - Covered by `library/standard-interfaces-4`, `syntax/loops-1`: The loop variable was described as always a read loan.
+- `safety/review-log/c08-f12b` runs: The loop variable was described as always a read loan: a loop that consumes its subject gives each item by ownership.
 
 ## Cycle 8, finding 13
 
@@ -1627,7 +1645,8 @@ Non-blocking, 9.11, B.2. Atomics emulated by disabling interrupts were not atomi
 
 Resolution: Emulated atomics in code reachable from such handlers are H0207, recorded in Appendix B.
 
-- `safety/review-log/c08-f14` is rejected with H0207: Atomics emulated by disabling interrupts were not atomic against non-maskable exceptions.
+- `safety/review-log/c08-f14a` is rejected with H0207: Atomics emulated by disabling interrupts were not atomic against non-maskable exceptions.
+- `safety/review-log/c08-f14b` is rejected with H0207: Atomics emulated by disabling interrupts were not atomic against a hard fault, which that does not mask either.
 
 ## Cycle 8, finding 15
 
@@ -1677,6 +1696,7 @@ Resolution: A variable captured by ownership counts as a local of the closure fo
 
 - Covered by `safety/example-owned-capture-1`: A closure could store a loan of a variable it captured by ownership into an outer place and then be destroyed, leaving a use after free.
 - `safety/review-log/c09-f01b` is rejected with H0407: A closure could return a loan of a variable it captured by ownership.
+- Covered by `safety/review-log/c20-f02d`: Whether a closure could keep a fresh value of one call in a variable that it captured by ownership was unstated.
 
 ## Cycle 9, finding 2
 
@@ -1712,6 +1732,7 @@ Resolution: One definition in 5.6 includes the shared owners and states that `ha
 - `safety/review-log/c09-f05a` is rejected with H0314: Interior mutability had three definitions.
 - `safety/review-log/c09-f05b` is accepted: Whether hardware.register has interior mutability was unclear: it has none.
 - `safety/review-log/c09-f05c` is rejected with H0413: The definition of interior mutability that copyability used left out the shared owners.
+- `safety/review-log/c09-f05d` is rejected with H0314: The definitions of interior mutability left out the shared owner whose reference count is atomic.
 
 ## Cycle 9, finding 6
 
@@ -1744,7 +1765,7 @@ Non-blocking, 8.4. Documentation examples that print could not run on freestandi
 
 Resolution: Only examples labelled for the freestanding harness run there; the others run on hosted targets.
 
-- Covered by `library/freestanding-harness`, `library/hardware/enableinterrupts`: Documentation examples that print could not run on freestanding targets.
+- Covered by `library/hardware/enableinterrupts`, `toolchain/documentation-example-on-a-board`, `toolchain/documentation-example-scope`: Documentation examples that print could not run on freestanding targets: only those labelled for the harness run on a board, and the others are left to hosted targets.
 
 ## Cycle 9, finding 10
 
@@ -1909,7 +1930,7 @@ Non-blocking, 5.7. The bound on kept region storage ignored recursion.
 
 Resolution: Stated per activation, growing with recursion depth up to the region limit.
 
-- No program: The bound on kept region storage ignored recursion. The finding concerns the text of the document, not what a program means.
+- `safety/review-log/c10-f09` traps with T0005: The bound on kept region storage ignored recursion: every active call of a recursive function that returns fresh values keeps its storage, until the region is exhausted.
 
 ## Cycle 10, finding 10
 
@@ -1935,6 +1956,7 @@ Resolution: Defined for every system in the matrix.
 
 - `safety/review-log/c10-f12a` is accepted: target.os and target.hosted were ambiguous for UEFI.
 - `safety/review-log/c10-f12b` is accepted: target.os and target.hosted were ambiguous for WebAssembly without a system.
+- Covered by `toolchain/target-systems`: target.os and target.hosted were not defined for every system in the matrix.
 
 ## Cycle 11, finding 1
 
@@ -1954,6 +1976,7 @@ Resolution: Writing `read` before a parameter's type only states the default mod
 
 - `safety/review-log/c11-f02a` is rejected with H0301: Writing read before a type parameter bypassed the rule for exclusive type arguments.
 - `safety/review-log/c11-f02b` runs: The function types function (read X) and function (X) could mean different types.
+- `safety/review-log/c11-f02c` is rejected with H0301: Writing read before a type parameter in the function type of a bound bypassed the rule for exclusive type arguments.
 
 ## Cycle 11, finding 3
 
@@ -1964,6 +1987,7 @@ Resolution: Both return fresh values in the calling statement's result region at
 - `safety/review-log/c11-f03a` is rejected with H0408: process.arguments allocated implicitly outside the result region: its result lies in the region of the calling statement.
 - `safety/review-log/c11-f03b` is rejected with H0408: process.environment allocated implicitly outside the result region: its result lies in the region of the calling statement.
 - `safety/review-log/c11-f03c` runs: process.arguments kept its converted values outside the result region: nothing is kept between calls.
+- `safety/review-log/c11-f03d` runs: process.environment kept its converted value outside the result region: nothing is kept between calls.
 
 ## Cycle 11, finding 4
 
@@ -1987,7 +2011,8 @@ Non-blocking, 9.2. `minimum` and `maximum` were ambiguous for floats.
 
 Resolution: NaN, signed zero and equality are specified.
 
-- `safety/review-log/c11-f06` runs: minimum and maximum were ambiguous for floats.
+- `safety/review-log/c11-f06a` runs: minimum and maximum were ambiguous for floats.
+- `safety/review-log/c11-f06b` runs: Which of two equal arguments minimum and maximum give was unstated: the first, also of two that are NaN.
 
 ## Cycle 11, finding 7
 
@@ -1997,6 +2022,7 @@ Resolution: Parameters may be taken. A loan of a copyable value is captured as a
 
 - `safety/review-log/c11-f07a` is rejected with H0421: A take capture of a parameter that holds a loan of a value that is not copyable was unspecified.
 - `safety/review-log/c11-f07b` runs: A take capture of a parameter that holds a loan of a copyable value was unspecified.
+- `safety/review-log/c11-f07c` runs: Whether a take capture may name a parameter was unspecified: it may, and one that the function owns moves into the closure.
 
 ## Cycle 11, finding 8
 
@@ -2118,6 +2144,7 @@ Resolution: Its type, conversion, representation, optional form and unchecked ob
 - `safety/review-log/c12-f10c` runs: foreignfunction was never defined: its representation and its optional form.
 - `safety/review-log/c12-f10d` is rejected with H0801: foreignfunction was never defined: calling one.
 - `safety/review-log/c12-f10e` is accepted: foreignfunction was never defined: holding and copying one.
+- Covered by `safety/review-log/c17-f04g`: foreignfunction was never defined: converting a function to one and calling it in unchecked code.
 
 ## Cycle 12, finding 11
 
@@ -2159,7 +2186,8 @@ Non-blocking, 2.4. Field words inside examples and blank lines in outputs were a
 
 Resolution: Field words count only at the body's indentation, and example and output fields span their indented lines.
 
-- `safety/review-log/c12-f15` is accepted: Field words inside examples and blank lines in outputs were ambiguous.
+- `safety/review-log/c12-f15a` is accepted: Field words inside examples and blank lines in outputs were ambiguous.
+- Covered by `toolchain/documentation-example-fields`: Where an example and its output end was ambiguous, so huros test could compile another example or compare another output.
 
 ## Cycle 12, finding 16
 
@@ -2183,7 +2211,7 @@ Non-blocking, 8.4, 9.5. Examples were run on targets where their functions are u
 
 Resolution: They run only where every function they call is available.
 
-- Covered by `library/process/spawn`, `library/filesystem/setreadonly`, `library/diagnostics/backtrace`: Examples were run on targets where their functions are unavailable.
+- Covered by `toolchain/documentation-example-availability`, `library/process/spawn`: Examples were run on targets where their functions are unavailable.
 
 ## Cycle 12, finding 19
 
@@ -2278,6 +2306,7 @@ Resolution: Foreign declarations, with their `pragma library`, are audited unche
 
 - `safety/review-log/c13-f04a` is rejected with H0802: Foreign declarations escaped the audit boundary.
 - `safety/review-log/c13-f04b` is rejected with H0802: A library linked with pragma library escaped the audit boundary.
+- Covered by `toolchain/unchecked-items`: Foreign declarations escaped the audit boundary: the audit report lists each one.
 
 ## Cycle 13, finding 5
 
@@ -2344,7 +2373,8 @@ Non-blocking, 2.3, 2.4, A.1. The word `comment` in documentation text would star
 
 Resolution: Documentation bodies are set aside before comments are removed.
 
-- `safety/review-log/c13-f12` is accepted: The word comment in documentation text would start a comment.
+- `safety/review-log/c13-f12a` is accepted: The word comment in documentation text would start a comment.
+- Covered by `toolchain/documentation-example-fields`: The word comment in documentation text would start a comment, in the text of an output as well.
 
 ## Cycle 13, finding 13
 
@@ -2411,6 +2441,7 @@ Resolution: `from` clauses must agree in both directions: a requirement with a c
 
 - Covered by `safety/example-conformance-from-1`: A function without a from clause satisfied a requirement with one, so generic code could keep a fresh value past its owner.
 - `safety/review-log/c14-f01b` is rejected with H0308: A function with a from clause satisfied a requirement without one.
+- Covered by `library/filesystem/consume`: filesystem.consume had no from clause, so it did not satisfy the interface that a loop over a listing needs.
 
 ## Cycle 14, finding 2
 
@@ -2434,6 +2465,7 @@ Resolution: Every width-dependent check is listed: literals, compile-time values
 - `safety/review-log/c14-f03d` is rejected with H0301: Type checking was said to depend on the address width in only two ways: the sizes of a reinterpretation do.
 - `safety/review-log/c14-f03e` is rejected with H0322: Type checking was said to depend on the address width in only two ways: padding, and so whether a type is plain, does.
 - `safety/review-log/c14-f03f` is rejected with H0301: Type checking was said to depend on the address width in only two ways: types whose arguments are computed from a size do.
+- `safety/review-log/c14-f03g` is rejected with H0318: Type checking was said to depend on the address width in only two ways: a compile-time value that overflows with 32 bits does.
 
 ## Cycle 14, finding 4
 
@@ -2500,6 +2532,7 @@ Non-blocking, 5.11, 8.5, 8.9. The audit report had no canonical format, so audit
 Resolution: The report's byte format and the `audit` hash are defined exactly.
 
 - Covered by `toolchain/audit-covers-the-whole-package`: The audit report had no canonical format, so audit hashes could differ between compilers.
+- Covered by `toolchain/unchecked-items`: The audit report had no canonical format: its lines for each kind of item, in the order of their positions.
 
 ## Cycle 15, finding 1
 
@@ -2603,7 +2636,7 @@ Non-blocking, 8.4. Examples that read standard input could block.
 
 Resolution: Tests and examples run with standard input at its end.
 
-- Covered by `library/io/readinto`: Examples that read standard input could block.
+- Covered by `toolchain/test-standard-input`: Examples that read standard input could block: tests and examples see its end at once, whatever input huros test has.
 
 ## Cycle 16, finding 1
 
@@ -2626,6 +2659,7 @@ Resolution: No handler allocates in the region of the code it interrupts. Handle
 - `safety/review-log/c16-f02d` is accepted: An interrupt handler had no way to use fresh values without touching the region of the code it interrupts.
 - Covered by `safety/review-log/c17-f03a`: A function that a handler calls directly could allocate in the region of the code that the handler interrupts.
 - No program: An asynchronous foreign callback, such as a signal handler, could allocate in the region of the code it interrupts. Section 6.10 makes this rule part of the obligation of the unchecked code that hands the callback to foreign code, so the compiler checks nothing and no program shows it.
+- `safety/review-log/c16-f02g` runs: The region of interrupted code and that of a handler with pragma region rested on an order of top updates: both keep their storage whatever the handler interrupts.
 
 ## Cycle 16, finding 3
 
@@ -2646,6 +2680,7 @@ Resolution: The hash input is defined exactly, with git blob bytes for git packa
 - Covered by `toolchain/fetch-undecodable-path`: A package with a file path that is not UTF-8 had no content hash.
 - Covered by `toolchain/fetch-vendor`: Git's conversions could change the files of a vendored package, and so its content hash.
 - `safety/review-log/c16-f04e` is rejected with H0316: Git's conversions could change the files of a vendored package, and so its content hash: a package's own .gitattributes file.
+- Covered by `toolchain/fetch-vendor`: Whether the mode of a file counts in the content hash was unspecified: it does not.
 
 ## Cycle 16, finding 5
 
@@ -2654,6 +2689,7 @@ Non-blocking, 9.2, 9.19, 9.23. Four examples wrote to standard error without sho
 Resolution: Each shows a Standard error block, and the log line format is defined.
 
 - Covered by `library/diagnostics/log`, `library/diagnostics/debugprint`, `library/builtins-1`, `library/io/standardoutput`: Four examples wrote to standard error without showing it, and the log line format was undefined.
+- `safety/review-log/c16-f05b` runs: The format of a log line was undefined for a message with a line feed or a backslash.
 
 ## Cycle 16, finding 6
 
@@ -2774,6 +2810,7 @@ Resolution: Each is defined or rejected (`H0312`).
 - `safety/review-log/c17-f10c` is rejected with H0312: The remainder of vectors was unspecified.
 - `safety/review-log/c17-f10d` is rejected with H0312: Integer vector negation was unspecified.
 - `safety/review-log/c17-f10e` runs: Integer vector shifts were unspecified.
+- `safety/review-log/c17-f10f` runs: What integer vector arithmetic and negation give inside wrapping and saturating was unspecified.
 
 ## Cycle 17, finding 11
 
@@ -3046,6 +3083,7 @@ Resolution: An owned capture counts as a captured variable for what may be store
 - Covered by `safety/example-owned-capture-store-1`: An owned closure capture counted as a local for stores, so it could keep a loan of one call's locals for the next call.
 - Covered by `safety/example-owned-capture-1`: An owned capture had to stay a local for what may refer to it.
 - `safety/review-log/c20-f02c` is rejected with H0402: An owned capture was not used at every exit, so a loan that it keeps for the next call could end during this one.
+- `safety/review-log/c20-f02d` is rejected with H0408: An owned closure capture counted as a local for stores, so it could keep a fresh value of one call, whose storage ends with that call.
 
 ## Cycle 20, finding 3
 
@@ -3200,5 +3238,5 @@ Non-blocking, 7.11, 9.23, 9.25. A write to a closed pipe or socket raises SIGPIP
 Resolution: Open. Ignore the signal in the start-up glue, suppress it on sockets, and restore the default in children.
 
 - `safety/review-log/c21-f12a` runs: A write to a closed pipe raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12).
-- `safety/review-log/c21-f12b` runs: A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12).
+- `safety/review-log/c21-f12b` runs: A write to a closed socket raised SIGPIPE, which ends a POSIX process instead of reporting brokenpipe (erratum E12): socket writes suppress the signal themselves, whatever its disposition is.
 - `safety/review-log/c21-f12c` runs: A child process would inherit the ignored SIGPIPE of its parent (erratum E12).

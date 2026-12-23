@@ -1,0 +1,3 @@
+function checksystem()
+    staticassert(target.os == linux, "target.os is linux")
+    staticassert(target.hosted, "the target is hosted")

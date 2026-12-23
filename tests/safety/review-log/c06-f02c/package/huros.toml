@@ -1,0 +1,6 @@
+[package]
+name = "comparison"
+version = "1.0.0"
+
+[build]
+trapstack = 4096

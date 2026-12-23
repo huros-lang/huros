@@ -1,0 +1,9 @@
+function string nested(integer level)
+    if level == 0
+        return "end"
+    constant inner = nested(level - 1)
+    constant padding = regionview(1000000, true)
+    return "{inner} {padding.length}"
+
+function main()
+    print(nested(20))

@@ -1,0 +1,18 @@
+import simd
+
+function show(vector of (integer8, 16) lanes)
+    variable values = array of (integer8, 16) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[15]}")
+
+function main()
+    constant large = simd.splat of (integer8, 16) (100)
+    constant lowest = simd.splat of (integer8, 16) (-128)
+    show(wrapping(large + large))
+    show(saturating(large + large))
+    show(wrapping(lowest - large))
+    show(saturating(lowest - large))
+    show(wrapping(large * large))
+    show(saturating(large * large))
+    show(wrapping(-lowest))
+    show(saturating(-lowest))

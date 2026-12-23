@@ -1,0 +1,12 @@
+kind = "toolchain"
+milestone = 10
+title = "On WASI, huros test compiles a documentation example that starts a process and does not run it"
+origin = "Sections 8.4, 9.5 and 9.26; review log cycle 12, finding 18"
+section = "9.5"
+source = "package"
+target = "wasm32-wasip1"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test" = 0

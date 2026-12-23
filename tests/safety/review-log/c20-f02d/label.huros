@@ -1,0 +1,7 @@
+function main()
+    variable label = "none"
+    function relabel(integer number) take label
+        print(label)
+        label = "number {number}"
+    relabel(1)
+    relabel(2)

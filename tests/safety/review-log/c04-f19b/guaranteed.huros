@@ -1,0 +1,24 @@
+import memory
+
+function show(string name) where T is type
+    print("{name} {optional of T.size == T.size}")
+
+function main()
+    show of (pointer of integer) ("pointer")
+    show of (read integer) ("read loan")
+    show of (edit integer) ("edit loan")
+    show of (view of integer) ("view")
+    show of (editview of integer) ("editview")
+    show of string ("string")
+    show of (function integer (integer)) ("function value")
+    show of (dynamic of printable) ("dynamic")
+    show of (editdynamic of printable) ("editdynamic")
+    show of (foreignfunction of (function integer32 ())) ("foreignfunction")
+    show of (memory.box of integer) ("box")
+    constant number = 7
+    constant optional of pointer of integer absent = none
+    constant optional of pointer of integer present = addressof(number)
+    unchecked "an optional pointer is one address, and every address is a valid unsignedinteger"
+        print("{memory.uncheckedreinterpret of (unsignedinteger, optional of pointer of integer) (absent)}")
+        constant address = memory.uncheckedreinterpret of (unsignedinteger, optional of pointer of integer) (present)
+        print("{address == addressof(number).address}")

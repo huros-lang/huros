@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "How the program's vector array combines with the board's table was unstated: it follows the two entries of the start-up code, and the compiler completes it with default entries."
+origin = "documentation/specification/review-log.md, cycle 6, finding 9d"
+section = "6.12"
+source = "table.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.12: the fourteenth entry of the array is entry 15 of the table, the system timer, and an interrupt whose entry the array leaves out, here the first external one, calls the trap handler with T0009 and the message unexpected interrupt."

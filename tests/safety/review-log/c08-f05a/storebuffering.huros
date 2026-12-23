@@ -1,0 +1,33 @@
+import atomics
+import threads
+
+function main()
+    constant left = atomics.atomic of integer (0)
+    constant right = atomics.atomic of integer (0)
+    constant seen = atomics.atomic of integer (0)
+    constant arrived = atomics.atomic of integer (0)
+    variable missed = 0
+    function meet(integer arrivals)
+        ignore(arrived.add(1, atomics.ordering.sequential))
+        while arrived.load(atomics.ordering.sequential) < arrivals
+            threads.yieldnow()
+    function first()
+        for round in 0 until 20000
+            meet(6 * round + 2)
+            left.store(1, atomics.ordering.sequential)
+            constant own = right.load(atomics.ordering.sequential)
+            meet(6 * round + 4)
+            if own == 0 and seen.load(atomics.ordering.sequential) == 0
+                missed += 1
+            left.store(0, atomics.ordering.sequential)
+            right.store(0, atomics.ordering.sequential)
+            meet(6 * round + 6)
+    function second()
+        for round in 0 until 20000
+            meet(6 * round + 2)
+            right.store(1, atomics.ordering.sequential)
+            seen.store(left.load(atomics.ordering.sequential), atomics.ordering.sequential)
+            meet(6 * round + 4)
+            meet(6 * round + 6)
+    threads.join(move first, move second)
+    print("{missed}")

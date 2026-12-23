@@ -1,0 +1,6 @@
+import process
+
+function main()
+    constant first = process.environment("PATH") else ""
+    constant second = process.environment("PATH") else ""
+    print("{first.length > 0} {first == second} {first.bytes.start.address == second.bytes.start.address}")

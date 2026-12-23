@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "A trap inside the trap handler called the handler again."
+origin = "documentation/specification/review-log.md, cycle 5, finding 5c"
+section = "6.13"
+source = "twice.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: a trap that occurs while the trap handler is running does not call the handler again; the processor stops in a loop, so nothing follows the first report."

@@ -1,0 +1,7 @@
+import diagnostics
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

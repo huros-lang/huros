@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Enumeration layout could differ between compilers, except for the optionals whose representation is guaranteed."
+origin = "documentation/specification/review-log.md, cycle 4, finding 19b"
+section = "4.21.3"
+source = "guaranteed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.21.3: optional of T has the size and representation of T, with none as the all-zero address, when T is a pointer, a loan, a view, an editview, a string, an erased function value, a dynamic value, a foreignfunction or memory.box."

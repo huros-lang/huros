@@ -1,0 +1,14 @@
+documentation
+    Returns the answer.
+    example
+        variable output = answer()
+        output += 1
+        print(output)
+        print("")
+        print(answer())
+    output
+        43
+
+        42
+export function integer answer()
+    return 42

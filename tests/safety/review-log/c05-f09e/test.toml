@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "pragma section was not allowed on a module-level constant, and nothing said that the choice of a section is an assumption."
+origin = "documentation/specification/review-log.md, cycle 5, finding 9e"
+section = "3.7"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "main.huros"
+rule = "Sections 3.7 and 5.11: section on a module-level constant is an assumption pragma, which build.unchecked = \"deny\" rejects (H0802)."
