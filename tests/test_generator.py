@@ -322,6 +322,16 @@ class LibraryExampleTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual((case.kind, case.target, case.milestone, case.requires), (*expected, 10, []))
 
+    def test_an_example_in_the_harness_is_a_package_with_the_result_region_of_section_9_5(self):
+        """Without a manifest that gives it a region, an example that creates a string is H0408 on the board (Section 5.7)."""
+        (example,) = self.cases({**self.ENTRY, "harness": "freestanding", "example": 'report("{1}")\n'})
+        harness = library_cases.harness_case({"library-conventions": "9.5"})
+        for case, body in ((example, '    report("{1}")\n'), (harness, "    pass\n")):
+            with self.subTest(case=case.directory()):
+                self.assertEqual((case.source, sorted(case.files)), ("package", ["package/huros.toml", "package/source/main.huros"]))
+                self.assertEqual(tomllib.loads(case.files["package/huros.toml"])["build"], {"resultregion": 4096})
+                self.assertIn(f"function example()\n{body}", case.files["package/source/main.huros"])
+
     def test_an_example_that_loads_kernels_has_those_of_the_mine_example(self):
         loading = {**self.ENTRY, "example": 'print("{embedfile("kernels.ptx").length}")\n'}
         case, *_ = self.cases(loading, self.KERNEL, name="gpu")
@@ -373,8 +383,8 @@ class LibraryExampleTests(unittest.TestCase):
     def test_the_harness_is_a_program_that_the_reference_board_accepts(self):
         case = library_cases.harness_case({"library-conventions": "9.5"})
         self.assertEqual((case.directory(), case.kind, case.target), ("library/freestanding-harness", "check", "thumbv7em-none-eabihf"))
-        self.assertEqual((case.milestone, case.section, case.source), (10, "9.5", "harness.huros"))
-        self.assertEqual(case.files, {"harness.huros": specification.generators.FREESTANDING_HARNESS})
+        self.assertEqual((case.milestone, case.section), (10, "9.5"))
+        self.assertEqual(case.files["package/source/main.huros"], specification.generators.FREESTANDING_HARNESS)
         with (
             mock.patch.object(specification.generators, "FREESTANDING_HARNESS", "function function\n"),
             self.assertRaisesRegex(cases.GenerationError, "the freestanding harness"),
@@ -446,6 +456,36 @@ class CaseCheckTests(unittest.TestCase):
         for reason, fields in refused.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, f"^{reason}"):
                 generate.check_case(cases.TestCase(**self.FIELDS, **fields), targets, frozenset({"trap"}))
+
+    def test_a_program_that_creates_a_string_on_a_freestanding_target_says_what_region_it_has(self):
+        """Sections 5.7 and 6.12: the manifest gives a board its region, and nothing gives one to kernels and BPF programs."""
+        creating, other = 'function string label(integer count)\n    return "tick {count}"\n', 'constant label = "tick \\{count\\}"\n'
+        manifest = "[package]\n\n[build]\nresultregion = 0\n"
+        board, kernel = "thumbv7em-none-eabihf", "nvptx64-nvidia-cuda"
+        accepted = [
+            ("", "", {"a.huros": creating}),
+            ("wasm32-wasip1", "", {"a.huros": creating}),
+            (board, "", {"a.huros": other, "a.txt": creating}),
+            (board, "H0013", {"a.huros": 'constant label = "{"\n'}),
+            (board, "", {"package/huros.toml": manifest, "package/source/a.huros": creating}),
+            (kernel, "", {"a.huros": other}),
+            (kernel, "H0408", {"a.huros": creating}),
+        ]
+        for target, code, files in accepted:
+            with self.subTest(target=target, code=code, files=files):
+                generate.check_case(cases.TestCase(**self.FIELDS, target=target, code=code, files=files), [target], frozenset())
+        without = {"package/huros.toml": "[package]\n", "package/source/a.huros": creating}
+        refused = [
+            (board, "", without, "no manifest sets build.resultregion"),
+            (board, "H0408", {"a.huros": creating}, "no manifest sets build.resultregion"),
+            ("wasm32-unknown-unknown", "", {"a.huros": creating}, "no manifest sets build.resultregion"),
+            (kernel, "", {"package/huros.toml": manifest, "package/source/a.huros": creating}, "which has no result region"),
+            ("bpfel-unknown-none", "H0812", {"a.huros": creating}, "which has no result region"),
+        ]
+        for target, code, files, reason in refused:
+            message = f"^safety/example creates a string for {target}, .*{reason} \\(H0408\\)$"
+            with self.subTest(target=target, code=code, files=files), self.assertRaisesRegex(cases.GenerationError, message):
+                generate.check_case(cases.TestCase(**self.FIELDS, target=target, code=code, files=files), [target], frozenset())
 
     def test_a_generation_checks_the_availability_lines_and_every_case(self):
         with tempfile.TemporaryDirectory() as folder:

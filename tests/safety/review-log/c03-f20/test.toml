@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes."
+origin = "documentation/specification/review-log.md, cycle 3, finding 20"
+section = "9.13"
+source = "fed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.13: a string feeds its bytes and then 0xFF, an integer its bytes in little-endian order, a boolean one byte, a tuple its elements in order, and an optional the byte 0, or the byte 1 and its value."

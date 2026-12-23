@@ -1,0 +1,47 @@
+import memory
+import sync
+import testing
+import threads
+
+enumeration refusal
+    refused
+
+function integer opened(take memory.box of integer box)
+    return box.contents()
+
+function main()
+    variable first = 0
+    variable second = 0
+    variable third = 0
+    variable fourth = 0
+    constant one = memory.box of integer (memory.heap, 1)
+    constant two = memory.box of integer (memory.heap, 2)
+    function takeone() take one
+        first = opened(move one)
+    function taketwo() take two
+        second = opened(move two)
+    threads.join(move takeone, move taketwo)
+    constant three = memory.box of integer (memory.heap, 3)
+    function work(edit threads.group tasks) take three
+        third = opened(move three)
+        constant four = memory.box of integer (memory.heap, 4)
+        function takefour() take four
+            fourth = opened(move four)
+        tasks.start(move takefour)
+    threads.scope(move work)
+    constant five = memory.box of integer (memory.heap, 5)
+    function integer takefive() take five
+        return opened(move five)
+    constant worker = threads.spawn(move takefive)
+    constant fifth = threads.wait(move worker)
+    constant six = memory.box of integer (memory.heap, 6)
+    function integer takesix() take six
+        return opened(move six)
+    constant cell = sync.once of integer ()
+    constant sixth = cell.getorinitialize(move takesix)
+    constant seven = memory.box of integer (memory.heap, 7)
+    function takeseven() take seven fails refusal
+        ignore(move seven)
+        fail refusal.refused
+    testing.expectfailure(move takeseven)
+    print("{first} {second} {third} {fourth} {fifth} {sixth}")

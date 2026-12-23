@@ -1,0 +1,11 @@
+import unicode
+
+function unsignedinteger count(unicode.graphemeclusters clusters)
+    variable unsignedinteger found = 0
+    for cluster in clusters
+        found += 1
+    return found
+
+function main()
+    constant clusters = unicode.graphemes("e\u{301}a")
+    print("{count(clusters)}")

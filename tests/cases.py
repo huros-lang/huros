@@ -46,6 +46,8 @@ TOML_ESCAPES = str.maketrans({
 EMBEDDED_FILE = re.compile(r'\bembedfile\("([^"]*)"\)')
 """A call of embedfile with the path as a literal, relative to the file of the module (Section 9.2)."""
 PROGRAM_SUFFIX = ".huros"
+PACKAGE = "package"
+"""The folder of a case that holds the package it works on, if it works on one."""
 CURATED_BASE_FIELDS = {"id", "category", "kind", "milestone", "title", "origin", "section"}
 """The fields that every [[case]] entry of tests/curated.toml gives."""
 FieldValue = str | int | list[str] | dict[str, str | int]
@@ -84,6 +86,11 @@ class TestCase:
 
     def directory(self) -> str:
         return f"{self.category}/{self.identifier}"
+
+    def hold_package(self, files: dict[str, str]) -> None:
+        """Makes these files, whose paths are relative to its folder, the package that the case works on."""
+        self.source = PACKAGE
+        self.files = {f"{PACKAGE}/{path}": content for path, content in files.items()}
 
     def missing_embedded_files(self) -> list[str]:
         """The files that the programs of the case embed and that it neither holds nor has built from its kernels."""

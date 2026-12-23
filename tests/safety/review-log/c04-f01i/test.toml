@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it for every index, takes no closure that can run only once."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1i"
+section = "6.5"
+source = "consumedbyall.huros"
+command = "check"
+code = "H0418"
+requires = ["hosted", "threads"]
+rule = "Sections 6.5 and 9.27: parallelfor takes its body by a plain function bound, which a consuming closure does not satisfy (H0418)."

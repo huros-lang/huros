@@ -1,0 +1,8 @@
+kind = "toolchain"
+milestone = 8
+title = "Every form of address that git accepts names a repository: user@host:path and https, http, ssh, git and file URLs"
+origin = "Section 8.9, dependencies.NAME.git; review log cycle 4, finding 9"
+section = "8.9"
+source = "package"
+requires = []
+procedure = "manifest-reads"

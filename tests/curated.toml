@@ -420,6 +420,35 @@ export function integer sharedvalue()
 '''
 
 [[case]]
+id = "manifest-git-addresses"
+section = "8.9"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.9, dependencies.NAME.git; review log cycle 4, finding 9"
+title = "Every form of address that git accepts names a repository: user@host:path and https, http, ssh, git and file URLs"
+procedure = "manifest-reads"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "addresses"
+version = "1.0.0"
+
+[dependencies]
+alpha = { git = "git@example.org:huros/alpha.git", version = "1.0" }
+beta = { git = "git://example.org/huros/beta.git", version = "1.0" }
+delta = { git = "ssh://git@example.org/huros/delta.git", version = "1.0" }
+epsilon = { git = "http://example.org/huros/epsilon.git", version = "1.0" }
+eta = { git = "https://example.org/huros/eta.git", version = "1.0" }
+gamma = { git = "file:///srv/huros/gamma.git", version = "1.0" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+
+[[case]]
 id = "documentation-example-scope"
 section = "8.4"
 category = "toolchain"
@@ -3976,12 +4005,108 @@ stdout = "greet\ngreet\ngreet\ngreet\ngreet\n2\n12\n5\n"
 cycle = 4
 finding = 1
 part = "h"
-summary = "The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, and parallelfor, which calls it from several threads, takes only one that is neither editing nor consuming."
-disposition = "sample"
-covered_by = [
-    "library/threads/join", "library/threads/scope", "library/threads/start", "library/hardware/criticalsection",
-    "library/threads/parallelfor",
-]
+summary = "The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, one that can run only once included."
+disposition = "run"
+rule = "Sections 6.5, 9.18, 9.27 and 9.28: join, scope, start, spawn, getorinitialize and expectfailure take their function by a take function bound, which every closure satisfies, a consuming one included."
+source = "consumed.huros"
+stdout = "1 2 3 4 5 6\n"
+program = '''
+import memory
+import sync
+import testing
+import threads
+
+enumeration refusal
+    refused
+
+function integer opened(take memory.box of integer box)
+    return box.contents()
+
+function main()
+    variable first = 0
+    variable second = 0
+    variable third = 0
+    variable fourth = 0
+    constant one = memory.box of integer (memory.heap, 1)
+    constant two = memory.box of integer (memory.heap, 2)
+    function takeone() take one
+        first = opened(move one)
+    function taketwo() take two
+        second = opened(move two)
+    threads.join(move takeone, move taketwo)
+    constant three = memory.box of integer (memory.heap, 3)
+    function work(edit threads.group tasks) take three
+        third = opened(move three)
+        constant four = memory.box of integer (memory.heap, 4)
+        function takefour() take four
+            fourth = opened(move four)
+        tasks.start(move takefour)
+    threads.scope(move work)
+    constant five = memory.box of integer (memory.heap, 5)
+    function integer takefive() take five
+        return opened(move five)
+    constant worker = threads.spawn(move takefive)
+    constant fifth = threads.wait(move worker)
+    constant six = memory.box of integer (memory.heap, 6)
+    function integer takesix() take six
+        return opened(move six)
+    constant cell = sync.once of integer ()
+    constant sixth = cell.getorinitialize(move takesix)
+    constant seven = memory.box of integer (memory.heap, 7)
+    function takeseven() take seven fails refusal
+        ignore(move seven)
+        fail refusal.refused
+    testing.expectfailure(move takeseven)
+    print("{first} {second} {third} {fourth} {fifth} {sixth}")
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "i"
+summary = "The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it for every index, takes no closure that can run only once."
+disposition = "program"
+code = "H0418"
+rule = "Sections 6.5 and 9.27: parallelfor takes its body by a plain function bound, which a consuming closure does not satisfy (H0418)."
+source = "consumedbyall.huros"
+program = '''
+import memory
+import threads
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume(unsignedinteger index) take box
+        ignore(move box)
+    threads.parallelfor(0 until 4, consume)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "j"
+summary = "The library's functions that call a function given to them did not say how in their bounds: criticalsection, which calls it once, takes every closure, one that can run only once included."
+disposition = "accepted"
+target = "thumbv7em-none-eabihf"
+rule = "Sections 6.5 and 9.17: criticalsection takes its body by a take function bound, which every closure satisfies, a consuming one included."
+source = "spending.huros"
+program = '''
+import hardware
+
+structure Token
+    integer number
+
+function cleanup(edit Token token)
+    token.number = 0
+
+function integer spent(take Token token)
+    return token.number
+
+function integer spendonce()
+    constant token = Token(number = 4)
+    function integer spend() take token
+        return spent(move token)
+    return hardware.criticalsection(move spend)
+'''
 
 [[counterexample]]
 cycle = 4
@@ -5385,6 +5510,7 @@ function never start()
         constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
         variable control = hardware.register of unsignedinteger32 (controladdress)
         control.store(1)
+    hardware.enableinterrupts()
     starttimer()
     while ticks.load(atomics.ordering.relaxed) == 0
         hardware.waitforinterrupt()
@@ -8308,6 +8434,7 @@ function never start()
         constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
         variable control = hardware.register of unsignedinteger32 (controladdress)
         control.store(1)
+    hardware.enableinterrupts()
     starttimer()
     variable unsignedinteger32 round = 0
     while ticks.load(atomics.ordering.relaxed) < 200
@@ -11208,9 +11335,29 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 3
 finding = 20
-summary = "An example's output depended on how strings are fed to a hasher."
-disposition = "sample"
-covered_by = ["library/hashing/feed"]
+summary = "An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes."
+disposition = "run"
+rule = "Section 9.13: a string feeds its bytes and then 0xFF, an integer its bytes in little-endian order, a boolean one byte, a tuple its elements in order, and an optional the byte 0, or the byte 1 and its value."
+source = "fed.huros"
+stdout = "true true true\ntrue true true\n"
+program = '''
+import hashing
+
+function unsignedinteger64 written(view of unsignedinteger8 bytes)
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write(bytes)
+    return state.finish()
+
+function boolean feeds(T value, view of unsignedinteger8 bytes) where T is hashing.hashable
+    return hashing.hashvalue(value, hashing.fixedkey) == written(bytes)
+
+function main()
+    constant unsignedinteger16 number = 258
+    constant optional of boolean present = true
+    constant optional of boolean absent = none
+    print("{feeds("tag", [0x74, 0x61, 0x67, 0xFF])} {feeds(number, [2, 1])} {feeds(true, [1])}")
+    print("{feeds((number, true), [2, 1, 1])} {feeds(present, [1, 1])} {feeds(absent, [0])}")
+'''
 
 [[counterexample]]
 cycle = 3
@@ -11292,7 +11439,7 @@ cycle = 4
 finding = 9
 summary = "Git addresses were limited to three forms."
 disposition = "sample"
-covered_by = ["toolchain/manifest-every-field", "toolchain/fetch-selection-keeps-requests", "toolchain/fetch-path-dependency-in-repository"]
+covered_by = ["toolchain/manifest-git-addresses", "toolchain/manifest-every-field"]
 
 [[counterexample]]
 cycle = 4
@@ -12205,6 +12352,7 @@ function never start()
         constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
         variable control = hardware.register of unsignedinteger32 (controladdress)
         control.store(1)
+    hardware.enableinterrupts()
     starttimer()
     while ticks.load(atomics.ordering.relaxed) == 0
         hardware.waitforinterrupt()
@@ -12444,7 +12592,7 @@ cycle = 7
 finding = 10
 summary = "The launch example used an undefined kernel, and the module had no way to pass a buffer to a kernel."
 disposition = "sample"
-covered_by = ["library/gpu/asargument", "library/gpu/launch"]
+covered_by = ["library/gpu/asargument", "library/gpu/launch", "safety/review-log/c11-f11"]
 
 [[counterexample]]
 cycle = 7
@@ -12884,9 +13032,24 @@ reason = "The fix states an obligation of unchecked code, which no checker verif
 [[counterexample]]
 cycle = 9
 finding = 3
-summary = "The unicode module declared a type and a function both named graphemes."
-disposition = "sample"
-covered_by = ["library/unicode/graphemes"]
+summary = "The unicode module declared a type and a function both named graphemes: the type is graphemeclusters, and the function returns one."
+disposition = "run"
+rule = "Section 9.8: graphemeclusters is the type, iterable over the extended grapheme clusters of a string, and graphemes is the function that returns one."
+source = "clusters.huros"
+stdout = "2\n"
+program = '''
+import unicode
+
+function unsignedinteger count(unicode.graphemeclusters clusters)
+    variable unsignedinteger found = 0
+    for cluster in clusters
+        found += 1
+    return found
+
+function main()
+    constant clusters = unicode.graphemes("e\u{301}a")
+    print("{count(clusters)}")
+'''
 
 [[counterexample]]
 cycle = 9
@@ -13384,7 +13547,7 @@ cycle = 10
 finding = 11
 summary = "The conformance functions of text and the built-in feed functions had no entries."
 disposition = "sample"
-covered_by = ["library/strings/equals", "library/hashing/feed"]
+covered_by = ["library/strings/equals", "library/hashing/feed", "safety/review-log/c03-f20"]
 
 [[counterexample]]
 cycle = 10
@@ -13666,9 +13829,9 @@ cycle = 11
 finding = 11
 summary = "GPU transfers were not ordered against running kernels."
 disposition = "run"
-rule = "Section 9.20: upload and download wait until every kernel launched earlier on the device has finished, so the kernel, which reads its input after 100000000 steps, reads 5 and not 7, and the program reads what it wrote."
+rule = "Section 9.20: upload and download wait until every kernel launched earlier on the device has finished, so the kernel, which reads the element that 100000000 steps choose, reads 5 and not 7, and the program reads what it wrote."
 requires = ["nvptx"]
-stdout = "100000005\n"
+stdout = "5\n"
 source = "launch.huros"
 program = '''
 import gpu
@@ -13698,11 +13861,11 @@ import gpu
 
 pragma callingconvention ptxkernel
 export function delayed(view of unsignedinteger32 input, take gpu.outputview of unsignedinteger32 output)
-    variable unsignedinteger32 steps = 0
-    while steps < 100000000
-        steps += 1
+    variable unsignedinteger32 state = 1
+    for step in 0 until 100000000
+        state = wrapping(state * 1664525 + 1013904223)
     constant slot = output.mine()
-    slot = input[gpu.globalindex()] + steps
+    slot = input[unsignedinteger(state) % input.length]
 '''
 
 [[counterexample]]
@@ -14724,9 +14887,45 @@ function main()
 cycle = 15
 finding = 1
 part = "b"
-summary = "criticalsection is declared without a from clause."
-disposition = "sample"
-covered_by = ["library/hardware/criticalsection"]
+summary = "criticalsection declared from body, so a fresh value that its body returns could be kept in a place of the caller: it is declared without a from clause."
+disposition = "program"
+code = "H0408"
+target = "thumbv7em-none-eabihf"
+rule = "Sections 5.6 and 9.17: criticalsection has no from clause, so its result may be fresh, and a fresh value may not reach a parameter (H0408, Section 5.7)."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "panel"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+'''
+program = '''
+import diagnostics
+import hardware
+
+structure Display
+    string line
+
+function show(edit Display display, integer number)
+    function string label() take number
+        return "item {number}"
+    display.line = hardware.criticalsection(move label)
+
+pragma entry
+function never start()
+    variable display = Display(line = "")
+    show(edit display, 1)
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()
+'''
 
 [[counterexample]]
 cycle = 15
@@ -15391,7 +15590,7 @@ finding = 4
 part = "e"
 summary = "The UEFI harness and the gpu module could not call the functions that firmware and the driver provide."
 disposition = "sample"
-covered_by = ["semantics/ffi-1", "library/gpu/loadmodule"]
+covered_by = ["semantics/ffi-1", "toolchain/test-model-uefi", "library/gpu/loadmodule"]
 
 [[counterexample]]
 cycle = 17

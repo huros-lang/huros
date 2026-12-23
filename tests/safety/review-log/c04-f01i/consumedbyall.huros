@@ -1,0 +1,8 @@
+import memory
+import threads
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume(unsignedinteger index) take box
+        ignore(move box)
+    threads.parallelfor(0 until 4, consume)

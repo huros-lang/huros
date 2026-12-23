@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import tomllib
 
-from cases import CURATED_BASE_FIELDS, GenerationError, Milestone, TestCase, curated_base, refuse_unread_fields
+from cases import CURATED_BASE_FIELDS, PACKAGE, GenerationError, Milestone, TestCase, curated_base, refuse_unread_fields
 from command_cases import (
     OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, targets_list_expectations, unchecked_report_expectations,
 )
@@ -49,8 +49,7 @@ def content_hash_case(entry: dict) -> TestCase:
     if computed != entry["content-hash"]:
         raise GenerationError(f"the content hash of the vector is {computed}, Section 8.11 says {entry['content-hash']}")
     case = curated_base(entry)
-    case.files = {f"package/{path}": content for path, content in CONTENT_HASH_VECTOR.items()}
-    case.source = "package"
+    case.hold_package(CONTENT_HASH_VECTOR)
     case.extra["content-hash"] = computed
     case.extra["procedure"] = "content-hash"
     return case
@@ -118,13 +117,12 @@ def report_checks_case(entry: dict, blocks: list[Block], cases: list[TestCase]) 
     for name, text in (("increases.huros", rest), ("parse.huros", parse), ("library.huros", entry["library"])):
         parse_program(f"report-checks: {name}", text)
     case = curated_base(entry)
-    case.files = {
-        "package/huros.toml": entry["manifest"].lstrip("\n"),
-        "package/source/library.huros": entry["library"].lstrip("\n"),
-        "package/source/increases.huros": rest,
-        "package/source/parse.huros": parse.lstrip("\n"),
-    }
-    case.source = "package"
+    case.hold_package({
+        "huros.toml": entry["manifest"].lstrip("\n"),
+        "source/library.huros": entry["library"].lstrip("\n"),
+        "source/increases.huros": rest,
+        "source/parse.huros": parse.lstrip("\n"),
+    })
     case.stdout = outputs[0].code
     case.extra["procedure"] = "report-checks"
     return case
@@ -136,7 +134,7 @@ def curated_package_case(entry: dict) -> TestCase:
     checked by a procedure of decision 0008 on the package in the folder package.
     """
     case = curated_base(entry)
-    case.source = "package"
+    case.source = PACKAGE
     case.target = entry.get("target", "")
     procedure = entry["procedure"]
     if procedure not in PROCEDURE_FIELDS:

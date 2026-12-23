@@ -777,7 +777,7 @@ Non-blocking, 9.13. An example's output depended on how strings are fed to a has
 
 Resolution: Feeding is specified, and the example compares two hashers fed the same bytes.
 
-- Covered by `library/hashing/feed`: An example's output depended on how strings are fed to a hasher.
+- `safety/review-log/c03-f20` runs: An example's output depended on how strings are fed to a hasher, which was unstated: each kind of value feeds the bytes that the module describes.
 
 ## Cycle 3, finding 21
 
@@ -816,7 +816,9 @@ Resolution: Function-type bounds state a call capability, `function`, `edit func
 - `safety/review-log/c04-f01e` is rejected with H0418: A generic body could call a parameter with an edit function bound through a read loan.
 - `safety/review-log/c04-f01f` is rejected with H0418: A generic body could pass its callable on to a parameter whose bound asks for more than its own.
 - `safety/review-log/c04-f01g` runs: Which bounds a closure satisfies was undefined: every bound that asks for no more than the closure's own call capability.
-- Covered by `library/threads/join`, `library/threads/scope`, `library/threads/start`, `library/hardware/criticalsection`, `library/threads/parallelfor`: The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, and parallelfor, which calls it from several threads, takes only one that is neither editing nor consuming.
+- `safety/review-log/c04-f01h` runs: The library's functions that call a function given to them did not say how in their bounds: those that call it once take every closure, one that can run only once included.
+- `safety/review-log/c04-f01i` is rejected with H0418: The library's functions that call a function given to them did not say how in their bounds: parallelfor, which calls it for every index, takes no closure that can run only once.
+- `safety/review-log/c04-f01j` is accepted: The library's functions that call a function given to them did not say how in their bounds: criticalsection, which calls it once, takes every closure, one that can run only once included.
 
 ## Cycle 4, finding 2
 
@@ -893,7 +895,7 @@ Blocking, 8.9. Git addresses were limited to three forms.
 
 Resolution: Every address form git accepts is allowed, with integrity resting on the content hash.
 
-- Covered by `toolchain/manifest-every-field`, `toolchain/fetch-selection-keeps-requests`, `toolchain/fetch-path-dependency-in-repository`: Git addresses were limited to three forms.
+- Covered by `toolchain/manifest-git-addresses`, `toolchain/manifest-every-field`: Git addresses were limited to three forms.
 
 ## Cycle 4, finding 10
 
@@ -1447,7 +1449,7 @@ Non-blocking, 9.20. The launch example used an undefined kernel, and the module 
 
 Resolution: A `kernelargument` type and an `asargument` function pass buffers, the device layout of views is stated in 4.21, and the example launches the documented `scale` kernel.
 
-- Covered by `library/gpu/asargument`, `library/gpu/launch`: The launch example used an undefined kernel, and the module had no way to pass a buffer to a kernel.
+- Covered by `library/gpu/asargument`, `library/gpu/launch`, `safety/review-log/c11-f11`: The launch example used an undefined kernel, and the module had no way to pass a buffer to a kernel.
 
 ## Cycle 7, finding 11
 
@@ -1713,7 +1715,7 @@ Blocking, 9.8. The `unicode` module declared a type and a function both named `g
 
 Resolution: The type is `graphemeclusters`. A scan of every module found no other name declared twice.
 
-- Covered by `library/unicode/graphemes`: The unicode module declared a type and a function both named graphemes.
+- `safety/review-log/c09-f03` runs: The unicode module declared a type and a function both named graphemes: the type is graphemeclusters, and the function returns one.
 
 ## Cycle 9, finding 4
 
@@ -1946,7 +1948,7 @@ Non-blocking, 9.7, 9.13. The conformance functions of `text` and the built-in `f
 
 Resolution: Entries with signatures, columns and runnable examples were added.
 
-- Covered by `library/strings/equals`, `library/hashing/feed`: The conformance functions of text and the built-in feed functions had no entries.
+- Covered by `library/strings/equals`, `library/hashing/feed`, `safety/review-log/c03-f20`: The conformance functions of text and the built-in feed functions had no entries.
 
 ## Cycle 10, finding 12
 
@@ -2541,7 +2543,7 @@ Blocking, 5.6, R7, 9.17. `criticalsection` declared `from body`, which drops the
 Resolution: The clause was removed. The rule for results without a clause counts a parameter bounded by a function type as containing the type parameters its result mentions, so the result carries the callable's anchors and the caller's region.
 
 - `safety/review-log/c15-f01a` is rejected with H0408: criticalsection declared from body, which dropped the region anchor of a fresh result that the body returns.
-- Covered by `library/hardware/criticalsection`: criticalsection is declared without a from clause.
+- `safety/review-log/c15-f01b` is rejected with H0408: criticalsection declared from body, so a fresh value that its body returns could be kept in a place of the caller: it is declared without a from clause.
 - `safety/review-log/c15-f01c` is rejected with H0405: A result that the body of a criticalsection returns could lose the anchors of the closure.
 
 ## Cycle 15, finding 2
@@ -2754,7 +2756,7 @@ Resolution: `foreignfunction of S.fromaddress` and calls of `foreignfunction` va
 - `safety/review-log/c17-f04b` is rejected with H0801: Calling code at a run-time address was not an unchecked operation.
 - `safety/review-log/c17-f04c` is rejected with H0801: Making a callable value from a run-time address was not an unchecked operation.
 - `safety/review-log/c17-f04d` is accepted: A BPF program could not call a helper of the kernel.
-- Covered by `semantics/ffi-1`, `library/gpu/loadmodule`: The UEFI harness and the gpu module could not call the functions that firmware and the driver provide.
+- Covered by `semantics/ffi-1`, `toolchain/test-model-uefi`, `library/gpu/loadmodule`: The UEFI harness and the gpu module could not call the functions that firmware and the driver provide.
 - `safety/review-log/c17-f04f` is accepted: BPF map declarations were not specified.
 - `safety/review-log/c17-f04g` runs: A table of entries that firmware or a driver provides could not be declared, since no rule let a structure hold callable addresses.
 

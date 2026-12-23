@@ -42,6 +42,7 @@ from command_cases import accepted_targets
 from counterexamples import counterexample_cases
 from declaration_warnings import check_declaration_warnings, hidden_prelude_names
 from library_cases import harness_case, library_cases
+from result_regions import check_result_region
 from sample_cases import chapter_cases
 from specification import Block, build, chapter_blocks, generators, parse_program
 from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case, targets_list_case
@@ -110,7 +111,8 @@ def check_case(case: TestCase, targets: list[str], hidden: frozenset[str]) -> No
     """
     Refuses a case that every configuration would skip, since its target is none of the matrix
     or it requires a capability that none has, one whose programs embed a file that it does
-    not have, and one without its declaration warnings.
+    not have or create a string without a result region, and one without its declaration
+    warnings.
     """
     if case.target and case.target not in targets:
         raise GenerationError(f"{case.directory()} names the target {case.target}, which Section 8.10 does not accept")
@@ -120,6 +122,7 @@ def check_case(case: TestCase, targets: list[str], hidden: frozenset[str]) -> No
     missing = case.missing_embedded_files()
     if missing and case.code != MISSING_FILE_CODE:
         raise GenerationError(f"{case.directory()} embeds {', '.join(missing)}, which it neither holds nor builds")
+    check_result_region(case)
     check_declaration_warnings(case, hidden)
 
 

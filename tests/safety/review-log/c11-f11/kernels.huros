@@ -2,8 +2,8 @@ import gpu
 
 pragma callingconvention ptxkernel
 export function delayed(view of unsignedinteger32 input, take gpu.outputview of unsignedinteger32 output)
-    variable unsignedinteger32 steps = 0
-    while steps < 100000000
-        steps += 1
+    variable unsignedinteger32 state = 1
+    for step in 0 until 100000000
+        state = wrapping(state * 1664525 + 1013904223)
     constant slot = output.mine()
-    slot = input[gpu.globalindex()] + steps
+    slot = input[unsignedinteger(state) % input.length]

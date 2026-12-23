@@ -1,0 +1,16 @@
+import hardware
+
+structure Token
+    integer number
+
+function cleanup(edit Token token)
+    token.number = 0
+
+function integer spent(take Token token)
+    return token.number
+
+function integer spendonce()
+    constant token = Token(number = 4)
+    function integer spend() take token
+        return spent(move token)
+    return hardware.criticalsection(move spend)

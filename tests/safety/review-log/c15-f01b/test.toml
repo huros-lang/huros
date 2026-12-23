@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "criticalsection declared from body, so a fresh value that its body returns could be kept in a place of the caller: it is declared without a from clause."
+origin = "documentation/specification/review-log.md, cycle 15, finding 1b"
+section = "5.6"
+source = "package"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Sections 5.6 and 9.17: criticalsection has no from clause, so its result may be fresh, and a fresh value may not reach a parameter (H0408, Section 5.7)."

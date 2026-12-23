@@ -1,0 +1,11 @@
+[package]
+name = "addresses"
+version = "1.0.0"
+
+[dependencies]
+alpha = { git = "git@example.org:huros/alpha.git", version = "1.0" }
+beta = { git = "git://example.org/huros/beta.git", version = "1.0" }
+delta = { git = "ssh://git@example.org/huros/delta.git", version = "1.0" }
+epsilon = { git = "http://example.org/huros/epsilon.git", version = "1.0" }
+eta = { git = "https://example.org/huros/eta.git", version = "1.0" }
+gamma = { git = "file:///srv/huros/gamma.git", version = "1.0" }

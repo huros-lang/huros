@@ -1,0 +1,16 @@
+import hashing
+
+function unsignedinteger64 written(view of unsignedinteger8 bytes)
+    variable state = hashing.hasher(hashing.fixedkey)
+    state.write(bytes)
+    return state.finish()
+
+function boolean feeds(T value, view of unsignedinteger8 bytes) where T is hashing.hashable
+    return hashing.hashvalue(value, hashing.fixedkey) == written(bytes)
+
+function main()
+    constant unsignedinteger16 number = 258
+    constant optional of boolean present = true
+    constant optional of boolean absent = none
+    print("{feeds("tag", [0x74, 0x61, 0x67, 0xFF])} {feeds(number, [2, 1])} {feeds(true, [1])}")
+    print("{feeds((number, true), [2, 1, 1])} {feeds(present, [1, 1])} {feeds(absent, [0])}")

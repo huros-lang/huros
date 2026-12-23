@@ -13,6 +13,15 @@ from commands import KERNEL_TARGET
 from specification import generators, parse_program
 
 EXAMPLE_SOURCE = "example.huros"
+HARNESS_MANIFEST = """\
+[package]
+name = "harness"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+"""
+"""What Section 9.5 compiles the freestanding harness with: such a target has no result region of its own (Section 5.7)."""
 KERNELS_ENTRY, KERNELS_SOURCE = "mine", "kernels.huros"
 """
 The entry of the gpu module whose example holds the kernel that the examples of its host
@@ -37,6 +46,12 @@ function main()
         must code.launch("{kernel}", [1, 1, 1], [{threads}, 1, 1], addresses)
     must card.synchronize()
 """
+
+
+def put_in_harness_package(case: TestCase, program: str) -> None:
+    """Gives a case the harness, with an example in it or without, as the package that Section 9.5 compiles for the board."""
+    case.target = FREESTANDING_TARGET
+    case.hold_package({"huros.toml": HARNESS_MANIFEST, "source/main.huros": program})
 
 
 def section_of(sections: dict[str, str], heading: str, what: str) -> str:
@@ -89,7 +104,7 @@ def library_case(module: dict, entry: dict, number: int, section: str, catalog: 
     )
     set_expected_output(case, entry)
     if entry.get("harness") == "freestanding":
-        case.target = FREESTANDING_TARGET
+        put_in_harness_package(case, program)
     elif not entry.get("example"):
         case.kind = "check"
         case.target = KERNEL_TARGET if name == "gpu" else FREESTANDING_TARGET
@@ -169,7 +184,7 @@ def harness_case(sections: dict[str, str]) -> TestCase:
     """The freestanding harness program of Section 9.5, which the PDF renders from generators.py."""
     program = generators.FREESTANDING_HARNESS
     parse_program("the freestanding harness", program)
-    return TestCase(
+    case = TestCase(
         identifier="freestanding-harness",
         category="library",
         kind="check",
@@ -177,7 +192,6 @@ def harness_case(sections: dict[str, str]) -> TestCase:
         title="The harness that runs freestanding examples on the reference board",
         origin="documentation/specification/tools/generators.py, FREESTANDING_HARNESS",
         section=section_of(sections, "library-conventions", "the conventions of the reference"),
-        source="harness.huros",
-        target=FREESTANDING_TARGET,
-        files={"harness.huros": program},
     )
+    put_in_harness_package(case, program)
+    return case

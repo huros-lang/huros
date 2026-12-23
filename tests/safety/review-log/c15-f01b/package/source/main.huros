@@ -1,0 +1,23 @@
+import diagnostics
+import hardware
+
+structure Display
+    string line
+
+function show(edit Display display, integer number)
+    function string label() take number
+        return "item {number}"
+    display.line = hardware.criticalsection(move label)
+
+pragma entry
+function never start()
+    variable display = Display(line = "")
+    show(edit display, 1)
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

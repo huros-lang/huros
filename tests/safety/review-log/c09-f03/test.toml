@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "The unicode module declared a type and a function both named graphemes: the type is graphemeclusters, and the function returns one."
+origin = "documentation/specification/review-log.md, cycle 9, finding 3"
+section = "9.8"
+source = "clusters.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.8: graphemeclusters is the type, iterable over the extended grapheme clusters of a string, and graphemes is the function that returns one."

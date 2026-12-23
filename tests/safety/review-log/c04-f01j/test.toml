@@ -1,0 +1,10 @@
+kind = "check"
+milestone = 10
+title = "The library's functions that call a function given to them did not say how in their bounds: criticalsection, which calls it once, takes every closure, one that can run only once included."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1j"
+section = "6.5"
+source = "spending.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+rule = "Sections 6.5 and 9.17: criticalsection takes its body by a take function bound, which every closure satisfies, a consuming one included."

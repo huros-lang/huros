@@ -109,8 +109,7 @@ def set_files(case: TestCase, entry: dict, program: str) -> None:
         case.source = entry["source"]
         case.files = files
         return
-    case.source = "package"
-    case.files = {f"package/{path}": content for path, content in {"huros.toml": entry["manifest"].lstrip("\n"), **files}.items()}
+    case.hold_package({"huros.toml": entry["manifest"].lstrip("\n"), **files})
     if case.kind == "reject-code":
         case.extra["file"] = entry.get("file", Path(entry["source"]).name)
 

@@ -61,6 +61,7 @@ function never start()
         constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
         variable control = hardware.register of unsignedinteger32 (controladdress)
         control.store(1)
+    hardware.enableinterrupts()
     starttimer()
     while ticks.load(atomics.ordering.relaxed) == 0
         hardware.waitforinterrupt()
