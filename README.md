@@ -4,26 +4,28 @@
 
 # The Huros Programming Language
 
-**Compiled, statically typed and memory safe, with direct control of the hardware.**
+**A programming language made to be fast, safe and easy to read.**
 
 [![CI](https://github.com/huros-lang/huros/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/huros-lang/huros/actions/workflows/ci.yml)
 [![Specification: 0.1](https://img.shields.io/badge/Specification-0.1-1B7FBF)](documentation/specification/huros-specification-v0.1.pdf)
-[![Stage 0: Rust 1.100.1](https://img.shields.io/badge/Stage_0-Rust_1.100.1-CE422B?logo=rust)](compiler/stage0)
-[![Backend: LLVM 23.1.7](https://img.shields.io/badge/Backend-LLVM_23.1.7-5C6BC0?logo=llvm)](documentation/decisions/0002-stage0-language-and-backend.md)
+[![Rust: 1.100.1](https://img.shields.io/badge/Rust-1.100.1-CE422B?logo=rust)](compiler/stage0)
+[![LLVM: 23.1.7](https://img.shields.io/badge/LLVM-23.1.7-5C6BC0?logo=llvm)](documentation/decisions/0002-stage0-language-and-backend.md)
 [![Status: in development](https://img.shields.io/badge/Status-in_development-F0883E)](#status)
 
-[Specification](documentation/specification/huros-specification-v0.1.pdf) · [Quick start](#quick-start) · [Documentation](#documentation) · [Testing](#testing) · [Status](#status)
+[Specification](documentation/specification/huros-specification-v0.1.pdf) · [Quick start](#quick-start) · [Documentation](#documentation) · [Tests](#tests) · [Status](#status)
 
 </div>
 
-Huros is a systems programming language for kernels, firmware, games, desktop applications, servers and GPU compute. It has no garbage collector and no mandatory runtime. Code states how it accesses memory with three words, `read`, `edit` and `take`, and every program that the compiler accepts is memory safe, without lifetime parameters. Operations that the compiler cannot verify stand in `unchecked` blocks, each with a reason, and an audit report lists them all.
+Huros is a programming language for all kinds of software, from small tools and games to servers and operating systems. It is designed to run fast and to protect you from memory bugs, like reading past the end of a list or using data that is already gone. The code is mostly plain words, so you can follow it even if you have never seen Huros before.
 
-This repository holds the specification of the language, its compiler and libraries, and the conformance suite that tests the compiler against the specification.
+This is where the language is being built. You will find its specification, its compiler and its tests here.
 
 > [!IMPORTANT]
-> Huros is in development and not ready for use. The specification is at version 0.1, and the bootstrap compiler compiles only the first small programs, which [Status](#status) describes.
+> Huros is still in development and not ready for real projects. Right now the compiler only understands very small programs. [Status](#status) tells you what works today.
 
 ## Example
+
+This program adds up three numbers and prints `total 16`:
 
 ```huros
 function integer sum(view of integer values)
@@ -37,20 +39,20 @@ function main()
     print("total {sum(numbers)}")
 ```
 
-The program prints `total 16`. The array is passed as a view, without a copy, and an addition that overflowed would stop the program at that line instead of wrapping. The example is from Section 1.7 of the specification, and the bootstrap compiler does not compile it yet.
+The compiler can't build this one yet. The program in the quick start below already works.
 
 ## Quick start
 
-The bootstrap compiler, stage 0, runs on x86-64 Linux and needs these tools:
+You need a 64-bit Linux computer (x86-64) and these tools:
 
-| Tool | Version | Used for |
+| Tool | Version | What it is for |
 |---|---|---|
-| Rust | 1.100.1 | Building stage 0. `rustup` installs the version that `compiler/stage0/rust-toolchain.toml` pins. |
-| LLVM | 23.1.7 | `llc` and `ld.lld`, which stage 0 runs to make an executable |
-| GNU C library | that of the system | `crt1.o` and `libc.so`, with which executables are linked. Debian and Ubuntu have them in the package `libc6-dev`. |
-| Python | 3.13 | The conformance suite |
+| Rust | 1.100.1 | Building the compiler. If you use `rustup`, it picks the right version for you. |
+| LLVM | 23.1.7 | Turning your code into a program that runs. You can get it from the [LLVM downloads](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.7). |
+| C library files | the ones for your system | Linking programs. On Debian and Ubuntu, install the package `libc6-dev`. |
+| Python | 3.13 | Running the tests. You don't need it just to try the language. |
 
-1. Clone the repository and build stage 0. Cargo runs in `compiler/stage0`, where `rustup` finds the pinned version.
+1. Get the code and build the compiler:
 
    ```bash
    git clone https://github.com/huros-lang/huros.git
@@ -58,69 +60,75 @@ The bootstrap compiler, stage 0, runs on x86-64 Linux and needs these tools:
    (cd compiler/stage0 && cargo build --release)
    ```
 
-2. Name the directory that holds `llc` and `ld.lld`, such as the one below, unless they are on the `PATH`.
+2. Tell the compiler where LLVM is. This is the folder with `llc` and `ld.lld` in it. If both are already on your `PATH`, skip this step.
 
    ```bash
    export HUROS_STAGE0_LLVM=/opt/llvm-23.1.7/bin
    ```
 
-3. Save this program as `hello.huros`.
+3. Save this program as `hello.huros`:
 
    ```huros
    function main()
        print("hello")
    ```
 
-4. Compile it, and run the executable, which stands in the folder `compiled` beside the source file.
+4. Compile it and run it:
 
    ```bash
    compiler/stage0/target/release/huros compile hello.huros
    compiled/x86_64-unknown-linux-gnu/debug/hello
    ```
 
+You should see `hello`.
+
 ## Documentation
 
-| Document | Contents |
+| Document | What it covers |
 |---|---|
-| [Language specification](documentation/specification/huros-specification-v0.1.pdf) | The definition of Huros: syntax, types, memory safety, semantics, standard library and toolchain |
-| [Errata](documentation/specification/errata.md) | The corrections and clarifications of the specification, each with its problem, its resolution and the goal it serves |
-| [Decisions](documentation/decisions/README.md) | How Huros is implemented, and why |
-| [Conformance suite](tests/README.md) | The test cases, how they are generated from the specification, and how to run them |
-| [Implementation review log](documentation/implementation-review-log.md) | The milestones, and every finding of the independent reviews with its resolution |
+| [Language specification](documentation/specification/huros-specification-v0.1.pdf) | How the whole language works. Section 1.7 has two short programs to start with. |
+| [Errata](documentation/specification/errata.md) | Corrections to the specification |
+| [Decisions](documentation/decisions/README.md) | Why the compiler is built the way it is |
+| [Test suite](tests/README.md) | How the tests work and how to run them |
+| [Review log](documentation/implementation-review-log.md) | What each review found and how it was fixed |
 
-## Repository layout
+## What is in this repository
 
-The repository follows the tree of Section 10.1 of the specification. [Decision 0005](documentation/decisions/0005-repository-tree.md) records the three additions inside it.
-
-| Directory | Contents |
+| Folder | What is inside |
 |---|---|
-| [`compiler/stage0`](compiler/stage0) | The bootstrap compiler of Section 7.13, written in Rust |
-| [`compiler`](compiler) | The reference compiler, written in Huros (milestone 9) |
-| [`libraries/runtime`](libraries/runtime) | The runtime support library of Section 7.11 |
-| [`libraries/standard`](libraries/standard) | The standard library of Chapter 9 (milestone 7) |
-| [`libraries/targets`](libraries/targets), [`libraries/boards`](libraries/boards) | The support packages of the targets, and the start-up code and linker scripts of microcontroller boards (milestones 8 and 10) |
-| [`tests`](tests) | The conformance suite, generated from the specification |
-| [`documentation`](documentation) | The specification with its sources and errata, the decisions and the review log |
-| [`examples`](examples), [`benchmarks`](benchmarks), [`editors`](editors), [`installer`](installer) | Written in later milestones; a README in each folder states its purpose |
+| [`compiler/stage0`](compiler/stage0) | The first compiler, written in Rust. This is the one you build in the quick start. |
+| [`compiler`](compiler) | A place for the main compiler, which will be written in Huros itself |
+| [`libraries`](libraries) | Code that Huros programs need to run. The standard library will go here too. |
+| [`tests`](tests) | The test suite |
+| [`documentation`](documentation) | The specification, the decisions and the review log |
+| [`examples`](examples), [`benchmarks`](benchmarks), [`editors`](editors), [`installer`](installer) | Empty for now. Each folder has a note about what will go in it. |
 
-## Testing
+## Tests
 
-Test the bootstrap compiler:
+To test the compiler:
 
 ```bash
 (cd compiler/stage0 && cargo test)
 ```
 
-Run the cases of the conformance suite that it must pass at this milestone:
+To run the language tests that should pass today:
 
 ```bash
 python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone 1
 ```
 
-The suite holds more than 1,000 cases: the samples of the specification, the examples of its library reference, and programs for its rules and for the findings of its reviews. Each case belongs to the milestone that must pass it, and `--milestone` runs those up to the one it names.
+There are more than 1,300 language tests, and they check that the compiler does what the specification says. Most of them are for parts that are not built yet, so `--milestone` leaves those out.
 
 ## Status
 
-Ten milestones lead from the skeleton of the repository to the compiler written in Huros and the rest of its targets. Each one ends with independent review cycles, and the next one starts only after their sign-off. **Milestone 1, the skeleton, is in review.** The [review log](documentation/implementation-review-log.md) lists all ten with their scope.
+Huros is being built in ten milestones, and each one has to pass an independent review before the next one starts. **Milestone 1, the foundation, is in review now.**
 
-Stage 0 checks the command line of every command, and implements `huros check` and `huros compile` for a module of functions without parameters whose bodies call each other and print string literals. It compiles such a module on `x86_64-unknown-linux-gnu` when no function reaches a cycle of calls. It refuses every other command and construct, documentation included, with exit status 4 ([decisions 0010 to 0012](documentation/decisions/README.md)).
+What works today, on 64-bit Linux:
+
+- programs made of functions that print text and call each other
+- `huros check`, which looks for mistakes in a program
+- `huros compile`, which turns it into something you can run
+
+If your program uses anything else, the compiler stops and tells you which part is missing.
+
+The full syntax comes next, followed by the type and memory checks, the standard library and the other commands. After that, the compiler will be written again in Huros itself, and support for more platforms will follow. The [review log](documentation/implementation-review-log.md#milestones) lists all ten milestones.
