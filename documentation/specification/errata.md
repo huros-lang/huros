@@ -378,3 +378,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
 - **Origin**: implementation review of milestone 1, cycle 8, finding 1.
 - **Implemented in**: milestone 4.
+
+## E41. Functions named create outside type calls
+
+- **Location**: pages 32, 97 and 134; Sections 3.4.2, 6.6 and 8.13 (`H0326`).
+- **Problem**: Section 6.6 makes functions named `create` the exception to the rule that two functions of a module share a name only if their first parameter types do not unify: a module declares at most one for each type it declares, the function is selected by its result type, and it is called only through type calls. The section does not say what a function named `create` is when its module does not declare its result type, as for one that returns nothing or an integer. Two such functions could be a second create function for one type (H0326), functions whose first parameter types unify (H0205) or no error, and one alone could be an error or not. Erratum E30 does not give the position of H0326.
+- **Resolution**: The exception holds for every function named `create` that a module declares, whatever its result type, so H0205 is never reported for two of them. Two functions named `create` in one module are error H0326 when they return the same type, or one declared type with whatever type arguments, and no error otherwise; two that return nothing return the same type. A function named `create` whose result type its module does not declare is no error, and since no type call selects it, nothing can call it. H0326 for two functions is reported at the name of the later one, with a label at the earlier one. H0326 for a call of a function named `create` that is no type call is reported at the name `create`, before the arguments of the call are checked.
+- **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 9, finding 1.
+- **Implemented in**: milestone 1 (functions without parameters and calls of them) and milestone 4 (every function and call).

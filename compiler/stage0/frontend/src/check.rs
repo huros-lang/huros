@@ -17,6 +17,8 @@ use base::source::Span;
 use std::collections::HashMap;
 
 const PHASE: &str = "checker";
+/// The name of the functions that construct the types of their module, and that only type calls call (Section 6.6).
+const CREATE: &str = "create";
 
 /// The checked tree of one module (Section 7.3).
 #[derive(Clone, Debug, PartialEq)]
@@ -81,14 +83,7 @@ fn check_module(module: &Module, module_path: &str, warnings: &mut Vec<Diagnosti
         let name = function.name.name.as_str();
         if let Some(&first) = functions.get(name) {
             let Item::Function(earlier) = &module.items[first];
-            return Err(Diagnostic::error(
-                "H0205",
-                function.name.span,
-                format!("{name} is declared twice in this module"),
-            )
-            .with_label(Label::new(earlier.name.span, "first declared here"))
-            .with_label(Label::new(function.name.span, "declared again here"))
-            .into());
+            return Err(second_declaration(&earlier.name, &function.name).into());
         }
         functions.insert(name, index);
         warnings.extend(identifier_warning(&function.name));
@@ -115,6 +110,24 @@ fn check_module(module: &Module, module_path: &str, warnings: &mut Vec<Diagnosti
     }
     check_cycles(module, &checked)?;
     Ok(Program { module_path: module_path.to_string(), functions: checked })
+}
+
+/**
+    The error of a second function of one name in a module. Two functions without parameters
+    have no first parameter types that could tell them apart (Section 6.6, H0205). Functions
+    named create are told apart by their result types instead, and the two return nothing, as
+    every function that stage 0 parses does (erratum E41, H0326).
+*/
+fn second_declaration(earlier: &Identifier, later: &Identifier) -> Diagnostic {
+    let name = &later.name;
+    let error = if name == CREATE {
+        Diagnostic::error("H0326", later.span, "this module has two functions named create for one result type")
+    } else {
+        Diagnostic::error("H0205", later.span, format!("{name} is declared twice in this module"))
+    };
+    error
+        .with_label(Label::new(earlier.span, "first declared here"))
+        .with_label(Label::new(later.span, "declared again here"))
 }
 
 /**
@@ -222,6 +235,14 @@ fn unused_value(span: Span) -> Failure {
         .into()
 }
 
+/// A call of a function named create by its name instead of through a type call (Section 6.6, erratum E41).
+fn create_called_by_name(name: &Identifier) -> Failure {
+    Diagnostic::error("H0326", name.span, "a function named create is called only through type calls")
+        .with_why("a type call, such as Point(...), selects the create function that returns the type")
+        .with_help("write the type call, or give the function another name")
+        .into()
+}
+
 /// An expression used as a statement must be a call (Section 3.3.1).
 fn check_statement(expression: &Expression, functions: &HashMap<&str, usize>) -> Result<CheckedStatement, Failure> {
     let Expression::Call { callee, arguments, span } = expression else {
@@ -236,6 +257,7 @@ fn check_statement(expression: &Expression, functions: &HashMap<&str, usize>) ->
         return Err(Limitation::new(PHASE, "a call of an expression other than a name", Some(callee.span())).into());
     };
     match resolve(identifier, functions)? {
+        Meaning::Function(_) if identifier.name == CREATE => Err(create_called_by_name(identifier)),
         Meaning::Function(function) => {
             if let Some(first) = arguments.first() {
                 return Err(Diagnostic::error(
@@ -324,6 +346,34 @@ mod tests {
         );
     }
 
+    /// A function named create that returns nothing is no error, although no call reaches it (erratum E41).
+    #[test]
+    fn accepts_a_function_named_create_that_nothing_calls() {
+        let checked = check_text("function create()\n    pass\n").expect("accepted");
+        assert_eq!((checked.program.functions[0].name.as_str(), checked.warnings.len()), ("create", 0));
+    }
+
+    /// Both declarations have a label, so the message shows which two functions collide (erratum E30).
+    #[test]
+    fn a_second_declaration_labels_both() {
+        for (name, code) in [("greet", "H0205"), ("create", "H0326")] {
+            let text = format!("function {name}()\n    pass\nfunction {name}()\n    pass\n");
+            let file = SourceFile::new("test.huros", &text);
+            match check_text(&text) {
+                Err(Failure::Rejected(diagnostics)) => {
+                    let labels: Vec<(usize, &str)> = diagnostics[0]
+                        .labels
+                        .iter()
+                        .map(|label| (file.position(label.span.start).line, label.text.as_str()))
+                        .collect();
+                    assert_eq!(diagnostics[0].code, code);
+                    assert_eq!(labels, [(1, "first declared here"), (3, "declared again here")], "{name}");
+                }
+                other => panic!("{name} gave {other:?}"),
+            }
+        }
+    }
+
     #[test]
     fn recursion_without_a_stated_result_type_is_h0303() {
         let cases = [
@@ -354,7 +404,7 @@ mod tests {
         );
     }
 
-    /// Each code at the position that erratum E30, or E20 for H0307, states.
+    /// Each code at the position that erratum E30 states, or E20 for H0307 and E41 for H0326.
     #[test]
     fn reports_rule_violations_where_the_errata_state() {
         let cases = [
@@ -367,6 +417,10 @@ mod tests {
             ("function f()\n    pass\nfunction main()\n    f\n", "H0307", (4, 5)),
             ("function main()\n    \"text\"\n", "H0307", (2, 5)),
             ("function f()\n", "H0325", (1, 10)),
+            ("function create()\n    pass\nfunction create()\n    pass\n", "H0326", (3, 10)),
+            ("function create()\n    pass\nfunction main()\n    create()\n", "H0326", (4, 5)),
+            ("function create()\n    pass\nfunction main()\n    create(\"x\")\n", "H0326", (4, 5)),
+            ("function create()\n    create()\n", "H0326", (2, 5)),
         ];
         for (text, code, (line, column)) in cases {
             let file = SourceFile::new("test.huros", text);

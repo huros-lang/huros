@@ -366,9 +366,18 @@ fn layout(logical: Vec<LogicalLine>, text_length: usize) -> Result<Vec<Token>, F
 }
 
 /**
-    The message of H0011 for a character that cannot begin a token (Section 2.1). Control
-    characters are named by their code, so that the message prints no invisible character.
-    A character that Section 2.10 uses only inside longer symbols, `!` of `!=`, may appear
+    Whether a message can show a character as it is. A control, format, combining or
+    unassigned character, or a space other than U+0020, has no visible form of its own, and
+    some of them change how the text around them is shown, so messages name these by code.
+*/
+fn has_visible_form(character: char) -> bool {
+    let is_escaped_by_code = character.escape_debug().nth(1) == Some('u');
+    !is_control_character(character) && !is_escaped_by_code
+}
+
+/**
+    The message of H0011 for a character that cannot begin a token (Section 2.1). A
+    character that Section 2.10 uses only inside longer symbols, `!` of `!=`, may appear
     outside strings, so its message names those symbols instead.
 */
 fn disallowed_character(character: char) -> String {
@@ -385,9 +394,9 @@ fn disallowed_character(character: char) -> String {
             symbols.join(", ")
         )
     } else {
-        format!(
-            "the character '{character}' (U+{code:04X}) may appear only in the text of strings, comments and documentation"
-        )
+        let shown =
+            if has_visible_form(character) { format!("'{character}' (U+{code:04X})") } else { format!("U+{code:04X}") };
+        format!("the character {shown} may appear only in the text of strings, comments and documentation")
     }
 }
 
@@ -720,8 +729,16 @@ impl<'a> LineScanner<'a> {
             self.position += length;
             return Ok(character);
         }
-        let shown = letter.map_or_else(String::new, String::from);
-        Err(self.error("H0017", introducer, format!("unknown escape sequence \\{shown}")))
+        Err(self.error("H0017", introducer, unknown_escape(letter)))
+    }
+}
+
+/// The message of H0017 for a backslash and the character after it, if the line has one, that begin no escape sequence.
+fn unknown_escape(letter: Option<char>) -> String {
+    match letter {
+        Some(letter) if has_visible_form(letter) => format!("unknown escape sequence '\\{letter}'"),
+        Some(letter) => format!("a backslash before the character U+{:04X} is no escape sequence", u32::from(letter)),
+        None => "a backslash at the end of the line is no escape sequence".to_string(),
     }
 }
 
@@ -1251,6 +1268,46 @@ mod tests {
             rejection("x = é\n").message,
             "the character 'é' (U+00E9) may appear only in the text of strings, comments and documentation"
         );
+    }
+
+    /**
+        A soft hyphen, a no-break space, a combining accent, a zero-width space, a line
+        separator, a right-to-left override, a byte order mark inside the file, an unassigned
+        character and a tag.
+    */
+    #[test]
+    fn messages_name_characters_without_a_visible_form_by_code() {
+        for character in
+            ['\u{AD}', '\u{A0}', '\u{301}', '\u{200B}', '\u{2028}', '\u{202E}', '\u{FEFF}', '\u{378}', '\u{E0020}']
+        {
+            let code = u32::from(character);
+            assert_eq!(
+                rejection(&format!("x = {character}\n")).message,
+                format!(
+                    "the character U+{code:04X} may appear only in the text of strings, comments and documentation"
+                )
+            );
+            assert_eq!(
+                rejection(&format!("x = \"\\{character}\"\n")).message,
+                format!("a backslash before the character U+{code:04X} is no escape sequence")
+            );
+        }
+    }
+
+    #[test]
+    fn the_message_of_an_unknown_escape_says_what_follows_the_backslash() {
+        let cases = [
+            ("x = \"\\q\"\n", "unknown escape sequence '\\q'"),
+            ("x = \"\\é\"\n", "unknown escape sequence '\\é'"),
+            ("x = \"\\ \"\n", "unknown escape sequence '\\ '"),
+            ("x = \"\\\t\"\n", "a backslash before the character U+0009 is no escape sequence"),
+            ("x = \"\\\u{1B}\"\n", "a backslash before the character U+001B is no escape sequence"),
+            ("x = \"\\\n", "a backslash at the end of the line is no escape sequence"),
+        ];
+        for (text, message) in cases {
+            let error = rejection(text);
+            assert_eq!((error.code, error.message.as_str()), ("H0017", message), "{text:?}");
+        }
     }
 
     #[test]
