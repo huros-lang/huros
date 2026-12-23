@@ -1,0 +1,33 @@
+import memory
+
+function callshared(F action) where F is function ()
+    action()
+    action()
+
+function calledited(take F action) where F is edit function ()
+    action()
+    action()
+
+function callonce(take F action) where F is take function ()
+    action()
+
+function main()
+    variable count = 0
+    function greet()
+        print("greet")
+    function bump()
+        count += 1
+    constant box = memory.box of integer (memory.heap, 5)
+    function consume() take box
+        print("{box.contents()}")
+        ignore(move box)
+    callshared(greet)
+    calledited(greet)
+    callonce(greet)
+    calledited(move bump)
+    print("{count}")
+    function bumponce()
+        count += 10
+    callonce(move bumponce)
+    print("{count}")
+    callonce(move consume)

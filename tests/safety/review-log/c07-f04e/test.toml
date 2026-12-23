@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "The manifest's build.resultregion gave a kernel module a result region, which all threads of a launch would share."
+origin = "documentation/specification/review-log.md, cycle 7, finding 4e"
+section = "6.12"
+source = "package"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Section 6.12, GPU: a kernel module has no result region, whatever build.resultregion says, so the allocation in label is H0408."

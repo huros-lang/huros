@@ -1,0 +1,5 @@
+-inf nan inf
+0.0 inf
+nan -0.0 inf
+nan -0.0
+inf 1.0

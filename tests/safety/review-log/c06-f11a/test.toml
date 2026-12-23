@@ -1,7 +1,7 @@
 kind = "reject-code"
 milestone = 5
 title = "A returned erased closure could own a value with a cleanup function that region release never destroyed."
-origin = "documentation/specification/review-log.md, cycle 6, finding 11"
+origin = "documentation/specification/review-log.md, cycle 6, finding 11a"
 section = "6.5"
 source = "reader.huros"
 command = "check"

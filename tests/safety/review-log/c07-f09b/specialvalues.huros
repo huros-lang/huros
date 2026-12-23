@@ -1,0 +1,8 @@
+import math
+
+function main()
+    print("{math.logarithm(0.0)} {math.logarithm(-1.0)} {math.logarithm(math.infinity)}")
+    print("{math.exponential(-math.infinity)} {math.exponential(math.infinity)}")
+    print("{math.squareroot(-1.0)} {math.squareroot(-0.0)} {math.squareroot(math.infinity)}")
+    print("{math.sine(math.infinity)} {math.sine(-0.0)}")
+    print("{math.power(0.0, -1.0)} {math.power(math.infinity, 0.0)}")

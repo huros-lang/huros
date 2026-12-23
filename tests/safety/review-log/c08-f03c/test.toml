@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that take a second value of the conforming type, whose type is unknown at a dynamic call."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3c"
+section = "4.16"
+source = "matcher.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function mentions the conforming type in a second parameter cannot be used dynamically (H0327)."

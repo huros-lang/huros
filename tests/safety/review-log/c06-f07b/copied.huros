@@ -1,0 +1,10 @@
+structure Point
+    integer x
+    integer y
+
+function integer sum(take Point point)
+    return point.x + point.y
+
+function main()
+    constant point = Point(x = 3, y = 4)
+    print("{point.sum()} {point.x}")

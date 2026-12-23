@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Dynamic interfaces admitted members that mention the conforming type inside the type of another parameter."
+origin = "documentation/specification/review-log.md, cycle 8, finding 3d"
+section = "4.16"
+source = "finder.huros"
+command = "check"
+code = "H0327"
+requires = []
+rule = "Section 4.16: an interface whose required function mentions the conforming type anywhere but as its first parameter, here as the element type of a view, cannot be used dynamically (H0327)."

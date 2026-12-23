@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The handle of a thread could be declared for a result that can depend on the ended thread's storage."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7g"
+section = "9.27"
+source = "anchoredhandle.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 9.27: handle of R requires that R is unanchored, and a string can refer to the region of the thread that made it (H0308, erratum E15)."

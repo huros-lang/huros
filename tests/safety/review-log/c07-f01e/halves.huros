@@ -1,0 +1,9 @@
+function relabel(editview of string first, editview of string second)
+    first[0] = "one"
+    second[0] = "two"
+
+function main()
+    variable names = ["a", "b"]
+    constant (front, back) = names.editsplitat(1)
+    relabel(move front, move back)
+    print(names[0])

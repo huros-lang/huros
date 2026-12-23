@@ -1,0 +1,4 @@
+import threads
+
+function finish(take threads.handle of string worker)
+    print(threads.wait(move worker))

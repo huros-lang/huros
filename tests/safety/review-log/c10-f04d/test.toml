@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A receiver could be moved to another thread, where it releases the channel's buffer through its allocator, although that allocator may not be used there."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4d"
+section = "6.8"
+source = "movedreceiver.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: sync.receiver is sendable only when T and A are, and read memory.arena is not, so a closure that owns the receiver is not sendable; rule R11 (H0601)."

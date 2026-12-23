@@ -1,0 +1,7 @@
+structure Slot of (T, K = integer)
+    T value
+    optional of K key
+
+function main()
+    constant Slot of (integer, string) unnamed = Slot of integer (value = 2, key = none)
+    print("{unnamed.value} {unnamed.key else "unnamed"}")

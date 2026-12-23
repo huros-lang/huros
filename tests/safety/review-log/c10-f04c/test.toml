@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A sender could be moved to another thread, where it releases the channel's buffer through its allocator, although that allocator may not be used there."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4c"
+section = "6.8"
+source = "movedsender.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: sync.sender is sendable only when T and A are, and read memory.arena is not, because the arena is never shareable, so a closure that owns the sender is not sendable; rule R11 (H0601)."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the expected type of a type call or the defaults decide an omitted type argument was unclear: the expected type does."
+origin = "documentation/specification/review-log.md, cycle 8, finding 6b"
+section = "3.2.2"
+source = "expected.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 3.2.2 and 3.4.2: a type argument that the arguments leave open is inferred from the expected type before a default applies, so K is string."

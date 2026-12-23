@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "A kernel function could be a create function."
+origin = "documentation/specification/review-log.md, cycle 13, finding 3j"
+section = "3.7"
+source = "kernelcreate.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0810"
+requires = []
+rule = "Section 3.7: a create function, which the language calls on its own, may not have the ptxkernel calling convention (H0810)."

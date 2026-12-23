@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "An overlay value could be constructed without naming a field."
+origin = "documentation/specification/review-log.md, cycle 2, finding 3e"
+section = "4.21.2"
+source = "nofield.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 4.21.2: an overlay value is constructed by naming exactly one field; naming none is H0301 (erratum E40)."

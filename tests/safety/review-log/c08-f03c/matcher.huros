@@ -1,0 +1,5 @@
+interface matcher of T
+    function boolean matches(T value, T other)
+
+function show(dynamic of matcher item)
+    pass

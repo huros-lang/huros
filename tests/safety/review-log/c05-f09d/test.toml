@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "pragma alignment was not allowed on a module-level constant, although a vector table needs an alignment."
+origin = "documentation/specification/review-log.md, cycle 5, finding 9d"
+section = "3.7"
+source = "aligned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.7: pragma alignment raises the minimum alignment of a module-level constant, so the addresses of both constants, which take four bytes each, are multiples of 256."

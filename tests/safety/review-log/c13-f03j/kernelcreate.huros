@@ -1,0 +1,6 @@
+export structure Gain
+    export float32 factor
+
+pragma callingconvention ptxkernel
+export function Gain create(Gain original)
+    return original

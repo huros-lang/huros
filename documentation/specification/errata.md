@@ -369,3 +369,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G4 (a program can declare the maps it shares with the kernel and with user space) and G3 (one documented name instead of a general way to write reserved words as names).
 - **Origin**: implementation review of milestone 1, cycle 7, while adding the programs of finding 8; checked with libbpf 1.8.0.
 - **Implemented in**: milestone 10.
+
+## E40. Arguments that fit no field or no parameter
+
+- **Location**: pages 26, 31, 32, 49, 132 and 133; Sections 3.2.2, 3.4.2, 4.21.2 and 8.13 (`H0201` and `H0301`).
+- **Problem**: A structure is constructed "with a type call: the type name followed by arguments that name each field", of which those with defaults may be omitted, and an overlay value "by naming exactly one field". No rule gives the code or the position of the diagnostic for a type call that breaks this: one that leaves out a field without a default, gives a field twice, gives an argument without a name, names something that is no field, or names none or several fields of an overlay. The same is missing for a named argument of a function call that names no parameter, or a parameter that an earlier argument already gives.
+- **Resolution**: An argument name that is no field of the structure, or no parameter of the function, is an unknown name, error H0201, reported at the name. Any other argument that has no field or no parameter to go to is error H0301, reported at the first such argument: one without a name in the type call of a structure, one for a field or a parameter that an earlier argument already gives, and the second argument in the type call of an overlay. A type call that leaves out a field without a default, or that names no field of an overlay, is error H0301, reported at the start of the call, as erratum E30 reports a missing argument.
+- **Goal**: G3 (one mistake, one code, at one position, on every conforming compiler).
+- **Origin**: implementation review of milestone 1, cycle 8, finding 1.
+- **Implemented in**: milestone 4.

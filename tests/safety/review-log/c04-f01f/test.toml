@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body could pass its callable on to a parameter whose bound asks for more than its own."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1f"
+section = "6.5"
+source = "relayed.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5, call capability: relay passes a callable that it may call only through edit access to a parameter whose bound calls it through a read loan (H0418)."

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Whether math functions return the infinities, NaN and signed zeros of IEEE 754 exactly was unstated."
+origin = "documentation/specification/review-log.md, cycle 7, finding 9b"
+section = "9.9"
+source = "specialvalues.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.9: the functions return every special value of IEEE 754 exactly."

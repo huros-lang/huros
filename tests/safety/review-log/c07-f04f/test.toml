@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "pragma region gave kernel code a result region in the stack frame of each thread."
+origin = "documentation/specification/review-log.md, cycle 7, finding 4f"
+section = "6.12"
+source = "labels.huros"
+target = "nvptx64-nvidia-cuda"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 6.12, GPU: a kernel module has no result region, whatever pragma region says, so the allocation in label is H0408."

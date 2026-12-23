@@ -1,0 +1,14 @@
+import memory
+
+structure Reader
+    function integer () action
+
+function Reader makereader()
+    constant box = memory.box of integer (memory.heap, 5)
+    function integer readvalue() take box
+        return box.contents()
+    return Reader(action = readvalue)
+
+function main()
+    constant reader = makereader()
+    ignore(reader)

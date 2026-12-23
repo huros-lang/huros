@@ -1,0 +1,11 @@
+import memory
+
+function calltwice(take F action) where F is edit function ()
+    action()
+    action()
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume() take box
+        ignore(move box)
+    calltwice(move consume)

@@ -1,0 +1,6 @@
+import memory
+import threads
+
+function finish(take threads.handle of memory.shared of integer worker)
+    constant owner = threads.wait(move worker)
+    print("{owner.contents()}")

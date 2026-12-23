@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "A request for more bytes than getentropy or the getrandom of Solaris gives at once failed or was filled in part, as a request that WASI 0.3 cuts short was."
+origin = "documentation/specification/review-log.md, cycle 16, finding 8b"
+section = "9.14"
+source = "longrequest.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 9.14: securebytes repeats a call until the request is filled, asking for at most 256 or 1024 bytes at a time where the system sets such a limit, so each of the 16 blocks of 256 bytes holds a byte other than zero, except with a probability of 1 in 2^2044."

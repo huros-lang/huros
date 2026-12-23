@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body could call a parameter with an edit function bound through a read loan."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1e"
+section = "6.5"
+source = "borrowededit.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5, call capability: an edit function bound lets a generic body call its parameter only through edit access, and action is a read loan (H0418)."

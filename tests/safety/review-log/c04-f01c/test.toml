@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A generic body that calls its parameter through edit access could receive a consuming closure, and run it twice."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1c"
+section = "6.5"
+source = "consumedtwice.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5: only callables that are not consuming satisfy an edit function bound (H0418)."

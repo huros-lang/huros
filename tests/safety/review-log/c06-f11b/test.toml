@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A returned value could hold an erased closure that owns a value with a cleanup function, which region release never destroyed."
+origin = "documentation/specification/review-log.md, cycle 6, finding 11b"
+section = "6.5"
+source = "part.huros"
+command = "check"
+code = "H0418"
+requires = []
+rule = "Section 6.5: a closure that owns a value with a cleanup function cannot be returned as an erased value as part of a returned value either (H0418)."

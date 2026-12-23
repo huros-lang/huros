@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A receiver was shareable regardless of its allocator."
+origin = "documentation/specification/review-log.md, cycle 10, finding 4e"
+section = "6.8"
+source = "sharedreceiver.huros"
+command = "check"
+code = "H0601"
+requires = ["hosted", "threads"]
+rule = "Section 6.8: sync.receiver is shareable only when T and A are sendable, and read memory.arena is not, so the read loan that consume holds is not sendable; rule R11 (H0601)."

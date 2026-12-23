@@ -1,7 +1,7 @@
 kind = "reject-code"
 milestone = 5
 title = "A method call could move a named receiver into a take parameter without a marker."
-origin = "documentation/specification/review-log.md, cycle 6, finding 7"
+origin = "documentation/specification/review-log.md, cycle 6, finding 7a"
 section = "3.4.2"
 source = "keep.huros"
 command = "check"

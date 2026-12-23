@@ -2460,6 +2460,48 @@ function main()
 
 [[counterexample]]
 cycle = 1
+finding = 7
+part = "g"
+summary = "The handle of a thread could be declared for a result that can depend on the ended thread's storage."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.27: handle of R requires that R is unanchored, and a string can refer to the region of the thread that made it (H0308, erratum E15)."
+source = "anchoredhandle.huros"
+program = '''
+import threads
+
+function finish(take threads.handle of string worker)
+    print(threads.wait(move worker))
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 7
+part = "h"
+summary = "The handle of a thread could be declared for a result that may not be sent to another thread."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.27: handle of R requires that R is sendable, and memory.shared, whose count is not atomic, is not (H0308, erratum E15)."
+source = "sharedhandle.huros"
+program = '''
+import memory
+import threads
+
+function finish(take threads.handle of memory.shared of integer worker)
+    constant owner = threads.wait(move worker)
+    print("{owner.contents()}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 7
+part = "i"
+summary = "wait and detach accepted the handle of a thread whose result is not sendable or not unanchored."
+disposition = "none"
+reason = "Their only parameter is a handle of R, whose own bounds require both properties of R, so a program that breaks the bounds of wait or detach breaks those of the handle first, as parts g and h do."
+
+[[counterexample]]
+cycle = 1
 finding = 9
 part = "a"
 summary = "Checked reinterpretation ignored padding bytes."
@@ -2780,6 +2822,46 @@ function main()
     variable word = Word(whole = 5)
     setboth(edit word.whole, edit word.low)
     print("{word.whole}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 3
+part = "d"
+summary = "An overlay value could be constructed by naming two fields, whose bytes overlap."
+disposition = "program"
+code = "H0301"
+rule = "Section 4.21.2: an overlay value is constructed by naming exactly one field; naming a second one is H0301 (erratum E40)."
+source = "twofields.huros"
+program = '''
+pragma layout overlay
+structure Word
+    unsignedinteger8 first
+    array of (unsignedinteger8, 4) bytes
+
+function main()
+    constant word = Word(first = 7, bytes = [1, 2, 3, 4])
+    print("{word.first}")
+'''
+
+[[counterexample]]
+cycle = 2
+finding = 3
+part = "e"
+summary = "An overlay value could be constructed without naming a field."
+disposition = "program"
+code = "H0301"
+rule = "Section 4.21.2: an overlay value is constructed by naming exactly one field; naming none is H0301 (erratum E40)."
+source = "nofield.huros"
+program = '''
+pragma layout overlay
+structure Word
+    unsignedinteger8 first
+    array of (unsignedinteger8, 4) bytes
+
+function main()
+    constant word = Word()
+    print("{word.first}")
 '''
 
 [[counterexample]]
@@ -3213,6 +3295,124 @@ function main()
         ignore(move box)
     runborrowed(consume)
 '''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "c"
+summary = "A generic body that calls its parameter through edit access could receive a consuming closure, and run it twice."
+disposition = "program"
+code = "H0418"
+rule = "Section 6.5: only callables that are not consuming satisfy an edit function bound (H0418)."
+source = "consumedtwice.huros"
+program = '''
+import memory
+
+function calltwice(take F action) where F is edit function ()
+    action()
+    action()
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    function consume() take box
+        ignore(move box)
+    calltwice(move consume)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "d"
+summary = "A generic body that calls its parameter through a read loan could receive a consuming closure, and run it twice."
+disposition = "sample"
+covered_by = ["safety/review-log/c03-f03c"]
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "e"
+summary = "A generic body could call a parameter with an edit function bound through a read loan."
+disposition = "program"
+code = "H0418"
+rule = "Section 6.5, call capability: an edit function bound lets a generic body call its parameter only through edit access, and action is a read loan (H0418)."
+source = "borrowededit.huros"
+program = '''
+function runborrowed(F action) where F is edit function ()
+    action()
+
+function main()
+    function greet()
+        print("called")
+    runborrowed(greet)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "f"
+summary = "A generic body could pass its callable on to a parameter whose bound asks for more than its own."
+disposition = "program"
+code = "H0418"
+rule = "Section 6.5, call capability: relay passes a callable that it may call only through edit access to a parameter whose bound calls it through a read loan (H0418)."
+source = "relayed.huros"
+program = '''
+function calltwice(F action) where F is function ()
+    action()
+    action()
+
+function relay(take F action) where F is edit function ()
+    calltwice(action)
+
+function main()
+    function greet()
+        print("called")
+    relay(move greet)
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 1
+part = "g"
+summary = "Which bounds a closure satisfies was undefined: every bound that asks for no more than the closure's own call capability."
+disposition = "run"
+rule = "Section 6.5, call capability: every callable satisfies a take function bound, every callable that is not consuming an edit function bound, and one that is neither editing nor consuming a function bound as well."
+source = "capabilities.huros"
+program = '''
+import memory
+
+function callshared(F action) where F is function ()
+    action()
+    action()
+
+function calledited(take F action) where F is edit function ()
+    action()
+    action()
+
+function callonce(take F action) where F is take function ()
+    action()
+
+function main()
+    variable count = 0
+    function greet()
+        print("greet")
+    function bump()
+        count += 1
+    constant box = memory.box of integer (memory.heap, 5)
+    function consume() take box
+        print("{box.contents()}")
+        ignore(move box)
+    callshared(greet)
+    calledited(greet)
+    callonce(greet)
+    calledited(move bump)
+    print("{count}")
+    function bumponce()
+        count += 10
+    callonce(move bumponce)
+    print("{count}")
+    callonce(move consume)
+'''
+stdout = "greet\ngreet\ngreet\ngreet\ngreet\n2\n12\n5\n"
 
 [[counterexample]]
 cycle = 4
@@ -3943,6 +4143,26 @@ function never stop(diagnostics.trapinfo information)
 
 [[counterexample]]
 cycle = 5
+finding = 9
+part = "d"
+summary = "pragma alignment was not allowed on a module-level constant, although a vector table needs an alignment."
+disposition = "run"
+rule = "Section 3.7: pragma alignment raises the minimum alignment of a module-level constant, so the addresses of both constants, which take four bytes each, are multiples of 256."
+source = "aligned.huros"
+program = '''
+pragma alignment 256
+constant array of (unsignedinteger8, 4) first = [1, 2, 3, 4]
+
+pragma alignment 256
+constant array of (unsignedinteger8, 4) second = [5, 6, 7, 8]
+
+function main()
+    print("{addressof(first).address % 256} {addressof(second).address % 256}")
+'''
+stdout = "0 0\n"
+
+[[counterexample]]
+cycle = 5
 finding = 10
 part = "a"
 summary = "BPF programs had no rules for recursion."
@@ -4137,9 +4357,9 @@ function integer peek(view of integer values)
 cycle = 6
 finding = 1
 part = "b"
-summary = "Writes into a local through a pointer from elsewhere could change a local that the flow facts still described."
+summary = "Writes into a local or a parameter through a pointer from elsewhere could change a term that the flow facts still described."
 disposition = "none"
-reason = "The resolution makes using a pointer derived from addressof in the local's own function, or from a live edit loan of it, an obligation of the unchecked code that writes, which no checker verifies."
+reason = "The resolution makes using a pointer derived from addressof in the function that declares the local or the parameter, or from a live edit loan of it, an obligation of the unchecked code that writes, which no checker verifies."
 
 [[counterexample]]
 cycle = 6
@@ -4180,6 +4400,32 @@ function integer peek(view of integer values, unsignedinteger index)
     ignore(addressof(shown))
     if index < shown.length
         return shown[index]
+    return 0
+'''
+
+[[counterexample]]
+cycle = 6
+finding = 1
+part = "e"
+summary = "Whether parameters are terms of flow facts was unstated: they are, as local variables are."
+disposition = "sample"
+covered_by = ["safety/review-log/c12-f21c", "safety/review-log/c12-f21d"]
+
+[[counterexample]]
+cycle = 6
+finding = 1
+part = "f"
+summary = "A write through a pointer from addressof could change a parameter that the flow facts still described."
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, address exposure: a parameter whose address is taken is not a term, so no fact bounds index (H0701 under pragma checks forbid)."
+source = "exposedparameter.huros"
+program = '''
+pragma checks forbid bounds
+function integer peek(view of integer values, unsignedinteger index)
+    ignore(addressof(index))
+    if index < values.length
+        return values[index]
     return 0
 '''
 
@@ -4267,6 +4513,14 @@ covered_by = ["toolchain/manifest-every-field"]
 
 [[counterexample]]
 cycle = 6
+finding = 2
+part = "e"
+summary = "An exception that disabling interrupts does not mask, such as a non-maskable interrupt or a hard fault on Cortex-M, could push its frame past the end of the trap stack."
+disposition = "none"
+reason = "The reserve that holds those frames lies between the limit of the trap stack and its end, and a missing reserve overwrites what lies below that end. The support package's linker script places both, and the specification gives a program no name for either."
+
+[[counterexample]]
+cycle = 6
 finding = 3
 summary = "Four samples passed a named resource to ignore without move."
 disposition = "program"
@@ -4323,6 +4577,7 @@ covered_by = ["safety/review-log/c12-f12a"]
 [[counterexample]]
 cycle = 6
 finding = 7
+part = "a"
 summary = "A method call could move a named receiver into a take parameter without a marker."
 disposition = "program"
 code = "H0413"
@@ -4344,7 +4599,30 @@ function main()
 
 [[counterexample]]
 cycle = 6
+finding = 7
+part = "b"
+summary = "Whether the rule for the method form covers receivers of copyable types was unstated: it does not, since the call takes a copy and moves nothing."
+disposition = "run"
+rule = "Section 3.4.2: the method form is H0413 only when the type of the named receiver is not copyable, so point is copied and stays usable."
+source = "copied.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function integer sum(take Point point)
+    return point.x + point.y
+
+function main()
+    constant point = Point(x = 3, y = 4)
+    print("{point.sum()} {point.x}")
+'''
+stdout = "7 3\n"
+
+[[counterexample]]
+cycle = 6
 finding = 11
+part = "a"
 summary = "A returned erased closure could own a value with a cleanup function that region release never destroyed."
 disposition = "program"
 code = "H0418"
@@ -4362,6 +4640,32 @@ function function integer () makereader()
 function main()
     constant reader = makereader()
     print("{reader()}")
+'''
+
+[[counterexample]]
+cycle = 6
+finding = 11
+part = "b"
+summary = "A returned value could hold an erased closure that owns a value with a cleanup function, which region release never destroyed."
+disposition = "program"
+code = "H0418"
+rule = "Section 6.5: a closure that owns a value with a cleanup function cannot be returned as an erased value as part of a returned value either (H0418)."
+source = "part.huros"
+program = '''
+import memory
+
+structure Reader
+    function integer () action
+
+function Reader makereader()
+    constant box = memory.box of integer (memory.heap, 5)
+    function integer readvalue() take box
+        return box.contents()
+    return Reader(action = readvalue)
+
+function main()
+    constant reader = makereader()
+    ignore(reader)
 '''
 
 [[counterexample]]
@@ -4450,6 +4754,27 @@ function main()
     print("{total}")
 '''
 stdout = "6\n"
+
+[[counterexample]]
+cycle = 7
+finding = 1
+part = "e"
+summary = "A call that holds two disjoint editviews of one place could store one of them in that place through the other, and the place gained neither loan: the exception covers only a call's single edit access to a root, so a root with several gains them all."
+disposition = "program"
+code = "H0403"
+rule = "Section 5.6 and rule R6: relabel has two edit paths into names, so names gains the edit loans of both halves, and reading names while they are live is H0403 (rule R1)."
+source = "halves.huros"
+program = '''
+function relabel(editview of string first, editview of string second)
+    first[0] = "one"
+    second[0] = "two"
+
+function main()
+    variable names = ["a", "b"]
+    constant (front, back) = names.editsplitat(1)
+    relabel(move front, move back)
+    print(names[0])
+'''
 
 [[counterexample]]
 cycle = 7
@@ -4623,6 +4948,55 @@ export function total(take gpu.outputview of unsignedinteger32 output)
         sum += number
     constant slot = output.mine()
     slot = sum
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 4
+part = "e"
+summary = "The manifest's build.resultregion gave a kernel module a result region, which all threads of a launch would share."
+disposition = "program"
+code = "H0408"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.12, GPU: a kernel module has no result region, whatever build.resultregion says, so the allocation in label is H0408."
+manifest = '''
+[package]
+name = "labels"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+'''
+source = "source/main.huros"
+program = '''
+import gpu
+
+pragma callingconvention ptxkernel
+export function label(view of integer input, take gpu.outputview of integer output)
+    constant slot = output.mine()
+    constant text = "item {input[0]}"
+    slot = integer.convert(text.length) else 0
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 4
+part = "f"
+summary = "pragma region gave kernel code a result region in the stack frame of each thread."
+disposition = "program"
+code = "H0408"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 6.12, GPU: a kernel module has no result region, whatever pragma region says, so the allocation in label is H0408."
+source = "labels.huros"
+program = '''
+import gpu
+
+pragma region 256
+pragma callingconvention ptxkernel
+export function label(view of integer input, take gpu.outputview of integer output)
+    constant slot = output.mine()
+    constant text = "item {input[0]}"
+    slot = integer.convert(text.length) else 0
 '''
 
 [[counterexample]]
@@ -4989,6 +5363,40 @@ interface producer of T
     function item produce(T value)
 
 function show(dynamic of producer value)
+    pass
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 3
+part = "c"
+summary = "Dynamic interfaces admitted members that take a second value of the conforming type, whose type is unknown at a dynamic call."
+disposition = "program"
+code = "H0327"
+rule = "Section 4.16: an interface whose required function mentions the conforming type in a second parameter cannot be used dynamically (H0327)."
+source = "matcher.huros"
+program = '''
+interface matcher of T
+    function boolean matches(T value, T other)
+
+function show(dynamic of matcher item)
+    pass
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 3
+part = "d"
+summary = "Dynamic interfaces admitted members that mention the conforming type inside the type of another parameter."
+disposition = "program"
+code = "H0327"
+rule = "Section 4.16: an interface whose required function mentions the conforming type anywhere but as its first parameter, here as the element type of a view, cannot be used dynamically (H0327)."
+source = "finder.huros"
+program = '''
+interface finder of T
+    function boolean isamong(T value, view of T others)
+
+function show(dynamic of finder item)
     pass
 '''
 
@@ -5537,6 +5945,102 @@ function main()
     function idle()
         pass
     threads.join(move report, move idle)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "c"
+summary = "A sender could be moved to another thread, where it releases the channel's buffer through its allocator, although that allocator may not be used there."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: sync.sender is sendable only when T and A are, and read memory.arena is not, because the arena is never shareable, so a closure that owns the sender is not sendable; rule R11 (H0601)."
+source = "movedsender.huros"
+program = '''
+import memory
+import sync
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    constant (sender, receiver) = must sync.openchannel of integer (4, read arena)
+    function produce() take sender
+        ignore(sender.send(1))
+    function idle()
+        pass
+    threads.join(move produce, move idle)
+    ignore(receiver.receive())
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "d"
+summary = "A receiver could be moved to another thread, where it releases the channel's buffer through its allocator, although that allocator may not be used there."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: sync.receiver is sendable only when T and A are, and read memory.arena is not, so a closure that owns the receiver is not sendable; rule R11 (H0601)."
+source = "movedreceiver.huros"
+program = '''
+import memory
+import sync
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    constant (sender, receiver) = must sync.openchannel of integer (4, read arena)
+    ignore(sender.send(1))
+    function consume() take receiver
+        ignore(receiver.receive())
+    function idle()
+        pass
+    threads.join(move consume, move idle)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "e"
+summary = "A receiver was shareable regardless of its allocator."
+disposition = "program"
+code = "H0601"
+rule = "Section 6.8: sync.receiver is shareable only when T and A are sendable, and read memory.arena is not, so the read loan that consume holds is not sendable; rule R11 (H0601)."
+source = "sharedreceiver.huros"
+program = '''
+import memory
+import sync
+import threads
+
+function main()
+    variable storage = array of (unsignedinteger8, 4096) (0)
+    constant arena = memory.arena(edit storage)
+    constant (sender, receiver) = must sync.openchannel of integer (4, read arena)
+    ignore(sender.send(1))
+    function consume()
+        ignore(receiver.receive())
+    function idle()
+        pass
+    threads.join(move consume, move idle)
+'''
+
+[[counterexample]]
+cycle = 10
+finding = 4
+part = "f"
+summary = "Channel endpoints were sendable regardless of the values they carry: a channel takes only values that are sendable."
+disposition = "program"
+code = "H0308"
+rule = "Section 9.28: openchannel requires that T is sendable, and memory.shared, whose count is not atomic, is not (H0308, erratum E15)."
+source = "sharedvalues.huros"
+program = '''
+import memory
+import sync
+
+function main()
+    constant ends = sync.openchannel of memory.shared of integer (4, memory.heap)
+    ignore(ends)
 '''
 
 [[counterexample]]
@@ -6220,6 +6724,65 @@ function integer chosen(integer count)
             return wide(count)
     return count
 '''
+
+[[counterexample]]
+cycle = 13
+finding = 3
+part = "i"
+summary = "An interrupt function could be a create function."
+disposition = "program"
+code = "H0810"
+target = "thumbv7em-none-eabihf"
+rule = "Section 3.7: a create function, which the language calls on its own, may not have the interrupt calling convention (H0810)."
+source = "interruptcreate.huros"
+program = '''
+import diagnostics
+
+export structure Timer
+    export unsignedinteger32 count
+
+pragma callingconvention interrupt
+export function Timer create(Timer original)
+    return original
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 3
+part = "j"
+summary = "A kernel function could be a create function."
+disposition = "program"
+code = "H0810"
+target = "nvptx64-nvidia-cuda"
+rule = "Section 3.7: a create function, which the language calls on its own, may not have the ptxkernel calling convention (H0810)."
+source = "kernelcreate.huros"
+program = '''
+export structure Gain
+    export float32 factor
+
+pragma callingconvention ptxkernel
+export function Gain create(Gain original)
+    return original
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 3
+part = "k"
+summary = "A kernel function could be a cleanup function."
+disposition = "none"
+reason = "The parameter of a cleanup function has the mode edit (Section 6.2), which no kernel parameter may have (H0809, Section 6.8), so such a function breaks two rules, and Section 8.13 does not say which of two errors a compiler reports first."
 
 [[counterexample]]
 cycle = 13
@@ -9530,7 +10093,15 @@ finding = 12
 part = "b"
 summary = "Region and stack state for the other cores of a freestanding program were undefined."
 disposition = "none"
-reason = "The resolution gives every core its own region, stack limit and trap stack, which the unchecked code that starts a core must set up; no board of the suite has a second core, and no checker verifies that obligation."
+reason = "Every core has its own region, stack limit and trap stack, which the unchecked code that starts the core must set up in the layout that the board's support package documents. The specification fixes neither that layout nor how a core starts, and no checker verifies the obligation."
+
+[[counterexample]]
+cycle = 6
+finding = 12
+part = "c"
+summary = "Which register holds the address of the per-core state on Arm64 was unstated: the thread ID register of the exception level the program runs at."
+disposition = "none"
+reason = "Only the instructions show which register they use. A program reaches the state through the operations that need it, and the specification leaves open which of the generated code, the runtime support library and the start-up code holds the access."
 
 [[counterexample]]
 cycle = 6
@@ -9658,9 +10229,30 @@ reason = "The finding concerns the text of the document, not what a program mean
 [[counterexample]]
 cycle = 7
 finding = 9
+part = "a"
 summary = "Math examples printed exact values beyond the stated accuracy."
 disposition = "sample"
 covered_by = ["library/math/arctangent2", "library/math/squareroot", "library/math/exponential"]
+
+[[counterexample]]
+cycle = 7
+finding = 9
+part = "b"
+summary = "Whether math functions return the infinities, NaN and signed zeros of IEEE 754 exactly was unstated."
+disposition = "run"
+rule = "Section 9.9: the functions return every special value of IEEE 754 exactly."
+source = "specialvalues.huros"
+program = '''
+import math
+
+function main()
+    print("{math.logarithm(0.0)} {math.logarithm(-1.0)} {math.logarithm(math.infinity)}")
+    print("{math.exponential(-math.infinity)} {math.exponential(math.infinity)}")
+    print("{math.squareroot(-1.0)} {math.squareroot(-0.0)} {math.squareroot(math.infinity)}")
+    print("{math.sine(math.infinity)} {math.sine(-0.0)}")
+    print("{math.power(0.0, -1.0)} {math.power(math.infinity, 0.0)}")
+'''
+stdout = "-inf nan inf\n0.0 inf\nnan -0.0 inf\nnan -0.0\ninf 1.0\n"
 
 [[counterexample]]
 cycle = 7
@@ -9730,6 +10322,7 @@ reason = "The fix states which behaviours relaxed orderings allow, which no test
 [[counterexample]]
 cycle = 8
 finding = 6
+part = "a"
 summary = "Type-argument defaults and inference conflicted in type calls."
 disposition = "run"
 rule = "Sections 3.2.2 and 3.4.2: a type argument that a type call omits is inferred from the call's arguments first, so K is string in the first call, and a default applies only to one that stays undetermined, as K does in the second."
@@ -9756,6 +10349,25 @@ function main()
     showslot(unnamed)
 '''
 stdout = "one\n0\n"
+
+[[counterexample]]
+cycle = 8
+finding = 6
+part = "b"
+summary = "Whether the expected type of a type call or the defaults decide an omitted type argument was unclear: the expected type does."
+disposition = "run"
+rule = "Sections 3.2.2 and 3.4.2: a type argument that the arguments leave open is inferred from the expected type before a default applies, so K is string."
+source = "expected.huros"
+program = '''
+structure Slot of (T, K = integer)
+    T value
+    optional of K key
+
+function main()
+    constant Slot of (integer, string) unnamed = Slot of integer (value = 2, key = none)
+    print("{unnamed.value} {unnamed.key else "unnamed"}")
+'''
+stdout = "2 unnamed\n"
 
 [[counterexample]]
 cycle = 8
@@ -11936,9 +12548,36 @@ reason = "The finding concerns the benchmark methodology of Section 10.2, not a 
 [[counterexample]]
 cycle = 16
 finding = 8
+part = "a"
 summary = "Randomness sources were missing for illumos, Solaris, Cygwin and Emscripten, and WASI versions were not separated."
 disposition = "sample"
 covered_by = ["library/random/securebytes"]
+
+[[counterexample]]
+cycle = 16
+finding = 8
+part = "b"
+summary = "A request for more bytes than getentropy or the getrandom of Solaris gives at once failed or was filled in part, as a request that WASI 0.3 cuts short was."
+disposition = "run"
+rule = "Section 9.14: securebytes repeats a call until the request is filled, asking for at most 256 or 1024 bytes at a time where the system sets such a limit, so each of the 16 blocks of 256 bytes holds a byte other than zero, except with a probability of 1 in 2^2044."
+source = "longrequest.huros"
+program = '''
+import random
+
+function main()
+    variable key = array of (unsignedinteger8, 4096) (0)
+    must random.securebytes(edit key)
+    variable count = 0
+    for block in 0 until key.length / 256
+        variable filled = false
+        for byte in key[block * 256 until (block + 1) * 256]
+            if byte != 0
+                filled = true
+        if filled
+            count += 1
+    print("{count}")
+'''
+stdout = "16\n"
 
 [[counterexample]]
 cycle = 17

@@ -1,0 +1,14 @@
+import random
+
+function main()
+    variable key = array of (unsignedinteger8, 4096) (0)
+    must random.securebytes(edit key)
+    variable count = 0
+    for block in 0 until key.length / 256
+        variable filled = false
+        for byte in key[block * 256 until (block + 1) * 256]
+            if byte != 0
+                filled = true
+        if filled
+            count += 1
+    print("{count}")

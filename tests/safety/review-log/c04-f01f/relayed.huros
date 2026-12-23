@@ -1,0 +1,11 @@
+function calltwice(F action) where F is function ()
+    action()
+    action()
+
+function relay(take F action) where F is edit function ()
+    calltwice(action)
+
+function main()
+    function greet()
+        print("called")
+    relay(move greet)

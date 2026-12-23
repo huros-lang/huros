@@ -1,0 +1,6 @@
+import memory
+import sync
+
+function main()
+    constant ends = sync.openchannel of memory.shared of integer (4, memory.heap)
+    ignore(ends)

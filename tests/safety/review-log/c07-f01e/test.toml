@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "A call that holds two disjoint editviews of one place could store one of them in that place through the other, and the place gained neither loan: the exception covers only a call's single edit access to a root, so a root with several gains them all."
+origin = "documentation/specification/review-log.md, cycle 7, finding 1e"
+section = "5.6"
+source = "halves.huros"
+command = "check"
+code = "H0403"
+requires = []
+rule = "Section 5.6 and rule R6: relabel has two edit paths into names, so names gains the edit loans of both halves, and reading names while they are live is H0403 (rule R1)."

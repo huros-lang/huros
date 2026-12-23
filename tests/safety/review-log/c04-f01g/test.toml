@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Which bounds a closure satisfies was undefined: every bound that asks for no more than the closure's own call capability."
+origin = "documentation/specification/review-log.md, cycle 4, finding 1g"
+section = "6.5"
+source = "capabilities.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.5, call capability: every callable satisfies a take function bound, every callable that is not consuming an edit function bound, and one that is neither editing nor consuming a function bound as well."

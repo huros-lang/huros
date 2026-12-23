@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "The handle of a thread could be declared for a result that may not be sent to another thread."
+origin = "documentation/specification/review-log.md, cycle 1, finding 7h"
+section = "9.27"
+source = "sharedhandle.huros"
+command = "check"
+code = "H0308"
+requires = ["hosted", "threads"]
+rule = "Section 9.27: handle of R requires that R is sendable, and memory.shared, whose count is not atomic, is not (H0308, erratum E15)."

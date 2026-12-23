@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Whether the rule for the method form covers receivers of copyable types was unstated: it does not, since the call takes a copy and moves nothing."
+origin = "documentation/specification/review-log.md, cycle 6, finding 7b"
+section = "3.4.2"
+source = "copied.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 3.4.2: the method form is H0413 only when the type of the named receiver is not copyable, so point is copied and stays usable."

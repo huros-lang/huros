@@ -1,0 +1,7 @@
+function runborrowed(F action) where F is edit function ()
+    action()
+
+function main()
+    function greet()
+        print("called")
+    runborrowed(greet)

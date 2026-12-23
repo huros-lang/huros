@@ -1,0 +1,5 @@
+interface finder of T
+    function boolean isamong(T value, view of T others)
+
+function show(dynamic of finder item)
+    pass
