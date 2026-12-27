@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.3.2: if, elseif and else select one block, that of the first condition that holds or else the last."
+origin = "tests/rules.toml, program conditional-chain"
+section = "3.3.2"
+source = "sizes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

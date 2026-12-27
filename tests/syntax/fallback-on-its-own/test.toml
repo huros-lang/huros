@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.3.1 and erratum E20: an expression used as a statement must be a call, possibly under try, must or else, so an optional with a fallback on its own is a value that is not used (H0307)."
+origin = "tests/rules.toml, program fallback-on-its-own"
+section = "3.3.1"
+source = "fallback.huros"
+command = "check"
+code = "H0307"
+requires = []
+position = "line 3, column 5"

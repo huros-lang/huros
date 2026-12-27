@@ -1,0 +1,3 @@
+function main()
+    pragma inline always
+    print("done")

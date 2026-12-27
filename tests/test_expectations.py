@@ -155,6 +155,13 @@ class OutputComparisonTests(unittest.TestCase):
         with self.assertRaises(commands.CaseFailure):
             expectations.compare_output(case, self.directory, "", "trap T0002 in other.huros at line 2, column 5, in function flip\n")
 
+    def test_a_text_in_the_lines_after_the_first_of_standard_error(self):
+        case = {"stdout": "any", "stderr": "pattern", "stderr-pattern": "^trap T0009 ", "stderr-text": "stopped"}
+        expectations.compare_output(case, self.directory, "", "trap T0009 in a.huros\n  stopped on purpose\n")
+        for report in ("trap T0009 stopped\n", "trap T0009 in a.huros\n  message\n", "trap T0009 in a.huros"):
+            with self.subTest(report=report), self.assertRaisesRegex(commands.CaseFailure, "after the first do not hold 'stopped'$"):
+                expectations.compare_output(case, self.directory, "", report)
+
 
 if __name__ == "__main__":
     unittest.main()

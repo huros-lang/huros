@@ -1,0 +1,7 @@
+pragma representation unsignedinteger8
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")

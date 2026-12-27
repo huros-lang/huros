@@ -1,0 +1,4 @@
+function main()
+    constant count = 3
+    if count
+        print("some")

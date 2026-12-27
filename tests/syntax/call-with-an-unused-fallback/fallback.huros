@@ -1,0 +1,8 @@
+function optional of integer half(integer number)
+    if number % 2 == 0
+        return number / 2
+    return none
+
+function main()
+    half(3) else 0
+    print("done")

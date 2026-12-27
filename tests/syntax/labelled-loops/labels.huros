@@ -1,0 +1,17 @@
+function main()
+    for row in 0 until 4 as rows
+        for column in 0 until 4
+            if column > row
+                continue rows
+            if row == 2 and column == 1
+                break rows
+            print("{row} {column}")
+    while true as waiting
+        while true
+            break waiting
+    repeat as once
+        for index in 0 until 2
+            print("once {index}")
+            continue once
+    until true
+    print("done")

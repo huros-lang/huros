@@ -1,0 +1,16 @@
+function string kind(integer code)
+    match code
+        case 0 or 1
+            return "bit"
+        case 2 to 9 if code == 5
+            return "five"
+        case 2 until 9
+            return "digit"
+        case -3 or -1
+            return "small negative"
+        else
+            return "other"
+
+function main()
+    for code in [0, 1, 5, 8, 9, -3, -2, -1]
+        print("{code} {kind(code)}")

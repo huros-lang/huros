@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 3.1: an import line makes a module available, under its name or a new one, or exported names of a module, and an export makes the names that it imports exported names of the current module."
+origin = "tests/rules.toml, program import-forms"
+section = "3.1"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

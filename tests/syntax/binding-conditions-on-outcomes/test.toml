@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 3.3.2: a binding condition over an outcome runs its block when the outcome is a success, with the name bound to the value, and a while accepts one as well."
+origin = "tests/rules.toml, program binding-conditions-on-outcomes"
+section = "3.3.2"
+source = "outcomes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

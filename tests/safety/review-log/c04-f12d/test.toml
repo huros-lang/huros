@@ -7,4 +7,5 @@ source = "twocreates.huros"
 command = "check"
 code = "H0326"
 requires = []
+position = "line 7, column 18"
 rule = "Section 6.6: a module declares at most one create per type it declares (H0326)."

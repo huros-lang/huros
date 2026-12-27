@@ -1,0 +1,6 @@
+function integer scaled(integer base, integer factor = 2)
+    return base * factor
+
+function main()
+    constant tall = scaled(3, scale = 4)
+    print("{tall}")

@@ -1,0 +1,12 @@
+import threads
+
+pragma threadlocal
+variable integer level = 1
+
+function main()
+    unchecked "only this thread uses its instance of level"
+        level = 5
+    function integer readlevel()
+        return level
+    constant worker = threads.spawn(move readlevel)
+    print("{threads.wait(move worker)} {level}")

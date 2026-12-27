@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.2.6: a constant or a variable gives a type, an initializer or both, one without an initializer is assigned before it is read, and a parenthesized list of names splits a tuple."
+origin = "tests/rules.toml, program bindings"
+section = "3.2.6"
+source = "bindings.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

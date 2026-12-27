@@ -1,0 +1,6 @@
+pragma variadic
+function integer first(integer value)
+    return value
+
+function main()
+    print("done")

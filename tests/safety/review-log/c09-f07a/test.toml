@@ -7,4 +7,5 @@ source = "pattern.huros"
 command = "check"
 code = "H0205"
 requires = []
+position = "line 4, column 22"
 rule = "Section 3.6: a name binds at most once in a pattern (H0205); only _ may repeat."

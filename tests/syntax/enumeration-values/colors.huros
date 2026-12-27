@@ -1,0 +1,21 @@
+pragma representation unsignedinteger8
+enumeration Color
+    red = 1
+    green = 2
+    blue = 4
+
+function string name(Color color)
+    match color
+        case red
+            return "red"
+        case green
+            return "green"
+        case blue
+            return "blue"
+
+function main()
+    for value in [1, 2, 3, 4]
+        if constant color = Color.convert(value)
+            print("{value} is {name(color)}")
+        else
+            print("{value} is no color")

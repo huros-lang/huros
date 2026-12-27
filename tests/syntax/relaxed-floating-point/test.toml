@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.7: pragma floatingpoint relaxed never permits assuming that values are not NaN or infinite, so a function under it still tells them apart."
+origin = "tests/rules.toml, program relaxed-floating-point"
+section = "3.7"
+source = "relaxed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

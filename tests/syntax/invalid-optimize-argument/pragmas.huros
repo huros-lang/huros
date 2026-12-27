@@ -1,0 +1,3 @@
+pragma optimize space
+function main()
+    print("done")

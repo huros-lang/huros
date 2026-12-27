@@ -1,0 +1,13 @@
+type Grid = array of (array of (integer, 2), 2)
+type Entry of V = tuple of (string, V)
+
+function integer corner(Grid grid)
+    return grid[1][1]
+
+function integer amount(tuple of (string, integer) entry)
+    return entry.1
+
+function main()
+    constant array of (array of (integer, 2), 2) numbers = [[1, 2], [3, 4]]
+    constant Entry of integer entry = ("tea", 5)
+    print("{corner(numbers)} {entry.0} {amount(entry)}")

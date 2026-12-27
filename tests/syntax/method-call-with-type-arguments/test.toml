@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.2: x.f of T (arguments) calls f with the type argument T and with x as the first argument."
+origin = "tests/rules.toml, program method-call-with-type-arguments"
+section = "3.4.2"
+source = "choice.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

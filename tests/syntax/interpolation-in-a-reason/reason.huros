@@ -1,0 +1,4 @@
+function main()
+    constant count = 3
+    unchecked "sound {count} times"
+        print("done")

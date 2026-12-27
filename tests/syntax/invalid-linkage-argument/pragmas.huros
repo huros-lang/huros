@@ -1,0 +1,3 @@
+pragma linkage hidden
+function main()
+    print("done")

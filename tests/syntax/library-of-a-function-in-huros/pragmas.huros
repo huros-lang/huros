@@ -1,0 +1,3 @@
+pragma library "m"
+function main()
+    print("done")

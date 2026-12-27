@@ -1,0 +1,3 @@
+pragma checks deny
+function main()
+    print("done")

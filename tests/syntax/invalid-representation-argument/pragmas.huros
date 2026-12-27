@@ -1,0 +1,7 @@
+pragma representation boolean
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")

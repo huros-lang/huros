@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.4.2 and erratum E40: an argument for a field that an earlier argument already gives is H0301 at the later argument."
+origin = "tests/rules.toml, program field-given-twice"
+section = "3.4.2"
+source = "point.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 6, column 42"

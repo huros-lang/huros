@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.7 and 6.10: pragma library links the library that it names, in which the foreign function is found under its own name."
+origin = "tests/rules.toml, program function-of-a-named-library"
+section = "3.7"
+source = "cosine.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

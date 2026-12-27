@@ -1,0 +1,6 @@
+pragma checks forbid region
+function string label(integer number)
+    return "item {number}"
+
+function main()
+    print(label(3))

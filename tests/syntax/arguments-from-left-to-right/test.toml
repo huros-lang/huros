@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.2: arguments are evaluated from left to right as the call writes them, named ones included."
+origin = "tests/rules.toml, program arguments-from-left-to-right"
+section = "3.4.2"
+source = "order.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

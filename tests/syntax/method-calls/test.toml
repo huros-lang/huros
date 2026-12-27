@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.2: x.f(arguments) calls f with x first, a function of the module that declares the type of x, or one in scope when that module declares none of that name, and passes x in the mode of its first parameter."
+origin = "tests/rules.toml, program method-calls"
+section = "3.4.2"
+source = "methods.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

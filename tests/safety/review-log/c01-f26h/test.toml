@@ -7,4 +7,5 @@ source = "digits.huros"
 command = "check"
 code = "H0010"
 requires = []
+position = "line 2, column 13"
 rule = "Appendix A.1 and Section 2.9.1: a single underscore may separate two digits, so the literal 1 ends before the two underscores, and a literal followed directly by an underscore is malformed (H0010)."

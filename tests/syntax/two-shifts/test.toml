@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Sections 3.4.5 and 3.5: shifts do not associate, so a second shift without parentheses is a bitwise operator that shares the expression with another one (H0104)."
+origin = "tests/rules.toml, program two-shifts"
+section = "3.4.5"
+source = "families.huros"
+command = "check"
+code = "H0104"
+requires = []

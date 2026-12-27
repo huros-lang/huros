@@ -1,0 +1,10 @@
+function integer store(integer count) fails string
+    if count > 3
+        fail "no room for {count}"
+    return count
+
+function main()
+    constant first = must store(2)
+    print("{first}")
+    constant second = must store(5)
+    print("{second}")

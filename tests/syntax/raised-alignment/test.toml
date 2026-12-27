@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.7: pragma alignment raises the minimum alignment of a structure, of a field and of a module-level variable."
+origin = "tests/rules.toml, program raised-alignment"
+section = "3.7"
+source = "aligned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

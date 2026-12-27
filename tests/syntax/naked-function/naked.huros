@@ -1,0 +1,9 @@
+pragma naked
+function idle()
+    unchecked "ret returns to the caller, whose return address is on top of the stack"
+        assembly("nop")
+        assembly("ret")
+
+function main()
+    idle()
+    print("back")

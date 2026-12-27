@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Sections 3.7 and 6.10: the arguments after the declared parameters of a foreign function with pragma variadic are passed by the target's variadic convention."
+origin = "tests/rules.toml, program variadic-foreign-function"
+section = "3.7"
+source = "variadic.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

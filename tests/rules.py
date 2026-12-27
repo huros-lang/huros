@@ -21,6 +21,8 @@ CROSS_REFERENCE = re.compile(r"\[[^][]*\]\(#([^()]+)\)\{\.xref\}")
 INDEX_ENTRY = re.compile(r"\[([^][]+)\]\{\.ix\}")
 ERRATA = SPECIFICATION / "errata.md"
 RESOLUTION = re.compile(r"^## (E[0-9]+)\. .*?^- \*\*Resolution\*\*: (.*?)^- \*\*Goal\*\*", re.MULTILINE | re.DOTALL)
+GRAMMAR_LANGUAGE = "ebnf"
+"""The language of the fenced blocks that hold rules, the productions of the grammar, and not samples."""
 GRAMMAR_CHAPTER = "12"
 """The chapter of Appendix A, the only appendix with programs."""
 RULE_TABLES = ("reported", "accepted", "untested")
@@ -49,10 +51,15 @@ def reader_text(source: str, sections: dict[str, str]) -> str:
     return " ".join(html.unescape(INDEX_ENTRY.sub(r"\1", text)).split())
 
 
+def without_samples(source: str) -> str:
+    """The source of a chapter with the productions of its grammar as text and without its samples."""
+    return build.FENCE.sub(lambda fence: fence.group(2) if fence.group(1) == GRAMMAR_LANGUAGE else "", source)
+
+
 def chapter_places(sections: dict[str, str]) -> Iterator[tuple[str, str]]:
-    """The source of every section of the chapters outside its fenced blocks, without what tools/build.py generates from the data."""
+    """The source of every section of the chapters outside its samples, without what tools/build.py generates from the data."""
     for chapter in sorted(CHAPTERS.glob("*.md")):
-        source = build.FENCE.sub("", chapter.read_text(encoding="utf-8"))
+        source = without_samples(chapter.read_text(encoding="utf-8"))
         headings = list(HEADING.finditer(source))
         ends = [heading.start() for heading in headings[1:]] + [len(source)]
         for heading, end in zip(headings, ends):

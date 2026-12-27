@@ -1,0 +1,11 @@
+structure Room
+    string name
+
+function cleanup(edit Room room)
+    print("left {room.name}")
+
+function main()
+    constant hall = Room(name = "hall")
+    defer print("deferred in {hall.name}")
+    print("before")
+    trap("stopped on purpose")

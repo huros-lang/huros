@@ -1,0 +1,10 @@
+enumeration Refusal
+    full
+
+function store(integer count) fails Refusal
+    if count > 3
+        fail Refusal.full
+    print("stored {count}")
+
+function main()
+    store(5)

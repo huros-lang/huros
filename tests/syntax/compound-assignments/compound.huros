@@ -1,0 +1,23 @@
+function main()
+    variable number = 7
+    number += 5
+    print("{number}")
+    number -= 2
+    print("{number}")
+    number *= 6
+    print("{number}")
+    number /= 7
+    print("{number}")
+    number %= 5
+    print("{number}")
+    variable unsignedinteger8 bits = 12
+    bits &= 10
+    print("{bits}")
+    bits |= 3
+    print("{bits}")
+    bits ^= 6
+    print("{bits}")
+    bits <<= 3
+    print("{bits}")
+    bits >>= 2
+    print("{bits}")

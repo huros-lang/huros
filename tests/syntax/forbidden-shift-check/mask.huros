@@ -1,0 +1,6 @@
+pragma checks forbid shift
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger amount)
+    return value << amount
+
+function main()
+    print("{shifted(1, 4)}")

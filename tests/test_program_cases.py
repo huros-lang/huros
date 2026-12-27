@@ -82,6 +82,13 @@ class WrittenCaseTests(unittest.TestCase):
         with self.assertRaisesRegex(cases.GenerationError, "^program example: the trap report .* does not name T0002 in main.huros$"):
             self.case("trap", code="T0002", **{"trap-report": report})
 
+    def test_a_trap_may_state_the_earlier_output_and_the_message_of_the_report(self):
+        case = self.case("trap", code="T0009", stdout="before\n", **{"trap-text": "stopped on purpose"})
+        self.assertEqual((case.stdout, case.extra), ("before\n", {"stderr-text": "stopped on purpose"}))
+        self.assertIsNone(self.case("trap", code="T0009").stdout)
+        with self.assertRaisesRegex(cases.GenerationError, "^program example gives a trap report, .* ends with T0006 writes none "):
+            self.case("trap", code="T0006", requires=["wasi"], **{"trap-text": "too deep"})
+
     def test_the_section_of_a_case_is_the_first_that_its_rule_cites(self):
         rules = {"Section 5.10.1: widening.": "5.10.1", "Sections 5.7 and 5.8.": "5.7", "Appendix A.3, rule 5.": "A.3", "Appendix A.": "A"}
         for rule, section in rules.items():

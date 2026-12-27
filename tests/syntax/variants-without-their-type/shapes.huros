@@ -1,0 +1,17 @@
+enumeration Shape
+    circle(float64 radius)
+    empty
+
+function string described(Shape shape)
+    match shape
+        case circle(radius)
+            return "circle of {radius}"
+        case empty
+            return "empty"
+
+function Shape smallest()
+    return empty
+
+function main()
+    constant Shape first = circle(1.5)
+    print("{described(first)}, {described(circle(2.0))}, {described(Shape.circle(3.0))}, {described(smallest())}")

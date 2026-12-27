@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 3.7: a module pragma applies to every declaration of its module, so the check of the index in the second function is forbidden as well (H0701)."
+origin = "tests/rules.toml, program module-pragmas"
+section = "3.7"
+source = "whole.huros"
+command = "check"
+code = "H0701"
+requires = []

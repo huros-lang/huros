@@ -1,0 +1,3 @@
+pragma alignment 16
+function main()
+    print("done")

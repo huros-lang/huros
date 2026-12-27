@@ -1,0 +1,3 @@
+pragma floatingpoint fast
+function main()
+    print("done")

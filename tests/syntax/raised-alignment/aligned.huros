@@ -1,0 +1,16 @@
+pragma layout system
+pragma alignment 64
+structure Block
+    integer32 first
+    pragma alignment 16
+    integer32 second
+
+pragma alignment 256
+variable integer32 level = 1
+
+pragma alignment 256
+variable integer32 height = 2
+
+function main()
+    print("{Block.alignment} {Block.offset(second)} {Block.size}")
+    print("{addressof(level).address % 256} {addressof(height).address % 256}")

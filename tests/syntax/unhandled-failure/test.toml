@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.3.1: a call of a failable function whose failure is not handled is H0306."
+origin = "tests/rules.toml, program unhandled-failure"
+section = "3.3.1"
+source = "store.huros"
+command = "check"
+code = "H0306"
+requires = []

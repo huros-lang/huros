@@ -1,0 +1,6 @@
+import math
+
+pragma module checks forbid bounds
+
+function main()
+    print("{math.absolute(-3)}")

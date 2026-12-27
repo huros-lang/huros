@@ -1,0 +1,6 @@
+from bank.accounts import Account
+
+function main()
+    variable account = Account(owner = "Ada", limit = 50)
+    account.limit += 25
+    print("{account.owner} {account.limit}")

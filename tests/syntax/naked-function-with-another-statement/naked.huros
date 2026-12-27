@@ -1,0 +1,8 @@
+pragma naked
+function idle()
+    unchecked "ret returns to the caller"
+        print("idle")
+        assembly("ret")
+
+function main()
+    idle()

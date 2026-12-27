@@ -1,0 +1,46 @@
+enumeration Shape
+    circle(integer radius)
+    box(integer width, integer height)
+    empty
+
+function string name(Shape shape)
+    match shape
+        case circle(0)
+            return "point"
+        case circle(radius)
+            return "circle {radius}"
+        case box(_, _)
+            return "box"
+        case empty
+            return "nothing"
+
+function string grade(character mark)
+    match mark
+        case "a" to "c"
+            return "good"
+        case "d" until "f"
+            return "fair"
+        else
+            return "poor"
+
+function string answer(string word)
+    match word
+        case "yes" or "y"
+            return "agreed"
+        else
+            return "refused"
+
+function string both(tuple of (boolean, optional of integer) pair)
+    match pair
+        case (true, present(count))
+            return "present {count}"
+        case (true, none)
+            return "none"
+        case (false, _)
+            return "off"
+
+function main()
+    print("{name(Shape.circle(0))} {name(Shape.circle(2))} {name(Shape.box(1, 2))} {name(Shape.empty)}")
+    print("{grade("a")} {grade("c")} {grade("d")} {grade("f")}")
+    print("{answer("y")} {answer("no")}")
+    print("{both((true, 3))} {both((true, none))} {both((false, 3))}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 3.2.2: a field marked export is visible in the modules that import its structure, which name it in a type call, read it and assign it."
+origin = "tests/rules.toml, program exported-fields"
+section = "3.2.2"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

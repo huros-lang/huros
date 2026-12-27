@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.2.1 and 3.4.2: an argument with a default may be left out, and the arguments after the positional ones name their parameters, in any order."
+origin = "tests/rules.toml, program default-arguments"
+section = "3.2.1"
+source = "defaults.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

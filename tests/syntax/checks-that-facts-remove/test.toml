@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.7 and 5.10.2: a function under pragma checks forbid is accepted when its checks are all removed: that of an index below the length, a divisor of at least one, and a shift by a constant below the width."
+origin = "tests/rules.toml, program checks-that-facts-remove"
+section = "3.7"
+source = "discharged.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

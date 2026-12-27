@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.6 and Appendix A.2: a string pattern is a plain string, so one with a hole is H0101."
+origin = "tests/rules.toml, program interpolation-in-a-pattern"
+section = "3.6"
+source = "answers.huros"
+command = "check"
+code = "H0101"
+requires = []

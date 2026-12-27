@@ -51,6 +51,11 @@ class PlaceTests(unittest.TestCase):
             print("H0002")
             ```
 
+            ```ebnf
+            line = { token }
+                   NEWLINE ;
+            ```
+
             It ends here.
             """
         with tempfile.TemporaryDirectory() as folder:
@@ -62,7 +67,7 @@ class PlaceTests(unittest.TestCase):
                 )
                 places = rules.rule_places({}, SECTIONS)
         self.assertEqual(places, {
-            "Chapter 2": ["An introduction."], "Section 2.2": ["A tab is `H0002`. It ends here."],
+            "Chapter 2": ["An introduction."], "Section 2.2": ["A tab is `H0002`. line = { token } NEWLINE ; It ends here."],
             "Erratum E1": ["It is H0002."], "Erratum E2": ["None."],
         })
 

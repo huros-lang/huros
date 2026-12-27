@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.1: the module pragmas of a file come before its imports, so one after an import is H0101."
+origin = "tests/rules.toml, program module-pragma-after-an-import"
+section = "3.1"
+source = "late.huros"
+command = "check"
+code = "H0101"
+requires = []

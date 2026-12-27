@@ -1,0 +1,7 @@
+pragma layout tight
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")

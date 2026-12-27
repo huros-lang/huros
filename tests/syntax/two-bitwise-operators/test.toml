@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.4.5: two different bitwise operators cannot appear in one expression without parentheses (H0104)."
+origin = "tests/rules.toml, program two-bitwise-operators"
+section = "3.4.5"
+source = "families.huros"
+command = "check"
+code = "H0104"
+requires = []

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.2.2: a type call names the fields that it gives, and one that it leaves out takes its default value."
+origin = "tests/rules.toml, program field-defaults"
+section = "3.2.2"
+source = "points.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,3 @@
+pragma linkname start
+function main()
+    print("done")

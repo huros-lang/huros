@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.3.2: a condition is a boolean expression or a binding condition, so an integer is a type mismatch (H0301)."
+origin = "tests/rules.toml, program condition-that-is-no-boolean"
+section = "3.3.2"
+source = "condition.huros"
+command = "check"
+code = "H0301"
+requires = []

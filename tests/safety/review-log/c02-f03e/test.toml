@@ -7,4 +7,5 @@ source = "nofield.huros"
 command = "check"
 code = "H0301"
 requires = []
+position = "line 7, column 21"
 rule = "Section 4.21.2: an overlay value is constructed by naming exactly one field; naming none is H0301 (erratum E40)."

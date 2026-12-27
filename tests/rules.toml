@@ -9,6 +9,16 @@
 # section follow its rules; their fields are those of a counterexample in curated.toml.
 
 [[rule]]
+place = "Section 1.5"
+text = "assigning to a `read` loan is an error (`H0409`)."
+reported."assigning to a `read` loan is an error" = ["safety/review-log/c08-f09a", "safety/review-log/c02-f01b"]
+
+[[rule]]
+place = "Section 1.7"
+text = "If the addition overflowed, the program would stop with trap `T0002` at that addition instead of producing a wrapped value."
+reported."If the addition overflowed, the program would stop with trap `T0002` at that addition instead of producing a wrapped value." = ["safety/example-overflow-1"]
+
+[[rule]]
 place = "Section 2.1"
 text = "A byte order mark at the start of the file is ignored."
 accepted."A byte order mark at the start of the file is ignored." = ["lexical/byte-order-mark"]
@@ -1615,6 +1625,2890 @@ function main()
 '''
 
 [[rule]]
+place = "Section 3.1"
+text = "Its parts appear in a fixed order: module pragmas, then import lines, then declarations."
+reported."module pragmas, then import lines" = ["syntax/module-pragma-after-an-import"]
+accepted."Its parts appear in a fixed order: module pragmas, then import lines, then declarations." = ["safety/review-log/c07-f06a"]
+
+[[rule]]
+place = "Section 3.1"
+text = "A module pragma (`pragma module ...`) or an import after the first declaration is error `H0101`; the pragmas of declarations appear among the declarations (Section 3.7)."
+reported."A module pragma (`pragma module ...`)" = ["safety/review-log/c07-f06c"]
+reported."an import after the first declaration" = ["safety/review-log/c07-f06b"]
+
+[[rule]]
+place = "Section 3.1"
+text = "Makes the module available as `net`."
+accepted."Makes the module available as `net`." = ["syntax/import-forms"]
+
+[[rule]]
+place = "Section 3.1"
+text = "Makes the exported names `list` and `map` available without qualification."
+accepted."Makes the exported names `list` and `map` available without qualification." = ["syntax/import-forms"]
+
+[[rule]]
+place = "Section 3.1"
+text = "As above, under a new name."
+accepted."As above, under a new name." = ["syntax/import-forms"]
+
+[[rule]]
+place = "Section 3.1"
+text = "Imports `parse` and re-exports it from the current module."
+accepted."Imports `parse` and re-exports it from the current module." = ["syntax/import-forms"]
+
+[[program]]
+id = "module-pragma-after-an-import"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.1: the module pragmas of a file come before its imports, so one after an import is H0101."
+source = "late.huros"
+program = '''
+import math
+
+pragma module checks forbid bounds
+
+function main()
+    print("{math.absolute(-3)}")
+'''
+
+[[program]]
+id = "import-forms"
+disposition = "run"
+rule = "Section 3.1: an import line makes a module available, under its name or a new one, or exported names of a module, and an export makes the names that it imports exported names of the current module."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "shop"
+version = "1.0.0"
+'''
+program = '''
+import math
+import shop.prices as table
+import shop.catalog as catalog
+from shop.prices import currency, priceof
+from shop.prices import priceof as cost
+
+function main()
+    print("{math.absolute(-3)}")
+    print("{table.priceof("tea")} {currency}")
+    print("{priceof("coffee")} {cost("tea")}")
+    print("{catalog.priceof("coffee")}")
+'''
+stdout = """
+3
+4 euro
+7 4
+7
+"""
+[program.files]
+"source/prices.huros" = '''
+export constant string currency = "euro"
+
+export function integer priceof(string item)
+    if item == "tea"
+        return 4
+    return 7
+'''
+"source/catalog.huros" = '''
+export from shop.prices import priceof
+'''
+
+[[rule]]
+place = "Section 3.2.1"
+text = "A default value must be a compile-time constant, and parameters with defaults follow all parameters without defaults (`H0324`)."
+reported."A default value must be a compile-time constant" = ["safety/review-log/c04-f12g"]
+reported."parameters with defaults follow all parameters without defaults" = ["safety/review-log/c04-f12a"]
+accepted."A default value must be a compile-time constant" = ["syntax/default-arguments"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "A parameter that holds a loan of a copyable value is captured as a copy of the value; naming one that holds a loan of a value that is not copyable is error `H0421`, because the function does not own that value."
+reported."naming one that holds a loan of a value that is not copyable" = ["safety/review-log/c11-f07a"]
+accepted."A parameter that holds a loan of a copyable value is captured as a copy of the value" = ["safety/review-log/c11-f07b"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "A function without a body is allowed only as a required member of an interface and in a `foreign` declaration (`H0325`)."
+reported."A function without a body" = ["safety/review-log/c04-f12b"]
+accepted."a required member of an interface" = ["syntax/default-body-of-a-required-function"]
+accepted."in a `foreign` declaration" = ["syntax/function-of-a-named-library"]
+
+[[program]]
+id = "default-arguments"
+disposition = "run"
+rule = "Sections 3.2.1 and 3.4.2: an argument with a default may be left out, and the arguments after the positional ones name their parameters, in any order."
+source = "defaults.huros"
+program = '''
+function integer power(integer base, integer exponent = 2)
+    variable result = 1
+    for step in 0 until exponent
+        result *= base
+    return result
+
+function string described(string name, string separator = " is ", string state = "fresh")
+    return "{name}{separator}{state}"
+
+function main()
+    print("{power(3)} {power(3, 3)} {power(exponent = 4, base = 2)}")
+    print(described("tea"))
+    print(described("tea", state = "cold"))
+    print(described("tea", " was ", "hot"))
+'''
+stdout = """
+9 27 16
+tea is fresh
+tea is cold
+tea was hot
+"""
+
+[[rule]]
+place = "Section 3.2.2"
+text = "A field has a type, a name and an optional default value that must be a compile-time constant."
+reported."an optional default value that must be a compile-time constant" = ["syntax/field-default-that-writes-output"]
+
+[[rule]]
+place = "Section 3.2.2"
+text = "Fields are visible only inside the declaring module unless marked `export`."
+reported."Fields are visible only inside the declaring module" = ["syntax/private-field"]
+accepted."unless marked `export`" = ["syntax/exported-fields"]
+
+[[rule]]
+place = "Section 3.2.2"
+text = "Fields with defaults may be omitted."
+accepted."Fields with defaults may be omitted." = ["syntax/field-defaults"]
+
+[[program]]
+id = "field-default-that-writes-output"
+disposition = "program"
+code = "H0316"
+rule = "Sections 3.2.2 and 6.7: the default value of a field must be a compile-time constant, and a call that writes output cannot be evaluated at compile time (H0316)."
+source = "timer.huros"
+program = '''
+function integer reading()
+    print("reading the clock")
+    return 3
+
+structure Timer
+    integer started = reading()
+
+function main()
+    constant timer = Timer()
+    print("{timer.started}")
+'''
+
+[[program]]
+id = "field-defaults"
+disposition = "run"
+rule = "Section 3.2.2: a type call names the fields that it gives, and one that it leaves out takes its default value."
+source = "points.huros"
+program = '''
+structure Point
+    integer x = 3
+    integer y = 4
+    string label = "here"
+
+function main()
+    constant given = Point(y = 9)
+    constant standard = Point()
+    print("{given.x} {given.y} {given.label}")
+    print("{standard.x} {standard.y} {standard.label}")
+'''
+stdout = """
+3 9 here
+3 4 here
+"""
+
+[[program]]
+id = "private-field"
+disposition = "program"
+code = "H0203"
+position = "line 5, column 21"
+rule = "Section 3.2.2 and erratum E30: a field is visible only inside the module that declares its structure unless it is exported, so its name in another module is H0203."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "bank"
+version = "1.0.0"
+'''
+program = '''
+from bank.accounts import opened
+
+function main()
+    constant account = opened("Ana", 5)
+    print("{account.balance}")
+'''
+[program.files]
+"source/accounts.huros" = '''
+export structure Account
+    export string owner
+    integer balance
+
+export function Account opened(string owner, integer balance)
+    return Account(owner = owner, balance = balance)
+'''
+
+[[program]]
+id = "exported-fields"
+disposition = "run"
+rule = "Section 3.2.2: a field marked export is visible in the modules that import its structure, which name it in a type call, read it and assign it."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "bank"
+version = "1.0.0"
+'''
+program = '''
+from bank.accounts import Account
+
+function main()
+    variable account = Account(owner = "Ada", limit = 50)
+    account.limit += 25
+    print("{account.owner} {account.limit}")
+'''
+stdout = """
+Ada 75
+"""
+[program.files]
+"source/accounts.huros" = '''
+export structure Account
+    export string owner
+    export integer limit
+'''
+
+[[program]]
+id = "type-call-without-a-field"
+disposition = "program"
+code = "H0301"
+position = "line 6, column 22"
+rule = "Sections 3.2.2 and 3.4.2 with erratum E40: a type call gives every field without a default, and one that leaves a field out is H0301 at the start of the call."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant point = Point(x = 1)
+    print("{point.x} {point.y}")
+'''
+
+[[rule]]
+place = "Section 3.2.3"
+text = "A variant without a payload may be given an explicit integer value when the enumeration has a representation pragma."
+accepted."A variant without a payload may be given an explicit integer value when the enumeration has a representation pragma." = ["syntax/enumeration-values", "safety/review-log/c17-f02b"]
+
+[[rule]]
+place = "Section 3.2.3"
+text = "A variant is written `Shape.circle(1.5)`, or `circle(1.5)` where the expected type is known to be `Shape`."
+accepted."A variant is written `Shape.circle(1.5)`, or `circle(1.5)` where the expected type is known to be `Shape`." = ["syntax/variants-without-their-type"]
+
+[[program]]
+id = "variants-without-their-type"
+disposition = "run"
+rule = "Section 3.2.3: a variant is written after the name of its enumeration, or on its own where the expected type is that enumeration."
+source = "shapes.huros"
+program = '''
+enumeration Shape
+    circle(float64 radius)
+    empty
+
+function string described(Shape shape)
+    match shape
+        case circle(radius)
+            return "circle of {radius}"
+        case empty
+            return "empty"
+
+function Shape smallest()
+    return empty
+
+function main()
+    constant Shape first = circle(1.5)
+    print("{described(first)}, {described(circle(2.0))}, {described(Shape.circle(3.0))}, {described(smallest())}")
+'''
+stdout = """
+circle of 1.5, circle of 2.0, circle of 3.0, empty
+"""
+
+[[program]]
+id = "enumeration-values"
+disposition = "run"
+rule = "Sections 3.2.3, 3.7 and 4.19: an enumeration with a representation has variants with the integer values that it gives, which convert finds, and a value of no variant is none."
+source = "colors.huros"
+program = '''
+pragma representation unsignedinteger8
+enumeration Color
+    red = 1
+    green = 2
+    blue = 4
+
+function string name(Color color)
+    match color
+        case red
+            return "red"
+        case green
+            return "green"
+        case blue
+            return "blue"
+
+function main()
+    for value in [1, 2, 3, 4]
+        if constant color = Color.convert(value)
+            print("{value} is {name(color)}")
+        else
+            print("{value} is no color")
+'''
+stdout = """
+1 is red
+2 is green
+3 is no color
+4 is blue
+"""
+
+[[rule]]
+place = "Section 3.2.4"
+text = "A required function may have a default body."
+accepted."A required function may have a default body." = ["syntax/default-body-of-a-required-function"]
+
+[[program]]
+id = "default-body-of-a-required-function"
+disposition = "run"
+rule = "Sections 3.2.4 and 6.6: a required function may have a default body, which a conforming type uses unless a function of its own satisfies the requirement."
+source = "measures.huros"
+program = '''
+interface measurable of T
+    function integer measure(T value)
+    function string describe(T value)
+        return "{measure(value)} units"
+
+structure Plank
+    integer edge
+
+structure Rope
+    integer turns
+
+function integer measure(Plank plank)
+    return plank.edge
+
+function integer measure(Rope rope)
+    return rope.turns * 10
+
+function string describe(Rope rope)
+    return "rope of {measure(rope)}"
+
+function show(T value) where T is measurable
+    print(describe(value))
+
+function main()
+    show(Plank(edge = 3))
+    show(Rope(turns = 2))
+'''
+stdout = """
+3 units
+rope of 20
+"""
+
+[[rule]]
+place = "Section 3.2.5"
+text = "The alias and the original are the same type."
+accepted."The alias and the original are the same type." = ["syntax/type-aliases"]
+
+[[program]]
+id = "type-aliases"
+disposition = "run"
+rule = "Section 3.2.5: a type alias and the type that it names are the same type, also when the alias has parameters."
+source = "aliases.huros"
+program = '''
+type Grid = array of (array of (integer, 2), 2)
+type Entry of V = tuple of (string, V)
+
+function integer corner(Grid grid)
+    return grid[1][1]
+
+function integer amount(tuple of (string, integer) entry)
+    return entry.1
+
+function main()
+    constant array of (array of (integer, 2), 2) numbers = [[1, 2], [3, 4]]
+    constant Entry of integer entry = ("tea", 5)
+    print("{corner(numbers)} {entry.0} {amount(entry)}")
+'''
+stdout = """
+4 tea 5
+"""
+
+[[rule]]
+place = "Section 3.2.6"
+text = "A loan is never rebound, so a `constant` of type `edit T` can still be assigned to: the assignment writes the referent (Section 3.3.1)."
+accepted."A loan is never rebound, so a `constant` of type `edit T` can still be assigned to: the assignment writes the referent (Section 3.3.1)." = ["safety/review-log/c08-f09b"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "Either may give a type, an initializer, or both; a declaration without an initializer must give a type and is then subject to definite initialization (Section 6.2)."
+accepted."Either may give a type, an initializer, or both; a declaration without an initializer must give a type and is then subject to definite initialization (Section 6.2)." = ["syntax/bindings"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "A tuple value may be split into names."
+accepted."A tuple value may be split into names." = ["syntax/bindings"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "A module-level `constant` is placed in read-only storage, so its type must give read access only: it may not have interior mutability (Section 5.6) or contain an exclusive value, that is, an edit loan, an editview or an `editdynamic` value (Section 5.5); otherwise the declaration is error `H0314`."
+reported."it may not have interior mutability (Section 5.6)" = ["safety/review-log/c01-f22c"]
+reported."an edit loan" = ["safety/review-log/c02-f02e"]
+reported."an editview" = ["safety/review-log/c02-f02b"]
+reported."an `editdynamic` value" = ["safety/review-log/c02-f02f"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "A module-level constant is never moved out of, because read-only storage cannot record that it is empty: a value of a type that is not copyable is used through read loans (`H0419`)."
+reported."A module-level constant is never moved out of, because read-only storage cannot record that it is empty: a value of a type that is not copyable is used through read loans (`H0419`)." = ["safety/review-log/c03-f04"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "The type of a module-level variable must therefore be unanchored (Section 5.6), so that nothing stored in it can refer to storage that ends (`H0417`)."
+reported."The type of a module-level variable must therefore be unanchored (Section 5.6), so that nothing stored in it can refer to storage that ends (`H0417`)." = ["safety/review-log/c03-f01a"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "Checked code may only read a module-level variable and lend it for reading, and only when its type is shareable (Section 6.8)."
+reported."only when its type is shareable" = ["safety/review-log/c01-f04e"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "Assigning a module-level variable, lending it for editing, moving out of it, and any use of one whose type is not shareable require an `unchecked` context (Section 5.11)."
+reported."Assigning a module-level variable" = ["safety/review-log/c01-f04a", "safety/example-module-variable-1"]
+reported."lending it for editing" = ["safety/review-log/c01-f04h"]
+reported."moving out of it" = ["safety/review-log/c01-f04i"]
+reported."any use of one whose type is not shareable" = ["safety/review-log/c01-f04e"]
+accepted."require an `unchecked` context" = ["safety/review-log/c01-f04k"]
+
+[[rule]]
+place = "Section 3.2.6"
+text = "The rule is the same for variables with `pragma threadlocal` and inside interrupt handlers"
+reported."variables with `pragma threadlocal`" = ["safety/review-log/c01-f04b", "safety/review-log/c01-f04j"]
+reported."inside interrupt handlers" = ["safety/review-log/c01-f04g"]
+
+[[program]]
+id = "bindings"
+disposition = "run"
+rule = "Section 3.2.6: a constant or a variable gives a type, an initializer or both, one without an initializer is assigned before it is read, and a parenthesized list of names splits a tuple."
+source = "bindings.huros"
+program = '''
+function main()
+    constant integer32 limit = 64
+    variable integer32 count = 0
+    variable string label
+    constant (quotient, remainder) = (17 / 5, 17 % 5)
+    label = "items"
+    count += limit
+    print("{count} {label} {quotient} {remainder}")
+'''
+stdout = """
+64 items 3 2
+"""
+
+[[rule]]
+place = "Section 3.3.1"
+text = "Loans are never rebound: assigning to a place whose type is `edit T`, whether a local, a parameter or a field, writes the referent, so `constant slot = edit numbers[1]` followed by `slot = 50` stores 50 into `numbers[1]`, and assigning to a place whose type is `read T` is error `H0409`, because it can neither write the referent nor rebind the loan."
+reported."assigning to a place whose type is `read T`" = ["safety/review-log/c08-f09a", "safety/review-log/c08-f09d"]
+accepted."assigning to a place whose type is `edit T`, whether a local, a parameter or a field, writes the referent" = ["safety/review-log/c08-f09b", "safety/review-log/c08-f09c", "safety/review-log/c17-f07"]
+
+[[rule]]
+place = "Section 3.3.1"
+text = "Compound assignments `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=` and `>>=` apply the operator and store the result."
+accepted."Compound assignments `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=` and `>>=` apply the operator and store the result." = ["syntax/compound-assignments"]
+
+[[rule]]
+place = "Section 3.3.1"
+text = "An expression used as a statement must be a call, possibly under `try`, `must` or `else`."
+reported."must be a call" = ["syntax/sum-on-its-own"]
+reported."possibly under `try`, `must` or `else`" = ["syntax/fallback-on-its-own"]
+
+[[rule]]
+place = "Section 3.3.1"
+text = "A call whose result type is neither `nothing` nor `never`, and whose result is not used, is error `H0307`; a call to a failable function whose failure is not handled is error `H0306`."
+reported."A call whose result type is neither `nothing` nor `never`, and whose result is not used" = ["safety/review-log/c01-f12a"]
+reported."a call to a failable function whose failure is not handled" = ["syntax/unhandled-failure"]
+
+[[program]]
+id = "unhandled-failure"
+disposition = "program"
+code = "H0306"
+rule = "Section 3.3.1: a call of a failable function whose failure is not handled is H0306."
+source = "store.huros"
+program = '''
+enumeration Refusal
+    full
+
+function store(integer count) fails Refusal
+    if count > 3
+        fail Refusal.full
+    print("stored {count}")
+
+function main()
+    store(5)
+'''
+
+[[program]]
+id = "sum-on-its-own"
+disposition = "program"
+code = "H0307"
+position = "line 3, column 5"
+rule = "Section 3.3.1 and erratum E20: an expression used as a statement must be a call, so a sum on its own is a value that is not used (H0307)."
+source = "sum.huros"
+program = '''
+function main()
+    constant count = 3
+    count + 1
+    print("{count}")
+'''
+
+[[program]]
+id = "fallback-on-its-own"
+disposition = "program"
+code = "H0307"
+position = "line 3, column 5"
+rule = "Section 3.3.1 and erratum E20: an expression used as a statement must be a call, possibly under try, must or else, so an optional with a fallback on its own is a value that is not used (H0307)."
+source = "fallback.huros"
+program = '''
+function main()
+    constant optional of integer count = 3
+    count else 4
+    print("{count is none}")
+'''
+
+[[program]]
+id = "call-with-an-unused-fallback"
+disposition = "program"
+code = "H0307"
+rule = "Section 3.3.1: a call whose result is neither nothing nor never and is not used is H0307, also under else."
+source = "fallback.huros"
+program = '''
+function optional of integer half(integer number)
+    if number % 2 == 0
+        return number / 2
+    return none
+
+function main()
+    half(3) else 0
+    print("done")
+'''
+
+[[program]]
+id = "compound-assignments"
+disposition = "run"
+rule = "Section 3.3.1: a compound assignment applies its operator to the place and the value, and stores the result in the place."
+source = "compound.huros"
+program = '''
+function main()
+    variable number = 7
+    number += 5
+    print("{number}")
+    number -= 2
+    print("{number}")
+    number *= 6
+    print("{number}")
+    number /= 7
+    print("{number}")
+    number %= 5
+    print("{number}")
+    variable unsignedinteger8 bits = 12
+    bits &= 10
+    print("{bits}")
+    bits |= 3
+    print("{bits}")
+    bits ^= 6
+    print("{bits}")
+    bits <<= 3
+    print("{bits}")
+    bits >>= 2
+    print("{bits}")
+'''
+stdout = """
+12
+10
+60
+8
+3
+8
+11
+13
+104
+26
+"""
+
+[[rule]]
+place = "Section 3.3.2"
+text = "`if`, `elseif` and `else` select one block."
+accepted."`if`, `elseif` and `else` select one block." = ["syntax/conditional-chain"]
+
+[[rule]]
+place = "Section 3.3.2"
+text = "A condition is a `boolean` expression or a **binding condition**: `constant` or `variable`, a name, `=` and an expression of optional or outcome type."
+reported."A condition is a `boolean` expression" = ["syntax/condition-that-is-no-boolean"]
+accepted."an expression of optional or outcome type" = ["syntax/binding-conditions-on-outcomes"]
+
+[[rule]]
+place = "Section 3.3.2"
+text = "As in `match` (Section 6.4), when the expression is a place, `constant` binds a read loan of the contained value and `variable` an edit loan, which needs mutable access to the place; when it is a temporary, the name receives the contained value by ownership."
+reported."`constant` binds a read loan of the contained value" = ["safety/review-log/c05-f13d"]
+reported."which needs mutable access to the place" = ["safety/review-log/c05-f13e", "safety/review-log/c05-f13f"]
+accepted."`constant` binds a read loan of the contained value" = ["safety/review-log/c05-f13a"]
+accepted."`variable` an edit loan" = ["safety/review-log/c05-f13b"]
+accepted."when it is a temporary, the name receives the contained value by ownership" = ["safety/review-log/c05-f13c"]
+
+[[rule]]
+place = "Section 3.3.2"
+text = "The target may also be a parenthesized list of names when the contained value is a tuple"
+accepted."The target may also be a parenthesized list of names when the contained value is a tuple" = ["safety/review-log/c06-f08a", "safety/review-log/c06-f08b"]
+
+[[program]]
+id = "condition-that-is-no-boolean"
+disposition = "program"
+code = "H0301"
+rule = "Section 3.3.2: a condition is a boolean expression or a binding condition, so an integer is a type mismatch (H0301)."
+source = "condition.huros"
+program = '''
+function main()
+    constant count = 3
+    if count
+        print("some")
+'''
+
+[[program]]
+id = "conditional-chain"
+disposition = "run"
+rule = "Section 3.3.2: if, elseif and else select one block, that of the first condition that holds or else the last."
+source = "sizes.huros"
+program = '''
+function string size(integer count)
+    if count < 10
+        return "small"
+    elseif count < 100
+        return "medium"
+    elseif count < 1000
+        return "large"
+    else
+        return "huge"
+
+function main()
+    for count in [9, 10, 100, 1000]
+        print(size(count))
+'''
+stdout = """
+small
+medium
+large
+huge
+"""
+
+[[program]]
+id = "binding-conditions-on-outcomes"
+disposition = "run"
+rule = "Section 3.3.2: a binding condition over an outcome runs its block when the outcome is a success, with the name bound to the value, and a while accepts one as well."
+source = "outcomes.huros"
+program = '''
+import strings
+
+function boolean isnumber(string word)
+    if constant number = strings.parseinteger(word)
+        print("number {number}")
+        return true
+    else
+        print("no number {word}")
+        return false
+
+function integer below(integer limit) fails string
+    if limit <= 0
+        fail "nothing is left"
+    return limit - 1
+
+function main()
+    print("{isnumber("12")} {isnumber("twelve")}")
+    variable count = 2
+    while constant next = below(count)
+        print("next {next}")
+        count = next
+    print("{count}")
+'''
+stdout = """
+number 12
+no number twelve
+true false
+next 1
+next 0
+0
+"""
+
+[[rule]]
+place = "Section 3.3.3"
+text = "Arrays, views, editviews and strings are iterated directly"
+accepted."strings" = ["syntax/loop-over-a-string"]
+accepted."Arrays, views, editviews" = ["safety/review-log/c10-f01f"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "A loop may be labelled with `as` and a name. `break` leaves the innermost loop or the labelled loop; `continue` ends the current iteration: in a `while` loop it goes to the next test of the condition, in a `for` loop to the next element, and in a `repeat` loop to the `until` condition, as reaching the end of the body does."
+reported."the labelled loop" = ["syntax/unknown-loop-label"]
+accepted."A loop may be labelled with `as` and a name." = ["syntax/labelled-loops"]
+accepted."in a `repeat` loop to the `until` condition" = ["safety/review-log/c18-f03b"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "A name that a `repeat` condition uses must therefore be initialized at every `continue` of that loop (`H0501`)."
+reported."A name that a `repeat` condition uses must therefore be initialized at every `continue` of that loop (`H0501`)." = ["safety/review-log/c18-f03a"]
+accepted."must therefore be initialized at every `continue` of that loop" = ["safety/review-log/c18-f03b"]
+
+[[program]]
+id = "labelled-loops"
+disposition = "run"
+rule = "Section 3.3.3: break and continue with a label act on the loop with that label, whichever kind of loop it is, and not on the innermost one."
+source = "labels.huros"
+program = '''
+function main()
+    for row in 0 until 4 as rows
+        for column in 0 until 4
+            if column > row
+                continue rows
+            if row == 2 and column == 1
+                break rows
+            print("{row} {column}")
+    while true as waiting
+        while true
+            break waiting
+    repeat as once
+        for index in 0 until 2
+            print("once {index}")
+            continue once
+    until true
+    print("done")
+'''
+stdout = """
+0 0
+1 0
+1 1
+2 0
+once 0
+done
+"""
+
+[[program]]
+id = "loop-over-a-string"
+disposition = "run"
+rule = "Sections 3.3.3 and 4.4: a loop over a string gives its characters, not its bytes."
+source = "letters.huros"
+program = '''
+function main()
+    for letter in "né!"
+        print("[{letter}]")
+'''
+stdout = """
+[n]
+[é]
+[!]
+"""
+
+[[program]]
+id = "unknown-loop-label"
+disposition = "program"
+code = "H0201"
+position = "line 4, column 19"
+rule = "Section 3.3.3 and erratum E30: a name after break is the label of a loop around it, and one that no such loop has is an unknown name (H0201)."
+source = "labels.huros"
+program = '''
+function main()
+    for index in 0 until 3 as counting
+        if index == 1
+            break counted
+        print("{index}")
+'''
+
+[[rule]]
+place = "Section 3.3.4"
+text = "A violation is error `H0305`, so some block always runs."
+reported."A violation" = ["safety/review-log/c18-f01a", "safety/review-log/c18-f01b", "safety/review-log/c18-f01d"]
+accepted."some block always runs" = ["safety/review-log/c18-f01c", "syntax/first-matching-case"]
+
+[[program]]
+id = "first-matching-case"
+disposition = "run"
+rule = "Sections 3.3.4 and 6.4: a match runs the block of the first case with a matching alternative whose guard, if any, is true, and else its else block."
+source = "kinds.huros"
+program = '''
+function string kind(integer code)
+    match code
+        case 0 or 1
+            return "bit"
+        case 2 to 9 if code == 5
+            return "five"
+        case 2 until 9
+            return "digit"
+        case -3 or -1
+            return "small negative"
+        else
+            return "other"
+
+function main()
+    for code in [0, 1, 5, 8, 9, -3, -2, -1]
+        print("{code} {kind(code)}")
+'''
+stdout = """
+0 bit
+1 bit
+5 five
+8 digit
+9 other
+-3 small negative
+-2 other
+-1 small negative
+"""
+
+[[rule]]
+place = "Section 3.3.5"
+text = "A violation of either rule is error `H0328`."
+reported."A violation of either rule is error `H0328`." = [
+    "safety/review-log/c08-f04a",
+    "safety/review-log/c08-f04b",
+    "safety/review-log/c08-f04d",
+    "safety/review-log/c08-f04e",
+    "safety/review-log/c08-f04g",
+    "safety/review-log/c08-f04h",
+    "safety/review-log/c08-f04i",
+]
+
+[[rule]]
+place = "Section 3.3.6"
+text = "`defer` schedules a statement, or an indented block, to run when control leaves the enclosing block by any path: falling off the end, `return`, `break`, `continue`, `fail` or `try`."
+accepted."`defer` schedules a statement, or an indented block, to run when control leaves the enclosing block by any path: falling off the end, `return`, `break`, `continue`, `fail` or `try`." = ["syntax/deferred-statements-on-every-exit"]
+
+[[rule]]
+place = "Section 3.3.6"
+text = "Deferred statements run in the reverse order of their `defer` statements, before the block's local values are destroyed."
+accepted."Deferred statements run in the reverse order of their `defer` statements, before the block's local values are destroyed." = ["syntax/deferred-statements-in-reverse"]
+
+[[rule]]
+place = "Section 3.3.6"
+text = "A deferred statement may not leave itself: a `return`, `fail` or `try`, an `else` fallback that exits, or a `break` or `continue` of a loop outside the deferred statement, is error `H0329`, so running deferred statements never starts a second exit; loops inside a deferred statement may use `break` and `continue`."
+reported."a `return`" = ["safety/review-log/c08-f11a"]
+reported."`fail`" = ["safety/review-log/c08-f11c"]
+reported."`try`" = ["safety/review-log/c08-f11d"]
+reported."an `else` fallback that exits" = ["safety/review-log/c08-f11g", "safety/review-log/c08-f11h", "safety/review-log/c08-f11i"]
+reported."a `break`" = ["safety/review-log/c08-f11b"]
+reported."`continue` of a loop outside the deferred statement" = ["safety/review-log/c08-f11e"]
+accepted."loops inside a deferred statement may use `break` and `continue`" = ["safety/review-log/c08-f11f"]
+
+[[rule]]
+place = "Section 3.3.6"
+text = "They do not run when the program traps."
+reported."They do not run when the program traps." = ["syntax/deferred-statement-at-a-trap"]
+
+[[rule]]
+place = "Section 3.3.6"
+text = "A deferred statement is checked as if it were written at every point where it runs, so it cannot use a value that has been moved by then."
+reported."it cannot use a value that has been moved by then" = ["syntax/deferred-use-of-a-moved-value"]
+
+[[program]]
+id = "deferred-statements-in-reverse"
+disposition = "run"
+rule = "Section 3.3.6: deferred statements run in the reverse order of their defer statements, before the local values of the block are destroyed."
+source = "rooms.huros"
+program = '''
+structure Room
+    string name
+
+function cleanup(edit Room room)
+    print("left {room.name}")
+
+function visit()
+    defer print("deferred first")
+    constant hall = Room(name = "hall")
+    defer
+        print("deferred last")
+        print("still in {hall.name}")
+    print("visiting")
+
+function main()
+    visit()
+    print("done")
+'''
+stdout = """
+visiting
+deferred last
+still in hall
+deferred first
+left hall
+done
+"""
+
+[[program]]
+id = "deferred-statements-on-every-exit"
+disposition = "run"
+rule = "Section 3.3.6: a deferred statement runs when control leaves its block, whether it reaches the end or leaves through return, fail, try, continue or break."
+source = "exits.huros"
+program = '''
+enumeration Stop
+    early
+
+function integer odd(integer number) fails Stop
+    if number % 2 == 0
+        fail Stop.early
+    return number
+
+function integer leave(integer way) fails Stop
+    defer print("left by way {way}")
+    if way == 1
+        return 10
+    if way == 2
+        fail Stop.early
+    if way == 3
+        print("{try odd(4)}")
+    return 20
+
+function main()
+    for way in 0 until 4
+        print("{leave(way) else 0}")
+    for index in 0 until 4
+        defer print("end of {index}")
+        if index == 1
+            continue
+        if index == 2
+            break
+        print("body of {index}")
+'''
+stdout = """
+left by way 0
+20
+left by way 1
+10
+left by way 2
+0
+left by way 3
+0
+body of 0
+end of 0
+end of 1
+end of 2
+"""
+
+[[program]]
+id = "deferred-statement-at-a-trap"
+disposition = "trap"
+code = "T0009"
+trap-report = "trap T0009 in stop.huros at line 11, column {column}, in function main"
+trap-text = "stopped on purpose"
+stdout = """
+before
+"""
+rule = "Sections 3.3.6 and 6.13: no deferred statement and no cleanup function runs when the program traps, whose report holds the message given to trap."
+source = "stop.huros"
+program = '''
+structure Room
+    string name
+
+function cleanup(edit Room room)
+    print("left {room.name}")
+
+function main()
+    constant hall = Room(name = "hall")
+    defer print("deferred in {hall.name}")
+    print("before")
+    trap("stopped on purpose")
+'''
+
+[[program]]
+id = "deferred-use-of-a-moved-value"
+disposition = "program"
+code = "H0401"
+rule = "Section 3.3.6: a deferred statement is checked at every point where it runs, so it cannot use a value that has been moved by then (H0401)."
+source = "message.huros"
+program = '''
+from strings import text
+import memory
+
+function keep(take text value)
+    print(value)
+
+function main()
+    variable message = text(memory.heap)
+    message.append("hello")
+    defer print(message)
+    keep(move message)
+'''
+
+[[rule]]
+place = "Section 3.3.7"
+text = "The string states why the block is sound; an empty string is error `H0805`."
+reported."The string states why the block is sound; an empty string is error `H0805`." = ["syntax/unchecked-block-without-a-reason"]
+
+[[rule]]
+place = "Section 3.3.7"
+text = "The string must not contain interpolation."
+reported."The string must not contain interpolation." = ["syntax/interpolation-in-a-reason"]
+
+[[program]]
+id = "unchecked-block-without-a-reason"
+disposition = "program"
+code = "H0805"
+rule = "Section 3.3.7: the string of an unchecked block states why the block is sound, and an empty one is H0805."
+source = "reason.huros"
+program = '''
+function main()
+    unchecked ""
+        print("done")
+'''
+
+[[program]]
+id = "interpolation-in-a-reason"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.3.7 and Appendix A.2: the reason of an unchecked block is a plain string, so one with a hole is H0101."
+source = "reason.huros"
+program = '''
+function main()
+    constant count = 3
+    unchecked "sound {count} times"
+        print("done")
+'''
+
+[[rule]]
+place = "Section 3.4.2"
+text = "A call lists positional arguments, then named arguments of the form `name = value`."
+accepted."A call lists positional arguments, then named arguments of the form `name = value`." = ["syntax/default-arguments"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "Arguments are evaluated from left to right."
+accepted."Arguments are evaluated from left to right." = ["syntax/arguments-from-left-to-right"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "A call of the form `x.f(arguments)` calls `f(x, arguments)`, and `x.f of T (arguments)`, with explicit type arguments, calls `f of T (x, arguments)`."
+accepted."`x.f(arguments)` calls `f(x, arguments)`" = ["syntax/method-calls"]
+accepted."`x.f of T (arguments)`, with explicit type arguments, calls `f of T (x, arguments)`" = ["syntax/method-call-with-type-arguments"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "When that module declares a function named `f`, the call is resolved among those functions alone, and a call that none of them accepts is error `H0301`; only when it declares none is `f` looked up among the names in scope."
+reported."a call that none of them accepts" = ["safety/review-log/c18-f06b"]
+accepted."only when it declares none is `f` looked up among the names in scope" = ["syntax/method-calls"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "When that parameter is in `take` mode, `x` is a named place and its type is not copyable, the call would move `x` without a visible marker, so the method form is error `H0413` and the call is written `f(move x, arguments)`; a temporary receiver is moved as any temporary is."
+reported."When that parameter is in `take` mode, `x` is a named place and its type is not copyable, the call would move `x` without a visible marker, so the method form is error `H0413` and the call is written `f(move x, arguments)`; a temporary receiver is moved as any temporary is." = ["safety/review-log/c06-f07a"]
+accepted."a temporary receiver is moved as any temporary is" = ["safety/review-log/c06-f07b"]
+
+[[program]]
+id = "type-call-with-an-unknown-field"
+disposition = "program"
+code = "H0201"
+position = "line 6, column 42"
+rule = "Section 3.4.2 and erratum E40: an argument name that is no field of the structure is an unknown name (H0201)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant point = Point(x = 1, y = 2, z = 3)
+    print("{point.x} {point.y}")
+'''
+
+[[program]]
+id = "type-call-with-an-unnamed-argument"
+disposition = "program"
+code = "H0301"
+position = "line 6, column 28"
+rule = "Section 3.4.2 and erratum E40: the arguments of a structure's type call name their fields, and one without a name is H0301 at the argument."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant point = Point(3, x = 1, y = 2)
+    print("{point.x} {point.y}")
+'''
+
+[[program]]
+id = "field-given-twice"
+disposition = "program"
+code = "H0301"
+position = "line 6, column 42"
+rule = "Section 3.4.2 and erratum E40: an argument for a field that an earlier argument already gives is H0301 at the later argument."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant point = Point(x = 1, y = 2, x = 3)
+    print("{point.x} {point.y}")
+'''
+
+[[program]]
+id = "unknown-argument-name"
+disposition = "program"
+code = "H0201"
+position = "line 5, column 31"
+rule = "Section 3.4.2 and erratum E40: an argument name that is no parameter of the function is an unknown name (H0201)."
+source = "power.huros"
+program = '''
+function integer scaled(integer base, integer factor = 2)
+    return base * factor
+
+function main()
+    constant tall = scaled(3, scale = 4)
+    print("{tall}")
+'''
+
+[[program]]
+id = "parameter-given-twice"
+disposition = "program"
+code = "H0301"
+position = "line 5, column 31"
+rule = "Section 3.4.2 and erratum E40: an argument for a parameter that an earlier argument already gives is H0301 at the later argument."
+source = "power.huros"
+program = '''
+function integer scaled(integer base, integer factor = 2)
+    return base * factor
+
+function main()
+    constant tall = scaled(3, base = 4)
+    print("{tall}")
+'''
+
+[[program]]
+id = "too-many-arguments"
+disposition = "program"
+code = "H0301"
+position = "line 5, column 34"
+rule = "Section 3.4.2 and erratum E30: a call with more arguments than its function has parameters is H0301 at the first argument that no parameter takes."
+source = "power.huros"
+program = '''
+function integer scaled(integer base, integer factor = 2)
+    return base * factor
+
+function main()
+    constant tall = scaled(3, 4, 5, 6)
+    print("{tall}")
+'''
+
+[[program]]
+id = "too-few-arguments"
+disposition = "program"
+code = "H0301"
+position = "line 5, column 21"
+rule = "Section 3.4.2 and erratum E30: a call that leaves out a parameter without a default is H0301 at the start of the call."
+source = "power.huros"
+program = '''
+function integer scaled(integer base, integer factor)
+    return base * factor
+
+function main()
+    constant tall = scaled(3)
+    print("{tall}")
+'''
+
+[[program]]
+id = "arguments-from-left-to-right"
+disposition = "run"
+rule = "Section 3.4.2: arguments are evaluated from left to right as the call writes them, named ones included."
+source = "order.huros"
+program = '''
+function integer noted(integer value)
+    print("argument {value}")
+    return value
+
+function integer joined(integer first, integer second, integer third = 0)
+    return first * 100 + second * 10 + third
+
+function main()
+    print("{joined(noted(1), noted(2), third = noted(3))}")
+    print("{joined(noted(4), third = noted(5), second = noted(6))}")
+'''
+stdout = """
+argument 1
+argument 2
+argument 3
+123
+argument 4
+argument 5
+argument 6
+465
+"""
+
+[[program]]
+id = "method-calls"
+disposition = "run"
+rule = "Section 3.4.2: x.f(arguments) calls f with x first, a function of the module that declares the type of x, or one in scope when that module declares none of that name, and passes x in the mode of its first parameter."
+source = "methods.huros"
+program = '''
+structure Counter
+    integer count
+
+function advance(edit Counter counter, integer step = 1)
+    counter.count += step
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        sum += value
+    return sum
+
+function main()
+    variable counter = Counter(count = 3)
+    counter.advance()
+    counter.advance(step = 4)
+    constant numbers = [1, 2, 3]
+    print("{counter.count} {counter.count.doubled().doubled()} {numbers.total()}")
+'''
+stdout = """
+8 32 6
+"""
+
+[[program]]
+id = "method-call-with-type-arguments"
+disposition = "run"
+rule = "Section 3.4.2: x.f of T (arguments) calls f with the type argument T and with x as the first argument."
+source = "choice.huros"
+program = '''
+function T either(boolean first, T left, T right) where T is copyable
+    if first
+        return left
+    return right
+
+function main()
+    constant chosen = true
+    print("{chosen.either of integer (1, 2)} {either of string (not chosen, "one", "two")}")
+'''
+stdout = """
+1 two
+"""
+
+[[rule]]
+place = "Section 3.4.3"
+text = "It is required for every named place passed to an `edit` parameter"
+reported."It is required for every named place passed to an `edit` parameter" = ["safety/review-log/c14-f05a"]
+
+[[rule]]
+place = "Section 3.4.3"
+text = "A temporary, such as the result of a call, may be passed to an `edit` parameter without a marker; it is destroyed at the end of the statement."
+accepted."A temporary, such as the result of a call, may be passed to an `edit` parameter without a marker; it is destroyed at the end of the statement." = ["syntax/temporary-lent-for-editing"]
+
+[[rule]]
+place = "Section 3.4.3"
+text = "The marker is also required, whatever the mode of the parameter, when a named array, list or fixed list place is passed where an `editview` is expected: `edit place` then makes an edit loan of the place for the call, from which the editview is coerced (Section 4.19). A missing marker is error `H0414`."
+reported."A missing marker" = [
+    "safety/review-log/c07-f15a",
+    "safety/review-log/c07-f15b",
+    "safety/review-log/c07-f15d",
+    "safety/review-log/c07-f15e",
+]
+
+[[rule]]
+place = "Section 3.4.3"
+text = "The receiver of a method call is the exception: it is passed without a marker"
+accepted."The receiver of a method call is the exception: it is passed without a marker" = ["safety/review-log/c14-f05b"]
+
+[[rule]]
+place = "Section 3.4.3"
+text = "It is required whenever a value of a type that cannot be copied leaves a named place, except in a `return` statement."
+reported."a value of a type that cannot be copied leaves a named place" = ["safety/review-log/c06-f03", "safety/review-log/c02-f01d", "safety/review-log/c02-f01g"]
+
+[[program]]
+id = "temporary-lent-for-editing"
+disposition = "run"
+rule = "Section 3.4.3: a temporary may be passed to an edit parameter without a marker, and it is destroyed at the end of the statement."
+source = "counter.huros"
+program = '''
+structure Counter
+    integer count
+
+function cleanup(edit Counter counter)
+    print("destroyed at {counter.count}")
+
+function advance(edit Counter counter)
+    counter.count += 1
+    print("advanced to {counter.count}")
+
+function main()
+    advance(Counter(count = 4))
+    print("done")
+'''
+stdout = """
+advanced to 5
+destroyed at 5
+done
+"""
+
+[[rule]]
+place = "Section 3.4.4"
+text = "`must expression` traps with code `T0004` on error or absence."
+reported."on error" = ["syntax/must-on-a-failure"]
+reported."absence" = ["semantics/trap-T0004-must"]
+
+[[rule]]
+place = "Section 3.4.4"
+text = "`expression else fallback` evaluates the fallback instead. The fallback may be an expression of the same type, or one of `return`, `break`, `continue` and `fail` with their operands."
+accepted."`expression else fallback` evaluates the fallback instead. The fallback may be an expression of the same type, or one of `return`, `break`, `continue` and `fail` with their operands." = ["syntax/fallbacks"]
+
+[[program]]
+id = "fallbacks"
+disposition = "run"
+rule = "Section 3.4.4: the fallback after else is an expression of the same type, or return, break, continue or fail with their operands."
+source = "fallbacks.huros"
+program = '''
+import strings
+
+function integer sumbefore(view of string words)
+    variable sum = 0
+    for word in words
+        sum += strings.parseinteger(word) else break
+    return sum
+
+function integer sumofnumbers(view of string words)
+    variable sum = 0
+    for word in words
+        constant number = strings.parseinteger(word) else continue
+        sum += number
+    return sum
+
+function integer lengthof(string word)
+    constant number = strings.parseinteger(word) else return -1
+    return number * 10
+
+function integer hundredfold(string word) fails string
+    constant number = strings.parseinteger(word) else fail "no number"
+    return number * 100
+
+function main()
+    constant words = ["1", "2", "three", "4"]
+    print("{sumbefore(words)} {sumofnumbers(words)}")
+    print("{lengthof("5")} {lengthof("five")}")
+    print("{hundredfold("6") else 0} {hundredfold("six") else 0}")
+'''
+stdout = """
+3 7
+50 -1
+600 0
+"""
+
+[[program]]
+id = "must-on-a-failure"
+disposition = "trap"
+code = "T0004"
+trap-report = "trap T0004 in refusal.huros at line 9, column {column}, in function main"
+trap-text = "no room for 5"
+rule = "Sections 3.4.4 and 6.3: must on an error traps with T0004, and the report holds the text of the error when its type is printable."
+source = "refusal.huros"
+program = '''
+function integer store(integer count) fails string
+    if count > 3
+        fail "no room for {count}"
+    return count
+
+function main()
+    constant first = must store(2)
+    print("{first}")
+    constant second = must store(5)
+    print("{second}")
+'''
+stdout = """
+2
+"""
+
+[[rule]]
+place = "Section 3.4.5"
+text = "Two rules remove the usual precedence puzzles: an arithmetic operator and a bitwise operator, or two different bitwise operators, cannot appear in one expression without parentheses (`H0104`), where the prefix `~` counts as bitwise and the prefix `-` as arithmetic; and `and` and `or` cannot be mixed without parentheses (`H0102`)."
+reported."an arithmetic operator and a bitwise operator" = ["syntax/arithmetic-before-bitwise", "syntax/bitwise-before-arithmetic"]
+reported."two different bitwise operators" = ["syntax/two-bitwise-operators", "syntax/shift-with-a-bitwise-operator"]
+reported."the prefix `~` counts as bitwise" = ["safety/review-log/c01-f26a"]
+reported."the prefix `-` as arithmetic" = ["safety/review-log/c01-f26k"]
+reported."`and` and `or` cannot be mixed without parentheses" = ["syntax/and-before-or", "syntax/or-before-and"]
+accepted."without parentheses" = ["syntax/operators-with-parentheses"]
+
+[[rule]]
+place = "Section 3.4.5"
+text = "Comparisons do not chain (`H0103`)."
+reported."Comparisons do not chain (`H0103`)." = ["syntax/chained-comparison", "syntax/chained-equality"]
+
+[[program]]
+id = "and-before-or"
+disposition = "program"
+code = "H0102"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: and and or cannot be mixed without parentheses (H0102)."
+source = "mixed.huros"
+program = '''
+function main()
+    constant count = 3
+    if count > 1 and count < 5 or count == 9
+        print("in reach")
+'''
+
+[[program]]
+id = "or-before-and"
+disposition = "program"
+code = "H0102"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: or and and cannot be mixed without parentheses either (H0102)."
+source = "mixed.huros"
+program = '''
+function main()
+    constant count = 3
+    if count == 9 or count > 1 and count < 5
+        print("in reach")
+'''
+
+[[program]]
+id = "chained-comparison"
+disposition = "program"
+code = "H0103"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: comparisons do not chain, so a second comparison operator is H0103."
+source = "between.huros"
+program = '''
+function main()
+    constant count = 3
+    if 1 < count < 5
+        print("between")
+'''
+
+[[program]]
+id = "chained-equality"
+disposition = "program"
+code = "H0103"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: comparisons do not chain, and equality is one of them, so a second comparison operator is H0103."
+source = "equal.huros"
+program = '''
+function main()
+    constant count = 3
+    if count == 3 != false
+        print("three")
+'''
+
+[[program]]
+id = "arithmetic-before-bitwise"
+disposition = "program"
+code = "H0104"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: a bitwise operator after an arithmetic one, without parentheses, is H0104."
+source = "families.huros"
+program = '''
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask + 1 & 3}")
+'''
+
+[[program]]
+id = "bitwise-before-arithmetic"
+disposition = "program"
+code = "H0104"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: an arithmetic operator after a bitwise operation, without parentheses, is H0104."
+source = "families.huros"
+program = '''
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask & 3 + 1}")
+'''
+
+[[program]]
+id = "two-bitwise-operators"
+disposition = "program"
+code = "H0104"
+rule = "Section 3.4.5: two different bitwise operators cannot appear in one expression without parentheses (H0104)."
+source = "families.huros"
+program = '''
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask & 3 | 8}")
+'''
+
+[[program]]
+id = "shift-with-a-bitwise-operator"
+disposition = "program"
+code = "H0104"
+rule = "Section 3.4.5: a shift is a bitwise operator, so it cannot share an expression with another one without parentheses (H0104)."
+source = "families.huros"
+program = '''
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask << 2 | 1}")
+'''
+
+[[program]]
+id = "two-shifts"
+disposition = "program"
+code = "H0104"
+rule = "Sections 3.4.5 and 3.5: shifts do not associate, so a second shift without parentheses is a bitwise operator that shares the expression with another one (H0104)."
+source = "families.huros"
+program = '''
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask << 2 << 1}")
+'''
+
+[[program]]
+id = "operators-with-parentheses"
+disposition = "run"
+rule = "Section 3.4.5 and Appendix A.3 rule 4: with parentheses the families mix, a chain of one bitwise operator needs none, and a minus directly before a numeric literal belongs to the literal."
+source = "families.huros"
+program = '''
+function main()
+    constant mask = 6
+    constant unsignedinteger8 bits = 12
+    print("{(mask + 1) & 3} {mask & (3 + 1)} {(mask & 3) | 8} {(mask << 2) << 1}")
+    print("{mask & -1} {(~mask) + 1} {(-mask) & 3}")
+    print("{bits & 13 & 7} {bits | 1 | 2} {bits ^ 8 ^ 1}")
+    print("{(mask > 1 and mask < 5) or mask == 6} {(1 < mask) == true}")
+'''
+stdout = """
+3 4 10 48
+6 -6 2
+4 15 5
+true true
+"""
+
+[[rule]]
+place = "Section 3.5"
+text = "The table lists operators from the strongest binding to the weakest."
+accepted."The table lists operators from the strongest binding to the weakest." = ["syntax/operator-precedence"]
+
+[[rule]]
+place = "Section 3.5"
+text = "left; shifts do not associate"
+reported."shifts do not associate" = ["syntax/two-shifts"]
+
+[[program]]
+id = "operator-precedence"
+disposition = "run"
+rule = "Section 3.5: the operators bind in the order of the table, arithmetic operators from left to right and else from right to left, and try and must apply to the whole postfix expression after them."
+source = "precedence.huros"
+program = '''
+structure Holder
+    optional of integer count
+    array of (integer, 2) sizes
+
+function Holder produced(integer count)
+    return Holder(count = count, sizes = [count, 9])
+
+function main()
+    constant optional of integer absent = none
+    constant optional of integer given = 4
+    constant five = 5
+    print("{2 + 3 * 4} {20 - 5 - 3} {100 / 10 / 5} {7 - 10 % 4}")
+    print("{-five * 2} {-produced(3).sizes[1]} {10 - -five}")
+    print("{not five > 6} {1 + 1 == 2 and 3 > 2} {not given is none and five == 5}")
+    print("{absent else given else 7} {absent else absent else 7} {absent else 2 + 1}")
+    print("{must produced(8).count} {must given * 2}")
+    for index in five - 4 until five - 1 * 2
+        print("{index}")
+'''
+stdout = """
+14 12 2 5
+-10 -9 15
+true true true
+4 7 3
+8 8
+1
+2
+"""
+
+[[rule]]
+place = "Section 3.6"
+text = "an integer, string, `true` or `false` literal, which matches equal values;"
+accepted."an integer, string, `true` or `false` literal, which matches equal values;" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section 3.6"
+text = "a range of integer or single-character string literals with `to` or `until`;"
+accepted."a range of integer or single-character string literals with `to` or `until`;" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section 3.6"
+text = "a variant name, optionally followed by parenthesized subpatterns for its payload;"
+accepted."a variant name, optionally followed by parenthesized subpatterns for its payload;" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section 3.6"
+text = "a parenthesized list of at least two subpatterns, which matches a tuple;"
+accepted."a parenthesized list of at least two subpatterns, which matches a tuple;" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section 3.6"
+text = "At the top level of a case, a name always denotes a variant of the subject's type; a name that is not a variant is error `H0201`."
+reported."At the top level of a case, a name always denotes a variant of the subject's type; a name that is not a variant is error `H0201`." = ["syntax/name-that-is-no-variant"]
+
+[[rule]]
+place = "Section 3.6"
+text = "A name other than `_` may be bound at most once in one alternative (`H0205`), and a name bound in one alternative of an `or` pattern must be bound in every alternative with the same type."
+reported."A name other than `_` may be bound at most once in one alternative" = ["safety/review-log/c09-f07a"]
+accepted."A name other than `_`" = ["safety/review-log/c09-f07b"]
+
+[[rule]]
+place = "Section 3.6"
+text = "A guard, written `if` and a condition after the patterns, is evaluated only when the patterns match."
+accepted."A guard, written `if` and a condition after the patterns, is evaluated only when the patterns match." = ["syntax/first-matching-case"]
+
+[[program]]
+id = "name-that-is-no-variant"
+disposition = "program"
+code = "H0201"
+position = "line 9, column 14"
+rule = "Section 3.6 and erratum E30: at the top level of a case a name denotes a variant of the subject's type, and one that is no variant is H0201."
+source = "steps.huros"
+program = '''
+enumeration Direction
+    left
+    right
+
+function integer step(Direction direction)
+    match direction
+        case left
+            return -1
+        case up
+            return 0
+        else
+            return 1
+
+function main()
+    print("{step(Direction.left)}")
+'''
+
+[[program]]
+id = "pattern-forms"
+disposition = "run"
+rule = "Section 3.6: a pattern is a literal, a range of integers or characters, none, present, a variant with patterns for its payload, or a tuple of patterns, in which a name binds a value and an underscore matches anything."
+source = "patterns.huros"
+program = '''
+enumeration Shape
+    circle(integer radius)
+    box(integer width, integer height)
+    empty
+
+function string name(Shape shape)
+    match shape
+        case circle(0)
+            return "point"
+        case circle(radius)
+            return "circle {radius}"
+        case box(_, _)
+            return "box"
+        case empty
+            return "nothing"
+
+function string grade(character mark)
+    match mark
+        case "a" to "c"
+            return "good"
+        case "d" until "f"
+            return "fair"
+        else
+            return "poor"
+
+function string answer(string word)
+    match word
+        case "yes" or "y"
+            return "agreed"
+        else
+            return "refused"
+
+function string both(tuple of (boolean, optional of integer) pair)
+    match pair
+        case (true, present(count))
+            return "present {count}"
+        case (true, none)
+            return "none"
+        case (false, _)
+            return "off"
+
+function main()
+    print("{name(Shape.circle(0))} {name(Shape.circle(2))} {name(Shape.box(1, 2))} {name(Shape.empty)}")
+    print("{grade("a")} {grade("c")} {grade("d")} {grade("f")}")
+    print("{answer("y")} {answer("no")}")
+    print("{both((true, 3))} {both((true, none))} {both((false, 3))}")
+'''
+stdout = """
+point circle 2 box nothing
+good good fair poor
+agreed refused
+present 3 none off
+"""
+
+[[program]]
+id = "interpolation-in-a-pattern"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.6 and Appendix A.2: a string pattern is a plain string, so one with a hole is H0101."
+source = "answers.huros"
+program = '''
+function boolean agreed(string word)
+    match word
+        case "yes {word}"
+            return true
+        else
+            return false
+
+function main()
+    print("{agreed("yes")}")
+'''
+
+[[rule]]
+place = "Section 3.7"
+text = "A pragma in a position its scope does not allow, an unknown pragma name, or an invalid argument is error `H0101`."
+reported."A pragma in a position its scope does not allow" = [
+    "syntax/alignment-of-a-function",
+    "syntax/layout-of-an-enumeration",
+    "syntax/representation-of-a-structure",
+    "syntax/thread-local-constant",
+    "syntax/variadic-function-in-huros",
+    "syntax/library-of-a-function-in-huros",
+    "syntax/deprecated-function-of-its-module",
+    "syntax/test-structure",
+    "syntax/region-of-a-variable",
+    "syntax/assumption-about-an-enumeration",
+    "syntax/vectorized-function",
+    "syntax/likely-function-body",
+    "syntax/unrolled-branch",
+    "syntax/inline-block",
+    "syntax/checks-after-a-statement",
+    "syntax/pragma-at-the-end",
+]
+reported."an unknown pragma name" = ["syntax/unknown-pragma"]
+reported."an invalid argument" = [
+    "syntax/invalid-checks-argument",
+    "safety/review-log/c01-f22f",
+    "syntax/invalid-floatingpoint-argument",
+    "syntax/invalid-inline-argument",
+    "syntax/invalid-cold-argument",
+    "syntax/invalid-optimize-argument",
+    "syntax/invalid-targetfeature-argument",
+    "syntax/invalid-linkname-argument",
+    "syntax/invalid-linkage-argument",
+    "syntax/invalid-section-argument",
+    "syntax/invalid-alignment-argument",
+    "syntax/invalid-layout-argument",
+    "syntax/invalid-representation-argument",
+    "syntax/invalid-callingconvention-argument",
+    "syntax/invalid-stackcheck-argument",
+    "syntax/invalid-region-argument",
+    "syntax/invalid-deprecated-argument",
+    "syntax/invalid-library-argument",
+    "syntax/invalid-unroll-argument",
+    "syntax/invalid-vectorize-argument",
+    "safety/review-log/c17-f16a",
+    "safety/review-log/c08-f08a",
+    "safety/review-log/c19-f08a",
+    "safety/review-log/c19-f08b",
+    "safety/review-log/c19-f08c",
+]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `module` | module | a module-capable pragma (`checks`, `floatingpoint`) and its arguments | Applies the pragma to every declaration of the module. |"
+reported."a module-capable pragma (`checks`, `floatingpoint`) and its arguments" = ["safety/review-log/c17-f16a"]
+reported."Applies the pragma to every declaration of the module." = ["syntax/module-pragmas"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `checks` | module, function, block | `forbid` or `allow`, then optional kinds: `bounds`, `overflow`, `division`, `shift`, `slice`, `region`, `stack`, `must` | `forbid` makes every residual run-time check of the listed kinds in scope a compile-time error `H0701`; with no kinds listed, it applies to all eight. `allow` cancels an enclosing `forbid` for the listed kinds, or all eight, within its own scope; the innermost pragma for a kind decides, a block's over its function's and a function's over its module's."
+reported."`bounds`" = ["safety/review-log/c08-f07b"]
+reported."`overflow`" = ["safety/review-log/c03-f14c"]
+reported."`division`" = ["syntax/forbidden-division-check"]
+reported."`shift`" = ["syntax/forbidden-shift-check"]
+reported."`slice`" = ["safety/review-log/c01-f22e"]
+reported."`region`" = ["syntax/forbidden-region-check"]
+reported."`stack`" = ["safety/review-log/c03-f14b"]
+reported."`must`" = ["safety/review-log/c06-f04"]
+reported."with no kinds listed, it applies to all eight" = ["safety/review-log/c03-f14c", "safety/review-log/c03-f14d", "safety/review-log/c03-f14e"]
+reported."`allow` cancels an enclosing `forbid` for the listed kinds" = ["safety/review-log/c08-f07d"]
+accepted."every residual run-time check" = ["syntax/checks-that-facts-remove"]
+accepted."`allow` cancels an enclosing `forbid` for the listed kinds, or all eight, within its own scope" = ["safety/review-log/c08-f07a", "safety/review-log/c08-f07c"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `checks` | module, function, block | `forbid` or `allow`, then optional kinds: `bounds`, `overflow`, `division`, `shift`, `slice`, `region`, `stack`, `must` |"
+reported."| module, function, block |" = ["syntax/checks-after-a-statement"]
+reported."`forbid` or `allow`" = ["syntax/invalid-checks-argument"]
+reported."then optional kinds: `bounds`, `overflow`, `division`, `shift`, `slice`, `region`, `stack`, `must`" = ["safety/review-log/c01-f22f"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `floatingpoint` | module, function, block | `strict` (default) or `relaxed` | `relaxed` permits reassociation, contraction to fused multiply-add, reciprocal approximation, approximate library functions and ignoring the sign of zero. It never permits assuming that values are not NaN or infinite. |"
+reported."`strict` (default) or `relaxed`" = ["syntax/invalid-floatingpoint-argument"]
+accepted."`strict` (default) or `relaxed`" = ["syntax/pragmas-that-change-nothing", "syntax/relaxed-floating-point"]
+accepted."It never permits assuming that values are not NaN or infinite." = ["syntax/relaxed-floating-point"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `inline` | function | `always`, `never` or `hint` | Requests or forbids inlining; `always` is an error if inlining is impossible (recursion, address taken). |"
+reported."| function |" = ["syntax/inline-block"]
+reported."`always`, `never` or `hint`" = ["syntax/invalid-inline-argument"]
+accepted."`always`, `never` or `hint`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `cold` | function | none | Marks the function rarely executed; branches to calls of it are laid out as unlikely. |"
+reported."none" = ["syntax/invalid-cold-argument"]
+accepted."none" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `optimize` | function | `speed`, `size` or `none` | Overrides the profile's optimization goal for this function. |"
+reported."`speed`, `size` or `none`" = ["syntax/invalid-optimize-argument"]
+accepted."`speed`, `size` or `none`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `targetfeature` | function | a string of comma-separated features |"
+reported."a string of comma-separated features" = ["syntax/invalid-targetfeature-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "Calls from code without those features are allowed only under a matching feature test (Section 6.12); otherwise error `H0704`. |"
+reported."Calls from code without those features are allowed only under a matching feature test (Section 6.12); otherwise error `H0704`. |" = ["safety/review-log/c13-f03g"]
+accepted."only under a matching feature test" = ["safety/review-log/c13-f03h", "safety/review-log/c04-f04j"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `linkname` | function, module variable, module constant, foreign declaration | a string | Sets the exact symbol name; an assumption pragma on a definition in Huros. |"
+reported."a string" = ["syntax/invalid-linkname-argument"]
+accepted."a string" = ["safety/review-log/c05-f14c"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `linkage` | function, module variable, module constant | `internal`, `external` or `weak` | Sets symbol linkage; `weak` is an assumption pragma. |"
+reported."`internal`, `external` or `weak`" = ["syntax/invalid-linkage-argument"]
+accepted."`internal`, `external`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `section` | function, module variable, module constant | a string | Places the symbol in the named object file section; an assumption pragma on a definition in Huros. |"
+reported."a string" = ["syntax/invalid-section-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `alignment` | structure, field, module variable, module constant | a power of two | Raises the minimum alignment. |"
+reported."| structure, field, module variable, module constant |" = ["syntax/alignment-of-a-function"]
+reported."a power of two" = ["syntax/invalid-alignment-argument"]
+accepted."Raises the minimum alignment." = ["syntax/raised-alignment", "safety/review-log/c05-f09d"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `layout` | structure | `huros` (default), `system`, `packed`, `bits` or `overlay` | Selects the field layout algorithm (Section 4.21). |"
+reported."| structure |" = ["syntax/layout-of-an-enumeration"]
+reported."`huros` (default), `system`, `packed`, `bits` or `overlay`" = ["syntax/invalid-layout-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `representation` | enumeration | an integer type name | Fixes the discriminant type; a payload-free enumeration then has the representation of that integer. |"
+reported."| enumeration |" = ["syntax/representation-of-a-structure"]
+reported."an integer type name" = ["syntax/invalid-representation-argument"]
+accepted."an integer type name" = ["syntax/enumeration-values"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `callingconvention` | function, foreign function | `huros`, `system`, `sysv64`, `win64`, `aapcs`, `aapcsvfp`, `stdcall`, `fastcall`, `vectorcall`, `interrupt` or `ptxkernel` | Selects the calling convention (Section 6.10). |"
+reported."`huros`, `system`, `sysv64`, `win64`, `aapcs`, `aapcsvfp`, `stdcall`, `fastcall`, `vectorcall`, `interrupt` or `ptxkernel`" = ["syntax/invalid-callingconvention-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "The body must be one `unchecked` block holding only `assembly` forms (`H0804`). |"
+reported."The body must be one `unchecked` block holding only `assembly` forms (`H0804`). |" = [
+    "syntax/naked-function-without-assembly",
+    "syntax/naked-function-with-another-statement",
+    "syntax/naked-function-with-two-blocks",
+]
+accepted."one `unchecked` block holding only `assembly` forms" = ["syntax/naked-function"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `entry` | function | none | The program entry of a freestanding executable, with no parameters and the result type `never`, or the signature that Section 6.12 gives for its target (`H0323`). |"
+reported."| function |" = ["safety/review-log/c05-f10l"]
+reported."with no parameters and the result type `never`" = ["safety/review-log/c05-f10l", "safety/review-log/c05-f10m"]
+reported."the signature that Section 6.12 gives for its target" = [
+    "safety/review-log/c05-f10b",
+    "safety/review-log/c05-f10c",
+    "safety/review-log/c05-f10d",
+    "safety/review-log/c05-f10n",
+    "safety/review-log/c05-f10o",
+    "safety/review-log/c05-f10p",
+    "safety/review-log/c05-f10q",
+]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `traphandler` | function | none | The function a freestanding program runs on a trap, with the signature `function never name(diagnostics.trapinfo information)` (`H0323`; Section 6.13). |"
+reported."the signature `function never name(diagnostics.trapinfo information)`" = ["safety/review-log/c01-f21c"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `stackcheck` | function | `on` or `off` | Controls the stack limit comparison on targets without guard pages; `off` is an unchecked assertion listed in the audit report. |"
+reported."`on` or `off`" = ["syntax/invalid-stackcheck-argument"]
+accepted."`on`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `region` | function | a positive integer literal, a number of bytes | The function runs with a result region of its own, a block of that many bytes in its stack frame, which takes the place of its thread's region from entry to exit; the function may not return or report a fresh value (`H0408`)."
+reported."the function may not return or report a fresh value" = ["safety/review-log/c16-f01c", "safety/review-log/c16-f01d"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `region` | function | a positive integer literal, a number of bytes |"
+reported."| function |" = ["syntax/region-of-a-variable"]
+reported."a positive integer literal, a number of bytes" = ["syntax/invalid-region-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `test` | function | none | Registers a test for `huros test`; the function is omitted from other builds. |"
+reported."| function |" = ["syntax/test-structure"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `when` | any declaration, import line | a configuration condition | Includes the declaration or import only when the condition holds (Section 6.7). |"
+reported."a configuration condition" = ["safety/review-log/c08-f08a"]
+accepted."Includes the declaration or import only when the condition holds" = ["safety/review-log/c08-f08b", "safety/review-log/c11-f09"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `deprecated` | any exported declaration | a string | Uses produce warning `W0901` with the message. |"
+reported."Uses produce warning `W0901` with the message." = ["syntax/deprecated-function"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `deprecated` | any exported declaration | a string |"
+reported."any exported declaration" = ["syntax/deprecated-function-of-its-module"]
+reported."| a string |" = ["syntax/invalid-deprecated-argument"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `threadlocal` | module variable | none | One instance of the variable per thread. |"
+reported."| module variable |" = ["syntax/thread-local-constant"]
+accepted."One instance of the variable per thread." = ["syntax/thread-local-variable"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `library` | foreign declaration | a string | Links the named library. |"
+reported."| foreign declaration |" = ["syntax/library-of-a-function-in-huros"]
+reported."a string" = ["syntax/invalid-library-argument"]
+accepted."Links the named library." = ["syntax/function-of-a-named-library"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `variadic` | foreign function | none | Arguments after the declared ones use the target's variadic convention. |"
+reported."| foreign function |" = ["syntax/variadic-function-in-huros"]
+accepted."Arguments after the declared ones use the target's variadic convention." = ["syntax/variadic-foreign-function"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `assume` | structure | `sendable` or `shareable`; optionally `when` followed by pairs of a type parameter and a property; then a string reason | Asserts a thread-safety property the compiler cannot derive, by default whenever every type argument has it (Section 6.8); listed in the audit report. |"
+reported."| structure |" = ["syntax/assumption-about-an-enumeration"]
+reported."`sendable` or `shareable`; optionally `when` followed by pairs of a type parameter and a property; then a string reason" = ["safety/review-log/c19-f08a", "safety/review-log/c19-f08b", "safety/review-log/c19-f08c"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `likely`, `unlikely` | block of a branch | none | Branch weight information for the enclosing conditional. |"
+reported."| block of a branch |" = ["syntax/likely-function-body"]
+accepted."none" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `unroll` | block of a loop body | a count, `full` or `never` | Loop unrolling request. |"
+reported."| block of a loop body |" = ["syntax/unrolled-branch"]
+reported."a count, `full` or `never`" = ["syntax/invalid-unroll-argument"]
+accepted."a count, `full` or `never`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "| `vectorize` | block of a loop body | `on` or `off` | Loop vectorization request; never changes results. |"
+reported."| block of a loop body |" = ["syntax/vectorized-function"]
+reported."`on` or `off`" = ["syntax/invalid-vectorize-argument"]
+accepted."`on` or `off`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "A function with the `interrupt` or `ptxkernel` calling convention is called only by the hardware or the driver, so a direct call of one, or its use as a value other than as the argument of `hardware.handler` (Section 6.12), is error `H0810`."
+reported."a direct call of one" = ["safety/review-log/c04-f04a", "safety/review-log/c04-f04d"]
+reported."its use as a value other than as the argument of `hardware.handler`" = ["safety/review-log/c05-f09a", "safety/review-log/c04-f04g"]
+
+[[rule]]
+place = "Section 3.7"
+text = "None of them may have `pragma targetfeature` (`H0704`) or the `interrupt` or `ptxkernel` calling convention (`H0810`), because those calls are made without a feature test and with the ordinary calling convention."
+reported."`pragma targetfeature` (`H0704`)" = ["safety/review-log/c13-f03a", "safety/review-log/c13-f03d", "safety/review-log/c13-f03e"]
+reported."the `interrupt` or `ptxkernel` calling convention (`H0810`)" = [
+    "safety/review-log/c13-f03b",
+    "safety/review-log/c13-f03c",
+    "safety/review-log/c13-f03f",
+    "safety/review-log/c13-f03i",
+    "safety/review-log/c13-f03j",
+]
+
+[[program]]
+id = "pragmas-that-change-nothing"
+disposition = "run"
+rule = "Section 3.7: inline, cold, optimize, likely, unlikely, unroll, vectorize, stackcheck on and linkage internal or external never change what a checked program computes."
+source = "neutral.huros"
+program = '''
+pragma module floatingpoint strict
+
+pragma inline never
+pragma cold
+pragma optimize size
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        pragma vectorize on
+        pragma unroll 4
+        sum += value
+    return sum
+
+pragma inline hint
+pragma optimize speed
+pragma linkage internal
+function string size(integer count)
+    if count > 10
+        pragma likely
+        return "large"
+    else
+        pragma unlikely
+        return "small"
+
+pragma inline always
+pragma optimize none
+pragma linkage external
+pragma stackcheck on
+function integer countdown(integer start)
+    variable count = start
+    while count > 3
+        pragma unroll full
+        pragma vectorize off
+        count -= 1
+    repeat
+        pragma unroll never
+        count -= 1
+    until count < 0
+    return count
+
+function main()
+    print("{total([1, 2, 3])} {size(20)} {size(2)} {countdown(9)}")
+'''
+stdout = """
+6 large small -1
+"""
+
+[[program]]
+id = "relaxed-floating-point"
+disposition = "run"
+rule = "Section 3.7: pragma floatingpoint relaxed never permits assuming that values are not NaN or infinite, so a function under it still tells them apart."
+source = "relaxed.huros"
+program = '''
+pragma floatingpoint relaxed
+function string described(float64 value)
+    if value == value
+        if value - value == 0.0
+            return "finite"
+        return "infinite"
+    return "not a number"
+
+function main()
+    variable zero = 0.0
+    print("{described(1.5)}, {described(1.0 / zero)}, {described(zero / zero)}")
+'''
+stdout = """
+finite, infinite, not a number
+"""
+
+[[program]]
+id = "raised-alignment"
+disposition = "run"
+rule = "Section 3.7: pragma alignment raises the minimum alignment of a structure, of a field and of a module-level variable."
+source = "aligned.huros"
+program = '''
+pragma layout system
+pragma alignment 64
+structure Block
+    integer32 first
+    pragma alignment 16
+    integer32 second
+
+pragma alignment 256
+variable integer32 level = 1
+
+pragma alignment 256
+variable integer32 height = 2
+
+function main()
+    print("{Block.alignment} {Block.offset(second)} {Block.size}")
+    print("{addressof(level).address % 256} {addressof(height).address % 256}")
+'''
+stdout = """
+64 16 64
+0 0
+"""
+
+[[program]]
+id = "pragma-before-a-nested-function"
+disposition = "run"
+rule = "Section 3.7 and Appendix A.3 rule 8: a pragma line that a nested function follows applies to that function and not to the block, so the checks of pick are allowed."
+source = "nested.huros"
+program = '''
+function integer pick(view of integer values, unsignedinteger position)
+    pragma checks forbid bounds overflow
+    function integer widened(integer8 value)
+        return integer(value)
+    return values[position] + widened(1)
+
+function main()
+    print("{pick([4, 5], 1)}")
+'''
+stdout = """
+6
+"""
+
+[[program]]
+id = "thread-local-variable"
+disposition = "run"
+rule = "Section 3.7: pragma threadlocal gives each thread an instance of the variable of its own, which starts with the initial value."
+source = "local.huros"
+program = '''
+import threads
+
+pragma threadlocal
+variable integer level = 1
+
+function main()
+    unchecked "only this thread uses its instance of level"
+        level = 5
+    function integer readlevel()
+        return level
+    constant worker = threads.spawn(move readlevel)
+    print("{threads.wait(move worker)} {level}")
+'''
+stdout = """
+1 5
+"""
+
+[[program]]
+id = "variadic-foreign-function"
+disposition = "run"
+rule = "Sections 3.7 and 6.10: the arguments after the declared parameters of a foreign function with pragma variadic are passed by the target's variadic convention."
+source = "variadic.huros"
+requires = ["posix"]
+program = '''
+import strings
+
+pragma variadic
+foreign function integer32 snprintf(pointer of unsignedinteger8 buffer, unsignedinteger size,
+        pointer of unsignedinteger8 format)
+
+function main()
+    variable buffer = array of (unsignedinteger8, 16) (0)
+    constant pattern = strings.zeroterminated("%d %d")
+    constant integer32 first = 12
+    constant integer32 second = -7
+    unchecked "the text has five bytes, for which room has space, and pattern ends with a zero byte"
+        constant editview of unsignedinteger8 room = edit buffer
+        constant written = snprintf(room.start, room.length, pattern.start, first, second)
+        print("{written}")
+    print(must strings.fromutf8(buffer[0 until 5]))
+'''
+stdout = """
+5
+12 -7
+"""
+
+[[program]]
+id = "function-of-a-named-library"
+disposition = "run"
+rule = "Sections 3.7 and 6.10: pragma library links the library that it names, in which the foreign function is found under its own name."
+source = "cosine.huros"
+requires = ["posix"]
+program = '''
+pragma library "m"
+foreign function float64 cos(float64 angle)
+
+function main()
+    unchecked "cos accepts every number"
+        print("{cos(0.0)}")
+'''
+stdout = """
+1.0
+"""
+
+[[program]]
+id = "deprecated-function"
+disposition = "run"
+rule = "Section 3.7 and erratum E30: a use of an exported declaration with pragma deprecated is warning W0901, at the name used."
+source = "source/main.huros"
+compiler-warnings = ["W0901 in main.huros at line 4, column 12"]
+manifest = '''
+[package]
+name = "tea"
+version = "1.0.0"
+'''
+program = '''
+import tea.kettle as kettle
+
+function main()
+    kettle.boil()
+    kettle.heat(90)
+'''
+stdout = """
+heated to 100
+heated to 90
+"""
+[program.files]
+"source/kettle.huros" = '''
+export function heat(integer degrees)
+    print("heated to {degrees}")
+
+pragma deprecated "use heat"
+export function boil()
+    heat(100)
+'''
+
+[[program]]
+id = "naked-function-without-assembly"
+disposition = "program"
+code = "H0804"
+rule = "Section 3.7: the body of a naked function is one unchecked block of assembly, so one that returns a value itself is H0804."
+source = "naked.huros"
+program = '''
+pragma naked
+function integer answer()
+    return 42
+
+function main()
+    print("{answer()}")
+'''
+
+[[program]]
+id = "naked-function-with-another-statement"
+disposition = "program"
+code = "H0804"
+rule = "Section 3.7: the unchecked block of a naked function holds only assembly forms, so one that also prints is H0804."
+source = "naked.huros"
+program = '''
+pragma naked
+function idle()
+    unchecked "ret returns to the caller"
+        print("idle")
+        assembly("ret")
+
+function main()
+    idle()
+'''
+
+[[program]]
+id = "naked-function-with-two-blocks"
+disposition = "program"
+code = "H0804"
+rule = "Section 3.7: the body of a naked function is a single unchecked block, so one with two is H0804."
+source = "naked.huros"
+program = '''
+pragma naked
+function idle()
+    unchecked "nop changes nothing"
+        assembly("nop")
+    unchecked "ret returns to the caller"
+        assembly("ret")
+
+function main()
+    idle()
+'''
+
+[[program]]
+id = "naked-function"
+disposition = "run"
+rule = "Section 3.7: a naked function has no prologue and no epilogue, so its body, one unchecked block of assembly, returns to the caller itself."
+source = "naked.huros"
+requires = ["x64"]
+program = '''
+pragma naked
+function idle()
+    unchecked "ret returns to the caller, whose return address is on top of the stack"
+        assembly("nop")
+        assembly("ret")
+
+function main()
+    idle()
+    print("back")
+'''
+stdout = """
+back
+"""
+
+[[program]]
+id = "forbidden-division-check"
+disposition = "program"
+code = "H0701"
+rule = "Sections 3.7 and 5.10.2: pragma checks forbid division makes the test for a divisor of zero, which no fact about second removes, error H0701."
+source = "share.huros"
+program = '''
+pragma checks forbid division
+function unsignedinteger share(unsignedinteger first, unsignedinteger second)
+    return first / second
+
+function main()
+    print("{share(8, 2)}")
+'''
+
+[[program]]
+id = "forbidden-shift-check"
+disposition = "program"
+code = "H0701"
+rule = "Sections 3.7 and 5.10.2: pragma checks forbid shift makes the comparison of a shift amount with the width, which only a constant amount below the width removes, error H0701."
+source = "mask.huros"
+program = '''
+pragma checks forbid shift
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger amount)
+    return value << amount
+
+function main()
+    print("{shifted(1, 4)}")
+'''
+
+[[program]]
+id = "forbidden-region-check"
+disposition = "program"
+code = "H0701"
+rule = "Sections 3.7 and 5.10.2: the comparison with the region's limit is never removed at compile time, so a function under pragma checks forbid region that creates a string is H0701."
+source = "label.huros"
+program = '''
+pragma checks forbid region
+function string label(integer number)
+    return "item {number}"
+
+function main()
+    print(label(3))
+'''
+
+[[program]]
+id = "checks-that-facts-remove"
+disposition = "run"
+rule = "Sections 3.7 and 5.10.2: a function under pragma checks forbid is accepted when its checks are all removed: that of an index below the length, a divisor of at least one, and a shift by a constant below the width."
+source = "discharged.huros"
+program = '''
+pragma checks forbid bounds overflow division shift slice region must
+function unsignedinteger32 mixed(view of unsignedinteger32 values, unsignedinteger position, unsignedinteger32 divisor)
+    if position < values.length and divisor >= 1
+        return (values[position] << 3) / divisor
+    return 0
+
+function main()
+    print("{mixed([5, 6], 1, 4)} {mixed([5, 6], 2, 4)} {mixed([5, 6], 1, 0)}")
+'''
+stdout = """
+12 0 0
+"""
+
+[[program]]
+id = "module-pragmas"
+disposition = "program"
+code = "H0701"
+rule = "Section 3.7: a module pragma applies to every declaration of its module, so the check of the index in the second function is forbidden as well (H0701)."
+source = "whole.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer first(view of integer values)
+    if values.length == 0
+        return 0
+    return values[0]
+
+function integer second(view of integer values)
+    return values[1]
+
+function main()
+    print("{first([1, 2])} {second([1, 2])}")
+'''
+
+[[program]]
+id = "invalid-checks-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma checks is forbid or allow, then optional kinds, so deny is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma checks deny
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-floatingpoint-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma floatingpoint is strict or relaxed, so fast is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma floatingpoint fast
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-inline-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma inline is always, never or hint, so sometimes is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma inline sometimes
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-cold-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: pragma cold takes no argument, so one with an argument is H0101."
+source = "pragmas.huros"
+program = '''
+pragma cold always
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-optimize-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma optimize is speed, size or none, so space is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma optimize space
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-targetfeature-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma targetfeature is a string, so a name is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma targetfeature avx2
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-linkname-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma linkname is a string, so a name is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma linkname start
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-linkage-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma linkage is internal, external or weak, so hidden is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma linkage hidden
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-section-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma section is a string, so a name is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma section data
+variable integer level = 3
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-alignment-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma alignment is a power of two, so 3 is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma alignment 3
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-layout-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma layout is huros, system, packed, bits or overlay, so tight is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma layout tight
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-representation-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma representation is an integer type name, so boolean is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma representation boolean
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-callingconvention-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma callingconvention is one of eleven names, so pascal is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma callingconvention pascal
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-stackcheck-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma stackcheck is on or off, so maybe is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma stackcheck maybe
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-region-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma region is a positive integer literal, so 0 is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma region 0
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-deprecated-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma deprecated is a string, so one without an argument is H0101."
+source = "pragmas.huros"
+program = '''
+pragma deprecated
+export function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-library-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma library is a string, so a name is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma library m
+foreign function float64 cos(float64 angle)
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "invalid-unroll-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma unroll is a count, full or never, so often is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    for index in 0 until 3
+        pragma unroll often
+        print("{index}")
+'''
+
+[[program]]
+id = "invalid-vectorize-argument"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the argument of pragma vectorize is on or off, so always is an invalid argument (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    for index in 0 until 3
+        pragma vectorize always
+        print("{index}")
+'''
+
+[[program]]
+id = "unknown-pragma"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: the set of pragma names is fixed, and an unknown one is H0101."
+source = "pragmas.huros"
+program = '''
+pragma fast
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "alignment-of-a-function"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: alignment applies to a structure, a field, a module variable or a module constant, not to a function, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma alignment 16
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "layout-of-an-enumeration"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: layout applies to a structure, not to an enumeration, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma layout packed
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "representation-of-a-structure"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: representation applies to an enumeration, not to a structure, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma representation unsignedinteger8
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "thread-local-constant"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: threadlocal applies to a module variable, not to a constant, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma threadlocal
+constant limit = 3
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "variadic-function-in-huros"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: variadic applies to a foreign function, not to one with a body, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma variadic
+function integer first(integer value)
+    return value
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "library-of-a-function-in-huros"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: library applies to a foreign declaration, not to a function with a body, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma library "m"
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "deprecated-function-of-its-module"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: deprecated applies to an exported declaration, not to one that only its module sees, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma deprecated "use main"
+function start()
+    print("started")
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "test-structure"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: test applies to a function, not to a structure, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma test
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "region-of-a-variable"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: region applies to a function, not to a variable, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma region 4096
+variable integer level = 3
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "assumption-about-an-enumeration"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: assume applies to a structure, not to an enumeration, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma assume sendable "it holds no pointer"
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "vectorized-function"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: vectorize applies to the block of a loop body, not to a function, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+pragma vectorize on
+function main()
+    print("done")
+'''
+
+[[program]]
+id = "likely-function-body"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: likely applies to the block of a branch, not to the body of a function, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    pragma likely
+    print("done")
+'''
+
+[[program]]
+id = "unrolled-branch"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: unroll applies to the block of a loop body, not to that of a branch, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    variable count = 3
+    if count > 2
+        pragma unroll 4
+        print("done")
+'''
+
+[[program]]
+id = "inline-block"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: inline applies to a function, and one at the start of a block that no nested function follows applies to the block, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    pragma inline always
+    print("done")
+'''
+
+[[program]]
+id = "checks-after-a-statement"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: a pragma of a block stands at its start, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    print("done")
+    pragma checks forbid
+    print("again")
+'''
+
+[[program]]
+id = "pragma-at-the-end"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.7: a pragma line of a declaration stands before it, and one at the end of the file has none, so the pragma is in a position its scope does not allow (H0101)."
+source = "pragmas.huros"
+program = '''
+function main()
+    print("done")
+
+pragma inline always
+'''
+
+[[rule]]
 place = "Section 8.13"
 text = "| `H0001` | A carriage return that is not followed by a line feed. |"
 reported."A carriage return that is not followed by a line feed." = [
@@ -1729,6 +4623,123 @@ reported."A documentation `parameter` field that names no parameter of the decla
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0101` | An unexpected token; a construct, pragma or import in a position the grammar does not allow; an unknown pragma; or an invalid pragma argument. |"
+reported."An unexpected token" = [
+    "lexical/empty-block",
+    "lexical/block-on-its-header-line",
+    "lexical/keyword-as-a-name",
+    "safety/review-log/c08-f10b",
+]
+reported."a construct, pragma or import in a position the grammar does not allow" = [
+    "safety/review-log/c07-f06b",
+    "safety/review-log/c07-f06c",
+    "syntax/module-pragma-after-an-import",
+    "syntax/checks-after-a-statement",
+    "syntax/pragma-at-the-end",
+]
+reported."an unknown pragma" = ["syntax/unknown-pragma"]
+reported."an invalid pragma argument" = [
+    "syntax/alignment-of-a-function",
+    "syntax/layout-of-an-enumeration",
+    "syntax/representation-of-a-structure",
+    "syntax/thread-local-constant",
+    "syntax/variadic-function-in-huros",
+    "syntax/library-of-a-function-in-huros",
+    "syntax/deprecated-function-of-its-module",
+    "syntax/test-structure",
+    "syntax/region-of-a-variable",
+    "syntax/assumption-about-an-enumeration",
+    "syntax/vectorized-function",
+    "syntax/likely-function-body",
+    "syntax/unrolled-branch",
+    "syntax/inline-block",
+    "syntax/checks-after-a-statement",
+    "syntax/pragma-at-the-end",
+    "syntax/unknown-pragma",
+    "syntax/invalid-checks-argument",
+    "safety/review-log/c01-f22f",
+    "syntax/invalid-floatingpoint-argument",
+    "syntax/invalid-inline-argument",
+    "syntax/invalid-cold-argument",
+    "syntax/invalid-optimize-argument",
+    "syntax/invalid-targetfeature-argument",
+    "syntax/invalid-linkname-argument",
+    "syntax/invalid-linkage-argument",
+    "syntax/invalid-section-argument",
+    "syntax/invalid-alignment-argument",
+    "syntax/invalid-layout-argument",
+    "syntax/invalid-representation-argument",
+    "syntax/invalid-callingconvention-argument",
+    "syntax/invalid-stackcheck-argument",
+    "syntax/invalid-region-argument",
+    "syntax/invalid-deprecated-argument",
+    "syntax/invalid-library-argument",
+    "syntax/invalid-unroll-argument",
+    "syntax/invalid-vectorize-argument",
+    "safety/review-log/c17-f16a",
+    "safety/review-log/c08-f08a",
+    "safety/review-log/c19-f08a",
+    "safety/review-log/c19-f08b",
+    "safety/review-log/c19-f08c",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0102` | `and` and `or` mixed without parentheses. |"
+reported."`and` and `or` mixed without parentheses." = ["syntax/and-before-or", "syntax/or-before-and"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0103` | A chained comparison. |"
+reported."A chained comparison." = ["syntax/chained-comparison", "syntax/chained-equality"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0104` | Arithmetic and bitwise operators, or two different bitwise operators, mixed without parentheses. |"
+reported."Arithmetic and bitwise operators" = [
+    "syntax/arithmetic-before-bitwise",
+    "syntax/bitwise-before-arithmetic",
+    "safety/review-log/c01-f26a",
+    "safety/review-log/c01-f26k",
+    "safety/review-log/c01-f26l",
+]
+reported."two different bitwise operators" = ["syntax/two-bitwise-operators", "syntax/shift-with-a-bitwise-operator", "syntax/two-shifts"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0201` | An unknown name, or a top-level name in a pattern that is not a variant. |"
+reported."An unknown name" = [
+    "syntax/unknown-argument-name",
+    "syntax/type-call-with-an-unknown-field",
+    "syntax/unknown-loop-label",
+    "safety/review-log/c14-f07b",
+]
+reported."a top-level name in a pattern that is not a variant" = ["syntax/name-that-is-no-variant"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0305` | A `match` that does not cover every value. |"
+reported."A `match` that does not cover every value." = ["safety/review-log/c18-f01a", "safety/review-log/c18-f01b", "safety/review-log/c18-f01d"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0306` | A failure that is not handled. |"
+reported."A failure that is not handled." = ["syntax/unhandled-failure"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0307` | A value that is not used. |"
+reported."A value that is not used." = [
+    "safety/review-log/c01-f12a",
+    "syntax/sum-on-its-own",
+    "syntax/fallback-on-its-own",
+    "syntax/call-with-an-unused-fallback",
+    "safety/review-log/c13-f09a",
+    "safety/review-log/c13-f09b",
+]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0309` | A literal outside the range of its type. |"
 reported."A literal outside the range of its type." = [
     "lexical/literal-above-its-type",
@@ -1751,6 +4762,56 @@ reported."A format word that does not apply to the type" = [
     "lexical/two-alignment-words",
 ]
 reported."two conflicting format words" = ["lexical/two-base-words", "lexical/two-alignment-words"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0324` | A parameter default that is not a compile-time constant, or a parameter with a default before one without. |"
+reported."A parameter default that is not a compile-time constant" = ["safety/review-log/c04-f12g"]
+reported."a parameter with a default before one without" = ["safety/review-log/c04-f12a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0325` | A function without a body outside an interface or a `foreign` declaration. |"
+reported."A function without a body outside an interface or a `foreign` declaration." = ["safety/review-log/c04-f12b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0329` | A deferred statement that leaves itself through `return`, `fail`, `try`, an exiting `else` fallback, or a `break` or `continue` of an outer loop. |"
+reported."`return`" = ["safety/review-log/c08-f11a"]
+reported."`fail`" = ["safety/review-log/c08-f11c"]
+reported."`try`" = ["safety/review-log/c08-f11d"]
+reported."an exiting `else` fallback" = ["safety/review-log/c08-f11g", "safety/review-log/c08-f11h", "safety/review-log/c08-f11i"]
+reported."a `break`" = ["safety/review-log/c08-f11b"]
+reported."`continue` of an outer loop" = ["safety/review-log/c08-f11e"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0417` | A module-level variable of an anchored type. |"
+reported."A module-level variable of an anchored type." = [
+    "safety/review-log/c03-f01a",
+    "safety/review-log/c03-f05b",
+    "safety/review-log/c13-f10b",
+    "safety/review-log/c13-f10d",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0419` | A move out of a module-level constant. |"
+reported."A move out of a module-level constant." = ["safety/review-log/c03-f04"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0804` | A `naked` function whose body is not a single unchecked block of assembly. |"
+reported."A `naked` function whose body is not a single unchecked block of assembly." = [
+    "syntax/naked-function-without-assembly",
+    "syntax/naked-function-with-another-statement",
+    "syntax/naked-function-with-two-blocks",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0805` | An unchecked block without a reason. |"
+reported."An unchecked block without a reason." = ["syntax/unchecked-block-without-a-reason"]
 
 [[rule]]
 place = "Section 8.13"
@@ -1785,6 +4846,66 @@ function main()
 '''
 
 [[rule]]
+place = "Section A.2"
+text = "number-pattern = [ \"-\" ] integer-literal ;"
+reported."number-pattern = [ \"-\" ] integer-literal ;" = ["safety/review-log/c01-f26b"]
+
+[[rule]]
+place = "Section A.2"
+text = "plain-string = string-literal ; (* without interpolation *)"
+reported."plain-string = string-literal ; (* without interpolation *)" = ["syntax/interpolation-in-a-pattern", "syntax/interpolation-in-a-reason"]
+
+[[rule]]
+place = "Section A.3"
+text = "An arithmetic operator after a bitwise operation, or a bitwise operator after an arithmetic one, is error `H0104`."
+reported."An arithmetic operator after a bitwise operation" = ["syntax/bitwise-before-arithmetic"]
+reported."a bitwise operator after an arithmetic one" = ["syntax/arithmetic-before-bitwise"]
+
+[[rule]]
+place = "Section A.3"
+text = "So `~a + b`, `-a & b` and `-~a` are error `H0104`, while `mask & -1`, `(~a) + b` and `(-a) & b` are accepted."
+reported."`~a + b`" = ["safety/review-log/c01-f26a"]
+reported."`-a & b`" = ["safety/review-log/c01-f26k"]
+reported."`-~a`" = ["safety/review-log/c01-f26l"]
+accepted."`mask & -1`, `(~a) + b` and `(-a) & b` are accepted" = ["safety/review-log/c01-f26m"]
+
+[[rule]]
+place = "Section A.3"
+text = "Mixing `and` and `or` is `H0102`; a second comparison operator is `H0103`."
+reported."Mixing `and` and `or`" = ["syntax/and-before-or", "syntax/or-before-and"]
+reported."a second comparison operator" = ["syntax/chained-comparison", "syntax/chained-equality"]
+
+[[rule]]
+place = "Section A.3"
+text = "A pragma line immediately before a declaration, including a nested function, attaches to it"
+accepted."including a nested function" = ["syntax/pragma-before-a-nested-function"]
+
+[[rule]]
+place = "Section A.3"
+text = "a pragma line at the start of a block that is not followed by a nested function applies to the block"
+reported."a pragma line at the start of a block that is not followed by a nested function applies to the block" = ["syntax/inline-block"]
+
+[[rule]]
+place = "Section A.3"
+text = "`pair.0.1` is the tokens `pair`, `.`, `0`, `.`, `1` and selects element 1 of element 0"
+accepted."`pair.0.1` is the tokens `pair`, `.`, `0`, `.`, `1` and selects element 1 of element 0" = ["safety/review-log/c02-f13"]
+
+[[rule]]
+place = "Section A.3"
+text = "`list of memory.layout (allocator)` constructs a list of the library type `memory.layout`"
+accepted."`list of memory.layout (allocator)` constructs a list of the library type `memory.layout`" = ["safety/review-log/c01-f26f"]
+
+[[rule]]
+place = "Section A.3"
+text = "A statement whose first token is `function` is a `function-declaration`"
+accepted."A statement whose first token is `function` is a `function-declaration`" = ["safety/review-log/c08-f10a"]
+
+[[rule]]
+place = "Section A.3"
+text = "A line such as `function f(x) x + 1` is therefore a function header followed by stray tokens, error `H0101`, and not an anonymous function whose result type is `f`; an anonymous function used as a statement on its own would have no effect anyway."
+reported."A line such as `function f(x) x + 1` is therefore a function header followed by stray tokens, error `H0101`, and not an anonymous function whose result type is `f`; an anonymous function used as a statement on its own would have no effect anyway." = ["safety/review-log/c08-f10b"]
+
+[[rule]]
 place = "Erratum E17"
 text = "A source file whose bytes are not valid UTF-8 is error H0011, wherever the bytes stand, string literals, comments and documentation included; this extends the meaning that Section 8.13 gives H0011. It is reported at the first byte that does not begin or continue a valid UTF-8 sequence; its column counts the Unicode scalar values before that byte on its line (erratum E14), after the byte order mark that may begin the file, which is ignored (Section 2.1)."
 reported."string literals" = ["lexical/invalid-byte-in-a-string"]
@@ -1803,6 +4924,12 @@ reported."W0101" = ["lexical/declarations-that-resemble-reserved-words"]
 reported."W0102" = ["lexical/declarations-that-resemble-sized-types"]
 
 [[rule]]
+place = "Erratum E20"
+text = "An expression used as a statement that is not a call, possibly under try, must or else, is error H0307, reported at the expression, whose value is not used."
+reported."An expression used as a statement that is not a call, possibly under try, must or else, is error H0307, reported at the expression, whose value is not used." = ["syntax/sum-on-its-own"]
+reported."possibly under try, must or else" = ["syntax/fallback-on-its-own"]
+
+[[rule]]
 place = "Erratum E23"
 text = "W0205 covers the names of the prelude's types and interfaces (the composite type constructors, order, formatter and the prelude interfaces of Section 9.4), of its builtin functions and forms (Table 4), and of the variants less, equal and greater of order, which are the prelude's constants."
 reported."the composite type constructors" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
@@ -1819,6 +4946,11 @@ accepted."It does not cover the members of sequences, pointers, foreign function
 place = "Erratum E25"
 text = "A documentation fails field on a declaration without a fails clause is error H0024, reported at the field word; this extends H0024 from parameter fields to fails fields, which both name something that the declaration does not have."
 reported."A documentation fails field on a declaration without a fails clause" = ["lexical/documentation-of-no-failure"]
+
+[[rule]]
+place = "Erratum E26"
+text = "The condition of a pragma when that contains anything other than literals, properties of the target module, the variants of their enumerations and the operators and, or, not, == and != is error H0101, an invalid pragma argument, reported at the first such part."
+reported."The condition of a pragma when that contains anything other than literals, properties of the target module, the variants of their enumerations and the operators and, or, not, == and != is error H0101, an invalid pragma argument, reported at the first such part." = ["safety/review-log/c08-f08a"]
 
 [[rule]]
 place = "Erratum E29"
@@ -1870,8 +5002,34 @@ reported."at the word fails of a fails field" = ["lexical/documentation-of-no-fa
 
 [[rule]]
 place = "Erratum E30"
+text = "H0201 at the unknown name."
+reported."H0201 at the unknown name." = [
+    "safety/review-log/c14-f07a",
+    "safety/review-log/c14-f07b",
+    "syntax/unknown-loop-label",
+    "syntax/name-that-is-no-variant",
+]
+
+[[rule]]
+place = "Erratum E30"
+text = "H0205 at the name of the later declaration, with a label at the earlier one."
+reported."H0205 at the name of the later declaration, with a label at the earlier one." = ["safety/review-log/c18-f06a", "safety/review-log/c09-f07a"]
+
+[[rule]]
+place = "Erratum E30"
+text = "H0325 at the name of the function without a body."
+reported."H0325 at the name of the function without a body." = ["safety/review-log/c04-f12b"]
+
+[[rule]]
+place = "Erratum E30"
 text = "W0205 at the name of the declaration that hides a prelude name."
 reported."W0205 at the name of the declaration that hides a prelude name." = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+
+[[rule]]
+place = "Erratum E30"
+text = "H0301 for a call whose number of arguments differs from the number of parameters of its function is reported at the first argument that no parameter takes, or, when an argument is missing, at the start of the call."
+reported."the first argument that no parameter takes" = ["syntax/too-many-arguments"]
+reported."when an argument is missing, at the start of the call" = ["syntax/too-few-arguments"]
 
 [[rule]]
 place = "Erratum E36"
@@ -1894,6 +5052,25 @@ place = "Erratum E37"
 text = "The brackets of the expression in an interpolation hole are matched within the hole."
 reported."The brackets of the expression in an interpolation hole are matched within the hole." = ["lexical/bracket-that-its-hole-does-not-open"]
 accepted."The brackets of the expression in an interpolation hole are matched within the hole." = ["lexical/string-literals-in-a-hole"]
+
+[[rule]]
+place = "Erratum E40"
+text = "An argument name that is no field of the structure, or no parameter of the function, is an unknown name, error H0201, reported at the name."
+reported."no field of the structure" = ["syntax/type-call-with-an-unknown-field"]
+reported."no parameter of the function" = ["syntax/unknown-argument-name"]
+
+[[rule]]
+place = "Erratum E40"
+text = "Any other argument that has no field or no parameter to go to is error H0301, reported at the first such argument: one without a name in the type call of a structure, one for a field or a parameter that an earlier argument already gives, and the second argument in the type call of an overlay."
+reported."one without a name in the type call of a structure" = ["syntax/type-call-with-an-unnamed-argument"]
+reported."one for a field or a parameter that an earlier argument already gives" = ["syntax/field-given-twice", "syntax/parameter-given-twice"]
+reported."the second argument in the type call of an overlay" = ["safety/review-log/c02-f03d"]
+
+[[rule]]
+place = "Erratum E40"
+text = "A type call that leaves out a field without a default, or that names no field of an overlay, is error H0301, reported at the start of the call, as erratum E30 reports a missing argument."
+reported."A type call that leaves out a field without a default" = ["syntax/type-call-without-a-field"]
+reported."that names no field of an overlay" = ["safety/review-log/c02-f03e"]
 
 [[rule]]
 place = "Erratum E42"

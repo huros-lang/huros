@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: a pragma line of a declaration stands before it, and one at the end of the file has none, so the pragma is in a position its scope does not allow (H0101)."
+origin = "tests/rules.toml, program pragma-at-the-end"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

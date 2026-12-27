@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.3.7 and Appendix A.2: the reason of an unchecked block is a plain string, so one with a hole is H0101."
+origin = "tests/rules.toml, program interpolation-in-a-reason"
+section = "3.3.7"
+source = "reason.huros"
+command = "check"
+code = "H0101"
+requires = []

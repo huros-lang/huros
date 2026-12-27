@@ -1,0 +1,5 @@
+import tea.kettle as kettle
+
+function main()
+    kettle.boil()
+    kettle.heat(90)

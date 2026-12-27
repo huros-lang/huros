@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.3.6: deferred statements run in the reverse order of their defer statements, before the local values of the block are destroyed."
+origin = "tests/rules.toml, program deferred-statements-in-reverse"
+section = "3.3.6"
+source = "rooms.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

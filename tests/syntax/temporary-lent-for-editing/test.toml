@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.3: a temporary may be passed to an edit parameter without a marker, and it is destroyed at the end of the statement."
+origin = "tests/rules.toml, program temporary-lent-for-editing"
+section = "3.4.3"
+source = "counter.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+structure Point
+    integer x = 3
+    integer y = 4
+    string label = "here"
+
+function main()
+    constant given = Point(y = 9)
+    constant standard = Point()
+    print("{given.x} {given.y} {given.label}")
+    print("{standard.x} {standard.y} {standard.label}")

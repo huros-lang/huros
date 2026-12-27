@@ -7,4 +7,5 @@ source = "comment.huros"
 command = "check"
 code = "H0004"
 requires = []
+position = "line 3, column 9"
 rule = "Section 2.3 rule 6: a multi-line comment that starts inside brackets is error H0004."

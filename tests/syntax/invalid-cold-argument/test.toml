@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: pragma cold takes no argument, so one with an argument is H0101."
+origin = "tests/rules.toml, program invalid-cold-argument"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

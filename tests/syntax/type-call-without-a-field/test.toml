@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 3.2.2 and 3.4.2 with erratum E40: a type call gives every field without a default, and one that leaves a field out is H0301 at the start of the call."
+origin = "tests/rules.toml, program type-call-without-a-field"
+section = "3.2.2"
+source = "point.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 6, column 22"

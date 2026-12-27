@@ -7,4 +7,5 @@ source = "early.huros"
 command = "check"
 code = "H0201"
 requires = []
+position = "line 2, column 5"
 rule = "Section 6.5: a nested function is in scope only after its declaration, so greet is not declared at the call (H0201)."

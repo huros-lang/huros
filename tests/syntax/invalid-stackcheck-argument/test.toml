@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: the argument of pragma stackcheck is on or off, so maybe is an invalid argument (H0101)."
+origin = "tests/rules.toml, program invalid-stackcheck-argument"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

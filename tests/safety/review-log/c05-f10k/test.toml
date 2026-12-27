@@ -8,4 +8,5 @@ target = "thumbv7em-none-eabihf"
 command = "compile"
 code = "H0323"
 requires = []
+position = "line 1, column 1"
 rule = "Section 6.12 with erratum E16: compiling an executable for a freestanding target whose main module declares no function with pragma entry is H0323."

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.4.5 and Appendix A.3 rule 4: and and or cannot be mixed without parentheses (H0102)."
+origin = "tests/rules.toml, program and-before-or"
+section = "3.4.5"
+source = "mixed.huros"
+command = "check"
+code = "H0102"
+requires = []

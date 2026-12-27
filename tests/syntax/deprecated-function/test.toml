@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 3.7 and erratum E30: a use of an exported declaration with pragma deprecated is warning W0901, at the name used."
+origin = "tests/rules.toml, program deprecated-function"
+section = "3.7"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = ["W0901 in main.huros at line 4, column 12"]
+stdout = "exact"
+stderr = "empty"

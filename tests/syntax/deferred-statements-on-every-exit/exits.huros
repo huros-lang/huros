@@ -1,0 +1,28 @@
+enumeration Stop
+    early
+
+function integer odd(integer number) fails Stop
+    if number % 2 == 0
+        fail Stop.early
+    return number
+
+function integer leave(integer way) fails Stop
+    defer print("left by way {way}")
+    if way == 1
+        return 10
+    if way == 2
+        fail Stop.early
+    if way == 3
+        print("{try odd(4)}")
+    return 20
+
+function main()
+    for way in 0 until 4
+        print("{leave(way) else 0}")
+    for index in 0 until 4
+        defer print("end of {index}")
+        if index == 1
+            continue
+        if index == 2
+            break
+        print("body of {index}")

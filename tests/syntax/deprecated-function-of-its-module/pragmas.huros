@@ -1,0 +1,6 @@
+pragma deprecated "use main"
+function start()
+    print("started")
+
+function main()
+    print("done")

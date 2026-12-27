@@ -1,0 +1,3 @@
+pragma callingconvention pascal
+function main()
+    print("done")

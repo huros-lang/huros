@@ -1,0 +1,13 @@
+structure Counter
+    integer count
+
+function cleanup(edit Counter counter)
+    print("destroyed at {counter.count}")
+
+function advance(edit Counter counter)
+    counter.count += 1
+    print("advanced to {counter.count}")
+
+function main()
+    advance(Counter(count = 4))
+    print("done")

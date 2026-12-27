@@ -1,0 +1,5 @@
+pragma region 4096
+variable integer level = 3
+
+function main()
+    print("done")

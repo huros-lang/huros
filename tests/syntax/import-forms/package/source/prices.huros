@@ -1,0 +1,6 @@
+export constant string currency = "euro"
+
+export function integer priceof(string item)
+    if item == "tea"
+        return 4
+    return 7

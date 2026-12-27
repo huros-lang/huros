@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: the argument of pragma checks is forbid or allow, then optional kinds, so deny is an invalid argument (H0101)."
+origin = "tests/rules.toml, program invalid-checks-argument"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

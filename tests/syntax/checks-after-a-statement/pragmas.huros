@@ -1,0 +1,4 @@
+function main()
+    print("done")
+    pragma checks forbid
+    print("again")

@@ -1,0 +1,6 @@
+pragma library "m"
+foreign function float64 cos(float64 angle)
+
+function main()
+    unchecked "cos accepts every number"
+        print("{cos(0.0)}")

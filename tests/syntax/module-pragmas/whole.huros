@@ -1,0 +1,12 @@
+pragma module checks forbid bounds
+
+function integer first(view of integer values)
+    if values.length == 0
+        return 0
+    return values[0]
+
+function integer second(view of integer values)
+    return values[1]
+
+function main()
+    print("{first([1, 2])} {second([1, 2])}")

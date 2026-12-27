@@ -1,0 +1,42 @@
+pragma module floatingpoint strict
+
+pragma inline never
+pragma cold
+pragma optimize size
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        pragma vectorize on
+        pragma unroll 4
+        sum += value
+    return sum
+
+pragma inline hint
+pragma optimize speed
+pragma linkage internal
+function string size(integer count)
+    if count > 10
+        pragma likely
+        return "large"
+    else
+        pragma unlikely
+        return "small"
+
+pragma inline always
+pragma optimize none
+pragma linkage external
+pragma stackcheck on
+function integer countdown(integer start)
+    variable count = start
+    while count > 3
+        pragma unroll full
+        pragma vectorize off
+        count -= 1
+    repeat
+        pragma unroll never
+        count -= 1
+    until count < 0
+    return count
+
+function main()
+    print("{total([1, 2, 3])} {size(20)} {size(2)} {countdown(9)}")

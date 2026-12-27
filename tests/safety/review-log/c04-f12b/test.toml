@@ -7,4 +7,5 @@ source = "bodiless.huros"
 command = "check"
 code = "H0325"
 requires = []
+position = "line 1, column 18"
 rule = "Section 3.2.1: a function without a body is allowed only as a required member of an interface and in a foreign declaration (H0325)."

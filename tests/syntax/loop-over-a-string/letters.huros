@@ -1,0 +1,3 @@
+function main()
+    for letter in "né!"
+        print("[{letter}]")

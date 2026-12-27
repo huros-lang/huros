@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 3.7 and 5.10.2: pragma checks forbid shift makes the comparison of a shift amount with the width, which only a constant amount below the width removes, error H0701."
+origin = "tests/rules.toml, program forbidden-shift-check"
+section = "3.7"
+source = "mask.huros"
+command = "check"
+code = "H0701"
+requires = []

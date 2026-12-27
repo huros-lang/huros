@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: representation applies to an enumeration, not to a structure, so the pragma is in a position its scope does not allow (H0101)."
+origin = "tests/rules.toml, program representation-of-a-structure"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 3.7 and 5.10.2: pragma checks forbid division makes the test for a divisor of zero, which no fact about second removes, error H0701."
+origin = "tests/rules.toml, program forbidden-division-check"
+section = "3.7"
+source = "share.huros"
+command = "check"
+code = "H0701"
+requires = []

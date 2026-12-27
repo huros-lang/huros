@@ -1,0 +1,4 @@
+function main()
+    constant count = 3
+    if count == 9 or count > 1 and count < 5
+        print("in reach")

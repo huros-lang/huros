@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.7 and Appendix A.3 rule 8: a pragma line that a nested function follows applies to that function and not to the block, so the checks of pick are allowed."
+origin = "tests/rules.toml, program pragma-before-a-nested-function"
+section = "3.7"
+source = "nested.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

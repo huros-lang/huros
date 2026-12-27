@@ -22,7 +22,7 @@ RESULT_FIELDS = {
     "program": {"code", "command", "file", "position", "validator-code", "invalid-byte"},
     "accepted": {"compiler-warnings"},
     "run": {"compiler-warnings", "stdout", "stdout-repeat", "stderr", "exit-status", "kernels"},
-    "trap": {"compiler-warnings", "code", "trap-report"},
+    "trap": {"compiler-warnings", "code", "trap-report", "trap-text", "stdout"},
 }
 """The fields that an entry with a program may give for each disposition, beside those of PROGRAM_FIELDS."""
 INVALID_BYTE = "\udcff"
@@ -108,11 +108,17 @@ def set_output(case: TestCase, entry: dict) -> None:
 
 
 def set_trap_report(case: TestCase, entry: dict, owner: str) -> None:
-    """What a program that ends with a trap writes to standard error: the report, or nothing on a system where the trap has none."""
+    """
+    What a program that ends with a trap writes to standard error: the report, or nothing on a
+    system where the trap has none. An entry may also give what the program printed before it.
+    """
+    case.stdout = entry.get("stdout")
     if writes_trap_report(case.code, entry.get("requires", [])):
         case.stderr_mode = "pattern"
         case.stderr_pattern = expected_trap_pattern(owner, entry)
-    elif "trap-report" in entry:
+        if "trap-text" in entry:
+            case.extra["stderr-text"] = entry["trap-text"]
+    elif "trap-report" in entry or "trap-text" in entry:
         raise GenerationError(f"{owner} gives a trap report, and a program that ends with {case.code} writes none on the system it requires")
     else:
         case.stderr_mode = "empty"

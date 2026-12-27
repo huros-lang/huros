@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.5: the operators bind in the order of the table, arithmetic operators from left to right and else from right to left, and try and must apply to the whole postfix expression after them."
+origin = "tests/rules.toml, program operator-precedence"
+section = "3.5"
+source = "precedence.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

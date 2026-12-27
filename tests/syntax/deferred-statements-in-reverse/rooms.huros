@@ -1,0 +1,17 @@
+structure Room
+    string name
+
+function cleanup(edit Room room)
+    print("left {room.name}")
+
+function visit()
+    defer print("deferred first")
+    constant hall = Room(name = "hall")
+    defer
+        print("deferred last")
+        print("still in {hall.name}")
+    print("visiting")
+
+function main()
+    visit()
+    print("done")

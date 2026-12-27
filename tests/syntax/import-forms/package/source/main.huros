@@ -1,0 +1,11 @@
+import math
+import shop.prices as table
+import shop.catalog as catalog
+from shop.prices import currency, priceof
+from shop.prices import priceof as cost
+
+function main()
+    print("{math.absolute(-3)}")
+    print("{table.priceof("tea")} {currency}")
+    print("{priceof("coffee")} {cost("tea")}")
+    print("{catalog.priceof("coffee")}")

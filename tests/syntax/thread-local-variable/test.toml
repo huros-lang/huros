@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 3.7: pragma threadlocal gives each thread an instance of the variable of its own, which starts with the initial value."
+origin = "tests/rules.toml, program thread-local-variable"
+section = "3.7"
+source = "local.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

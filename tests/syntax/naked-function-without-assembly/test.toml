@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 3.7: the body of a naked function is one unchecked block of assembly, so one that returns a value itself is H0804."
+origin = "tests/rules.toml, program naked-function-without-assembly"
+section = "3.7"
+source = "naked.huros"
+command = "check"
+code = "H0804"
+requires = []

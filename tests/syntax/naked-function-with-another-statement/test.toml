@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 3.7: the unchecked block of a naked function holds only assembly forms, so one that also prints is H0804."
+origin = "tests/rules.toml, program naked-function-with-another-statement"
+section = "3.7"
+source = "naked.huros"
+command = "check"
+code = "H0804"
+requires = []

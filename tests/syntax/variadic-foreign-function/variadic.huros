@@ -1,0 +1,16 @@
+import strings
+
+pragma variadic
+foreign function integer32 snprintf(pointer of unsignedinteger8 buffer, unsignedinteger size,
+        pointer of unsignedinteger8 format)
+
+function main()
+    variable buffer = array of (unsignedinteger8, 16) (0)
+    constant pattern = strings.zeroterminated("%d %d")
+    constant integer32 first = 12
+    constant integer32 second = -7
+    unchecked "the text has five bytes, for which room has space, and pattern ends with a zero byte"
+        constant editview of unsignedinteger8 room = edit buffer
+        constant written = snprintf(room.start, room.length, pattern.start, first, second)
+        print("{written}")
+    print(must strings.fromutf8(buffer[0 until 5]))

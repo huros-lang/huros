@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.7: a naked function has no prologue and no epilogue, so its body, one unchecked block of assembly, returns to the caller itself."
+origin = "tests/rules.toml, program naked-function"
+section = "3.7"
+source = "naked.huros"
+requires = ["hosted", "x64"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

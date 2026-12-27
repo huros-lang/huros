@@ -1,0 +1,3 @@
+pragma fast
+function main()
+    print("done")

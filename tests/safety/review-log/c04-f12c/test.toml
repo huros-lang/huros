@@ -7,4 +7,5 @@ source = "directcreate.huros"
 command = "check"
 code = "H0326"
 requires = []
+position = "line 8, column 22"
 rule = "Section 6.6: a function named create is called only through type calls (H0326)."

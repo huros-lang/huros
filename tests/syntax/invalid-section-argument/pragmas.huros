@@ -1,0 +1,5 @@
+pragma section data
+variable integer level = 3
+
+function main()
+    print("done")

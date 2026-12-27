@@ -1,0 +1,8 @@
+function integer pick(view of integer values, unsignedinteger position)
+    pragma checks forbid bounds overflow
+    function integer widened(integer8 value)
+        return integer(value)
+    return values[position] + widened(1)
+
+function main()
+    print("{pick([4, 5], 1)}")

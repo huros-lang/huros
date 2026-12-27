@@ -1,0 +1,10 @@
+function integer noted(integer value)
+    print("argument {value}")
+    return value
+
+function integer joined(integer first, integer second, integer third = 0)
+    return first * 100 + second * 10 + third
+
+function main()
+    print("{joined(noted(1), noted(2), third = noted(3))}")
+    print("{joined(noted(4), third = noted(5), second = noted(6))}")

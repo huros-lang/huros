@@ -1,0 +1,4 @@
+function main()
+    constant optional of integer count = 3
+    count else 4
+    print("{count is none}")

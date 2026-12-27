@@ -1,0 +1,4 @@
+function main()
+    constant count = 3
+    if 1 < count < 5
+        print("between")

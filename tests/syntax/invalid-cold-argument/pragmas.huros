@@ -1,0 +1,3 @@
+pragma cold always
+function main()
+    print("done")

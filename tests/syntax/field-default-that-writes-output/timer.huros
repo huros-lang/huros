@@ -1,0 +1,10 @@
+function integer reading()
+    print("reading the clock")
+    return 3
+
+structure Timer
+    integer started = reading()
+
+function main()
+    constant timer = Timer()
+    print("{timer.started}")

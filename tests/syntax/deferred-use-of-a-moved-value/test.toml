@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 3.3.6: a deferred statement is checked at every point where it runs, so it cannot use a value that has been moved by then (H0401)."
+origin = "tests/rules.toml, program deferred-use-of-a-moved-value"
+section = "3.3.6"
+source = "message.huros"
+command = "check"
+code = "H0401"
+requires = []

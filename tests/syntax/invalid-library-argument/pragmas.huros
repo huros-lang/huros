@@ -1,0 +1,5 @@
+pragma library m
+foreign function float64 cos(float64 angle)
+
+function main()
+    print("done")

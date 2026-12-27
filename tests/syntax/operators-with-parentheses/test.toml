@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.5 and Appendix A.3 rule 4: with parentheses the families mix, a chain of one bitwise operator needs none, and a minus directly before a numeric literal belongs to the literal."
+origin = "tests/rules.toml, program operators-with-parentheses"
+section = "3.4.5"
+source = "families.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

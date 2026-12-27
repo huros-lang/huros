@@ -1,0 +1,22 @@
+import strings
+
+function boolean isnumber(string word)
+    if constant number = strings.parseinteger(word)
+        print("number {number}")
+        return true
+    else
+        print("no number {word}")
+        return false
+
+function integer below(integer limit) fails string
+    if limit <= 0
+        fail "nothing is left"
+    return limit - 1
+
+function main()
+    print("{isnumber("12")} {isnumber("twelve")}")
+    variable count = 2
+    while constant next = below(count)
+        print("next {next}")
+        count = next
+    print("{count}")

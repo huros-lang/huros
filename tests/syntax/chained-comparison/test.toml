@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.4.5 and Appendix A.3 rule 4: comparisons do not chain, so a second comparison operator is H0103."
+origin = "tests/rules.toml, program chained-comparison"
+section = "3.4.5"
+source = "between.huros"
+command = "check"
+code = "H0103"
+requires = []

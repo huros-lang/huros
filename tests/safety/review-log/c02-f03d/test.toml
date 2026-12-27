@@ -7,4 +7,5 @@ source = "twofields.huros"
 command = "check"
 code = "H0301"
 requires = []
+position = "line 7, column 37"
 rule = "Section 4.21.2: an overlay value is constructed by naming exactly one field; naming a second one is H0301 (erratum E40)."

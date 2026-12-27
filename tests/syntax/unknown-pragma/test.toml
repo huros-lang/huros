@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: the set of pragma names is fixed, and an unknown one is H0101."
+origin = "tests/rules.toml, program unknown-pragma"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

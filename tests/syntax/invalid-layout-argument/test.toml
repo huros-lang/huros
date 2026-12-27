@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: the argument of pragma layout is huros, system, packed, bits or overlay, so tight is an invalid argument (H0101)."
+origin = "tests/rules.toml, program invalid-layout-argument"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

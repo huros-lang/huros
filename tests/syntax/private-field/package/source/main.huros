@@ -1,0 +1,5 @@
+from bank.accounts import opened
+
+function main()
+    constant account = opened("Ana", 5)
+    print("{account.balance}")

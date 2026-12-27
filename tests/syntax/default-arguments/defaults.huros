@@ -1,0 +1,14 @@
+function integer power(integer base, integer exponent = 2)
+    variable result = 1
+    for step in 0 until exponent
+        result *= base
+    return result
+
+function string described(string name, string separator = " is ", string state = "fresh")
+    return "{name}{separator}{state}"
+
+function main()
+    print("{power(3)} {power(3, 3)} {power(exponent = 4, base = 2)}")
+    print(described("tea"))
+    print(described("tea", state = "cold"))
+    print(described("tea", " was ", "hot"))

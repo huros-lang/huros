@@ -1,0 +1,11 @@
+pragma floatingpoint relaxed
+function string described(float64 value)
+    if value == value
+        if value - value == 0.0
+            return "finite"
+        return "infinite"
+    return "not a number"
+
+function main()
+    variable zero = 0.0
+    print("{described(1.5)}, {described(1.0 / zero)}, {described(zero / zero)}")

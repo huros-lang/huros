@@ -7,4 +7,5 @@ source = "escape.huros"
 command = "check"
 code = "H0017"
 requires = []
+position = "line 2, column 12"
 rule = "Section 2.9.4: a \\u escape holds one to six hexadecimal digits (H0017)."

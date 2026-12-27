@@ -1,0 +1,9 @@
+function boolean agreed(string word)
+    match word
+        case "yes {word}"
+            return true
+        else
+            return false
+
+function main()
+    print("{agreed("yes")}")

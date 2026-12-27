@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.4.5: a shift is a bitwise operator, so it cannot share an expression with another one without parentheses (H0104)."
+origin = "tests/rules.toml, program shift-with-a-bitwise-operator"
+section = "3.4.5"
+source = "families.huros"
+command = "check"
+code = "H0104"
+requires = []

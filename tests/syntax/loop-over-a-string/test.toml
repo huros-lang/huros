@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.3.3 and 4.4: a loop over a string gives its characters, not its bytes."
+origin = "tests/rules.toml, program loop-over-a-string"
+section = "3.3.3"
+source = "letters.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.4.2 and erratum E30: a call that leaves out a parameter without a default is H0301 at the start of the call."
+origin = "tests/rules.toml, program too-few-arguments"
+section = "3.4.2"
+source = "power.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 5, column 21"

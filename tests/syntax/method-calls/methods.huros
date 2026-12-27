@@ -1,0 +1,21 @@
+structure Counter
+    integer count
+
+function advance(edit Counter counter, integer step = 1)
+    counter.count += step
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        sum += value
+    return sum
+
+function main()
+    variable counter = Counter(count = 3)
+    counter.advance()
+    counter.advance(step = 4)
+    constant numbers = [1, 2, 3]
+    print("{counter.count} {counter.count.doubled().doubled()} {numbers.total()}")

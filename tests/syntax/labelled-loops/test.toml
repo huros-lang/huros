@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.3.3: break and continue with a label act on the loop with that label, whichever kind of loop it is, and not on the innermost one."
+origin = "tests/rules.toml, program labelled-loops"
+section = "3.3.3"
+source = "labels.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,11 @@
+from strings import text
+import memory
+
+function keep(take text value)
+    print(value)
+
+function main()
+    variable message = text(memory.heap)
+    message.append("hello")
+    defer print(message)
+    keep(move message)

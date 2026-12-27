@@ -7,4 +7,5 @@ source = "nested.huros"
 command = "check"
 code = "H0201"
 requires = []
+position = "line 4, column 13"
 rule = "Section 6.5: a nested function is not in scope in its own body (H0201)."

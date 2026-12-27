@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.2.5: a type alias and the type that it names are the same type, also when the alias has parameters."
+origin = "tests/rules.toml, program type-aliases"
+section = "3.2.5"
+source = "aliases.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

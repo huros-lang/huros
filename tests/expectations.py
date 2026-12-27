@@ -101,6 +101,8 @@ def compare_output(case: dict, directory: Path, stdout: str, stderr: str) -> Non
     elif mode == "empty" and stderr:
         raise CaseFailure("standard error is not empty", stderr)
     elif mode == "pattern":
-        first = stderr.split("\n", 1)[0]
+        first, _, rest = stderr.partition("\n")
         if not re.search(case["stderr-pattern"], first):
             raise CaseFailure(f"the first line of standard error does not match {case['stderr-pattern']}", stderr)
+        if case.get("stderr-text", "") not in rest:
+            raise CaseFailure(f"the lines of standard error after the first do not hold {case['stderr-text']!r}", stderr)

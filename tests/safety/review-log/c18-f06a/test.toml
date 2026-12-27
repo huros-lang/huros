@@ -7,4 +7,5 @@ source = "size.huros"
 command = "check"
 code = "H0205"
 requires = []
+position = "line 4, column 26"
 rule = "Section 6.6: two functions of one module whose first parameter types unify are error H0205."

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 3.3.7: the string of an unchecked block states why the block is sound, and an empty one is H0805."
+origin = "tests/rules.toml, program unchecked-block-without-a-reason"
+section = "3.3.7"
+source = "reason.huros"
+command = "check"
+code = "H0805"
+requires = []

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.3.6: a deferred statement runs when control leaves its block, whether it reaches the end or leaves through return, fail, try, continue or break."
+origin = "tests/rules.toml, program deferred-statements-on-every-exit"
+section = "3.3.6"
+source = "exits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

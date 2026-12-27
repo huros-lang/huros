@@ -1,0 +1,7 @@
+pragma assume sendable "it holds no pointer"
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")

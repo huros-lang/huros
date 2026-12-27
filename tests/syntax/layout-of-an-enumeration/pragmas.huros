@@ -1,0 +1,7 @@
+pragma layout packed
+enumeration Mode
+    off
+    on
+
+function main()
+    print("done")

@@ -1,0 +1,7 @@
+pragma alignment 3
+structure Pair
+    integer first
+    integer second
+
+function main()
+    print("done")

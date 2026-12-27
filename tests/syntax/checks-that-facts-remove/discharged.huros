@@ -1,0 +1,8 @@
+pragma checks forbid bounds overflow division shift slice region must
+function unsignedinteger32 mixed(view of unsignedinteger32 values, unsignedinteger position, unsignedinteger32 divisor)
+    if position < values.length and divisor >= 1
+        return (values[position] << 3) / divisor
+    return 0
+
+function main()
+    print("{mixed([5, 6], 1, 4)} {mixed([5, 6], 2, 4)} {mixed([5, 6], 1, 0)}")

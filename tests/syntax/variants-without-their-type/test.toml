@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.2.3: a variant is written after the name of its enumeration, or on its own where the expected type is that enumeration."
+origin = "tests/rules.toml, program variants-without-their-type"
+section = "3.2.3"
+source = "shapes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

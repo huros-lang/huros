@@ -1,0 +1,6 @@
+export structure Account
+    export string owner
+    integer balance
+
+export function Account opened(string owner, integer balance)
+    return Account(owner = owner, balance = balance)

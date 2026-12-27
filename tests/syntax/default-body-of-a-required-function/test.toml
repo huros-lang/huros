@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.2.4 and 6.6: a required function may have a default body, which a conforming type uses unless a function of its own satisfies the requirement."
+origin = "tests/rules.toml, program default-body-of-a-required-function"
+section = "3.2.4"
+source = "measures.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

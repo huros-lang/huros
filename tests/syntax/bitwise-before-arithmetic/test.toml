@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.4.5 and Appendix A.3 rule 4: an arithmetic operator after a bitwise operation, without parentheses, is H0104."
+origin = "tests/rules.toml, program bitwise-before-arithmetic"
+section = "3.4.5"
+source = "families.huros"
+command = "check"
+code = "H0104"
+requires = []

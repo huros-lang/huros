@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 3.4.4: the fallback after else is an expression of the same type, or return, break, continue or fail with their operands."
+origin = "tests/rules.toml, program fallbacks"
+section = "3.4.4"
+source = "fallbacks.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

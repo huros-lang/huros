@@ -1,0 +1,6 @@
+export function heat(integer degrees)
+    print("heated to {degrees}")
+
+pragma deprecated "use heat"
+export function boil()
+    heat(100)

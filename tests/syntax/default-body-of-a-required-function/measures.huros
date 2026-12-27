@@ -1,0 +1,26 @@
+interface measurable of T
+    function integer measure(T value)
+    function string describe(T value)
+        return "{measure(value)} units"
+
+structure Plank
+    integer edge
+
+structure Rope
+    integer turns
+
+function integer measure(Plank plank)
+    return plank.edge
+
+function integer measure(Rope rope)
+    return rope.turns * 10
+
+function string describe(Rope rope)
+    return "rope of {measure(rope)}"
+
+function show(T value) where T is measurable
+    print(describe(value))
+
+function main()
+    show(Plank(edge = 3))
+    show(Rope(turns = 2))

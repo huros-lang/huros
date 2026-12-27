@@ -7,4 +7,5 @@ source = "accented.huros"
 command = "check"
 code = "H0011"
 requires = []
+position = "line 2, column 17"
 rule = "Section 2.5: an identifier holds only ASCII letters, digits and underscores, so the combining diaeresis U+0308 that makes the letter i of this name an ï is H0011."

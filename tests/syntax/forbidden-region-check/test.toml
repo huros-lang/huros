@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 3.7 and 5.10.2: the comparison with the region's limit is never removed at compile time, so a function under pragma checks forbid region that creates a string is H0701."
+origin = "tests/rules.toml, program forbidden-region-check"
+section = "3.7"
+source = "label.huros"
+command = "check"
+code = "H0701"
+requires = []

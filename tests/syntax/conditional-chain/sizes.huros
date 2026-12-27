@@ -1,0 +1,13 @@
+function string size(integer count)
+    if count < 10
+        return "small"
+    elseif count < 100
+        return "medium"
+    elseif count < 1000
+        return "large"
+    else
+        return "huge"
+
+function main()
+    for count in [9, 10, 100, 1000]
+        print(size(count))

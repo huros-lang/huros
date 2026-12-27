@@ -1,0 +1,15 @@
+enumeration Direction
+    left
+    right
+
+function integer step(Direction direction)
+    match direction
+        case left
+            return -1
+        case up
+            return 0
+        else
+            return 1
+
+function main()
+    print("{step(Direction.left)}")

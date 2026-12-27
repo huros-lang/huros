@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.7: inline, cold, optimize, likely, unlikely, unroll, vectorize, stackcheck on and linkage internal or external never change what a checked program computes."
+origin = "tests/rules.toml, program pragmas-that-change-nothing"
+section = "3.7"
+source = "neutral.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

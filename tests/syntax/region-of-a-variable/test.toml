@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: region applies to a function, not to a variable, so the pragma is in a position its scope does not allow (H0101)."
+origin = "tests/rules.toml, program region-of-a-variable"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

@@ -1,0 +1,3 @@
+function main()
+    constant unsignedinteger mask = 6
+    print("{mask << 2 | 1}")

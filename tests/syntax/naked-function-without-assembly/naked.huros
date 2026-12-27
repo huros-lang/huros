@@ -1,0 +1,6 @@
+pragma naked
+function integer answer()
+    return 42
+
+function main()
+    print("{answer()}")

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 3.2.2 and 6.7: the default value of a field must be a compile-time constant, and a call that writes output cannot be evaluated at compile time (H0316)."
+origin = "tests/rules.toml, program field-default-that-writes-output"
+section = "3.2.2"
+source = "timer.huros"
+command = "check"
+code = "H0316"
+requires = []

@@ -1,0 +1,3 @@
+pragma vectorize on
+function main()
+    print("done")

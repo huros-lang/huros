@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.3.4 and 6.4: a match runs the block of the first case with a matching alternative whose guard, if any, is true, and else its else block."
+origin = "tests/rules.toml, program first-matching-case"
+section = "3.3.4"
+source = "kinds.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

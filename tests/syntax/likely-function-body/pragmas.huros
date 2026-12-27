@@ -1,0 +1,3 @@
+function main()
+    pragma likely
+    print("done")

@@ -1,0 +1,28 @@
+import strings
+
+function integer sumbefore(view of string words)
+    variable sum = 0
+    for word in words
+        sum += strings.parseinteger(word) else break
+    return sum
+
+function integer sumofnumbers(view of string words)
+    variable sum = 0
+    for word in words
+        constant number = strings.parseinteger(word) else continue
+        sum += number
+    return sum
+
+function integer lengthof(string word)
+    constant number = strings.parseinteger(word) else return -1
+    return number * 10
+
+function integer hundredfold(string word) fails string
+    constant number = strings.parseinteger(word) else fail "no number"
+    return number * 100
+
+function main()
+    constant words = ["1", "2", "three", "4"]
+    print("{sumbefore(words)} {sumofnumbers(words)}")
+    print("{lengthof("5")} {lengthof("five")}")
+    print("{hundredfold("6") else 0} {hundredfold("six") else 0}")

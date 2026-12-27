@@ -1,0 +1,18 @@
+structure Holder
+    optional of integer count
+    array of (integer, 2) sizes
+
+function Holder produced(integer count)
+    return Holder(count = count, sizes = [count, 9])
+
+function main()
+    constant optional of integer absent = none
+    constant optional of integer given = 4
+    constant five = 5
+    print("{2 + 3 * 4} {20 - 5 - 3} {100 / 10 / 5} {7 - 10 % 4}")
+    print("{-five * 2} {-produced(3).sizes[1]} {10 - -five}")
+    print("{not five > 6} {1 + 1 == 2 and 3 > 2} {not given is none and five == 5}")
+    print("{absent else given else 7} {absent else absent else 7} {absent else 2 + 1}")
+    print("{must produced(8).count} {must given * 2}")
+    for index in five - 4 until five - 1 * 2
+        print("{index}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.3.1: a compound assignment applies its operator to the place and the value, and stores the result in the place."
+origin = "tests/rules.toml, program compound-assignments"
+section = "3.3.1"
+source = "compound.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.6: a pattern is a literal, a range of integers or characters, none, present, a variant with patterns for its payload, or a tuple of patterns, in which a name binds a value and an underscore matches anything."
+origin = "tests/rules.toml, program pattern-forms"
+section = "3.6"
+source = "patterns.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -7,4 +7,5 @@ source = "condition.huros"
 command = "check"
 code = "H0101"
 requires = []
+position = "line 3, column 13"
 rule = "Section 6.7: a configuration condition may name only literals, target properties and their variants (H0101, erratum E26)."

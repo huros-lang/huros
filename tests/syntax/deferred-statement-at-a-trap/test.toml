@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Sections 3.3.6 and 6.13: no deferred statement and no cleanup function runs when the program traps, whose report holds the message given to trap."
+origin = "tests/rules.toml, program deferred-statement-at-a-trap"
+section = "3.3.6"
+source = "stop.huros"
+code = "T0009"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0009\\ in\\ stop\\.huros\\ at\\ line\\ 11,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+stderr-text = "stopped on purpose"

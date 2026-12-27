@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.7: the argument of pragma region is a positive integer literal, so 0 is an invalid argument (H0101)."
+origin = "tests/rules.toml, program invalid-region-argument"
+section = "3.7"
+source = "pragmas.huros"
+command = "check"
+code = "H0101"
+requires = []

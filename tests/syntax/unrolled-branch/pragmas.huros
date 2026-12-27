@@ -1,0 +1,5 @@
+function main()
+    variable count = 3
+    if count > 2
+        pragma unroll 4
+        print("done")

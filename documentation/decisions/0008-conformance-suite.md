@@ -81,6 +81,7 @@ The generator owns `tests/lexical`, `syntax`, `types`, `safety`, `semantics`, `l
 | `stdout` | `exact`, compared with `expected.stdout`, or `any` |
 | `stderr` | `exact`, compared with `expected.stderr`; `prefix`, which `expected.stderr` must begin; `empty`; `any`; or `pattern`, which the first line must match |
 | `stderr-pattern` | the regular expression of the `pattern` mode |
+| `stderr-text` | in the `pattern` mode, a text that the lines after the first must hold, such as the message of a trap report (Section 6.13) |
 | `procedure` | for `toolchain` cases, the procedure below that checks the case |
 | `content-hash` | for the `content-hash` procedure, the content hash it expects |
 | `profile` | for the `package-run`, `compile-output` and `foreign-program` procedures, the profile given with `--profile`; without the field, the option is not given |

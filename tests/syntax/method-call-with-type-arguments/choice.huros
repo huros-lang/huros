@@ -1,0 +1,8 @@
+function T either(boolean first, T left, T right) where T is copyable
+    if first
+        return left
+    return right
+
+function main()
+    constant chosen = true
+    print("{chosen.either of integer (1, 2)} {either of string (not chosen, "one", "two")}")

@@ -1,0 +1,6 @@
+pragma checks forbid division
+function unsignedinteger share(unsignedinteger first, unsignedinteger second)
+    return first / second
+
+function main()
+    print("{share(8, 2)}")

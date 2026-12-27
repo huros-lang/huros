@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Sections 3.4.4 and 6.3: must on an error traps with T0004, and the report holds the text of the error when its type is printable."
+origin = "tests/rules.toml, program must-on-a-failure"
+section = "3.4.4"
+source = "refusal.huros"
+code = "T0004"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0004\\ in\\ refusal\\.huros\\ at\\ line\\ 9,\\ column\\ [0-9]+,\\ in\\ function\\ main$"
+stderr-text = "no room for 5"

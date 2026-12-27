@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.3.3 and erratum E30: a name after break is the label of a loop around it, and one that no such loop has is an unknown name (H0201)."
+origin = "tests/rules.toml, program unknown-loop-label"
+section = "3.3.3"
+source = "labels.huros"
+command = "check"
+code = "H0201"
+requires = []
+position = "line 4, column 19"

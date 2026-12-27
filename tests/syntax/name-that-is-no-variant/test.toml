@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.6 and erratum E30: at the top level of a case a name denotes a variant of the subject's type, and one that is no variant is H0201."
+origin = "tests/rules.toml, program name-that-is-no-variant"
+section = "3.6"
+source = "steps.huros"
+command = "check"
+code = "H0201"
+requires = []
+position = "line 9, column 14"

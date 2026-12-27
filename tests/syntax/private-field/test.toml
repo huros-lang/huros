@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 3.2.2 and erratum E30: a field is visible only inside the module that declares its structure unless it is exported, so its name in another module is H0203."
+origin = "tests/rules.toml, program private-field"
+section = "3.2.2"
+source = "package"
+command = "check"
+code = "H0203"
+requires = []
+file = "main.huros"
+position = "line 5, column 21"

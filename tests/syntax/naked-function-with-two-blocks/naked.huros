@@ -1,0 +1,9 @@
+pragma naked
+function idle()
+    unchecked "nop changes nothing"
+        assembly("nop")
+    unchecked "ret returns to the caller"
+        assembly("ret")
+
+function main()
+    idle()

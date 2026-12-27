@@ -1,0 +1,4 @@
+function main()
+    for index in 0 until 3
+        pragma vectorize always
+        print("{index}")
