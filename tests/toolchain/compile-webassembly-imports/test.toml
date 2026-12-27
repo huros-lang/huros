@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 10
+title = "A WebAssembly module imports a foreign function with pragma library from the host module of that name"
+origin = "Sections 6.12 and 8.2"
+section = "6.12"
+source = "package"
+target = "wasm32-unknown-unknown"
+requires = []
+output = "compiled/wasm32-unknown-unknown/debug/gauge.wasm"
+output-pattern = "(?s)\\x00asm\\x01\\x00\\x00\\x00.*\\x07display\\x04show\\x00"
+procedure = "compile-output"

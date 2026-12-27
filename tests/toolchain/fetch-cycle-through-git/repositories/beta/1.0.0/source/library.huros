@@ -1,0 +1,2 @@
+export function integer second()
+    return 2

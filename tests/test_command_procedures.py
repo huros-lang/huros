@@ -30,6 +30,9 @@ TOOLCHAIN = TESTS / "toolchain"
 MACHINE_X64 = 0x8664
 EXECUTABLE_ELF, SHARED_ELF, OBJECT_ELF = 2, 3, 1
 MACHINE_AARCH64 = 183
+# What follows the names of an import: a function of the module's first type, and a memory of at least one page.
+FUNCTION_IMPORT = b"\0\0"
+MEMORY_IMPORT = b"\2\0\1"
 
 
 def suite_case(name: str) -> dict:
@@ -95,6 +98,12 @@ def webassembly_module(functions: list[str], memories: tuple[str, ...] = ()) -> 
     ]
     exports = variable_length(len(entries)) + b"".join(entries)
     return b"\0asm\x01\0\0\0" + webassembly_section(0, b"\tproducers") + webassembly_section(7, exports)
+
+
+def importing_module(host: str, name: str, kind: bytes) -> bytes:
+    """A WebAssembly module whose only import has this name in this host module, and this kind with what follows it."""
+    names = b"".join(variable_length(len(part)) + part.encode() for part in (host, name))
+    return b"\0asm\x01\0\0\0" + webassembly_section(0, b"\tproducers") + webassembly_section(2, variable_length(1) + names + kind)
 
 
 class ObjectFileTests(unittest.TestCase):
@@ -212,6 +221,10 @@ class CommandProcedureTests(StandInCompilerCase):
             "compile-freestanding-executable": (
                 elf_file(EXECUTABLE_ELF, MACHINE_AARCH64),
                 [elf_file(OBJECT_ELF, MACHINE_AARCH64), elf_file(SHARED_ELF, MACHINE_X64), debugged_executable(5)],
+            ),
+            "compile-webassembly-imports": (
+                importing_module("display", "show", FUNCTION_IMPORT),
+                [importing_module("env", "show", FUNCTION_IMPORT), importing_module("display", "show", MEMORY_IMPORT), webassembly_module(["show"])],
             ),
             "compile-webassembly-module": (
                 webassembly_module([*entries, "start"], ("memory",)),

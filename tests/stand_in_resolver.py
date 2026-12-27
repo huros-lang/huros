@@ -1,19 +1,20 @@
 """
 A stand-in for the huros command that fetches, vendors, verifies and reports dependencies as
-Sections 8.5, 8.11 and 8.12 and errata E7, E8, E32 and E35 state. The tests of the runner's content-hash
-and fetch procedures run it in place of a compiler. The expected lockfiles and vendor folders
-of the suite are thereby checked against a second reading of the rules, so this file shares
-no code with the runner or the generator.
+Sections 8.5, 8.11 and 8.12 and errata E7, E8, E32, E35 and E53 state. The tests of the
+runner's content-hash and fetch procedures run it in place of a compiler. The expected
+lockfiles and vendor folders of the suite are thereby checked against a second reading of the
+rules, so this file shares no code with the runner or the generator.
 
 Usage, in a package's directory:
     stand-in fetch [--vendor] [--color never]
     stand-in compile [--color never]
     stand-in check --report unchecked [--color never]
 
-It serves the dependencies that the suite's cases have, and stops at any other: version
-requests in any manifest, path dependencies inside fetched packages, and in the root manifest
-also tags, branches, commits and local directories without dependencies. HUROS_CACHE names an
-empty folder, which it leaves empty. compile verifies the vendor folder and builds nothing.
+It serves the dependencies that the suite's cases have, and stops at any other: versions,
+tags, branches and commits in the manifests of the root and of fetched packages, path
+dependencies inside fetched packages, and local directories whose packages depend on no
+others than such directories. HUROS_CACHE names an empty folder, which it leaves empty.
+compile verifies the vendor folder and builds nothing.
 The report lists the unchecked blocks of dependencies from git, each written on one line with
 its reason.
 """
@@ -43,7 +44,7 @@ UNCHECKED_BLOCK = re.compile(r' *unchecked "(.*)"')
 
 
 def fail(code: str) -> NoReturn:
-    """Ends as an error of a dependency does (erratum E32). The runner compares only the code, so the place is a stand-in too."""
+    """Ends as an error of a dependency does (errata E32 and E53). The runner compares only the code, so the place is a stand-in too."""
     sys.stderr.write(f"error {code} in huros.toml at line 1, column 1\n")
     sys.exit(DEPENDENCY_FAILURE_STATUS)
 
@@ -72,10 +73,16 @@ def content_hash(files: dict[str, bytes]) -> str:
     return "sha256:" + hashlib.sha256(text).hexdigest()
 
 
+# The source, directory and compatibility line of a package, which identify it (Section 8.12); the root package has none.
+Identity = tuple[str, ...]
+ROOT: Identity = ()
+
+
 @dataclass(frozen=True)
 class Request:
-    """A dependency on the package in a directory of a git repository, "" for the repository's root."""
+    """A dependency of the package requester on the package in a directory of a git repository, "" for the repository's root."""
 
+    requester: Identity
     address: str
     directory: str
     kind: str
@@ -89,6 +96,9 @@ class Package:
     manifest: dict
     lock: dict[str, str]
     files: dict[str, bytes] = field(default_factory=dict)
+
+    def identity(self) -> Identity:
+        return self.lock["source"], self.lock.get("directory", ""), self.lock["line"]
 
 
 class Repository:
@@ -150,27 +160,30 @@ class Resolver:
 
     def select(self, request: Request, requests: set[Request]) -> Package:
         """
-        The package of a request. A version request selects, for its repository and its
-        compatibility line, the lowest release at or above the highest minimum of all requests.
+        The package of a request. A tag, branch or commit is a pin, and one of the root decides
+        for its repository; one of another package beside a third package's request is H1004.
+        Without a pin a request selects, for its repository and its compatibility line, the
+        lowest release at or above the highest minimum of all requests.
         """
         repository = self.repository(request.address)
-        if request.kind != "version":
-            selection = {} if request.kind == "commit" else {request.kind: request.revision}
-            return self.package(request.address, request.directory, repository.commit(request.revision), selection)
-        line = compatibility_line(numbers(request.revision))
         rivals = [other for other in requests if other.address == request.address]
-        if any(other.kind != "version" for other in rivals):
-            raise NotImplementedError(f"a version request and a pin for {request.address}")
-        minimums = [other.revision for other in rivals if compatibility_line(numbers(other.revision)) == line]
-        requested = max(minimums, key=numbers)
+        pins = [other for other in rivals if other.kind != "version"]
+        if any(pin.requester != ROOT for pin in pins) and len({other.requester for other in rivals}) > 1:
+            fail("H1004")
+        if pins:
+            pin, = (request,) if request in pins else pins
+            selection = {} if pin.kind == "commit" else {pin.kind: pin.revision}
+            return self.package(request.address, request.directory, repository.commit(pin.revision), selection)
+        line = compatibility_line(numbers(request.revision))
+        requested = max((other.revision for other in rivals if compatibility_line(numbers(other.revision)) == line), key=numbers)
         releases = repository.releases()
         selected = min(release for release in releases if release >= numbers(requested) and compatibility_line(release) == line)
         selection = {"requested": requested, "selected": ".".join(map(str, selected))}
         return self.package(request.address, request.directory, repository.commit(releases[selected]), selection)
 
-    def with_inner_packages(self, package: Package) -> list[Package]:
-        """Erratum E8: with a package, those that its path dependencies name in its repository, at the same commit."""
-        packages = [package]
+    def inner_packages(self, package: Package) -> list[Package]:
+        """Erratum E8: the packages that a package's path dependencies name in its repository, at the same commit."""
+        packages = []
         for dependency in package.manifest.get("dependencies", {}).values():
             if "path" not in dependency:
                 continue
@@ -178,51 +191,60 @@ class Resolver:
             if directory.startswith(".."):
                 fail("H1003")
             address = package.lock["source"].removeprefix("git+")
-            inner = self.package(address, "" if directory == "." else directory, package.lock["commit"], {})
-            packages += self.with_inner_packages(inner)
+            packages.append(self.package(address, "" if directory == "." else directory, package.lock["commit"], {}))
         return packages
+
+    def reach(self, package: Package, requests: set[Request], trail: tuple[Identity, ...] = ()) -> list[Package]:
+        """A package and those that it depends on, by paths or by these requests, directly and through others; a cycle is H0204."""
+        if package.identity() in trail:
+            fail("H0204")
+        own_requests = git_requests(package.manifest, package.identity()) & requests
+        nearest = [*self.inner_packages(package), *(self.select(request, requests) for request in own_requests)]
+        return [package, *(reached for inner in nearest for reached in self.reach(inner, requests, (*trail, package.identity())))]
 
     def resolve(self, root: dict) -> list[Package]:
         """Erratum E7: the least fixed point of the requests, which keep counting once made."""
-        requests = git_requests(root)
+        requests = git_requests(root, ROOT)
         while True:
-            packages = [inner for request in requests for inner in self.with_inner_packages(self.select(request, requests))]
-            added = {request for package in packages for request in git_requests(package.manifest)} - requests
-            if any(request.kind != "version" for request in added):
-                raise NotImplementedError("a pin in a package other than the root")
+            packages = [package for request in requests for package in self.reach(self.select(request, requests), requests)]
+            added = {request for package in packages for request in git_requests(package.manifest, package.identity())} - requests
             if not added:
                 return packages
             requests |= added
 
 
-def git_requests(manifest: dict) -> set[Request]:
+def git_requests(manifest: dict, requester: Identity) -> set[Request]:
     requests = set()
     for dependency in manifest.get("dependencies", {}).values():
         if "git" in dependency:
             kind, = (kind for kind in REVISION_KINDS if kind in dependency)
-            requests.add(Request(dependency["git"], dependency.get("directory", ""), kind, dependency[kind]))
+            requests.add(Request(requester, dependency["git"], dependency.get("directory", ""), kind, dependency[kind]))
     return requests
 
 
-def local_packages(root: dict) -> list[Package]:
+def local_packages(manifest: dict, trail: tuple[str, ...] = (".",)) -> list[Package]:
+    """The packages in local directories that the package in the last directory of the trail reaches; a cycle among them is H0204."""
     packages = []
-    for dependency in root.get("dependencies", {}).values():
+    for dependency in manifest.get("dependencies", {}).values():
         if "path" not in dependency:
             continue
-        manifest = tomllib.loads(Path(dependency["path"], "huros.toml").read_text(encoding="utf-8"))
-        if "dependencies" in manifest:
-            raise NotImplementedError(f"dependencies of the local package {dependency['path']}")
+        directory = posixpath.normpath(posixpath.join(trail[-1], dependency["path"]))
+        if directory in trail:
+            fail("H0204")
+        inner = tomllib.loads(Path(directory, "huros.toml").read_text(encoding="utf-8"))
         lock = {
-            "name": manifest["package"]["name"], "source": f"path+{posixpath.normpath(dependency['path'])}",
-            "line": compatibility_line(numbers(manifest["package"]["version"])),
+            "name": inner["package"]["name"], "source": f"path+{directory}", "line": compatibility_line(numbers(inner["package"]["version"])),
         }
-        packages.append(Package(manifest, lock))
+        package = Package(inner, lock)
+        if git_requests(inner, package.identity()):
+            raise NotImplementedError(f"a dependency from git of the local package {directory}")
+        packages += [package, *local_packages(inner, (*trail, directory))]
     return packages
 
 
 def write_lockfile(packages: list[Package]) -> None:
     """The canonical text of Section 8.12, with one table for each source, directory and compatibility line."""
-    tables = {(package.lock["source"], package.lock.get("directory", ""), package.lock["line"]): package.lock for package in packages}
+    tables = {package.identity(): package.lock for package in packages}
     text = "# Written by huros fetch. Edit the manifest instead of this file.\nversion = 1\n"
     for identity in sorted(tables, key=lambda identity: [part.encode() for part in identity]):
         fields = ((name, tables[identity].get(name)) for name in LOCK_FIELDS)

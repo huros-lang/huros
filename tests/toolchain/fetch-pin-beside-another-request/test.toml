@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A tag that a dependency gives for a repository that another package requests as well is H1004"
+origin = "Section 8.11 and erratum E53"
+section = "8.11"
+source = "package"
+code = "H1004"
+requires = []
+fetch-status = 3
+procedure = "fetch"

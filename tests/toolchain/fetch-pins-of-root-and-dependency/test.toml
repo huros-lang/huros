@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "A tag in the root manifest overrides every version request for its repository, and a dependency may pin a repository that no other package requests"
+origin = "Sections 8.11 and 8.12"
+section = "8.11"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"

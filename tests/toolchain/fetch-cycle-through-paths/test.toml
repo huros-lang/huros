@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "Two packages in local directories that name each other are H0204"
+origin = "Sections 6.9 and 8.11 and erratum E53"
+section = "8.11"
+source = "package"
+code = "H0204"
+requires = []
+fetch-status = 3
+procedure = "fetch"

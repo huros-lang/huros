@@ -1,0 +1,8 @@
+[package]
+name = "gauge"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+scales = { git = "{repository:scales}", tag = "v1.0.0" }
+units = { git = "{repository:units}", version = "1.1" }

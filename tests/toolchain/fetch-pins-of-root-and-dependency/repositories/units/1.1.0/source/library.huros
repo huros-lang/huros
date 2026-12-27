@@ -1,0 +1,5 @@
+export function integer grams()
+    return 1000
+
+export function integer kilograms()
+    return 1

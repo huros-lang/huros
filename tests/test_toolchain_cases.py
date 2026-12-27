@@ -321,8 +321,10 @@ class FetchEntryTests(unittest.TestCase):
                 dependency_cases.fetch_releases("case", {path: manifest})
         with self.assertRaisesRegex(cases.GenerationError, "repositories/alpha/1.0.0/huros.toml states the version 1.2.0"):
             dependency_cases.fetch_releases("case", {"repositories/alpha/1.0.0/huros.toml": manifest})
-        with self.assertRaisesRegex(cases.GenerationError, "fetch case case has no repositories"):
-            dependency_cases.fetch_releases("case", {"package/huros.toml": manifest})
+        local = {"package/huros.toml": manifest, "package/alpha/huros.toml": manifest}
+        self.assertEqual(dependency_cases.fetch_releases("case", local), ({}, set()))
+        with self.assertRaisesRegex(cases.GenerationError, "fetch case case has no package that its root package could depend on"):
+            dependency_cases.fetch_releases("case", {"package/huros.toml": manifest, "package/source/main.huros": ""})
 
     def test_a_placeholder_is_well_formed_and_names_what_the_case_holds(self):
         def check(text: str, kinds: set[str]) -> None:

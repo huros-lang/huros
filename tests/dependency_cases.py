@@ -18,6 +18,7 @@ from unchecked_reports import PACKAGE_CONTENT, UNSPECIFIED_FIELD
 REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
 RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{shortcommit:", "{content:")
+ROOT_MANIFEST = "package/huros.toml"
 SPECIAL_FILE_FIELDS = ("symbolic-links", "undecodable-paths", "executable-files")
 UNCHECKED_REASON = re.compile(r'^ *unchecked "((?:[^"\\]|\\.)*)"$')
 # The escapes of one character of Section 2.9.4, which the reasons of audit cases may use.
@@ -28,7 +29,7 @@ def fetch_releases(identifier: str, files: dict[str, str]) -> tuple[dict[str, se
     """
     The releases of a fetch case, which lie in repositories/NAME/RELEASE, and its packages,
     named NAME@RELEASE or NAME@RELEASE/DIRECTORY. Every manifest of a release states the
-    release as its version.
+    release as its version. A case without repositories has packages in local directories.
     """
     releases: dict[str, set[str]] = {}
     packages: set[str] = set()
@@ -46,8 +47,8 @@ def fetch_releases(identifier: str, files: dict[str, str]) -> tuple[dict[str, se
             raise GenerationError(f"fetch case {identifier}: {relative} states the version {version}")
         folder = "/".join(parts[3:-1])
         packages.add(f"{parts[1]}@{parts[2]}" + (f"/{folder}" if folder else ""))
-    if not releases:
-        raise GenerationError(f"fetch case {identifier} has no repositories")
+    if not any(Path(relative).name == "huros.toml" for relative in files if relative != ROOT_MANIFEST):
+        raise GenerationError(f"fetch case {identifier} has no package that its root package could depend on")
     return releases, packages
 
 
@@ -213,7 +214,7 @@ def audit_expectations(entry: dict, case: TestCase) -> None:
     """
     identifier = entry["id"]
     name = entry["dependency"]
-    manifest = case.files["package/huros.toml"]
+    manifest = case.files[ROOT_MANIFEST]
     tables = [line for line in manifest.split("\n") if line.startswith("[")]
     if tables[-1:] != [f"[dependencies.{name}]"] or tomllib.loads(manifest)["dependencies"][name] != {"path": "../dependency"}:
         raise GenerationError(f"audit case {identifier}: the manifest does not end with [dependencies.{name}], the path ../dependency")

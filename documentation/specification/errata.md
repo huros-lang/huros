@@ -450,3 +450,48 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one code for one mistake on every conforming compiler).
 - **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapters 5 and 6 that no program showed.
 - **Implemented in**: milestone 5.
+
+## E49. Functions named cleanup that are no cleanup function
+
+- **Location**: pages 92 and 134; Sections 6.2 and 8.13 (`H0330`).
+- **Problem**: Section 6.2 lets a module declare `function cleanup(edit T value)` for a structure or enumeration that it declares, and says that a cleanup function "cannot fail and cannot be called directly". It gives a code only for one that is an `unchecked function`. One that declares `fails` or a result, one whose parameter has another mode, and a direct call of one have none, and each of these functions could also be an ordinary function that the language never calls, so that a value would lose its cleanup without a word.
+- **Resolution**: A function declared at module level with the name `cleanup` and exactly one parameter, whose type apart from its mode is a structure or enumeration that the module declares, is the cleanup function of that type. It is error H0330, at its name, when the mode of the parameter is not `edit`, when it declares a `fails` clause or a result type other than `nothing`, or when it is an `unchecked function`. A call that selects a cleanup function is error H0330, at the name `cleanup` in the call. A function named `cleanup` with any other parameters is an ordinary function.
+- **Goal**: G2 (no type loses its cleanup because of a slip in the header) and G3 (one code for one mistake).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapter 6 that no program showed.
+- **Implemented in**: milestone 4.
+
+## E50. The code of a try, must, else or fail that does not fit
+
+- **Location**: pages 32, 93 and 133; Sections 3.4.4, 6.3 and 8.13 (`H0301`).
+- **Problem**: Section 6.3 says what `try` requires of the enclosing function: the same error type, or an enumeration with exactly one variant whose single payload has the error's type, for a failure, and an optional result type for `none`; that `try` cannot be applied to an optional in a function that declares `fails E`; and that a function that can fail declares its error type. Section 3.4.4 applies `try`, `must` and `else` to optional and outcome types and to calls of failable functions only. No code is given for a program that breaks one of these rules.
+- **Resolution**: Each of these is a type mismatch, error H0301. It is reported at the word `try` when the failure or the absence that the operand can give cannot be reported by the enclosing function; at the word `try` or `must`, and for `else` at its left operand, when the operand is neither an optional, nor an outcome, nor a call of a failable function; and at the word `fail` when the enclosing function declares no `fails` clause.
+- **Goal**: G3 (one code for one mistake on every conforming compiler).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapter 6 that no program showed.
+- **Implemented in**: milestone 4.
+
+## E51. The code of an operator that a type does not have
+
+- **Location**: pages 47, 97, 133 and 150; Sections 4.20, 6.6, 8.13 (`H0301` and `H0308`) and 9.4.
+- **Problem**: Erratum E15 gives H0308 to an operator applied to values of a declared type that does not satisfy the operator's prelude interface. For the built-in types only Section 4.20 names a code, H0301 for the negation of an unsigned integer. The built-in types satisfy the prelude interfaces as well (Section 9.4), so `+` on two strings fits both codes. So does `==` on two arrays, whose conformance depends on the type of their elements. The bitwise operators and the shifts call no function of an interface and "apply only to integer and vector types" (Section 6.6), again without a code.
+- **Resolution**: An arithmetic or comparison operator on a tuple, an array or an optional whose type would satisfy the operator's prelude interface if every component did is error H0308 when a component does not. Every other arithmetic or comparison operator that a built-in type does not have is error H0301, as the negation of an unsigned integer is, except where Section 4.15 gives H0312 for vectors. A bitwise operator or a shift on a type that is neither an integer nor a vector type is error H0301, also when the type is declared, because no function could provide it. An operator of either kind on a value of a type parameter whose bounds do not provide it is error H0308, because a further bound could.
+- **Goal**: G3 (one code for one mistake on every conforming compiler, which names an interface only where a declaration could satisfy it).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapter 6 that no program showed.
+- **Implemented in**: milestone 4.
+
+## E52. Function addresses in module-level constants
+
+- **Location**: pages 97, 102 and 133; Sections 6.7, 6.10 and 8.13 (`H0316`).
+- **Problem**: Section 6.7 says that a value that holds the address of a module-level function, "such as a foreignfunction or hardware.handler value", evaluates to a relocation. It also says that the compile-time evaluator rejects unchecked operations, and Section 6.10 makes the conversion of a function's name to `foreignfunction of S` an unchecked operation. Read together, no constant could ever hold a `foreignfunction` value.
+- **Resolution**: The conversion of the name of a module-level function to `foreignfunction of S` is the one unchecked operation that the evaluator performs; its value is the relocation of Section 6.7. The conversion still needs an unchecked context, so a module-level constant gets such a value from a function whose unchecked block converts the name. Every other unchecked operation is error H0316.
+- **Goal**: G4 (tables of callbacks and handlers are static data, as in C).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapter 6 that no program showed.
+- **Implemented in**: milestone 4.
+
+## E53. The exit status of the other errors of dependencies
+
+- **Location**: pages 101, 123, 126, 128, 131, 132 and 136; Sections 6.9, 8.8, 8.9, 8.11, 8.12 and 8.13 (`H0204`, `H1001` and `H1004` to `H1007`).
+- **Problem**: Erratum E32 gives the exit status of errors in the manifests of dependencies, of H1008 and of H0807. Section 8.8 gives status 3 when "a dependency could not be resolved, fetched or verified" and status 1 when "the program has errors", and does not say which one ends a command that stops at a cycle among packages (H0204), at requests that cannot be satisfied together (H1004), at a content hash that differs from the lockfile (H1005), at a package that is missing while offline (H1006), at a lockfile that would change under `--locked` (H1007) or at one that is not valid TOML (H1001).
+- **Resolution**: H0204 and H1004 end a command with exit status 3, because the dependencies cannot be resolved; so does H1006, because a package cannot be fetched, and H1005, because one cannot be verified. H1007 and the H1001 of a lockfile end it with exit status 1, because the error is in a file of the root package, and every dependency may be sound.
+- **Goal**: G3 (one status for one failure on every conforming compiler) and G6 (builds that tell a dependency that needs attention from an error in their own files).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapters 6 and 8 that no program showed.
+- **Implemented in**: milestone 8.

@@ -1,0 +1,7 @@
+pragma library "display"
+foreign function show(integer32 value)
+
+pragma entry
+function update(integer32 value)
+    unchecked "show accepts every value"
+        show(value)

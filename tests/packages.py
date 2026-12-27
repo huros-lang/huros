@@ -163,11 +163,11 @@ def build_repositories(work: Path, special: SpecialFiles) -> tuple[dict[str, str
     Commits each release of repositories/NAME/RELEASE to a new git repository git/NAME, in the
     order of the versions, and tags it vRELEASE (Section 8.11). Returns the commit of each
     release and the content hash of each package of each release that has one, keyed as the
-    placeholders name them.
+    placeholders name them. A case whose packages all lie in local directories has none.
     """
     commits: dict[str, str] = {}
     contents: dict[str, str] = {}
-    for releases in sorted((work / "repositories").iterdir()):
+    for releases in sorted((work / "repositories").glob("*")):
         repository = work / "git" / releases.name
         repository.mkdir(parents=True)
         git(["init", "--quiet"], repository)

@@ -1,0 +1,27 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "gauge"
+source = "git+{repository:gauge}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:gauge@1.0.0}"
+content = "{content:gauge@1.0.0}"
+
+[[package]]
+name = "scales"
+source = "git+{repository:scales}"
+line = "1"
+tag = "v1.0.0"
+commit = "{commit:scales@1.0.0}"
+content = "{content:scales@1.0.0}"
+
+[[package]]
+name = "units"
+source = "git+{repository:units}"
+line = "1"
+tag = "v1.0.0"
+commit = "{commit:units@1.0.0}"
+content = "{content:units@1.0.0}"

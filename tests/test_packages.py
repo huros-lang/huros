@@ -167,6 +167,9 @@ class RepositoryTests(unittest.TestCase):
             contents["alpha@1.10.0/codecs"], packages.content_hash({"huros.toml": self.MANIFEST.format(version="1.0.0").encode("utf-8")}),
         )
 
+    def test_a_case_without_repositories_has_no_commits(self):
+        self.assertEqual(packages.build_repositories(self.work, packages.SpecialFiles(set(), set(), set())), ({}, {}))
+
     def test_a_commit_holds_a_manifest_with_its_placeholders_replaced_and_every_other_file_as_it_is(self):
         content = b"\xff{repository:beta}\r\n"
         release = self.release("1.0.0", {"codecs/huros.toml": 'git = "{repository:beta}"\n'})

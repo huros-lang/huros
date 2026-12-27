@@ -210,7 +210,11 @@ class ProcedureTests(StandInCompilerCase):
 
     def test_the_fetch_procedure_checks_the_status_and_the_first_error(self):
         accepting = write_stand_in(self.root, "open('huros.lock', 'w').write('version = 1\\n')\n")
-        for case in ("fetch-path-dependency-outside-repository", "fetch-symbolic-link", "fetch-undecodable-path"):
+        failing = (
+            "fetch-cycle-through-git", "fetch-cycle-through-paths", "fetch-path-dependency-outside-repository", "fetch-pin-beside-another-request",
+            "fetch-symbolic-link", "fetch-undecodable-path",
+        )
+        for case in failing:
             with self.subTest(case=case), self.assertRaisesRegex(commands.CaseFailure, "huros fetch ended with exit status 0"):
                 run.run_case(str(accepting), TESTS / "toolchain" / case, HOST, None)
         refusal = 'if description.startswith(SYMBOLIC_LINK_MODE):\n                fail("{code}")'

@@ -1054,6 +1054,39 @@ function touch()
     pass
 '''
 
+# The pattern is the entry for show in the module's import section: the length and the text
+# of the host module's name and of the function's name, and the byte 0 of a function. The
+# linker calls the host module of a function without pragma library env.
+
+[[case]]
+id = "compile-webassembly-imports"
+section = "6.12"
+category = "toolchain"
+kind = "toolchain"
+milestone = 10
+origin = "Sections 6.12 and 8.2"
+title = "A WebAssembly module imports a foreign function with pragma library from the host module of that name"
+procedure = "compile-output"
+target = "wasm32-unknown-unknown"
+output = "compiled/wasm32-unknown-unknown/debug/gauge.wasm"
+output-pattern = '(?s)\x00asm\x01\x00\x00\x00.*\x07display\x04show\x00'
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "gauge"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+pragma library "display"
+foreign function show(integer32 value)
+
+pragma entry
+function update(integer32 value)
+    unchecked "show accepts every value"
+        show(value)
+'''
+
 [[case]]
 id = "debug-information-windows-gnu"
 section = "7.7"
@@ -1924,6 +1957,277 @@ from shared.library import sharedvalue
 
 export function integer codecvalue()
     return sharedvalue() + 1
+'''
+
+# Sections 6.9 and 8.11 with erratum E53: the packages of a program form no cycle, whether
+# they come from git or lie in local directories.
+
+[[case]]
+id = "fetch-cycle-through-git"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 6.9 and 8.11 and erratum E53"
+title = "Two packages fetched from git that request each other are H0204"
+procedure = "fetch"
+code = "H0204"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+alpha = { git = "{repository:alpha}", version = "1.0" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/alpha/1.0.0/huros.toml" = '''
+[package]
+name = "alpha"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+beta = { git = "{repository:beta}", version = "1.0" }
+'''
+"repositories/alpha/1.0.0/source/library.huros" = '''
+export function integer first()
+    return 1
+'''
+"repositories/beta/1.0.0/huros.toml" = '''
+[package]
+name = "beta"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+alpha = { git = "{repository:alpha}", version = "1.0" }
+'''
+"repositories/beta/1.0.0/source/library.huros" = '''
+export function integer second()
+    return 2
+'''
+
+[[case]]
+id = "fetch-cycle-through-paths"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 6.9 and 8.11 and erratum E53"
+title = "Two packages in local directories that name each other are H0204"
+procedure = "fetch"
+code = "H0204"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+alpha = { path = "alpha" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"package/alpha/huros.toml" = '''
+[package]
+name = "alpha"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+beta = { path = "../beta" }
+'''
+"package/alpha/source/library.huros" = '''
+export function integer first()
+    return 1
+'''
+"package/beta/huros.toml" = '''
+[package]
+name = "beta"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+alpha = { path = "../alpha" }
+'''
+"package/beta/source/library.huros" = '''
+export function integer second()
+    return 2
+'''
+
+# Section 8.11, resolution: the root's tag for units wins over the higher minimum of gauge,
+# and the tag that gauge gives for scales is accepted, since no other package requests it.
+
+[[case]]
+id = "fetch-pins-of-root-and-dependency"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.11 and 8.12"
+title = "A tag in the root manifest overrides every version request for its repository, and a dependency may pin a repository that no other package requests"
+procedure = "fetch"
+lock = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "gauge"
+source = "git+{repository:gauge}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:gauge@1.0.0}"
+content = "{content:gauge@1.0.0}"
+
+[[package]]
+name = "scales"
+source = "git+{repository:scales}"
+line = "1"
+tag = "v1.0.0"
+commit = "{commit:scales@1.0.0}"
+content = "{content:scales@1.0.0}"
+
+[[package]]
+name = "units"
+source = "git+{repository:units}"
+line = "1"
+tag = "v1.0.0"
+commit = "{commit:units@1.0.0}"
+content = "{content:units@1.0.0}"
+'''
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+gauge = { git = "{repository:gauge}", version = "1.0" }
+units = { git = "{repository:units}", tag = "v1.0.0" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/gauge/1.0.0/huros.toml" = '''
+[package]
+name = "gauge"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+scales = { git = "{repository:scales}", tag = "v1.0.0" }
+units = { git = "{repository:units}", version = "1.1" }
+'''
+"repositories/gauge/1.0.0/source/library.huros" = '''
+export function integer reading()
+    return 1
+'''
+"repositories/scales/1.0.0/huros.toml" = '''
+[package]
+name = "scales"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/scales/1.0.0/source/library.huros" = '''
+export function integer steps()
+    return 10
+'''
+"repositories/scales/1.1.0/huros.toml" = '''
+[package]
+name = "scales"
+version = "1.1.0"
+kind = "library"
+'''
+"repositories/scales/1.1.0/source/library.huros" = '''
+export function integer steps()
+    return 20
+'''
+"repositories/units/1.0.0/huros.toml" = '''
+[package]
+name = "units"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/units/1.0.0/source/library.huros" = '''
+export function integer grams()
+    return 1000
+'''
+"repositories/units/1.1.0/huros.toml" = '''
+[package]
+name = "units"
+version = "1.1.0"
+kind = "library"
+'''
+"repositories/units/1.1.0/source/library.huros" = '''
+export function integer grams()
+    return 1000
+
+export function integer kilograms()
+    return 1
+'''
+
+[[case]]
+id = "fetch-pin-beside-another-request"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.11 and erratum E53"
+title = "A tag that a dependency gives for a repository that another package requests as well is H1004"
+procedure = "fetch"
+code = "H1004"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+gauge = { git = "{repository:gauge}", version = "1.0" }
+units = { git = "{repository:units}", version = "1.0" }
+'''
+"package/source/main.huros" = '''
+function main()
+    pass
+'''
+"repositories/gauge/1.0.0/huros.toml" = '''
+[package]
+name = "gauge"
+version = "1.0.0"
+kind = "library"
+
+[dependencies]
+units = { git = "{repository:units}", tag = "v1.0.0" }
+'''
+"repositories/gauge/1.0.0/source/library.huros" = '''
+export function integer reading()
+    return 1
+'''
+"repositories/units/1.0.0/huros.toml" = '''
+[package]
+name = "units"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/units/1.0.0/source/library.huros" = '''
+export function integer grams()
+    return 1000
 '''
 
 # The audit value of Sections 5.11, 8.5 and 8.9, run by the audit procedure of decision
