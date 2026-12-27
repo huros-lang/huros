@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "What a function with pragma region may report with fail was undefined: no fresh value, whose storage would end with the function's own frame."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1d"
+section = "5.7"
+source = "refusing.huros"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.7: a function with pragma region may not report a fresh value with fail, since its region ends when it returns (H0408)."

@@ -1,0 +1,5 @@
+function main()
+    constant values = [1, 2, 3]
+    constant unsignedinteger8 narrow = 1
+    constant unsignedinteger64 wide = 2
+    print("{values[narrow]} {values[wide]}")

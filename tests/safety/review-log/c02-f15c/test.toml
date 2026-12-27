@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "range of T was undefined: a range is copyable and holds its bounds and whether the upper bound is included."
+origin = "documentation/specification/review-log.md, cycle 2, finding 15c"
+section = "4.9"
+source = "copies.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 4.9: a range is copyable, so iterating over span leaves copy as it was, and a until b and a to b have one type, whose values hold whether the upper bound is included."

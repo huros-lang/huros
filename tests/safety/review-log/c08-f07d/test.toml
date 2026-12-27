@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Which kinds pragma checks allow covers was undefined: with a kind it covers that one, and the others stay forbidden."
+origin = "documentation/specification/review-log.md, cycle 8, finding 7d"
+section = "3.7"
+source = "listed.huros"
+command = "check"
+code = "H0701"
+requires = []
+rule = "Section 3.7: allow cancels an enclosing forbid for the listed kinds, so the check of the index is allowed and that of the addition, of the kind overflow, is H0701."

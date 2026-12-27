@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "What the ordering rule forbids was unclear: a module pragma after the first declaration."
+origin = "documentation/specification/review-log.md, cycle 7, finding 6c"
+section = "3.1"
+source = "after.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Section 3.1: a pragma module after the first declaration of a module is H0101."

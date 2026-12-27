@@ -1,0 +1,4 @@
+function main()
+    constant values = [1, 2, 3]
+    constant position = 1
+    print("{values[position]}")

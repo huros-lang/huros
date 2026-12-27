@@ -1,0 +1,5 @@
+pragma layout bits
+structure Control
+    boolean enable
+    unsignedinteger31 divider
+    float32 scale

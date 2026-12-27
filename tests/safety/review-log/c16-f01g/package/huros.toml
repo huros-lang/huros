@@ -1,0 +1,6 @@
+[package]
+name = "beacon"
+version = "1.0.0"
+
+[build]
+trapstack = 2048

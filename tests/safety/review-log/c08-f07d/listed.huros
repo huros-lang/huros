@@ -1,0 +1,4 @@
+pragma checks forbid bounds overflow
+function integer raised(view of integer values, unsignedinteger index, integer step)
+    pragma checks allow bounds
+    return values[index] + step

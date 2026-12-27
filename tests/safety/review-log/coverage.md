@@ -130,6 +130,8 @@ Resolution: Rules for operands, shift amounts, indices, ranges, patterns, array 
 
 - `safety/review-log/c01-f10a` runs: Inference rules did not cover operands, indices, ranges, patterns and array literal elements.
 - `safety/review-log/c01-f10b` runs: Inference rules did not cover shift amounts and generic arguments.
+- `safety/review-log/c01-f10c` is rejected with H0301: Inference rules did not cover indices: one whose type is determined otherwise must be of an unsigned integer type.
+- `safety/review-log/c01-f10d` runs: Inference rules did not cover indices: one of any unsigned integer type is accepted.
 
 ## Cycle 1, finding 11
 
@@ -140,6 +142,7 @@ Resolution: In exported functions, interface members and foreign functions an om
 - `safety/review-log/c01-f11a` runs: Exported functions without a result type were errors, contradicting the samples.
 - `safety/review-log/c01-f11b` is rejected with H0304: What an omitted result type of an exported function means was contradictory: it means nothing and is never inferred, so the function returns no value.
 - `safety/review-log/c01-f11c` is accepted: What an omitted result type of an interface member and of a foreign function means was contradictory: it means nothing.
+- `safety/review-log/c01-f11d` is rejected with H0304: What an omitted result type of an interface member means was contradictory: it means nothing for a member with a body too, which then returns no value.
 
 ## Cycle 1, finding 12
 
@@ -157,7 +160,9 @@ Blocking, 4.8. Array construction by a type call with a fill value was undefined
 
 Resolution: Defined in 4.8 and in the operations table.
 
-- `safety/review-log/c01-f13` runs: Array construction by a type call with a fill value was undefined.
+- `safety/review-log/c01-f13a` runs: Array construction by a type call with a fill value was undefined.
+- `safety/review-log/c01-f13b` is rejected with H0308: Array construction by a type call with a fill value was undefined for a value that cannot be copied.
+- `safety/review-log/c01-f13c` is rejected with H0308: Array construction by a type call with a fill value was undefined for a value whose type is a type parameter: its bounds must say that it can be copied.
 
 ## Cycle 1, finding 14
 
@@ -562,7 +567,9 @@ Non-blocking, 4, 2.7, 9.2. `range of T` was undefined and the prelude lists disa
 
 Resolution: A range section was added and the lists reconciled.
 
-- `safety/review-log/c02-f15` runs: range of T was undefined, and the prelude lists disagreed.
+- `safety/review-log/c02-f15a` runs: range of T was undefined, and the prelude lists disagreed.
+- `safety/review-log/c02-f15b` runs: range of T was undefined: a range whose upper end lies below its lower bound is empty.
+- `safety/review-log/c02-f15c` runs: range of T was undefined: a range is copyable and holds its bounds and whether the upper bound is included.
 
 ## Cycle 2, finding 16
 
@@ -895,6 +902,10 @@ Resolution: Rules and codes H0320, H0321 and H0809 added; error values follow th
 - `safety/review-log/c03-f16p` is rejected with H0809: Kernel parameters had no rule: an editview, through which every GPU thread could write every element.
 - `safety/review-log/c03-f16q` runs: Fresh error values had no rule: like a result, one belongs to the statement that makes the call, which can read it.
 - `safety/review-log/c03-f16r` is rejected with H0407: Error values had no rule: like a result, one may not depend on a local of the function that fails.
+- `safety/review-log/c03-f16s` runs: Error values had no rule: like a result, one of a function with a from clause may refer to the argument that the clause names, or to static storage.
+- `safety/review-log/c03-f16t` is rejected with H0402: Error values had no rule: like a result, one that refers to an argument keeps the caller from changing that argument while the error is in use.
+- `safety/review-log/c03-f16u` is rejected with H0405: Error values had no rule: like a result, one that refers to an argument may not be used after that argument is destroyed.
+- `safety/review-log/c03-f16v` is rejected with H0415: Error values had no rule: like a result, one of a function with a from clause may not refer to a parameter that the clause does not name.
 
 ## Cycle 3, finding 17
 
@@ -1085,8 +1096,12 @@ Resolution: Every code is listed individually, and codes H0322 to H0327 were add
 - `safety/review-log/c04-f12b` is rejected with H0325: Several rules had no code: a function without a body outside an interface or a foreign declaration.
 - `safety/review-log/c04-f12c` is rejected with H0326: Several rules had no code: a call of create other than through a type call.
 - `safety/review-log/c04-f12d` is rejected with H0326: Several rules had no code: a second create function for one type.
-- Covered by `safety/review-log/c02-f03a`, `safety/review-log/c19-f06a`, `safety/review-log/c08-f03a`: Several rules had no code: layouts that a field type does not allow, entry signatures and dynamic interfaces.
+- Covered by `safety/review-log/c02-f03a`, `safety/review-log/c19-f06a`, `safety/review-log/c08-f03a`: Several rules had no code: an overlay with a field type that its layout does not allow, the signature of an entry function, and an interface that cannot be used dynamically.
 - No program: The diagnostic catalogue grouped several codes in one entry. This part concerns the layout of the catalogue in Section 8.13, not what a program means.
+- `safety/review-log/c04-f12g` is rejected with H0324: Several rules had no code: a parameter default that is not a compile-time constant.
+- `safety/review-log/c04-f12h` is rejected with H0322: Several rules had no code: a field type that the bits layout does not allow.
+- `safety/review-log/c04-f12i` is rejected with H0322: Several rules had no code: an enumeration without a representation as a field of the bits layout, for which it gives no number of bits.
+- `safety/review-log/c04-f12j` is rejected with H0322: Several rules had no code: unused bits of the bits layout that no field declares.
 
 ## Cycle 4, finding 13
 
@@ -1245,6 +1260,7 @@ Resolution: A trap during the trap path or handler never calls the handler again
 - `safety/review-log/c05-f05c` runs: A trap inside the trap handler called the handler again.
 - Covered by `safety/review-log/c06-f02b`: A trap handler could need more stack than the trap path keeps for it.
 - No program: A trap while the trap path of a hosted program writes its report started another report. On hosted targets the trap path runs only code of the runtime, and a program has no trap handler, so no program can make it trap (Section 6.13).
+- `safety/review-log/c05-f05f` runs: A trap inside the trap handler left the processor in a state in which it could go on running code: it stops in a loop with interrupts disabled.
 
 ## Cycle 5, finding 6
 
@@ -1308,6 +1324,9 @@ Resolution: 6.12 defines a model for each: exported entry functions with scalar 
 - `safety/review-log/c05-f10q` is rejected with H0323: A UEFI entry function had no required signature: its result is never or the status, an unsignedinteger.
 - `safety/review-log/c05-f10r` is accepted: The program model of UEFI was unspecified: an entry function that never returns to the firmware has the result type never.
 - Covered by `toolchain/compile-webassembly-module`: How a host calls a WebAssembly module without a system was unspecified: each entry function is exported under its own name.
+- `safety/review-log/c05-f10t` is rejected with H0408: Whether a BPF program has a result region was unspecified: it has none, so a value of a size known only at run time cannot be created.
+- `safety/review-log/c05-f10u` is rejected with H0408: Whether pragma region gives a function of a BPF program a region was unspecified: it does not.
+- `safety/review-log/c05-f10v` is rejected with H0408: Whether the manifest can give a BPF program a region was unspecified: it cannot.
 
 ## Cycle 5, finding 11
 
@@ -1335,6 +1354,8 @@ Resolution: They bind a read loan, or an edit loan with `variable`, of a place's
 - `safety/review-log/c05-f13b` runs: A binding condition with variable on a place had no stated meaning.
 - `safety/review-log/c05-f13c` runs: Whether a binding condition on a temporary owns what it binds was unstated: it does, so the name can be moved.
 - `safety/review-log/c05-f13d` is rejected with H0421: A binding condition could have been read as moving the contents out of a place.
+- `safety/review-log/c05-f13e` is rejected with H0409: What a binding condition with variable needs was unstated: mutable access to the place, which a constant does not give.
+- `safety/review-log/c05-f13f` is rejected with H0409: What a binding condition with variable needs was unstated: mutable access to the place, which a parameter in read mode does not give.
 
 ## Cycle 5, finding 14
 
@@ -1627,7 +1648,9 @@ Non-blocking, 3.1. The ordering rule read as forbidding declaration pragmas.
 
 Resolution: It names module pragmas and imports only.
 
-- `safety/review-log/c07-f06` runs: The ordering rule read as forbidding declaration pragmas.
+- `safety/review-log/c07-f06a` runs: The ordering rule read as forbidding declaration pragmas.
+- `safety/review-log/c07-f06b` is rejected with H0101: What the ordering rule forbids was unclear: an import after the first declaration.
+- `safety/review-log/c07-f06c` is rejected with H0101: What the ordering rule forbids was unclear: a module pragma after the first declaration.
 
 ## Cycle 7, finding 7
 
@@ -1815,6 +1838,8 @@ Resolution: It cancels an enclosing `forbid` within its scope; the innermost pra
 
 - `safety/review-log/c08-f07a` is accepted: pragma checks allow was undefined.
 - `safety/review-log/c08-f07b` is rejected with H0701: Which of several nested pragma checks decides was undefined: the innermost does.
+- `safety/review-log/c08-f07c` is accepted: Which kinds pragma checks allow covers was undefined: without kinds it covers all eight.
+- `safety/review-log/c08-f07d` is rejected with H0701: Which kinds pragma checks allow covers was undefined: with a kind it covers that one, and the others stay forbidden.
 
 ## Cycle 8, finding 8
 
@@ -1857,6 +1882,9 @@ Resolution: Forbidden, with the new error H0329.
 - `safety/review-log/c08-f11d` is rejected with H0329: A deferred statement could pass on a failure with try.
 - `safety/review-log/c08-f11e` is rejected with H0329: A deferred statement could continue a loop outside it.
 - `safety/review-log/c08-f11f` runs: Whether a loop inside a deferred statement may use break and continue was undefined: it may.
+- `safety/review-log/c08-f11g` is rejected with H0329: A deferred statement could leave its function through the fallback of an expression.
+- `safety/review-log/c08-f11h` is rejected with H0329: A deferred statement could report a failure through the fallback of an expression.
+- `safety/review-log/c08-f11i` is rejected with H0329: A deferred statement could leave a loop outside it through the fallback of an expression.
 
 ## Cycle 8, finding 12
 
@@ -2241,6 +2269,7 @@ Resolution: Writing `read` before a parameter's type only states the default mod
 - `safety/review-log/c11-f02a` is rejected with H0301: Writing read before a type parameter bypassed the rule for exclusive type arguments.
 - `safety/review-log/c11-f02b` runs: The function types function (read X) and function (X) could mean different types.
 - `safety/review-log/c11-f02c` is rejected with H0301: Writing read before a type parameter in the function type of a bound bypassed the rule for exclusive type arguments.
+- `safety/review-log/c11-f02d` is rejected with H0301: Writing read before the conforming type in an interface bypassed the rule for exclusive type arguments.
 
 ## Cycle 11, finding 3
 
@@ -2587,7 +2616,10 @@ Blocking, 2.9.5. Whether interpolation into a writer allocated in the region, an
 
 Resolution: Direct formatting is mandatory in the stated cases.
 
-- `safety/review-log/c13-f05` runs: Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice.
+- `safety/review-log/c13-f05a` runs: Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice.
+- `safety/review-log/c13-f05b` runs: Whether interpolation passed to printerror allocated in the region, and so had a region check, was an optional compiler choice.
+- `safety/review-log/c13-f05c` traps with T0005: Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice: it always does, since a writer takes the bytes of a string and not the string.
+- `safety/review-log/c13-f05d` traps with T0005: Whether text that a format function interpolates and writes allocated in the region was an optional compiler choice: it always does, beside the text that the function is part of.
 
 ## Cycle 13, finding 6
 
@@ -2621,7 +2653,8 @@ Non-blocking, 6.3, 9.24. The scope of H0307 was unclear, and an example dropped 
 
 Resolution: Every bound outcome must be used, and the example tests it.
 
-- `safety/review-log/c13-f09` is rejected with H0307: The scope of H0307 was unclear, and an example dropped its outcome.
+- `safety/review-log/c13-f09a` is rejected with H0307: The scope of H0307 was unclear, and an example dropped its outcome.
+- `safety/review-log/c13-f09b` is rejected with H0307: The scope of H0307 was unclear: an outcome that a loop binds must be used too.
 
 ## Cycle 13, finding 10
 
@@ -2925,6 +2958,12 @@ Resolution: G1 wins. Such a thread has no region and an allocation on it traps w
 
 - `safety/review-log/c16-f01a` traps with T0005: The conflict row for regions on threads that foreign code created let G6 win over G1: the runtime created a region on the first fresh value, an implicit allocation with work at thread exit, reachable even from signal handlers.
 - `safety/review-log/c16-f01b` runs: A thread created by foreign code had no way to use fresh values.
+- `safety/review-log/c16-f01c` is rejected with H0408: What a function with pragma region may return was undefined: no fresh value, whose storage would end with the function's own frame.
+- `safety/review-log/c16-f01d` is rejected with H0408: What a function with pragma region may report with fail was undefined: no fresh value, whose storage would end with the function's own frame.
+- `safety/review-log/c16-f01e` runs: How much storage pragma region n gives a function was undefined: n bytes, so values of 64 bytes together fit into a region of 64.
+- `safety/review-log/c16-f01f` traps with T0005: How much storage pragma region n gives a function was undefined: n bytes and no more, although the region of the thread, whose place it takes, has room for the value.
+- `safety/review-log/c16-f01g` is rejected with H0408: What a freestanding program without a size for its region may do was undefined: nothing that would allocate in it.
+- `safety/review-log/c16-f01h` is rejected with H0408: What pragma region means in a freestanding program without a size for its region was undefined: it gives the function no region there.
 
 ## Cycle 16, finding 2
 
@@ -3223,6 +3262,7 @@ Resolution: `H0301` at the generic declaration unless the parameter is restricte
 
 - `safety/review-log/c18-f07a` is rejected with H0301: An unrestricted type parameter passed to a restricted one was not covered.
 - `safety/review-log/c18-f07b` is accepted: Passing a restricted or copyable type parameter to a restricted one was not covered.
+- `safety/review-log/c18-f07c` is rejected with H0301: An unrestricted type parameter written as the type argument for a restricted one was not covered.
 
 ## Cycle 18, finding 8
 
@@ -3336,6 +3376,7 @@ Resolution: No parameters, result `nothing`, optional `fails`; status 0 on retur
 - `safety/review-log/c19-f06a` is rejected with H0323: The signature of main was unspecified.
 - `safety/review-log/c19-f06b` runs: The exit status of main was unspecified.
 - `safety/review-log/c19-f06c` is rejected with H0323: The result type of main was unspecified.
+- `safety/review-log/c19-f06d` runs: The exit status of main and what it writes when it fails were unspecified for an error that is not printable.
 
 ## Cycle 19, finding 7
 

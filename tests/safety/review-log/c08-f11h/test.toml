@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "A deferred statement could report a failure through the fallback of an expression."
+origin = "documentation/specification/review-log.md, cycle 8, finding 11h"
+section = "3.3.6"
+source = "absent.huros"
+command = "check"
+code = "H0329"
+requires = []
+rule = "Section 3.3.6: an else fallback that exits leaves the deferred statement, so else fail is H0329."

@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "Whether the manifest can give a BPF program a region was unspecified: it cannot."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10v"
+section = "5.7"
+source = "package"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Sections 5.7 and 6.12: BPF programs have no region whatever the manifest says, so the string that measure creates is H0408 although build.resultregion gives a size."

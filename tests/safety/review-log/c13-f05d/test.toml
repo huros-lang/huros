@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Whether text that a format function interpolates and writes allocated in the region was an optional compiler choice: it always does, beside the text that the function is part of."
+origin = "documentation/specification/review-log.md, cycle 13, finding 5d"
+section = "2.9.5"
+source = "labelled.huros"
+code = "T0005"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0005 "
+rule = "Sections 2.9.5 and 9.4 and erratum E45: write of formatter takes a string, which the literal in format creates in the region first, so a region of 64 bytes cannot hold both it and the text of the report, of 46 bytes each."

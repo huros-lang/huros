@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "How much storage pragma region n gives a function was undefined: n bytes, so values of 64 bytes together fit into a region of 64."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1e"
+section = "5.7"
+source = "exact.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 5.7: pragma region n makes a block of n bytes the region of the function, and an allocation of all of it succeeds, since n is not greater than the limit minus the top."

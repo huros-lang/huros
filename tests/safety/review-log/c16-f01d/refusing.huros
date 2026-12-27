@@ -1,0 +1,5 @@
+pragma region 256
+function verify(integer count) fails string
+    if count < 0
+        fail "the count is {count}"
+    print("accepted")

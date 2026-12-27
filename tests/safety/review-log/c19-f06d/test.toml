@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 6
+title = "The exit status of main and what it writes when it fails were unspecified for an error that is not printable."
+origin = "documentation/specification/review-log.md, cycle 19, finding 6d"
+section = "6.3"
+source = "silent.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+exit-status = 1
+rule = "Section 6.3 and erratum E34: when main fails with an error whose type is not printable, the program writes nothing to standard error and exits with status 1."

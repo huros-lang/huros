@@ -1,0 +1,17 @@
+function integer total(range of integer span)
+    variable sum = 0
+    for value in span
+        sum += value
+    return sum
+
+function main()
+    constant span = 1 to 3
+    constant copy = span
+    for value in span
+        print("{value}")
+    for value in copy
+        print("{value * 10}")
+    variable chosen = span
+    print("{total(chosen)}")
+    chosen = 1 until 3
+    print("{total(chosen)} {total(copy)}")

@@ -69,13 +69,38 @@ def warning_candidate(word: str) -> str:
     return "W0102" if SIZED_TYPE_FORM.fullmatch(word) else ""
 
 
+def group_end(tokens: list, start: int) -> int:
+    """The index after the parenthesized group that starts at an index of a logical line of a valid program."""
+    at, depth = start + 1, 1
+    while depth > 0:
+        depth += (tokens[at].value == "(") - (tokens[at].value == ")")
+        at += 1
+    return at
+
+
+def type_end(tokens: list, start: int) -> int:
+    """The index after the type that starts at an index of a logical line of a valid program (Appendix A.2)."""
+    at = start + 1 if tokens[start].value in ("read", "edit") else start
+    if tokens[at].value == "function":
+        parameters = at + 1 if tokens[at + 1].value == "(" else type_end(tokens, at + 1)
+        end = group_end(tokens, parameters)
+        return type_end(tokens, end + 1) if tokens[end].value == "fails" else end
+    at += 1
+    while tokens[at].value == ".":
+        at += 2
+    if tokens[at].value != "of":
+        return at
+    return group_end(tokens, at + 1) if tokens[at + 1].value == "(" else type_end(tokens, at + 1)
+
+
 def declared_names(line: list) -> list:
     """The name tokens that one module-level logical line of a valid program declares (Section 3.2)."""
     keyword, *rest = (token for token in line if token.value not in DECLARATION_MODIFIERS)
     if keyword.kind == "doc":
         return []
     if keyword.value == "function":
-        return [token for token, after in zip(rest, rest[1:]) if token.kind == "name" and after.value == "("][:1]
+        has_result_type = rest[0].kind != "name" or rest[1].value != "("
+        return [rest[type_end(rest, 0)] if has_result_type else rest[0]]
     if keyword.value in ("structure", "enumeration", "interface", "type"):
         return rest[:1]
     if keyword.value not in ("constant", "variable"):

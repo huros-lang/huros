@@ -306,6 +306,29 @@ class DeclarationWarningTests(unittest.TestCase):
             "W0101 in sample.huros at line 11, column 10",
         ])
 
+    def test_the_name_of_a_function_follows_its_result_type(self):
+        """Appendix A.3, rule 1: a result type may end with a name and a parenthesis, as a function's own name does."""
+        program = (
+            "structure Holder\n    integer x\n\n"
+            "function function Holder (integer) view(integer amount)\n    pass\n\n"
+            "function function (Holder) fails function Holder () swap()\n    pass\n\n"
+            "function function shapes.Holder (tuple of (Holder, function (Holder))) assert(Holder first)\n    pass\n\n"
+            "function read optional of Holder range(read Holder first)\n    pass\n\n"
+            "function edit array of (Holder, 2) trap(edit Holder first)\n    pass\n\n"
+            "function minimum(F action) where F is function Holder (integer)\n    pass\n"
+        )
+        specification.parse_source(program)
+        declared = [token.value for token in declaration_warnings.module_declarations(specification.tokenize(program))]
+        self.assertEqual(declared, ["Holder", "view", "swap", "assert", "range", "trap", "minimum"])
+        self.assertEqual(declaration_warnings.declaration_warnings(program, "sample.huros", self.hidden)[0], [
+            "W0205 in sample.huros at line 4, column 36",
+            "W0205 in sample.huros at line 7, column 53",
+            "W0205 in sample.huros at line 10, column 72",
+            "W0205 in sample.huros at line 13, column 34",
+            "W0205 in sample.huros at line 16, column 36",
+            "W0205 in sample.huros at line 19, column 10",
+        ])
+
     def test_a_name_declared_in_a_body_needs_a_warning_at_one_of_its_places(self):
         program = "function main()\n    constant int1 = 1\n    print(\"{int1}\")\n"
         with self.assertRaises(cases.GenerationError):

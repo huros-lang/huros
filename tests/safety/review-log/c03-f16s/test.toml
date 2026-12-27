@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Error values had no rule: like a result, one of a function with a from clause may refer to the argument that the clause names, or to static storage."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16s"
+section = "6.3"
+source = "start.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.3: a function's from clause covers its error value as well as its result, so an error may carry a view of an argument, and its anchors may also be static."

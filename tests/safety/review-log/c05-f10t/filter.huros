@@ -1,0 +1,6 @@
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    constant integer64 seven = 7
+    constant numbers = regionview(4, seven)
+    return numbers[0]

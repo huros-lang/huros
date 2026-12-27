@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "A trap inside the trap handler left the processor in a state in which it could go on running code: it stops in a loop with interrupts disabled."
+origin = "documentation/specification/review-log.md, cycle 5, finding 5f"
+section = "6.13"
+source = "stopped.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Section 6.13: after a trap in the trap handler the processor stops in a loop with interrupts disabled, so the handler of the system timer, which ran before the first trap and reports every period from the second trap on, reports none."

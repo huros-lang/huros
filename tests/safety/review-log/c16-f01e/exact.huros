@@ -1,0 +1,10 @@
+pragma region 64
+function show()
+    constant unsignedinteger8 two = 2
+    constant unsignedinteger8 five = 5
+    constant numbers = regionview(40, two)
+    constant others = regionview(24, five)
+    print("{numbers.length} {others.length} {numbers[39]} {others[23]}")
+
+function main()
+    show()

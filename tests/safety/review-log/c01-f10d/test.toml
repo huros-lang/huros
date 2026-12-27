@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 6
+title = "Inference rules did not cover indices: one of any unsigned integer type is accepted."
+origin = "documentation/specification/review-log.md, cycle 1, finding 10d"
+section = "4.8"
+source = "narrow.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+rule = "Sections 4.8 and 4.18 rule 4: an index has any unsigned integer type."

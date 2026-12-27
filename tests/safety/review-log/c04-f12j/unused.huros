@@ -1,0 +1,5 @@
+pragma layout bits
+structure Control
+    boolean enable
+    unsignedinteger3 mode
+    unsignedinteger8 divider

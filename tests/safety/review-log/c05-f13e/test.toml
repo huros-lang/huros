@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "What a binding condition with variable needs was unstated: mutable access to the place, which a constant does not give."
+origin = "documentation/specification/review-log.md, cycle 5, finding 13e"
+section = "3.3.2"
+source = "fixed.huros"
+command = "check"
+code = "H0409"
+requires = []
+rule = "Section 3.3.2: a binding condition with variable binds an edit loan, which needs mutable access to the place, and slot is a constant (H0409)."

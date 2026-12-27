@@ -1,0 +1,5 @@
+function show(optional of integer count) fails string
+    defer
+        constant shown = count else fail "no count"
+        print("{shown}")
+    print("working")

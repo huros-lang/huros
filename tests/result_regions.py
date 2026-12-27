@@ -33,15 +33,16 @@ def creates_strings(program: str) -> bool:
 
 
 def check_result_region(case: TestCase) -> None:
-    """Refuses a case whose program creates a string on a freestanding target, unless it says what region the program has there."""
-    if not case.target or is_hosted(case.target):
+    """
+    Refuses a case whose program creates a string on a freestanding target where it has no
+    result region, unless the case expects the error for it.
+    """
+    if not case.target or is_hosted(case.target) or case.code == REGION_CODE:
         return
     if not any(creates_strings(program) for path, program in case.files.items() if path.endswith(PROGRAM_SUFFIX)):
         return
     if case.target.startswith(TARGETS_WITHOUT_REGION):
-        if case.code != REGION_CODE:
-            raise GenerationError(f"{case.directory()} creates a string for {case.target}, which has no result region ({REGION_CODE})")
-        return
+        raise GenerationError(f"{case.directory()} creates a string for {case.target}, which has no result region ({REGION_CODE})")
     manifest = tomllib.loads(case.files.get(f"{PACKAGE}/huros.toml", ""))
     if "resultregion" not in manifest.get("build", {}):
         raise GenerationError(f"{case.directory()} creates a string for {case.target}, and no manifest sets build.resultregion ({REGION_CODE})")

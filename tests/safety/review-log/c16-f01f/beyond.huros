@@ -1,0 +1,8 @@
+pragma region 64
+function show()
+    constant unsignedinteger8 two = 2
+    constant numbers = regionview(65, two)
+    print("{numbers.length}")
+
+function main()
+    show()

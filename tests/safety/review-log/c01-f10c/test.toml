@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Inference rules did not cover indices: one whose type is determined otherwise must be of an unsigned integer type."
+origin = "documentation/specification/review-log.md, cycle 1, finding 10c"
+section = "4.18"
+source = "position.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Section 4.18 rule 4: an index whose type is determined otherwise must be an unsigned integer type, and that of position is integer (H0301)."

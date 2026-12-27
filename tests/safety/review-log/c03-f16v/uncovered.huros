@@ -1,0 +1,4 @@
+function view of integer firsthalf(view of integer values, view of integer fallback) from values fails view of integer
+    if values.length < 2
+        fail fallback
+    return values[0 until values.length / 2]

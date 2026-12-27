@@ -1,0 +1,15 @@
+function integer firsteven(view of integer values) from values fails view of integer
+    for value in values
+        if value % 2 == 0
+            return value
+    fail values
+
+function main()
+    variable numbers = [1, 3]
+    constant result = firsteven(numbers)
+    numbers[0] = 2
+    match result
+        case success(value)
+            print("{value}")
+        case failure(searched)
+            print("nothing in {searched}")

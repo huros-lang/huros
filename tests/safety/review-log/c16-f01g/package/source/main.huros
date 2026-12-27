@@ -1,0 +1,16 @@
+import diagnostics
+
+function string label(integer count)
+    return "count {count}"
+
+pragma entry
+function never start()
+    ignore(label(1))
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

@@ -1,0 +1,10 @@
+function unsignedinteger measure(integer64 count)
+    constant label = "count {count}"
+    return label.length
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    if measure(1) > 7
+        return 1
+    return 0

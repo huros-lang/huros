@@ -1,0 +1,19 @@
+function string start(string line, unsignedinteger count) from line fails string
+    if line.length == 0
+        fail "the line is empty"
+    if line.length < count
+        fail line
+    return line[0 until count]
+
+function show(string line)
+    match start(line, 4)
+        case success(text)
+            print("starts with {text}")
+        case failure(problem)
+            print("problem: {problem}")
+
+function main()
+    constant number = 7
+    show("line {number}")
+    show("l{number}")
+    show("")

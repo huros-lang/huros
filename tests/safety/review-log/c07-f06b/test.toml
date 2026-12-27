@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "What the ordering rule forbids was unclear: an import after the first declaration."
+origin = "documentation/specification/review-log.md, cycle 7, finding 6b"
+section = "3.1"
+source = "late.huros"
+command = "check"
+code = "H0101"
+requires = []
+rule = "Section 3.1: an import after the first declaration of a module is H0101."

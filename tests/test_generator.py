@@ -465,6 +465,7 @@ class CaseCheckTests(unittest.TestCase):
             (board, "", {"package/huros.toml": manifest, "package/source/a.huros": creating}),
             (kernel, "", {"a.huros": other}),
             (kernel, "H0408", {"a.huros": creating}),
+            (board, "H0408", {"a.huros": creating}),
         ]
         for target, code, files in accepted:
             with self.subTest(target=target, code=code, files=files):
@@ -472,7 +473,7 @@ class CaseCheckTests(unittest.TestCase):
         without = {"package/huros.toml": "[package]\n", "package/source/a.huros": creating}
         refused = [
             (board, "", without, "no manifest sets build.resultregion"),
-            (board, "H0408", {"a.huros": creating}, "no manifest sets build.resultregion"),
+            (board, "H0701", {"a.huros": creating}, "no manifest sets build.resultregion"),
             ("wasm32-unknown-unknown", "", {"a.huros": creating}, "no manifest sets build.resultregion"),
             (kernel, "", {"package/huros.toml": manifest, "package/source/a.huros": creating}, "which has no result region"),
             ("bpfel-unknown-none", "H0812", {"a.huros": creating}, "which has no result region"),

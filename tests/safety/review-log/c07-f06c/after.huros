@@ -1,0 +1,4 @@
+function integer first(view of integer values)
+    return values[0]
+
+pragma module checks forbid bounds

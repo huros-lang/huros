@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Whether a BPF program has a result region was unspecified: it has none, so a value of a size known only at run time cannot be created."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10t"
+section = "6.12"
+source = "filter.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 6.12, BPF: there is no result region, so an allocation in the region, such as that of regionview, is H0408."

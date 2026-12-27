@@ -1,0 +1,3 @@
+function report(view of outcome of (integer, string) attempts)
+    for attempt in attempts
+        print("tried")

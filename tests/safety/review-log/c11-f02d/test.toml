@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Writing read before the conforming type in an interface bypassed the rule for exclusive type arguments."
+origin = "documentation/specification/review-log.md, cycle 11, finding 2d"
+section = "3.2.1"
+source = "sized.huros"
+command = "check"
+code = "H0301"
+requires = []
+rule = "Sections 3.2.1 and 6.6: a parameter written with read is in the same mode as one written without a mode, so an interface whose required function takes the conforming type that way is not satisfied by an editview (H0301)."

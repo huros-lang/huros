@@ -1,0 +1,6 @@
+function show(view of optional of integer counts)
+    for count in counts
+        defer
+            constant shown = count else break
+            print("{shown}")
+        print("working")

@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "How much storage pragma region n gives a function was undefined: n bytes and no more, although the region of the thread, whose place it takes, has room for the value."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1f"
+section = "5.7"
+source = "beyond.huros"
+code = "T0005"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0005\\ in\\ beyond\\.huros\\ at\\ line\\ 4,\\ column\\ [0-9]+,\\ in\\ function\\ show$"
+rule = "Section 5.7: a function with pragma region n runs with a region of its own of n bytes, so an allocation of 65 bytes in a region of 64 traps with T0005."

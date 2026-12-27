@@ -1,0 +1,6 @@
+function integer announced()
+    print("called")
+    return 2
+
+function integer scaled(integer value, integer factor = announced())
+    return factor * value

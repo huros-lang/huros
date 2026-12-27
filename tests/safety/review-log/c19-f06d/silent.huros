@@ -1,0 +1,7 @@
+enumeration Problem
+    missing
+    broken
+
+function main() fails Problem
+    print("starting")
+    fail Problem.missing

@@ -51,7 +51,7 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 
 ## E5. Places whose type is a type parameter
 
-- **Location**: pages 43, 45 to 47 and 96; Sections 4.13, 4.18 and 6.6.
+- **Location**: pages 43, 45, 46 and 96; Sections 4.13, 4.18 and 6.6.
 - **Problem**: The meaning of assignment, binding and access markers on a place whose type is a type parameter instantiated with a loan type is unstated.
 - **Resolution**: Inside a generic body, a value of a type parameter is opaque. Assigning to a place of that type replaces the stored value, a loan included; a binding holds the value itself; every specialization keeps this meaning.
 - **Goal**: G3 and G2: a generic body has one meaning, checked once, whatever its type arguments.
@@ -405,3 +405,21 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3: the diagnostic names the interface that is missing, as it does where generic code needs it (Section 5.12.14).
 - **Origin**: implementation, milestone 1: the expected code of a program for cycle 13, finding 10 of the specification's review log (decision 0008).
 - **Implemented in**: milestone 4.
+
+## E44. An array filled with a value that cannot be copied
+
+- **Location**: pages 41, 133 and 134; Sections 4.8 and 8.13 (`H0301`, `H0308` and `H0413`).
+- **Problem**: The type call `array of (T, N) (value)` creates an array whose N elements are copies of value, and "T must then be copyable". Section 4.8 gives no code for a T that is not. No `where` clause states the condition, so erratum E15, which chooses the code of an unsatisfied bound, does not say whether it is one. One program could be reported as a type mismatch (`H0301`), as an interface that is not satisfied (`H0308`) or, when a named place gives the value, as a move without its marker (`H0413`).
+- **Resolution**: The condition is a bound on T, as if a `where` clause of the type call stated `T is copyable`. A type call `array of (T, N) (value)` whose T is not copyable is error H0308, reported at the value, whatever N is and whether or not the value is written with `move`.
+- **Goal**: G3: one program, one code, on every conforming compiler.
+- **Origin**: implementation review of milestone 1, cycle 10, finding 8.
+- **Implemented in**: milestone 4.
+
+## E45. Strings passed to a writer
+
+- **Location**: pages 22, 148, 265 and 268; Sections 2.9.5, 9.4 and 9.23.
+- **Problem**: Section 2.9.5 says that a string with holes that is "passed straight to print, printerror or a writer", and whose holes the prelude formats, is never built, so it allocates nothing in the result region and has no region check. No call passes a string to a writer: the functions of `io.writer` take a `view of unsignedinteger8`, and one that a program declares can receive a text only as bytes that exist before the call. Whether `output.writeall("{count}\n".bytes)` counts decides whether the statement allocates, and can trap with T0005. The same question arises for `write` of `formatter`, which takes a string, since Section 9.4 names writers among its destinations.
+- **Resolution**: In version 0.1 no call passes a string straight to a writer, so the words about writers in Sections 2.9.5 and 9.4 have no effect. A literal with a hole is formatted directly only when it is the argument of `print` or `printerror`. Everywhere else, also when its bytes are passed to a writer or when it is passed to `write` of `formatter`, it creates its string in the result region of the enclosing statement, with a region check.
+- **Goal**: G3: the function that a statement calls shows whether it allocates, on every conforming compiler.
+- **Origin**: implementation review of milestone 1, cycle 10, finding 16.
+- **Implemented in**: milestone 6.

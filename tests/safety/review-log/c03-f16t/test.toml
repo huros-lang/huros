@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Error values had no rule: like a result, one that refers to an argument keeps the caller from changing that argument while the error is in use."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16t"
+section = "5.6"
+source = "firsteven.huros"
+command = "check"
+code = "H0402"
+requires = []
+rule = "Sections 5.6 and 6.3: the clause covers the error value, which gains the loan of numbers at the call, so writing to numbers before the match reads the error is H0402."

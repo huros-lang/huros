@@ -1,0 +1,12 @@
+kind = "reject-code"
+milestone = 10
+title = "What a freestanding program without a size for its region may do was undefined: nothing that would allocate in it."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1g"
+section = "5.7"
+source = "package"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+file = "main.huros"
+rule = "Section 5.7: on freestanding targets the default size of the region is zero, which disables it, so the string that label creates is H0408 until the manifest gives a size."

@@ -1,0 +1,21 @@
+function integer steps(range of integer span)
+    variable count = 0
+    for value in span
+        count += 1
+    return count
+
+function integer bytesteps(range of unsignedinteger8 span)
+    variable count = 0
+    for value in span
+        count += 1
+    return count
+
+function main()
+    variable count = 0
+    for value in 5 until 2
+        count += 1
+    for value in 5 to 2
+        count += 1
+    print("{count}")
+    print("{steps(5 until 2)} {steps(5 to 2)} {steps(5 to 4)} {steps(5 until 5)} {steps(5 to 5)}")
+    print("{bytesteps(5 until 2)} {bytesteps(5 to 2)} {bytesteps(1 to 0)} {bytesteps(0 until 0)} {bytesteps(250 to 255)}")

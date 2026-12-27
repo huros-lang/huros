@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Error values had no rule: like a result, one of a function with a from clause may not refer to a parameter that the clause does not name."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16v"
+section = "6.3"
+source = "uncovered.huros"
+command = "check"
+code = "H0415"
+requires = []
+rule = "Section 6.3: in a function with a from clause the anchors of an error value must be static or covered by the clause, and the clause does not name fallback (H0415)."

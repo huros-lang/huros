@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Several rules had no code: an enumeration without a representation as a field of the bits layout, for which it gives no number of bits."
+origin = "documentation/specification/review-log.md, cycle 4, finding 12i"
+section = "4.21.2"
+source = "mode.huros"
+command = "check"
+code = "H0322"
+requires = []
+rule = "Section 4.21.2: the fields of the bits layout must be integers, boolean or enumerations with a representation, so mode is H0322."

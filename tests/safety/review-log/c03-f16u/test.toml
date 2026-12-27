@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Error values had no rule: like a result, one that refers to an argument may not be used after that argument is destroyed."
+origin = "documentation/specification/review-log.md, cycle 3, finding 16u"
+section = "5.6"
+source = "outlived.huros"
+command = "check"
+code = "H0405"
+requires = []
+rule = "Sections 5.6 and 6.3: the clause covers the error value, so searched depends on numbers, which is destroyed at the end of its block while rest still holds that error (H0405)."

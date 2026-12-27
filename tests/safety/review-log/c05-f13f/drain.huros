@@ -1,0 +1,5 @@
+function drain(optional of integer slot)
+    while variable count = slot
+        count -= 1
+        if count == 0
+            break

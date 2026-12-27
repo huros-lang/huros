@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Whether pragma region gives a function of a BPF program a region was unspecified: it does not."
+origin = "documentation/specification/review-log.md, cycle 5, finding 10u"
+section = "6.12"
+source = "filter.huros"
+target = "bpfel-unknown-none"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 6.12, BPF: there is no result region, with or without pragma region, so the string that measure creates is H0408."

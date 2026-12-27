@@ -1,0 +1,3 @@
+interface sized of T
+    function size(T value)
+        return 1

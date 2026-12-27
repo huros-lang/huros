@@ -1,0 +1,5 @@
+pragma module checks forbid
+
+pragma checks allow
+function integer raised(view of integer values, unsignedinteger index, integer step)
+    return values[index] + step

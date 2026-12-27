@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 5
+title = "Which kinds pragma checks allow covers was undefined: without kinds it covers all eight."
+origin = "documentation/specification/review-log.md, cycle 8, finding 7c"
+section = "3.7"
+source = "allowed.huros"
+requires = []
+compiler-warnings = []
+rule = "Section 3.7: pragma checks allow without kinds cancels an enclosing forbid for all eight, so the checks of the index and of the addition are allowed."

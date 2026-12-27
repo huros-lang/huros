@@ -7161,6 +7161,80 @@ disposition = "sample"
 covered_by = ["toolchain/compile-webassembly-module"]
 
 [[counterexample]]
+cycle = 5
+finding = 10
+part = "t"
+summary = "Whether a BPF program has a result region was unspecified: it has none, so a value of a size known only at run time cannot be created."
+disposition = "program"
+code = "H0408"
+target = "bpfel-unknown-none"
+rule = "Section 6.12, BPF: there is no result region, so an allocation in the region, such as that of regionview, is H0408."
+source = "filter.huros"
+program = '''
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    constant integer64 seven = 7
+    constant numbers = regionview(4, seven)
+    return numbers[0]
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 10
+part = "u"
+summary = "Whether pragma region gives a function of a BPF program a region was unspecified: it does not."
+disposition = "program"
+code = "H0408"
+target = "bpfel-unknown-none"
+rule = "Section 6.12, BPF: there is no result region, with or without pragma region, so the string that measure creates is H0408."
+source = "filter.huros"
+program = '''
+pragma region 64
+function unsignedinteger measure(integer64 count)
+    constant label = "count {count}"
+    return label.length
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    if measure(1) > 7
+        return 1
+    return 0
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 10
+part = "v"
+summary = "Whether the manifest can give a BPF program a region was unspecified: it cannot."
+disposition = "program"
+code = "H0408"
+target = "bpfel-unknown-none"
+rule = "Sections 5.7 and 6.12: BPF programs have no region whatever the manifest says, so the string that measure creates is H0408 although build.resultregion gives a size."
+manifest = '''
+[package]
+name = "filter"
+version = "1.0.0"
+
+[build]
+resultregion = 4096
+'''
+source = "source/main.huros"
+program = '''
+function unsignedinteger measure(integer64 count)
+    constant label = "count {count}"
+    return label.length
+
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    if measure(1) > 7
+        return 1
+    return 0
+'''
+
+[[counterexample]]
 cycle = 6
 finding = 1
 part = "a"
@@ -9383,6 +9457,58 @@ function main()
 stdout = "working\n0\n2\n"
 
 [[counterexample]]
+cycle = 8
+finding = 11
+part = "g"
+summary = "A deferred statement could leave its function through the fallback of an expression."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: an else fallback that exits leaves the deferred statement, so else return is H0329."
+source = "fallback.huros"
+program = '''
+function show(optional of integer count)
+    defer
+        constant shown = count else return
+        print("{shown}")
+    print("working")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 11
+part = "h"
+summary = "A deferred statement could report a failure through the fallback of an expression."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: an else fallback that exits leaves the deferred statement, so else fail is H0329."
+source = "absent.huros"
+program = '''
+function show(optional of integer count) fails string
+    defer
+        constant shown = count else fail "no count"
+        print("{shown}")
+    print("working")
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 11
+part = "i"
+summary = "A deferred statement could leave a loop outside it through the fallback of an expression."
+disposition = "program"
+code = "H0329"
+rule = "Section 3.3.6: an else fallback that exits leaves the deferred statement, so else break of a loop outside it is H0329."
+source = "stopping.huros"
+program = '''
+function show(view of optional of integer counts)
+    for count in counts
+        defer
+            constant shown = count else break
+            print("{shown}")
+        print("working")
+'''
+
+[[counterexample]]
 cycle = 9
 finding = 1
 part = "a"
@@ -10598,6 +10724,30 @@ function main()
     constant (front, back) = numbers.editsplitat(1)
     ignore(move front)
     relay(move back, show)
+'''
+
+[[counterexample]]
+cycle = 11
+finding = 2
+part = "d"
+summary = "Writing read before the conforming type in an interface bypassed the rule for exclusive type arguments."
+disposition = "program"
+code = "H0301"
+rule = "Sections 3.2.1 and 6.6: a parameter written with read is in the same mode as one written without a mode, so an interface whose required function takes the conforming type that way is not satisfied by an editview (H0301)."
+source = "sized.huros"
+program = '''
+interface sized of T
+    function unsignedinteger size(read T value)
+
+function unsignedinteger size(editview of integer values)
+    return values.length
+
+function describe(take T value) where T is sized
+    print("{size(value)}")
+
+function main()
+    variable numbers = [1, 2, 3]
+    describe of editview of integer (edit numbers)
 '''
 
 [[counterexample]]
@@ -12483,6 +12633,152 @@ function main()
 stdout = "region 2\njoined\n"
 
 [[counterexample]]
+cycle = 16
+finding = 1
+part = "c"
+summary = "What a function with pragma region may return was undefined: no fresh value, whose storage would end with the function's own frame."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.7: a function with pragma region may not return a fresh value, since its region ends when it returns (H0408)."
+source = "label.huros"
+program = '''
+pragma region 256
+function string label(integer count)
+    return "count {count}"
+
+function main()
+    print(label(1))
+'''
+
+[[counterexample]]
+cycle = 16
+finding = 1
+part = "d"
+summary = "What a function with pragma region may report with fail was undefined: no fresh value, whose storage would end with the function's own frame."
+disposition = "program"
+code = "H0408"
+rule = "Section 5.7: a function with pragma region may not report a fresh value with fail, since its region ends when it returns (H0408)."
+source = "refusing.huros"
+program = '''
+pragma region 256
+function verify(integer count) fails string
+    if count < 0
+        fail "the count is {count}"
+    print("accepted")
+'''
+
+[[counterexample]]
+cycle = 16
+finding = 1
+part = "e"
+summary = "How much storage pragma region n gives a function was undefined: n bytes, so values of 64 bytes together fit into a region of 64."
+disposition = "run"
+rule = "Section 5.7: pragma region n makes a block of n bytes the region of the function, and an allocation of all of it succeeds, since n is not greater than the limit minus the top."
+source = "exact.huros"
+program = '''
+pragma region 64
+function show()
+    constant unsignedinteger8 two = 2
+    constant unsignedinteger8 five = 5
+    constant numbers = regionview(40, two)
+    constant others = regionview(24, five)
+    print("{numbers.length} {others.length} {numbers[39]} {others[23]}")
+
+function main()
+    show()
+'''
+stdout = "40 24 2 5\n"
+
+[[counterexample]]
+cycle = 16
+finding = 1
+part = "f"
+summary = "How much storage pragma region n gives a function was undefined: n bytes and no more, although the region of the thread, whose place it takes, has room for the value."
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7: a function with pragma region n runs with a region of its own of n bytes, so an allocation of 65 bytes in a region of 64 traps with T0005."
+source = "beyond.huros"
+program = '''
+pragma region 64
+function show()
+    constant unsignedinteger8 two = 2
+    constant numbers = regionview(65, two)
+    print("{numbers.length}")
+
+function main()
+    show()
+'''
+trap-report = "trap T0005 in beyond.huros at line 4, column {column}, in function show"
+
+[[counterexample]]
+cycle = 16
+finding = 1
+part = "g"
+summary = "What a freestanding program without a size for its region may do was undefined: nothing that would allocate in it."
+disposition = "program"
+code = "H0408"
+target = "thumbv7em-none-eabihf"
+rule = "Section 5.7: on freestanding targets the default size of the region is zero, which disables it, so the string that label creates is H0408 until the manifest gives a size."
+manifest = '''
+[package]
+name = "beacon"
+version = "1.0.0"
+
+[build]
+trapstack = 2048
+'''
+source = "source/main.huros"
+program = '''
+import diagnostics
+
+function string label(integer count)
+    return "count {count}"
+
+pragma entry
+function never start()
+    ignore(label(1))
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
+cycle = 16
+finding = 1
+part = "h"
+summary = "What pragma region means in a freestanding program without a size for its region was undefined: it gives the function no region there."
+disposition = "program"
+code = "H0408"
+target = "thumbv7em-none-eabihf"
+rule = "Section 5.7: on freestanding targets the default size of the region is zero, and every operation that would allocate in it, including one in a function with pragma region, is H0408 until the manifest gives a size."
+source = "beacon.huros"
+program = '''
+import diagnostics
+
+pragma region 64
+function unsignedinteger measure(integer count)
+    constant label = "count {count}"
+    return label.length
+
+pragma entry
+function never start()
+    ignore(measure(1))
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[counterexample]]
 cycle = 20
 finding = 3
 part = "a"
@@ -12637,6 +12933,39 @@ stdout = "8 7\n"
 
 [[counterexample]]
 cycle = 1
+finding = 10
+part = "c"
+summary = "Inference rules did not cover indices: one whose type is determined otherwise must be of an unsigned integer type."
+disposition = "program"
+code = "H0301"
+rule = "Section 4.18 rule 4: an index whose type is determined otherwise must be an unsigned integer type, and that of position is integer (H0301)."
+source = "position.huros"
+program = '''
+function main()
+    constant values = [1, 2, 3]
+    constant position = 1
+    print("{values[position]}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 10
+part = "d"
+summary = "Inference rules did not cover indices: one of any unsigned integer type is accepted."
+disposition = "run"
+rule = "Sections 4.8 and 4.18 rule 4: an index has any unsigned integer type."
+source = "narrow.huros"
+program = '''
+function main()
+    constant values = [1, 2, 3]
+    constant unsignedinteger8 narrow = 1
+    constant unsignedinteger64 wide = 2
+    print("{values[narrow]} {values[wide]}")
+'''
+stdout = "2 3\n"
+
+[[counterexample]]
+cycle = 1
 finding = 11
 part = "a"
 summary = "Exported functions without a result type were errors, contradicting the samples."
@@ -12702,7 +13031,23 @@ function main()
 
 [[counterexample]]
 cycle = 1
+finding = 11
+part = "d"
+summary = "What an omitted result type of an interface member means was contradictory: it means nothing for a member with a body too, which then returns no value."
+disposition = "program"
+code = "H0304"
+rule = "Sections 3.2.4 and 4.18 rule 6: a required function may have a default body, and returning a value from an interface member whose result type is omitted is H0304."
+source = "sized.huros"
+program = '''
+interface sized of T
+    function size(T value)
+        return 1
+'''
+
+[[counterexample]]
+cycle = 1
 finding = 13
+part = "a"
 summary = "Array construction by a type call with a fill value was undefined."
 disposition = "run"
 rule = "Section 4.8: array of (T, N) (value) creates an array of N copies of value."
@@ -12713,6 +13058,37 @@ function main()
     print("{sevens}")
 '''
 stdout = "[7, 7, 7, 7]\n"
+
+[[counterexample]]
+cycle = 1
+finding = 13
+part = "b"
+summary = "Array construction by a type call with a fill value was undefined for a value that cannot be copied."
+disposition = "program"
+code = "H0308"
+rule = "Section 4.8 and erratum E44: the elements of the array are copies of the value, so T must be copyable, and memory.box of integer is not (H0308)."
+source = "boxes.huros"
+program = '''
+import memory
+
+function main()
+    constant boxes = array of (memory.box of integer, 2) (memory.box of integer (memory.heap, 5))
+    print("{boxes.length}")
+'''
+
+[[counterexample]]
+cycle = 1
+finding = 13
+part = "c"
+summary = "Array construction by a type call with a fill value was undefined for a value whose type is a type parameter: its bounds must say that it can be copied."
+disposition = "program"
+code = "H0308"
+rule = "Sections 4.8 and 6.6 and erratum E44: only the operations that the bounds of a type parameter provide may be applied to its values, and T is type does not provide copying (H0308)."
+source = "filled.huros"
+program = '''
+function array of (T, 2) twice(take T value) where T is type
+    return array of (T, 2) (value)
+'''
 
 [[counterexample]]
 cycle = 1
@@ -15312,6 +15688,7 @@ reason = "The finding concerns how type entries of the reference are printed, no
 [[counterexample]]
 cycle = 2
 finding = 15
+part = "a"
 summary = "range of T was undefined, and the prelude lists disagreed."
 disposition = "run"
 rule = "Section 4.9: range of T is a prelude type whose values a for loop visits."
@@ -15327,6 +15704,68 @@ function main()
     print("{total(1 to 4)}")
 '''
 stdout = "10\n"
+
+[[counterexample]]
+cycle = 2
+finding = 15
+part = "b"
+summary = "range of T was undefined: a range whose upper end lies below its lower bound is empty."
+disposition = "run"
+rule = "Section 4.9: a range yields each value from the lower bound upward, and one whose upper end lies below its lower bound is empty, so 5 until 2 yields nothing."
+source = "empty.huros"
+program = '''
+function integer steps(range of integer span)
+    variable count = 0
+    for value in span
+        count += 1
+    return count
+
+function integer bytesteps(range of unsignedinteger8 span)
+    variable count = 0
+    for value in span
+        count += 1
+    return count
+
+function main()
+    variable count = 0
+    for value in 5 until 2
+        count += 1
+    for value in 5 to 2
+        count += 1
+    print("{count}")
+    print("{steps(5 until 2)} {steps(5 to 2)} {steps(5 to 4)} {steps(5 until 5)} {steps(5 to 5)}")
+    print("{bytesteps(5 until 2)} {bytesteps(5 to 2)} {bytesteps(1 to 0)} {bytesteps(0 until 0)} {bytesteps(250 to 255)}")
+'''
+stdout = "0\n0 0 0 0 1\n0 0 0 0 6\n"
+
+[[counterexample]]
+cycle = 2
+finding = 15
+part = "c"
+summary = "range of T was undefined: a range is copyable and holds its bounds and whether the upper bound is included."
+disposition = "run"
+rule = "Section 4.9: a range is copyable, so iterating over span leaves copy as it was, and a until b and a to b have one type, whose values hold whether the upper bound is included."
+source = "copies.huros"
+program = '''
+function integer total(range of integer span)
+    variable sum = 0
+    for value in span
+        sum += value
+    return sum
+
+function main()
+    constant span = 1 to 3
+    constant copy = span
+    for value in span
+        print("{value}")
+    for value in copy
+        print("{value * 10}")
+    variable chosen = span
+    print("{total(chosen)}")
+    chosen = 1 until 3
+    print("{total(chosen)} {total(copy)}")
+'''
+stdout = "1\n2\n3\n10\n20\n30\n6\n3 6\n"
 
 [[counterexample]]
 cycle = 2
@@ -17188,6 +17627,109 @@ function refuse() fails string
 
 [[counterexample]]
 cycle = 3
+finding = 16
+part = "s"
+summary = "Error values had no rule: like a result, one of a function with a from clause may refer to the argument that the clause names, or to static storage."
+disposition = "run"
+rule = "Section 6.3: a function's from clause covers its error value as well as its result, so an error may carry a view of an argument, and its anchors may also be static."
+source = "start.huros"
+program = '''
+function string start(string line, unsignedinteger count) from line fails string
+    if line.length == 0
+        fail "the line is empty"
+    if line.length < count
+        fail line
+    return line[0 until count]
+
+function show(string line)
+    match start(line, 4)
+        case success(text)
+            print("starts with {text}")
+        case failure(problem)
+            print("problem: {problem}")
+
+function main()
+    constant number = 7
+    show("line {number}")
+    show("l{number}")
+    show("")
+'''
+stdout = "starts with line\nproblem: l7\nproblem: the line is empty\n"
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "t"
+summary = "Error values had no rule: like a result, one that refers to an argument keeps the caller from changing that argument while the error is in use."
+disposition = "program"
+code = "H0402"
+rule = "Sections 5.6 and 6.3: the clause covers the error value, which gains the loan of numbers at the call, so writing to numbers before the match reads the error is H0402."
+source = "firsteven.huros"
+program = '''
+function integer firsteven(view of integer values) from values fails view of integer
+    for value in values
+        if value % 2 == 0
+            return value
+    fail values
+
+function main()
+    variable numbers = [1, 3]
+    constant result = firsteven(numbers)
+    numbers[0] = 2
+    match result
+        case success(value)
+            print("{value}")
+        case failure(searched)
+            print("nothing in {searched}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "u"
+summary = "Error values had no rule: like a result, one that refers to an argument may not be used after that argument is destroyed."
+disposition = "program"
+code = "H0405"
+rule = "Sections 5.6 and 6.3: the clause covers the error value, so searched depends on numbers, which is destroyed at the end of its block while rest still holds that error (H0405)."
+source = "outlived.huros"
+program = '''
+function integer firsteven(view of integer values) from values fails view of integer
+    for value in values
+        if value % 2 == 0
+            return value
+    fail values
+
+function look(boolean wanted)
+    variable optional of view of integer rest = none
+    if wanted
+        constant numbers = [1, 3]
+        match firsteven(numbers)
+            case success(value)
+                print("{value}")
+            case failure(searched)
+                rest = searched
+    if constant values = rest
+        print("nothing in {values}")
+'''
+
+[[counterexample]]
+cycle = 3
+finding = 16
+part = "v"
+summary = "Error values had no rule: like a result, one of a function with a from clause may not refer to a parameter that the clause does not name."
+disposition = "program"
+code = "H0415"
+rule = "Section 6.3: in a function with a from clause the anchors of an error value must be static or covered by the clause, and the clause does not name fallback (H0415)."
+source = "uncovered.huros"
+program = '''
+function view of integer firsthalf(view of integer values, view of integer fallback) from values fails view of integer
+    if values.length < 2
+        fail fallback
+    return values[0 until values.length / 2]
+'''
+
+[[counterexample]]
+cycle = 3
 finding = 17
 part = "a"
 summary = "Comparison of NaN under ordered was unspecified."
@@ -17510,7 +18052,7 @@ function counter create(integer start)
 cycle = 4
 finding = 12
 part = "e"
-summary = "Several rules had no code: layouts that a field type does not allow, entry signatures and dynamic interfaces."
+summary = "Several rules had no code: an overlay with a field type that its layout does not allow, the signature of an entry function, and an interface that cannot be used dynamically."
 disposition = "sample"
 covered_by = ["safety/review-log/c02-f03a", "safety/review-log/c19-f06a", "safety/review-log/c08-f03a"]
 
@@ -17521,6 +18063,78 @@ part = "f"
 summary = "The diagnostic catalogue grouped several codes in one entry."
 disposition = "none"
 reason = "This part concerns the layout of the catalogue in Section 8.13, not what a program means."
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "g"
+summary = "Several rules had no code: a parameter default that is not a compile-time constant."
+disposition = "program"
+code = "H0324"
+rule = "Sections 3.2.1 and 6.7: a default value must be a compile-time constant (H0324), and a call that writes output cannot be evaluated at compile time."
+source = "noisy.huros"
+program = '''
+function integer announced()
+    print("called")
+    return 2
+
+function integer scaled(integer value, integer factor = announced())
+    return factor * value
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "h"
+summary = "Several rules had no code: a field type that the bits layout does not allow."
+disposition = "program"
+code = "H0322"
+rule = "Section 4.21.2: the fields of the bits layout must be integers, boolean or enumerations with a representation, so scale is H0322."
+source = "control.huros"
+program = '''
+pragma layout bits
+structure Control
+    boolean enable
+    unsignedinteger31 divider
+    float32 scale
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "i"
+summary = "Several rules had no code: an enumeration without a representation as a field of the bits layout, for which it gives no number of bits."
+disposition = "program"
+code = "H0322"
+rule = "Section 4.21.2: the fields of the bits layout must be integers, boolean or enumerations with a representation, so mode is H0322."
+source = "mode.huros"
+program = '''
+enumeration Mode
+    idle
+    running
+
+pragma layout bits
+structure Control
+    Mode mode
+    unsignedinteger8 divider
+'''
+
+[[counterexample]]
+cycle = 4
+finding = 12
+part = "j"
+summary = "Several rules had no code: unused bits of the bits layout that no field declares."
+disposition = "program"
+code = "H0322"
+rule = "Section 4.21.2: unused bits of the bits layout must be declared as explicit fields, and the 12 bits of these fields leave 4 of 16 (H0322)."
+source = "unused.huros"
+program = '''
+pragma layout bits
+structure Control
+    boolean enable
+    unsignedinteger3 mode
+    unsignedinteger8 divider
+'''
 
 [[counterexample]]
 cycle = 4
@@ -17868,6 +18482,99 @@ reason = "On hosted targets the trap path runs only code of the runtime, and a p
 
 [[counterexample]]
 cycle = 5
+finding = 5
+part = "f"
+summary = "A trap inside the trap handler left the processor in a state in which it could go on running code: it stops in a loop with interrupts disabled."
+disposition = "run"
+target = "thumbv7em-none-eabihf"
+rule = "Section 6.13: after a trap in the trap handler the processor stops in a loop with interrupts disabled, so the handler of the system timer, which ran before the first trap and reports every period from the second trap on, reports none."
+source = "stopped.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+variable atomics.atomic of boolean stopping = atomics.atomic of boolean (false)
+
+pragma callingconvention interrupt
+function systemtick()
+    ignore(ticks.add(1, atomics.ordering.relaxed))
+    if stopping.load(atomics.ordering.relaxed)
+        report("an interrupt handler ran")
+
+pragma section "vectors"
+constant array of (hardware.handler, 14) vectors = [
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.defaulthandler(), hardware.defaulthandler(),
+    hardware.defaulthandler(), hardware.handler(systemtick)
+]
+
+function starttimer()
+    unchecked "0xE000E014, 0xE000E018 and 0xE000E010 are the reload, value and control registers of the system timer"
+        constant reloadaddress = pointer of unsignedinteger32.fromaddress(0xE000E014)
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0xE000E010)
+        variable reload = hardware.register of unsignedinteger32 (reloadaddress)
+        variable value = hardware.register of unsignedinteger32 (valueaddress)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        reload.store(2499999)
+        value.store(0)
+        control.store(7)
+
+function waitformiddleofperiod()
+    unchecked "0xE000E018 is the value register of the system timer, which counts down from 2499999 in every period"
+        constant valueaddress = pointer of unsignedinteger32.fromaddress(0xE000E018)
+        constant value = hardware.register of unsignedinteger32 (valueaddress)
+        variable left = value.load()
+        while left < 1000000 or left > 2000000
+            left = value.load()
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    hardware.enableinterrupts()
+    starttimer()
+    while ticks.load(atomics.ordering.relaxed) == 0
+        hardware.waitforinterrupt()
+    assert(false)
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    if information.code == 7
+        report("the program trapped")
+    else
+        report("the handler trapped")
+    waitformiddleofperiod()
+    stopping.store(true, atomics.ordering.relaxed)
+    trap("the handler traps")
+'''
+stdout = "the program trapped\n"
+
+[[counterexample]]
+cycle = 5
 finding = 6
 summary = "The GPU global index could wrap for very large launches, giving two threads the same output element."
 disposition = "run"
@@ -18027,6 +18734,39 @@ function main()
     constant optional of memory.box of integer slot = memory.box of integer (memory.heap, 5)
     if constant box = slot
         ignore(move box)
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 13
+part = "e"
+summary = "What a binding condition with variable needs was unstated: mutable access to the place, which a constant does not give."
+disposition = "program"
+code = "H0409"
+rule = "Section 3.3.2: a binding condition with variable binds an edit loan, which needs mutable access to the place, and slot is a constant (H0409)."
+source = "fixed.huros"
+program = '''
+function main()
+    constant optional of integer slot = 3
+    if variable value = slot
+        value = 7
+'''
+
+[[counterexample]]
+cycle = 5
+finding = 13
+part = "f"
+summary = "What a binding condition with variable needs was unstated: mutable access to the place, which a parameter in read mode does not give."
+disposition = "program"
+code = "H0409"
+rule = "Section 3.3.2: a binding condition with variable binds an edit loan, which needs mutable access to the place, and slot is a parameter in read mode (H0409)."
+source = "drain.huros"
+program = '''
+function drain(optional of integer slot)
+    while variable count = slot
+        count -= 1
+        if count == 0
+            break
 '''
 
 [[counterexample]]
@@ -18668,6 +19408,7 @@ covered_by = ["toolchain/manifest-every-field"]
 [[counterexample]]
 cycle = 7
 finding = 6
+part = "a"
 summary = "The ordering rule read as forbidding declaration pragmas."
 disposition = "run"
 rule = "Section 3.1: only module pragmas and imports are ordered; a declaration pragma may follow the imports."
@@ -18683,6 +19424,38 @@ function main()
     print("{twice(math.absolute(-2))}")
 '''
 stdout = "4\n"
+
+[[counterexample]]
+cycle = 7
+finding = 6
+part = "b"
+summary = "What the ordering rule forbids was unclear: an import after the first declaration."
+disposition = "program"
+code = "H0101"
+rule = "Section 3.1: an import after the first declaration of a module is H0101."
+source = "late.huros"
+program = '''
+function main()
+    print("{math.absolute(-2)}")
+
+import math
+'''
+
+[[counterexample]]
+cycle = 7
+finding = 6
+part = "c"
+summary = "What the ordering rule forbids was unclear: a module pragma after the first declaration."
+disposition = "program"
+code = "H0101"
+rule = "Section 3.1: a pragma module after the first declaration of a module is H0101."
+source = "after.huros"
+program = '''
+function integer first(view of integer values)
+    return values[0]
+
+pragma module checks forbid bounds
+'''
 
 [[counterexample]]
 cycle = 7
@@ -18961,6 +19734,38 @@ function integer pick(view of integer values, unsignedinteger index)
         pragma checks forbid bounds
         return values[index]
     return values[0]
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 7
+part = "c"
+summary = "Which kinds pragma checks allow covers was undefined: without kinds it covers all eight."
+disposition = "accepted"
+rule = "Section 3.7: pragma checks allow without kinds cancels an enclosing forbid for all eight, so the checks of the index and of the addition are allowed."
+source = "allowed.huros"
+program = '''
+pragma module checks forbid
+
+pragma checks allow
+function integer raised(view of integer values, unsignedinteger index, integer step)
+    return values[index] + step
+'''
+
+[[counterexample]]
+cycle = 8
+finding = 7
+part = "d"
+summary = "Which kinds pragma checks allow covers was undefined: with a kind it covers that one, and the others stay forbidden."
+disposition = "program"
+code = "H0701"
+rule = "Section 3.7: allow cancels an enclosing forbid for the listed kinds, so the check of the index is allowed and that of the addition, of the kind overflow, is H0701."
+source = "listed.huros"
+program = '''
+pragma checks forbid bounds overflow
+function integer raised(view of integer values, unsignedinteger index, integer step)
+    pragma checks allow bounds
+    return values[index] + step
 '''
 
 [[counterexample]]
@@ -20774,6 +21579,7 @@ function main()
 [[counterexample]]
 cycle = 13
 finding = 5
+part = "a"
 summary = "Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice."
 disposition = "run"
 rule = "Section 2.9.5: text passed straight to print whose holes the prelude formats is written directly, so it needs none of the 16 bytes of the function's region."
@@ -20787,6 +21593,71 @@ function main()
     report("a string longer than the region", 3)
 '''
 stdout = "a string longer than the region appears 3 times in the report\n"
+
+[[counterexample]]
+cycle = 13
+finding = 5
+part = "b"
+summary = "Whether interpolation passed to printerror allocated in the region, and so had a region check, was an optional compiler choice."
+disposition = "run"
+rule = "Section 2.9.5: text passed straight to printerror whose holes the prelude formats is written directly, so it needs none of the 16 bytes of the function's region."
+source = "direct.huros"
+program = '''
+pragma region 16
+function report(string text, integer count)
+    printerror("{text} appears {count} times in the report")
+
+function main()
+    report("a string longer than the region", 3)
+'''
+stdout = ""
+stderr = "a string longer than the region appears 3 times in the report\n"
+
+[[counterexample]]
+cycle = 13
+finding = 5
+part = "c"
+summary = "Whether interpolation into a writer allocated in the region, and so had a region check, was an optional compiler choice: it always does, since a writer takes the bytes of a string and not the string."
+disposition = "trap"
+code = "T0005"
+rule = "Section 2.9.5 and erratum E45: a literal with a hole whose bytes are passed to a writer creates its string in the region, here one of 16 bytes, first."
+source = "writing.huros"
+program = '''
+import io
+
+pragma region 16
+function report(string text)
+    variable output = io.standardoutput()
+    must output.writeall("the report has {text}\n".bytes)
+
+function main()
+    report("a string longer than the region")
+'''
+trap-report = "trap T0005 in writing.huros at line 6, column {column}, in function report"
+
+[[counterexample]]
+cycle = 13
+finding = 5
+part = "d"
+summary = "Whether text that a format function interpolates and writes allocated in the region was an optional compiler choice: it always does, beside the text that the function is part of."
+disposition = "trap"
+code = "T0005"
+rule = "Sections 2.9.5 and 9.4 and erratum E45: write of formatter takes a string, which the literal in format creates in the region first, so a region of 64 bytes cannot hold both it and the text of the report, of 46 bytes each."
+source = "labelled.huros"
+program = '''
+structure Report
+    string label
+
+function format(Report value, edit formatter output)
+    output.write("[{value.label}]")
+
+pragma region 64
+function show(Report report)
+    print("{report}")
+
+function main()
+    show(Report(label = "longer than half of the region that holds it"))
+'''
 
 [[counterexample]]
 cycle = 13
@@ -20878,6 +21749,7 @@ function never stop(diagnostics.trapinfo information)
 [[counterexample]]
 cycle = 13
 finding = 9
+part = "a"
 summary = "The scope of H0307 was unclear, and an example dropped its outcome."
 disposition = "program"
 code = "H0307"
@@ -20892,6 +21764,21 @@ function integer half(integer value) fails string
 function main()
     constant result = half(4)
     print("done")
+'''
+
+[[counterexample]]
+cycle = 13
+finding = 9
+part = "b"
+summary = "The scope of H0307 was unclear: an outcome that a loop binds must be used too."
+disposition = "program"
+code = "H0307"
+rule = "Section 6.3: every bound outcome must be used, whether it comes from a failable call or from any other expression, such as the item of a loop (H0307)."
+source = "attempts.huros"
+program = '''
+function report(view of outcome of (integer, string) attempts)
+    for attempt in attempts
+        print("tried")
 '''
 
 [[counterexample]]
@@ -22941,6 +23828,23 @@ function main()
 
 [[counterexample]]
 cycle = 18
+finding = 7
+part = "c"
+summary = "An unrestricted type parameter written as the type argument for a restricted one was not covered."
+disposition = "program"
+code = "H0301"
+rule = "Section 6.6: giving an unrestricted type parameter as a type argument where another function's restricted type parameter is expected is H0301 at the generic declaration."
+source = "named.huros"
+program = '''
+function pair(T first, T second) where T is type
+    pass
+
+function relay(take U value) where U is type
+    pair of U (value, value)
+'''
+
+[[counterexample]]
+cycle = 18
 finding = 8
 summary = "The wording let a function with a from clause report a fresh error."
 disposition = "program"
@@ -23349,6 +24253,26 @@ program = '''
 function integer main()
     return 0
 '''
+
+[[counterexample]]
+cycle = 19
+finding = 6
+part = "d"
+summary = "The exit status of main and what it writes when it fails were unspecified for an error that is not printable."
+disposition = "run"
+rule = "Section 6.3 and erratum E34: when main fails with an error whose type is not printable, the program writes nothing to standard error and exits with status 1."
+source = "silent.huros"
+exit-status = 1
+program = '''
+enumeration Problem
+    missing
+    broken
+
+function main() fails Problem
+    print("starting")
+    fail Problem.missing
+'''
+stdout = "starting\n"
 
 [[counterexample]]
 cycle = 19

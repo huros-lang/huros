@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    constant boxes = array of (memory.box of integer, 2) (memory.box of integer (memory.heap, 5))
+    print("{boxes.length}")

@@ -1,0 +1,6 @@
+pragma region 256
+function string label(integer count)
+    return "count {count}"
+
+function main()
+    print(label(1))

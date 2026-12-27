@@ -1,0 +1,8 @@
+enumeration Mode
+    idle
+    running
+
+pragma layout bits
+structure Control
+    Mode mode
+    unsignedinteger8 divider

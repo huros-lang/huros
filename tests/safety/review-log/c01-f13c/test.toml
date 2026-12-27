@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Array construction by a type call with a fill value was undefined for a value whose type is a type parameter: its bounds must say that it can be copied."
+origin = "documentation/specification/review-log.md, cycle 1, finding 13c"
+section = "4.8"
+source = "filled.huros"
+command = "check"
+code = "H0308"
+requires = []
+rule = "Sections 4.8 and 6.6 and erratum E44: only the operations that the bounds of a type parameter provide may be applied to its values, and T is type does not provide copying (H0308)."

@@ -1,0 +1,2 @@
+function array of (T, 2) twice(take T value) where T is type
+    return array of (T, 2) (value)

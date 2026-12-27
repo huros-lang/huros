@@ -1,0 +1,9 @@
+import io
+
+pragma region 16
+function report(string text)
+    variable output = io.standardoutput()
+    must output.writeall("the report has {text}\n".bytes)
+
+function main()
+    report("a string longer than the region")

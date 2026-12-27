@@ -1,0 +1,12 @@
+structure Report
+    string label
+
+function format(Report value, edit formatter output)
+    output.write("[{value.label}]")
+
+pragma region 64
+function show(Report report)
+    print("{report}")
+
+function main()
+    show(Report(label = "longer than half of the region that holds it"))

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Several rules had no code: a parameter default that is not a compile-time constant."
+origin = "documentation/specification/review-log.md, cycle 4, finding 12g"
+section = "3.2.1"
+source = "noisy.huros"
+command = "check"
+code = "H0324"
+requires = []
+rule = "Sections 3.2.1 and 6.7: a default value must be a compile-time constant (H0324), and a call that writes output cannot be evaluated at compile time."

@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "What pragma region means in a freestanding program without a size for its region was undefined: it gives the function no region there."
+origin = "documentation/specification/review-log.md, cycle 16, finding 1h"
+section = "5.7"
+source = "beacon.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0408"
+requires = []
+rule = "Section 5.7: on freestanding targets the default size of the region is zero, and every operation that would allocate in it, including one in a function with pragma region, is H0408 until the manifest gives a size."
