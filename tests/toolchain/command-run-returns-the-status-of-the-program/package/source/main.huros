@@ -1,0 +1,5 @@
+import process
+
+function main()
+    if process.arguments().length == 1
+        process.exit(3)

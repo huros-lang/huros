@@ -1,0 +1,26 @@
+enumeration refusal
+    refused
+
+pragma test
+function returns()
+    assert(halved(4) == 2)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+pragma test
+function nothing succeeds() fails refusal
+    ignore(try evenhalf(4))
+
+pragma test
+function nothing reportsfailure() fails refusal
+    ignore(try evenhalf(3))
+
+function integer halved(integer value)
+    return value / 2
+
+function integer evenhalf(integer value) fails refusal
+    if value % 2 == 1
+        fail refused
+    return halved(value)

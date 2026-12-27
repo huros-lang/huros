@@ -694,6 +694,59 @@ function main()
     print("other")
 '''
 
+# Erratum E21: on a target whose executables have no extension, the executable of each of
+# these files would be a folder of the build or the folder that holds it.
+
+[[case]]
+id = "executables-named-like-build-folders"
+section = "8.2"
+category = "toolchain"
+kind = "toolchain"
+milestone = 1
+target = "x86_64-unknown-linux-gnu"
+origin = "Section 8.2 and erratum E21"
+title = "Compiling a file whose executable would have the name of a folder of the build is an invalid command line, and checking it is not"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"compile source/modules.huros" = 2
+"compile source/reports.huros" = 2
+"compile source/..huros" = 2
+"compile source/...huros" = 2
+"check source/modules.huros" = 0
+"compile source/module.huros" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "names"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("main")
+'''
+"package/source/modules.huros" = '''
+function main()
+    print("modules")
+'''
+"package/source/reports.huros" = '''
+function main()
+    print("reports")
+'''
+"package/source/..huros" = '''
+function main()
+    print("one dot")
+'''
+"package/source/...huros" = '''
+function main()
+    print("two dots")
+'''
+"package/source/module.huros" = '''
+function main()
+    print("module")
+'''
+
 [[case]]
 id = "command-examples"
 section = "8.1"
@@ -770,6 +823,342 @@ import process
 function main()
     constant arguments = process.arguments()
     assert(arguments.length == 2 and arguments[1] == "--verbose")
+'''
+
+# Section 8.1: these two options apply to every command, and stop it before it needs what it
+# works on, here the name of the package that huros new creates.
+
+[[case]]
+id = "command-help-and-version"
+section = "8.1"
+category = "toolchain"
+kind = "toolchain"
+milestone = 1
+origin = "Section 8.1, the options of every command"
+title = "Every command prints its usage with --help and the version with --version"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"new --help" = 0
+"compile --help" = 0
+"run --help" = 0
+"test --help" = 0
+"check --help" = 0
+"format --help" = 0
+"document --help" = 0
+"fetch --help" = 0
+"targets --help" = 0
+"clean --help" = 0
+"languageserver --help" = 0
+"new --version" = 0
+"compile --version" = 0
+"run --version" = 0
+"test --version" = 0
+"check --version" = 0
+"format --version" = 0
+"document --version" = 0
+"fetch --version" = 0
+"targets --version" = 0
+"clean --version" = 0
+"languageserver --version" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+
+[[case]]
+id = "command-new-creates-packages"
+section = "8.7"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.1 and 8.7, huros new"
+title = "huros new creates a package that compiles and runs, and with --library one that compiles as a library"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"new tool" = 0
+"compile tool" = 0
+"run tool" = 0
+"compile tool/source/main.huros" = 0
+"new shapes --library" = 0
+"compile shapes" = 0
+"check shapes/source/library.huros" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "greeter"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    print("hello")
+'''
+
+[[case]]
+id = "command-run-returns-the-status-of-the-program"
+section = "8.3"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.3 and 8.8"
+title = "huros run gives the program the arguments after --, and ends with its exit status"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"run" = 3
+"run -- quietly" = 0
+"run source/other.huros -- quietly" = 4
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "statuses"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+import process
+
+function main()
+    if process.arguments().length == 1
+        process.exit(3)
+'''
+"package/source/other.huros" = '''
+import process
+
+function main()
+    if process.arguments().length == 2
+        process.exit(4)
+'''
+
+[[case]]
+id = "command-format-checks-and-rewrites"
+section = "8.6"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.6 and 8.8"
+title = "huros format --check ends with status 1 for a file that is not in the canonical layout, or that has an alias under --canonical, until huros format has rewritten it"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"format --check" = 1
+"format source --check" = 1
+"format" = 0
+"format source/main.huros --check" = 0
+"format --check --canonical" = 1
+"format --canonical" = 0
+"format --canonical --check" = 0
+"check" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "layout"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+function main()
+    constant int total=1+2
+    print( "{total}" )
+'''
+
+[[case]]
+id = "test-outcomes"
+section = "8.4"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.4, when a test and a documentation example pass"
+title = "A test passes when it returns, and without failure if it declares fails; an example passes when it prints its output and does not trap"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"test --filter returns --documentation off" = 0
+"test --filter traps --documentation off" = 1
+"test --filter succeeds --documentation off" = 0
+"test --filter reportsfailure --documentation off" = 1
+"test" = 1
+"test source/rightoutput.huros" = 0
+"test source/nooutput.huros" = 0
+"test source/wrongoutput.huros" = 1
+"test source/trappingexample.huros" = 1
+"test source/wrongoutput.huros --documentation off" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "outcomes"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+enumeration refusal
+    refused
+
+pragma test
+function returns()
+    assert(halved(4) == 2)
+
+pragma test
+function traps()
+    trap("this test fails")
+
+pragma test
+function nothing succeeds() fails refusal
+    ignore(try evenhalf(4))
+
+pragma test
+function nothing reportsfailure() fails refusal
+    ignore(try evenhalf(3))
+
+function integer halved(integer value)
+    return value / 2
+
+function integer evenhalf(integer value) fails refusal
+    if value % 2 == 1
+        fail refused
+    return halved(value)
+'''
+"package/source/rightoutput.huros" = '''
+documentation
+    Returns half of a number.
+    parameter value the number
+    example
+        print("{halved(4)}")
+    output
+        2
+export function integer halved(integer value)
+    return value / 2
+'''
+"package/source/nooutput.huros" = '''
+documentation
+    Returns half of a number.
+    parameter value the number
+    example
+        print("{halved(4)}")
+export function integer halved(integer value)
+    return value / 2
+'''
+"package/source/wrongoutput.huros" = '''
+documentation
+    Returns half of a number.
+    parameter value the number
+    example
+        print("{halved(4)}")
+    output
+        3
+export function integer halved(integer value)
+    return value / 2
+'''
+"package/source/trappingexample.huros" = '''
+documentation
+    Returns a number divided by another.
+    parameter value the number
+    parameter divisor the number that divides it
+    example
+        print("{divided(4, 2)}")
+        print("{divided(4, 0)}")
+export function integer divided(integer value, integer divisor)
+    return value / divisor
+'''
+
+[[case]]
+id = "profiles-keep-every-check"
+section = "7.6"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 7.6 and 9.2"
+title = "A residual check and an overflow trap are the same in every default profile, and only debugassert depends on the profile"
+procedure = "command-statuses"
+
+[case.command-statuses]
+"test --filter indexes" = 1
+"test --filter indexes --profile release" = 1
+"test --filter indexes --profile small" = 1
+"test --filter overflows" = 1
+"test --filter overflows --profile release" = 1
+"test --filter overflows --profile small" = 1
+"test --filter asserts" = 1
+"test --filter asserts --profile release" = 0
+"test --filter asserts --profile small" = 0
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "profiles"
+version = "1.0.0"
+kind = "library"
+'''
+"package/source/library.huros" = '''
+pragma test
+function indexes()
+    ignore(element([1, 2, 3], 3))
+
+pragma test
+function overflows()
+    ignore(successor(255))
+
+pragma test
+function asserts()
+    debugassert(successor(1) == 3, "only the profile debug evaluates this")
+
+function integer element(view of integer values, unsignedinteger index)
+    return values[index]
+
+function unsignedinteger8 successor(unsignedinteger8 value)
+    return value + 1
+'''
+
+[[case]]
+id = "compile-reproducible"
+section = "7.12"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 7.12"
+title = "An executable has the same bytes wherever, whenever, by whomever and with however many jobs it is built"
+procedure = "reproducible-output"
+target = "x86_64-unknown-linux-gnu"
+output = "compiled/x86_64-unknown-linux-gnu/debug/repeated"
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "repeated"
+version = "1.0.0"
+'''
+"package/source/main.huros" = '''
+from repeated.counters import twice as countertwice
+from repeated.shapes import twice as shapetwice
+
+function main()
+    print("{countertwice(21)} {shapetwice(4)}")
+'''
+"package/source/counters.huros" = '''
+from repeated.generic import sum
+
+export function integer twice(integer value)
+    return sum(value, value)
+'''
+"package/source/generic.huros" = '''
+export function T sum(T first, T second) where T is addable and copyable
+    return first + second
+'''
+"package/source/shapes.huros" = '''
+from repeated.generic import sum
+
+export function integer twice(integer value)
+    return sum(value, value)
 '''
 
 [[case]]
@@ -2676,6 +3065,493 @@ kind = "library"
 "repositories/tagged/2.0.0/source/library.huros" = '''
 export function integer taggedvalue()
     return 40
+'''
+
+# Section 8.11, selection: a minimum that is no release selects the next release above it,
+# and the compatibility line of a version with the major number 0 has the minor number too.
+
+[[case]]
+id = "fetch-lines-and-minimums"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.11, revisions and resolution"
+title = "A minimum that is no release selects the next release above it, and two compatibility lines of one repository stand side by side"
+procedure = "fetch"
+lock = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "shapes"
+source = "git+{repository:shapes}"
+line = "0.3"
+requested = "0.3"
+selected = "0.3.1"
+commit = "{commit:shapes@0.3.1}"
+content = "{content:shapes@0.3.1}"
+
+[[package]]
+name = "shapes"
+source = "git+{repository:shapes}"
+line = "0.4"
+requested = "0.4.1"
+selected = "0.4.2"
+commit = "{commit:shapes@0.4.2}"
+content = "{content:shapes@0.4.2}"
+'''
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+newer = { git = "{repository:shapes}", version = "0.4.1" }
+older = { git = "{repository:shapes}", version = "0.3" }
+'''
+"package/source/main.huros" = '''
+from newer.library import sides as newersides
+from older.library import sides as oldersides
+
+function main()
+    print("{oldersides()} {newersides()}")
+'''
+"repositories/shapes/0.3.1/huros.toml" = '''
+[package]
+name = "shapes"
+version = "0.3.1"
+kind = "library"
+'''
+"repositories/shapes/0.3.1/source/library.huros" = '''
+export function integer sides()
+    return 3
+'''
+"repositories/shapes/0.4.0/huros.toml" = '''
+[package]
+name = "shapes"
+version = "0.4.0"
+kind = "library"
+'''
+"repositories/shapes/0.4.0/source/library.huros" = '''
+export function integer sides()
+    return 4
+'''
+"repositories/shapes/0.4.2/huros.toml" = '''
+[package]
+name = "shapes"
+version = "0.4.2"
+kind = "library"
+'''
+"repositories/shapes/0.4.2/source/library.huros" = '''
+export function integer sides()
+    return 42
+'''
+"repositories/shapes/0.4.3/huros.toml" = '''
+[package]
+name = "shapes"
+version = "0.4.3"
+kind = "library"
+'''
+"repositories/shapes/0.4.3/source/library.huros" = '''
+export function integer sides()
+    return 43
+'''
+
+# Section 8.12: a lockfile that agrees with the manifest is used as it is, and one that is
+# missing or would change is H1007 with --locked. Erratum E53 gives the exit statuses.
+
+[[case]]
+id = "fetch-with-its-lockfile"
+section = "8.12"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.11 and 8.12, the lockfile of a branch dependency"
+title = "A lockfile that agrees with the manifest is used as it is, so a branch keeps its commit when its head has moved"
+procedure = "fetch"
+fetch-options = ["--locked"]
+lock = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "moving"
+source = "git+{repository:moving}"
+line = "1"
+branch = "main"
+commit = "{commit:moving@1.0.0}"
+content = "{content:moving@1.0.0}"
+'''
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+moving = { git = "{repository:moving}", branch = "main" }
+'''
+"package/huros.lock" = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "moving"
+source = "git+{repository:moving}"
+line = "1"
+branch = "main"
+commit = "{commit:moving@1.0.0}"
+content = "{content:moving@1.0.0}"
+'''
+"package/source/main.huros" = '''
+from moving.library import position
+
+function main()
+    print("{position()}")
+'''
+"repositories/moving/1.0.0/huros.toml" = '''
+[package]
+name = "moving"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/moving/1.0.0/source/library.huros" = '''
+export function integer position()
+    return 10
+'''
+"repositories/moving/1.1.0/huros.toml" = '''
+[package]
+name = "moving"
+version = "1.1.0"
+kind = "library"
+'''
+"repositories/moving/1.1.0/source/library.huros" = '''
+export function integer position()
+    return 11
+'''
+
+[[case]]
+id = "fetch-locked-without-a-lockfile"
+section = "8.12"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.1 and 8.12 and erratum E53"
+title = "With --locked, a missing lockfile is H1007"
+procedure = "fetch"
+fetch-options = ["--locked"]
+code = "H1007"
+fetch-status = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "../helper" }
+'''
+"package/source/main.huros" = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
+
+[[case]]
+id = "fetch-locked-after-a-dependency-was-added"
+section = "8.12"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.12 and erratum E53"
+title = "With --locked, a lockfile that lacks a dependency of the manifest is H1007"
+procedure = "fetch"
+fetch-options = ["--locked"]
+code = "H1007"
+fetch-status = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+eighth = { path = "../eighth" }
+helper = { path = "../helper" }
+'''
+"package/huros.lock" = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "helper"
+source = "path+../helper"
+line = "1"
+'''
+"package/source/main.huros" = '''
+from eighth.library import eight
+from helper.library import seven
+
+function main()
+    print("{seven()} {eight()}")
+'''
+"eighth/huros.toml" = '''
+[package]
+name = "eighth"
+version = "1.0.0"
+kind = "library"
+'''
+"eighth/source/library.huros" = '''
+export function integer eight()
+    return 8
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
+
+[[case]]
+id = "fetch-lockfile-that-is-not-toml"
+section = "8.13"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Sections 8.12 and 8.13 and erratum E53"
+title = "A lockfile that is not valid TOML, here one that a merge left with its markers, is H1001"
+procedure = "fetch"
+code = "H1001"
+fetch-status = 1
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "../helper" }
+'''
+"package/huros.lock" = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "helper"
+source = "path+../helper"
+<<<<<<< ours
+line = "1"
+=======
+line = "2"
+>>>>>>> theirs
+'''
+"package/source/main.huros" = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
+
+# Section 8.11, integrity: every fetch recomputes the content hash that the lockfile records.
+
+[[case]]
+id = "fetch-content-other-than-the-lockfile-records"
+section = "8.11"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.11 and erratum E53"
+title = "A fetched package whose content hash is not the one that the lockfile records for its commit is H1005"
+procedure = "fetch"
+code = "H1005"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+gauge = { git = "{repository:gauge}", version = "1.0" }
+'''
+"package/huros.lock" = '''
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "gauge"
+source = "git+{repository:gauge}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:gauge@1.0.0}"
+content = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+'''
+"package/source/main.huros" = '''
+from gauge.library import reading
+
+function main()
+    print("{reading()}")
+'''
+"repositories/gauge/1.0.0/huros.toml" = '''
+[package]
+name = "gauge"
+version = "1.0.0"
+kind = "library"
+'''
+"repositories/gauge/1.0.0/source/library.huros" = '''
+export function integer reading()
+    return 1
+'''
+
+# Erratum E32: an error in the manifest of a dependency ends the command with exit status 3.
+
+[[case]]
+id = "fetch-dependency-whose-manifest-is-not-toml"
+section = "8.9"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.9 and erratum E32"
+title = "A dependency whose manifest is not valid TOML is H1001"
+procedure = "fetch"
+code = "H1001"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "../helper" }
+'''
+"package/source/main.huros" = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
+
+[[case]]
+id = "fetch-dependency-with-an-unknown-field"
+section = "8.9"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.9 and erratum E32"
+title = "A dependency whose manifest has an unknown field is H1002"
+procedure = "fetch"
+code = "H1002"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "../helper" }
+'''
+"package/source/main.huros" = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+privat = ["helper.internal"]
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
+'''
+
+[[case]]
+id = "fetch-dependency-with-an-invalid-value"
+section = "8.9"
+category = "toolchain"
+kind = "toolchain"
+milestone = 8
+origin = "Section 8.9 and erratum E32"
+title = "A dependency whose manifest gives a field a value that it cannot have is H1003"
+procedure = "fetch"
+code = "H1003"
+fetch-status = 3
+
+[case.files]
+"package/huros.toml" = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "../helper" }
+'''
+"package/source/main.huros" = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "archive"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return 7
 '''
 
 # Expectations that the specification's blocks cannot carry.

@@ -1,0 +1,32 @@
+kind = "toolchain"
+milestone = 1
+title = "Every command prints its usage with --help and the version with --version"
+origin = "Section 8.1, the options of every command"
+section = "8.1"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"new --help" = 0
+"compile --help" = 0
+"run --help" = 0
+"test --help" = 0
+"check --help" = 0
+"format --help" = 0
+"document --help" = 0
+"fetch --help" = 0
+"targets --help" = 0
+"clean --help" = 0
+"languageserver --help" = 0
+"new --version" = 0
+"compile --version" = 0
+"run --version" = 0
+"test --version" = 0
+"check --version" = 0
+"format --version" = 0
+"document --version" = 0
+"fetch --version" = 0
+"targets --version" = 0
+"clean --version" = 0
+"languageserver --version" = 0

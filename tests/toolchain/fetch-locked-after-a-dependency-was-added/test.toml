@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 8
+title = "With --locked, a lockfile that lacks a dependency of the manifest is H1007"
+origin = "Section 8.12 and erratum E53"
+section = "8.12"
+source = "package"
+code = "H1007"
+requires = []
+fetch-options = ["--locked"]
+fetch-status = 1
+procedure = "fetch"

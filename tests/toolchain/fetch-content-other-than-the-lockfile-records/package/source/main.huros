@@ -1,0 +1,4 @@
+from gauge.library import reading
+
+function main()
+    print("{reading()}")

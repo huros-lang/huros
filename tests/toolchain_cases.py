@@ -10,7 +10,7 @@ import tomllib
 from cases import CURATED_BASE_FIELDS, PACKAGE, GenerationError, Milestone, TestCase, curated_base, refuse_unread_fields
 from command_cases import (
     OUTPUT_PROPERTIES, accepted_targets, command_status_expectations, compile_output_expectations, foreign_program_expectations,
-    targets_list_expectations, unchecked_report_expectations,
+    reproducible_output_expectations, targets_list_expectations, unchecked_report_expectations,
 )
 from dependency_cases import audit_expectations, fetch_expectations
 from packages import content_hash
@@ -27,16 +27,20 @@ PROCEDURE_FIELDS = {
     "package-run": {"profile", "stdout"},
     "command-statuses": {"command-statuses", "standard-input"},
     "compile-output": {"profile", "output", *OUTPUT_PROPERTIES},
+    "reproducible-output": {"profile", "output"},
     "foreign-program": {"profile", "output", "foreign-program", "stdout"},
     "targets-list": {"targets"},
     "unchecked-report": {"unchecked-lines"},
-    "fetch": {"lock", "code", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths", "executable-files"},
+    "fetch": {
+        "lock", "code", "fetch-options", "fetch-status", "vendored", "unchecked", "symbolic-links", "undecodable-paths", "executable-files",
+    },
     "audit": {"dependency", "unchecked"},
 }
 """The fields that the entry of a package may give for each procedure, beside those of PACKAGE_FIELDS."""
 EXPECTATIONS = {
     "command-statuses": command_status_expectations,
     "compile-output": compile_output_expectations,
+    "reproducible-output": reproducible_output_expectations,
     "foreign-program": foreign_program_expectations,
     "targets-list": targets_list_expectations,
     "unchecked-report": unchecked_report_expectations,

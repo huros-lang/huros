@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import time
 from pathlib import Path
 
 from commands import (
@@ -39,6 +41,9 @@ SHOWN_OUTPUT_BYTES = 200
 C_COMPILER_COMMAND = "cc"
 """The command that builds C programs for the target on a machine with the capability c-compiler."""
 FOREIGN_EXECUTABLE = "foreign-program"
+CLOCK_STEP_SECONDS = 1
+"""How much later the second build of a reproducible-output case starts, so that a time stamp in seconds differs."""
+OTHER_USER = {"USER": "another", "LOGNAME": "another"}
 
 
 def profile_options(case: dict) -> list[str]:
@@ -103,10 +108,18 @@ def check_output(case: dict, written: bytes) -> None:
             raise CaseFailure(f"{case['output']} exports the functions {exported}, expected {case['exported-functions']} among them")
 
 
-def compile_package(compiler: str, case: dict, package: Path, environment: dict[str, str]) -> None:
-    """huros compile, for the case's target and with its profile, accepts the package."""
-    command = [compiler, "compile", *target_options(case), *profile_options(case), "--color", "never"]
+def compile_package(compiler: str, case: dict, package: Path, environment: dict[str, str], *options: str) -> None:
+    """huros compile, for the case's target, with its profile and with further options, accepts the package."""
+    command = [compiler, "compile", *target_options(case), *profile_options(case), *options, "--color", "never"]
     expect_accepted(execute(command, package, COMPILE_TIMEOUT_SECONDS, environment), "huros compile", case)
+
+
+def written_output(case: dict, package: Path) -> bytes:
+    """The bytes of the file output that huros compile wrote for the package."""
+    try:
+        return (package / case["output"]).read_bytes()
+    except OSError as error:
+        raise CaseFailure(f"huros compile succeeded but {case['output']} cannot be read: {error}") from error
 
 
 def procedure_compile_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -117,11 +130,22 @@ def procedure_compile_output(compiler: str, case: dict, directory: Path, package
     exported-functions.
     """
     compile_package(compiler, case, package, environment)
-    try:
-        written = (package / case["output"]).read_bytes()
-    except OSError as error:
-        raise CaseFailure(f"huros compile succeeded but {case['output']} cannot be read: {error}") from error
-    check_output(case, written)
+    check_output(case, written_output(case, package))
+
+
+def procedure_reproducible_output(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
+    """
+    huros compile writes the file output with the same bytes for the package and for a copy
+    of it in a folder of another path, which another user builds later and with another
+    number of jobs (Section 7.12).
+    """
+    copy = package.parent / "elsewhere" / "copy"
+    shutil.copytree(package, copy)
+    compile_package(compiler, case, package, environment, "--jobs", "1")
+    time.sleep(CLOCK_STEP_SECONDS)
+    compile_package(compiler, case, copy, {**environment, **OTHER_USER}, "--jobs", "4")
+    if written_output(case, package) != written_output(case, copy):
+        raise CaseFailure(f"{case['output']} depends on the folder, the time, the user or the number of jobs of its build")
 
 
 def procedure_foreign_program(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
@@ -174,6 +198,7 @@ PROCEDURES = {
     "command-statuses": procedure_command_statuses,
     "package-run": procedure_package_run,
     "compile-output": procedure_compile_output,
+    "reproducible-output": procedure_reproducible_output,
     "foreign-program": procedure_foreign_program,
     "targets-list": procedure_targets_list,
     "unchecked-report": procedure_unchecked_report,

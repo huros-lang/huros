@@ -1,0 +1,17 @@
+kind = "toolchain"
+milestone = 8
+title = "huros new creates a package that compiles and runs, and with --library one that compiles as a library"
+origin = "Sections 8.1 and 8.7, huros new"
+section = "8.7"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"new tool" = 0
+"compile tool" = 0
+"run tool" = 0
+"compile tool/source/main.huros" = 0
+"new shapes --library" = 0
+"compile shapes" = 0
+"check shapes/source/library.huros" = 0

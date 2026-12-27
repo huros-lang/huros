@@ -1,0 +1,10 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "moving"
+source = "git+{repository:moving}"
+line = "1"
+branch = "main"
+commit = "{commit:moving@1.0.0}"
+content = "{content:moving@1.0.0}"

@@ -1,0 +1,4 @@
+from repeated.generic import sum
+
+export function integer twice(integer value)
+    return sum(value, value)

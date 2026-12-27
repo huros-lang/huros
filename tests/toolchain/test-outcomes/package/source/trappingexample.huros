@@ -1,0 +1,9 @@
+documentation
+    Returns a number divided by another.
+    parameter value the number
+    parameter divisor the number that divides it
+    example
+        print("{divided(4, 2)}")
+        print("{divided(4, 0)}")
+export function integer divided(integer value, integer divisor)
+    return value / divisor

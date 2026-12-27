@@ -162,7 +162,7 @@ class ProcedureTests(StandInCompilerCase):
                 run.run_case(self.resolver(replacement), case, HOST, None)
 
     def test_a_fetch_that_fails_or_leaves_no_readable_lockfile_fails_its_case(self):
-        write = 'Path("huros.lock").write_text(text, encoding="utf-8", newline="\\n")'
+        write = 'Path(LOCKFILE).write_text(text, encoding="utf-8", newline="\\n")'
         unreadable = "huros fetch wrote no lockfile that can be read: "
         faults = {
             f'{write}\n    fail("H1006")': "huros fetch ended with exit status 3, expected exit status 0",
@@ -211,8 +211,10 @@ class ProcedureTests(StandInCompilerCase):
     def test_the_fetch_procedure_checks_the_status_and_the_first_error(self):
         accepting = write_stand_in(self.root, "open('huros.lock', 'w').write('version = 1\\n')\n")
         failing = (
-            "fetch-cycle-through-git", "fetch-cycle-through-paths", "fetch-path-dependency-outside-repository", "fetch-pin-beside-another-request",
-            "fetch-symbolic-link", "fetch-undecodable-path",
+            "fetch-content-other-than-the-lockfile-records", "fetch-cycle-through-git", "fetch-cycle-through-paths",
+            "fetch-dependency-whose-manifest-is-not-toml", "fetch-dependency-with-an-invalid-value", "fetch-dependency-with-an-unknown-field",
+            "fetch-locked-after-a-dependency-was-added", "fetch-locked-without-a-lockfile", "fetch-lockfile-that-is-not-toml",
+            "fetch-path-dependency-outside-repository", "fetch-pin-beside-another-request", "fetch-symbolic-link", "fetch-undecodable-path",
         )
         for case in failing:
             with self.subTest(case=case), self.assertRaisesRegex(commands.CaseFailure, "huros fetch ended with exit status 0"):
@@ -222,9 +224,23 @@ class ProcedureTests(StandInCompilerCase):
         with self.assertRaisesRegex(commands.CaseFailure, "the first error is not H1008"):
             run.run_case(another_code, TESTS / "toolchain" / "fetch-symbolic-link", HOST, None)
 
+    def test_the_fetch_procedure_gives_the_package_its_lockfile_and_the_command_its_options(self):
+        faults = {
+            "a branch that moves": (
+                "fetch-with-its-lockfile", ('pin.kind == "branch" and ', "False and "), "huros fetch ended with exit status 1, expected exit status 0"),
+            "a lockfile that is not read": (
+                "fetch-content-other-than-the-lockfile-records", ("if not Path(LOCKFILE).exists():", "if True:"), "huros fetch ended with exit status 0"),
+            "an option without effect": (
+                "fetch-locked-after-a-dependency-was-added", ('locked="--locked" in sys.argv', "locked=False"), "huros fetch ended with exit status 0"),
+        }
+        for fault, (case, replacement, reason) in faults.items():
+            with self.subTest(fault=fault), self.assertRaisesRegex(commands.CaseFailure, reason):
+                run.run_case(self.resolver(replacement), TESTS / "toolchain" / case, HOST, None)
+
     def test_the_fetch_procedure_finds_each_fault_in_a_vendor_folder(self):
         case = TESTS / "toolchain" / "fetch-vendor"
         attributes = '(VENDOR / ".gitattributes").write_bytes(b"* -text -filter -ident -working-tree-encoding\\n")'
+        verification = 'if is_covered(path)}) != lock["content"]:\n            fail("{code}")'
         faults = {
             "files with the line endings of a checkout": (
                 ('"cat-file", "blob"', '"cat-file", "--filters"'), "the lockfile is not expected.lock"),
@@ -236,22 +252,25 @@ class ProcedureTests(StandInCompilerCase):
             "the attributes files of packages beside its own": (
                 (attributes, attributes + '\n    (VENDOR / "tagged-v2.0.0" / ".gitattributes").write_bytes(b"* text=auto\\n")'),
                 "holds the attributes files .gitattributes, tagged-v2.0.0/.gitattributes"),
-            "no folder": (('fetch(vendor="--vendor" in sys.argv)', "fetch(vendor=False)"), "the vendor folder holds nothing, expected .gitattributes and "),
+            "no folder": (('vendor="--vendor" in sys.argv', "vendor=False"), "the vendor folder holds nothing, expected .gitattributes and "),
             "no attributes file": ((attributes, "pass"), "the vendor folder holds branched-"),
             "an attributes file that leaves filters on": (("* -text -filter ", "* -text "), "does not hold the line of Section 8.11"),
             "a folder named by the branch": (('lock.get("tag") or', 'lock.get("tag") or lock.get("branch") or'), "the vendor folder holds .*branched-main"),
             "files other than the package's": (("destination.write_bytes(content)", 'destination.write_bytes(content + b"\\n")'), "have the content hash"),
-            "a build that verifies nothing": (('fail("H1005")', "pass"), "huros compile after a vendored file changed ended with exit status 0"),
-            "another code for a changed file": (('fail("H1005")', 'fail("H1006")'), "the first error is not H1005"),
+            "a build that verifies nothing": (
+                ("        verify_vendor_folder()\n", "        pass\n"), "huros compile after a vendored file changed ended with exit status 0"),
+            "another code for a changed file": (
+                (verification.replace("{code}", "H1005"), verification.replace("{code}", "H1006")), "the first error is not H1005"),
             "a build that needs the repositories": (
-                ("        verify_vendor_folder()\n", "        fetch(vendor=False)\n"), "huros compile from the vendor folder ended with exit status 1"),
+                ("        verify_vendor_folder()\n", "        fetch(vendor=False, locked=False)\n"),
+                "huros compile from the vendor folder ended with exit status 1"),
         }
         for fault, (replacement, reason) in faults.items():
             with self.subTest(fault=fault), self.assertRaisesRegex(commands.CaseFailure, reason):
                 run.run_case(self.resolver(replacement), case, HOST, None)
 
     def test_a_fetch_without_vendor_leaves_no_vendor_folder(self):
-        vendoring = self.resolver(('fetch(vendor="--vendor" in sys.argv)', "fetch(vendor=True)"))
+        vendoring = self.resolver(('vendor="--vendor" in sys.argv', "vendor=True"))
         with self.assertRaisesRegex(commands.CaseFailure, "huros fetch wrote a vendor folder without --vendor"):
             run.run_case(vendoring, TESTS / "toolchain" / "fetch-selection-keeps-requests", HOST, None)
 

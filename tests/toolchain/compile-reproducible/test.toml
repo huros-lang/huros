@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "An executable has the same bytes wherever, whenever, by whomever and with however many jobs it is built"
+origin = "Section 7.12"
+section = "7.12"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+output = "compiled/x86_64-unknown-linux-gnu/debug/repeated"
+procedure = "reproducible-output"

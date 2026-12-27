@@ -1,0 +1,19 @@
+kind = "toolchain"
+milestone = 8
+title = "A residual check and an overflow trap are the same in every default profile, and only debugassert depends on the profile"
+origin = "Sections 7.6 and 9.2"
+section = "7.6"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test --filter indexes" = 1
+"test --filter indexes --profile release" = 1
+"test --filter indexes --profile small" = 1
+"test --filter overflows" = 1
+"test --filter overflows --profile release" = 1
+"test --filter overflows --profile small" = 1
+"test --filter asserts" = 1
+"test --filter asserts --profile release" = 0
+"test --filter asserts --profile small" = 0

@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A lockfile that agrees with the manifest is used as it is, so a branch keeps its commit when its head has moved"
+origin = "Sections 8.11 and 8.12, the lockfile of a branch dependency"
+section = "8.12"
+source = "package"
+requires = []
+fetch-options = ["--locked"]
+fetch-status = 0
+procedure = "fetch"

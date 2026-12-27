@@ -1,0 +1,18 @@
+kind = "toolchain"
+milestone = 8
+title = "huros format --check ends with status 1 for a file that is not in the canonical layout, or that has an alias under --canonical, until huros format has rewritten it"
+origin = "Sections 8.6 and 8.8"
+section = "8.6"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"format --check" = 1
+"format source --check" = 1
+"format" = 0
+"format source/main.huros --check" = 0
+"format --check --canonical" = 1
+"format --canonical" = 0
+"format --canonical --check" = 0
+"check" = 0

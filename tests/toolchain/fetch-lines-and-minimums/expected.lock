@@ -1,0 +1,20 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "shapes"
+source = "git+{repository:shapes}"
+line = "0.3"
+requested = "0.3"
+selected = "0.3.1"
+commit = "{commit:shapes@0.3.1}"
+content = "{content:shapes@0.3.1}"
+
+[[package]]
+name = "shapes"
+source = "git+{repository:shapes}"
+line = "0.4"
+requested = "0.4.1"
+selected = "0.4.2"
+commit = "{commit:shapes@0.4.2}"
+content = "{content:shapes@0.4.2}"

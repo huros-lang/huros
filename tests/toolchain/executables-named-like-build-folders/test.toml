@@ -1,0 +1,17 @@
+kind = "toolchain"
+milestone = 1
+title = "Compiling a file whose executable would have the name of a folder of the build is an invalid command line, and checking it is not"
+origin = "Section 8.2 and erratum E21"
+section = "8.2"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"compile source/modules.huros" = 2
+"compile source/reports.huros" = 2
+"compile source/..huros" = 2
+"compile source/...huros" = 2
+"check source/modules.huros" = 0
+"compile source/module.huros" = 0

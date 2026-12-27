@@ -6,14 +6,15 @@ lockfiles and vendor folders of the suite are thereby checked against a second r
 rules, so this file shares no code with the runner or the generator.
 
 Usage, in a package's directory:
-    stand-in fetch [--vendor] [--color never]
+    stand-in fetch [--vendor] [--locked] [--color never]
     stand-in compile [--color never]
     stand-in check --report unchecked [--color never]
 
 It serves the dependencies that the suite's cases have, and stops at any other: versions,
 tags, branches and commits in the manifests of the root and of fetched packages, path
 dependencies inside fetched packages, and local directories whose packages depend on no
-others than such directories. HUROS_CACHE names an empty folder, which it leaves empty.
+others than such directories. The package may have a lockfile already. HUROS_CACHE names an
+empty folder, which it leaves empty.
 compile verifies the vendor folder and builds nothing.
 The report lists the unchecked blocks of dependencies from git, each written on one line with
 its reason.
@@ -35,7 +36,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NoReturn
 
+PROGRAM_ERROR_STATUS = 1
 DEPENDENCY_FAILURE_STATUS = 3
+LOCKFILE = "huros.lock"
+PACKAGE_FIELDS = {"name", "version", "kind", "huros", "private"}
+PACKAGE_KINDS = ("executable", "library")
 REVISION_KINDS = ("version", "tag", "branch", "commit")
 LOCK_FIELDS = ("name", "source", "directory", "line", "requested", "selected", "tag", "branch", "commit", "content")
 SYMBOLIC_LINK_MODE = b"120000"
@@ -43,10 +48,10 @@ VENDOR = Path("vendor")
 UNCHECKED_BLOCK = re.compile(r' *unchecked "(.*)"')
 
 
-def fail(code: str) -> NoReturn:
+def fail(code: str, status: int = DEPENDENCY_FAILURE_STATUS) -> NoReturn:
     """Ends as an error of a dependency does (errata E32 and E53). The runner compares only the code, so the place is a stand-in too."""
     sys.stderr.write(f"error {code} in huros.toml at line 1, column 1\n")
-    sys.exit(DEPENDENCY_FAILURE_STATUS)
+    sys.exit(status)
 
 
 def numbers(version: str) -> tuple[int, ...]:
@@ -57,6 +62,19 @@ def numbers(version: str) -> tuple[int, ...]:
 def compatibility_line(version: tuple[int, ...]) -> str:
     major, minor, _ = version
     return str(major) if major else f"0.{minor}"
+
+
+def dependency_manifest(text: str) -> dict:
+    """The manifest of a dependency, in which text that is no TOML is H1001, an unknown field H1002 and an invalid value H1003."""
+    try:
+        manifest = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        fail("H1001")
+    if not manifest["package"].keys() <= PACKAGE_FIELDS:
+        fail("H1002")
+    if manifest["package"].get("kind", "executable") not in PACKAGE_KINDS:
+        fail("H1003")
+    return manifest
 
 
 def is_covered(path: str) -> bool:
@@ -137,10 +155,14 @@ class Repository:
 
 
 class Resolver:
-    """Resolves the dependencies of a root manifest from clones that it keeps in a folder."""
+    """
+    Resolves the dependencies of a root manifest from clones that it keeps in a folder. A
+    branch keeps the commit that the lockfile records for it (Section 8.11).
+    """
 
-    def __init__(self, clones: Path):
+    def __init__(self, clones: Path, recorded: dict[Identity, dict[str, str]]):
         self.clones = clones
+        self.recorded = recorded
         self.repositories: dict[str, Repository] = {}
 
     def repository(self, address: str) -> Repository:
@@ -150,13 +172,20 @@ class Resolver:
 
     def package(self, address: str, directory: str, commit: str, selection: dict[str, str]) -> Package:
         files = self.repository(address).files(commit, directory)
-        manifest = tomllib.loads(files["huros.toml"].decode())
+        manifest = dependency_manifest(files["huros.toml"].decode())
         lock = {
             "name": manifest["package"]["name"], "source": f"git+{address}", "directory": directory,
             "line": compatibility_line(numbers(manifest["package"]["version"])), **selection,
             "commit": commit, "content": content_hash(files),
         }
         return Package(manifest, lock, files)
+
+    def pinned_commit(self, request: Request, pin: Request) -> str:
+        """The commit of a pin for the package of a request: for a branch the recorded one, if there is one."""
+        for (source, directory, _), table in self.recorded.items():
+            if (source, directory) == (f"git+{request.address}", request.directory) and pin.kind == "branch" and table.get("branch") == pin.revision:
+                return table["commit"]
+        return self.repository(request.address).commit(pin.revision)
 
     def select(self, request: Request, requests: set[Request]) -> Package:
         """
@@ -173,7 +202,7 @@ class Resolver:
         if pins:
             pin, = (request,) if request in pins else pins
             selection = {} if pin.kind == "commit" else {pin.kind: pin.revision}
-            return self.package(request.address, request.directory, repository.commit(pin.revision), selection)
+            return self.package(request.address, request.directory, self.pinned_commit(request, pin), selection)
         line = compatibility_line(numbers(request.revision))
         requested = max((other.revision for other in rivals if compatibility_line(numbers(other.revision)) == line), key=numbers)
         releases = repository.releases()
@@ -231,7 +260,7 @@ def local_packages(manifest: dict, trail: tuple[str, ...] = (".",)) -> list[Pack
         directory = posixpath.normpath(posixpath.join(trail[-1], dependency["path"]))
         if directory in trail:
             fail("H0204")
-        inner = tomllib.loads(Path(directory, "huros.toml").read_text(encoding="utf-8"))
+        inner = dependency_manifest(Path(directory, "huros.toml").read_text(encoding="utf-8"))
         lock = {
             "name": inner["package"]["name"], "source": f"path+{directory}", "line": compatibility_line(numbers(inner["package"]["version"])),
         }
@@ -242,14 +271,40 @@ def local_packages(manifest: dict, trail: tuple[str, ...] = (".",)) -> list[Pack
     return packages
 
 
-def write_lockfile(packages: list[Package]) -> None:
+def recorded_tables() -> dict[Identity, dict[str, str]]:
+    """The tables of the lockfile that the package has already, by the packages that they identify; text that is no TOML is H1001."""
+    if not Path(LOCKFILE).exists():
+        return {}
+    try:
+        tables = tomllib.loads(Path(LOCKFILE).read_text(encoding="utf-8"))["package"]
+    except tomllib.TOMLDecodeError:
+        fail("H1001", PROGRAM_ERROR_STATUS)
+    return {(table["source"], table.get("directory", ""), table["line"]): table for table in tables}
+
+
+def verify_fetched(packages: list[Package], recorded: dict[Identity, dict[str, str]]) -> None:
+    """A package whose content hash is not the one that the lockfile records for the same commit is H1005."""
+    for package in packages:
+        table = recorded.get(package.identity(), {})
+        if table.get("commit") == package.lock.get("commit") and table.get("content") != package.lock.get("content"):
+            fail("H1005")
+
+
+def lockfile_text(packages: list[Package]) -> str:
     """The canonical text of Section 8.12, with one table for each source, directory and compatibility line."""
     tables = {package.identity(): package.lock for package in packages}
     text = "# Written by huros fetch. Edit the manifest instead of this file.\nversion = 1\n"
     for identity in sorted(tables, key=lambda identity: [part.encode() for part in identity]):
         fields = ((name, tables[identity].get(name)) for name in LOCK_FIELDS)
         text += "\n[[package]]\n" + "".join(f"{name} = {json.dumps(value)}\n" for name, value in fields if value)
-    Path("huros.lock").write_text(text, encoding="utf-8", newline="\n")
+    return text
+
+
+def write_lockfile(text: str, locked: bool) -> None:
+    """With --locked, a lockfile that is missing or would change is H1007."""
+    if locked and not (Path(LOCKFILE).exists() and Path(LOCKFILE).read_text(encoding="utf-8") == text):
+        fail("H1007", PROGRAM_ERROR_STATUS)
+    Path(LOCKFILE).write_text(text, encoding="utf-8", newline="\n")
 
 
 def vendor_folder(lock: dict[str, str]) -> Path:
@@ -268,7 +323,7 @@ def write_vendor_folder(packages: list[Package]) -> None:
 
 def verify_vendor_folder() -> None:
     """A build from the vendor folder recomputes the content hash of every package in it; a mismatch is H1005."""
-    for lock in tomllib.loads(Path("huros.lock").read_text(encoding="utf-8"))["package"]:
+    for lock in recorded_tables().values():
         if "content" not in lock:
             continue
         folder = vendor_folder(lock)
@@ -277,9 +332,9 @@ def verify_vendor_folder() -> None:
             fail("H1005")
 
 
-def fetched_packages(root: dict) -> list[Package]:
+def fetched_packages(root: dict, recorded: dict[Identity, dict[str, str]]) -> list[Package]:
     with tempfile.TemporaryDirectory() as clones:
-        return Resolver(Path(clones)).resolve(root)
+        return Resolver(Path(clones), recorded).resolve(root)
 
 
 def root_manifest() -> dict:
@@ -297,7 +352,7 @@ def report_unchecked() -> None:
     if local_packages(root):
         raise NotImplementedError("the unchecked report of a local package")
     items = []
-    for package in fetched_packages(root):
+    for package in fetched_packages(root, recorded_tables()):
         version = package.lock.get("selected", package.lock["commit"])
         for path, content in package.files.items():
             for line, text in enumerate(content.decode().split("\n"), 1):
@@ -307,10 +362,12 @@ def report_unchecked() -> None:
         print("\t".join((name, version, path, str(line), "unchecked block", content, reason)))
 
 
-def fetch(vendor: bool) -> None:
+def fetch(vendor: bool, locked: bool) -> None:
     root = root_manifest()
-    packages = fetched_packages(root) + local_packages(root)
-    write_lockfile(packages)
+    recorded = recorded_tables()
+    packages = fetched_packages(root, recorded) + local_packages(root)
+    verify_fetched(packages, recorded)
+    write_lockfile(lockfile_text(packages), locked)
     if vendor:
         write_vendor_folder(packages)
 
@@ -319,7 +376,7 @@ if __name__ == "__main__":
     if any(Path(os.environ["HUROS_CACHE"]).iterdir()):
         raise NotImplementedError("a cache that holds packages")
     if sys.argv[1] == "fetch":
-        fetch(vendor="--vendor" in sys.argv)
+        fetch(vendor="--vendor" in sys.argv, locked="--locked" in sys.argv)
     elif sys.argv[1] == "compile":
         verify_vendor_folder()
     elif sys.argv[1:4] == ["check", "--report", "unchecked"]:

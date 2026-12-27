@@ -1,0 +1,13 @@
+kind = "toolchain"
+milestone = 8
+title = "huros run gives the program the arguments after --, and ends with its exit status"
+origin = "Sections 8.3 and 8.8"
+section = "8.3"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"run" = 3
+"run -- quietly" = 0
+"run source/other.huros -- quietly" = 4

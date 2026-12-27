@@ -1,0 +1,20 @@
+kind = "toolchain"
+milestone = 8
+title = "A test passes when it returns, and without failure if it declares fails; an example passes when it prints its output and does not trap"
+origin = "Section 8.4, when a test and a documentation example pass"
+section = "8.4"
+source = "package"
+requires = []
+procedure = "command-statuses"
+
+[command-statuses]
+"test --filter returns --documentation off" = 0
+"test --filter traps --documentation off" = 1
+"test --filter succeeds --documentation off" = 0
+"test --filter reportsfailure --documentation off" = 1
+"test" = 1
+"test source/rightoutput.huros" = 0
+"test source/nooutput.huros" = 0
+"test source/wrongoutput.huros" = 1
+"test source/trappingexample.huros" = 1
+"test source/wrongoutput.huros --documentation off" = 0

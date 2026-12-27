@@ -1,0 +1,17 @@
+pragma test
+function indexes()
+    ignore(element([1, 2, 3], 3))
+
+pragma test
+function overflows()
+    ignore(successor(255))
+
+pragma test
+function asserts()
+    debugassert(successor(1) == 3, "only the profile debug evaluates this")
+
+function integer element(view of integer values, unsignedinteger index)
+    return values[index]
+
+function unsignedinteger8 successor(unsignedinteger8 value)
+    return value + 1

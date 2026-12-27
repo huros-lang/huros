@@ -1,0 +1,4 @@
+[package]
+name = "moving"
+version = "1.0.0"
+kind = "library"

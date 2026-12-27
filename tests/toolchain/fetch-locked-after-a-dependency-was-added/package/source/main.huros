@@ -1,0 +1,5 @@
+from eighth.library import eight
+from helper.library import seven
+
+function main()
+    print("{seven()} {eight()}")

@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A fetched package whose content hash is not the one that the lockfile records for its commit is H1005"
+origin = "Section 8.11 and erratum E53"
+section = "8.11"
+source = "package"
+code = "H1005"
+requires = []
+fetch-status = 3
+procedure = "fetch"

@@ -1,0 +1,5 @@
+from newer.library import sides as newersides
+from older.library import sides as oldersides
+
+function main()
+    print("{oldersides()} {newersides()}")

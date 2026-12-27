@@ -64,6 +64,11 @@ def compile_output_expectations(entry: dict, case: TestCase) -> None:
     case.extra.update(output=output, **properties)
 
 
+def reproducible_output_expectations(entry: dict, case: TestCase) -> None:
+    """Sets the file that every build of the package writes with the same bytes (Section 7.12)."""
+    case.extra["output"] = checked_output(entry, case)
+
+
 def foreign_program_expectations(entry: dict, case: TestCase) -> None:
     """Sets the library that huros compile writes and the C program that is built with it, which needs a C compiler."""
     program = entry["foreign-program"]

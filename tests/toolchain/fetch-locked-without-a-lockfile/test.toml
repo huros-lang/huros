@@ -1,0 +1,11 @@
+kind = "toolchain"
+milestone = 8
+title = "With --locked, a missing lockfile is H1007"
+origin = "Sections 8.1 and 8.12 and erratum E53"
+section = "8.12"
+source = "package"
+code = "H1007"
+requires = []
+fetch-options = ["--locked"]
+fetch-status = 1
+procedure = "fetch"

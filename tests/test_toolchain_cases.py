@@ -295,8 +295,18 @@ class FetchEntryTests(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaisesRegex(cases.GenerationError, "an unchecked report but no lockfile"):
                 self.expect(code="H1101", **{"fetch-status": 3, **fields})
 
-    def test_placeholders_stand_in_manifests_and_those_of_a_release_name_repositories(self):
+    def test_a_case_may_give_options_and_the_lockfile_that_its_package_has(self):
+        case = self.expect({"package/huros.lock": self.LOCK}, lock=self.LOCK, **{"fetch-options": ["--locked"]})
+        self.assertEqual(case.extra, {"fetch-status": 0, "fetch-options": ["--locked"]})
+        self.assertEqual(case.files["package/huros.lock"], self.LOCK)
+        for options in ([], ["--vendor"], ["--locked", "--quiet"]):
+            with self.subTest(options=options), self.assertRaisesRegex(cases.GenerationError, "gives the options .*, which are not options of"):
+                self.expect(lock=self.LOCK, **{"fetch-options": options})
+
+    def test_placeholders_stand_in_manifests_and_lockfiles_and_those_of_a_release_name_repositories(self):
         reasons = {
+            "package/huros.lock may not hold {shortcommit:alpha@1.0.0}": {"package/huros.lock": 'commit = "{shortcommit:alpha@1.0.0}"\n'},
+            "alpha/huros.lock holds a placeholder": {"alpha/huros.lock": self.LOCK},
             f"{self.RELEASE}/huros.toml may not hold {{commit:alpha@1.0.0}}": {
                 f"{self.RELEASE}/huros.toml": self.FILES[f"{self.RELEASE}/huros.toml"] + "# {repository:alpha} {commit:alpha@1.0.0}\n",
             },

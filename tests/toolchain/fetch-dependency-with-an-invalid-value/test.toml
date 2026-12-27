@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A dependency whose manifest gives a field a value that it cannot have is H1003"
+origin = "Section 8.9 and erratum E32"
+section = "8.9"
+source = "package"
+code = "H1003"
+requires = []
+fetch-status = 3
+procedure = "fetch"

@@ -1,0 +1,9 @@
+kind = "toolchain"
+milestone = 8
+title = "A minimum that is no release selects the next release above it, and two compatibility lines of one repository stand side by side"
+origin = "Section 8.11, revisions and resolution"
+section = "8.11"
+source = "package"
+requires = []
+fetch-status = 0
+procedure = "fetch"

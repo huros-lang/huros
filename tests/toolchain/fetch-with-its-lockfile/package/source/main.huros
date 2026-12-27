@@ -1,0 +1,4 @@
+from moving.library import position
+
+function main()
+    print("{position()}")

@@ -1,0 +1,2 @@
+export function integer eight()
+    return 8

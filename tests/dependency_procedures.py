@@ -88,8 +88,9 @@ def check_vendored_build(compiler: str, package: Path, folder: str, environment:
 def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, environment: dict[str, str]) -> None:
     """
     The releases of the case's repositories are committed to local git repositories, and
-    huros fetch resolves the package's dependencies (Sections 8.11 and 8.12). It exits with
-    the case's fetch-status; then its first error has the case's code, or, for a case without
+    huros fetch, with the case's fetch-options, resolves the package's dependencies (Sections
+    8.11 and 8.12), whether or not the package has a lockfile already. It exits with the
+    case's fetch-status; then its first error has the case's code, or, for a case without
     a code, the lockfile it writes is expected.lock byte for byte. A case with vendored, which
     names each vendor folder and the package whose files it holds, runs huros fetch --vendor,
     and the vendor folder is checked too; any other case leaves none. In a case with
@@ -102,10 +103,10 @@ def procedure_fetch(compiler: str, case: dict, directory: Path, package: Path, e
         executables={work / name for name in case.get("executable-files", [])},
     )
     commits, contents = build_repositories(work, special)
-    for manifest in package.rglob(MANIFEST):
-        manifest.write_text(substitute(read_text(manifest), work, commits, contents), encoding="utf-8", newline="\n")
+    for file in (*package.rglob(MANIFEST), *package.glob(LOCKFILE)):
+        file.write_text(substitute(read_text(file), work, commits, contents), encoding="utf-8", newline="\n")
     vendored = {substitute(folder, work, commits, contents): contents[name] for folder, name in case.get("vendored", {}).items()}
-    options = ["--vendor"] if vendored else []
+    options = [*case.get("fetch-options", []), *(["--vendor"] if vendored else [])]
     result = execute([compiler, "fetch", *options, "--color", "never"], package, COMPILE_TIMEOUT_SECONDS, environment)
     expect_status(result, "huros fetch", case["fetch-status"])
     if "code" in case:

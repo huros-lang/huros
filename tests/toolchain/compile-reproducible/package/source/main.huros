@@ -1,0 +1,5 @@
+from repeated.counters import twice as countertwice
+from repeated.shapes import twice as shapetwice
+
+function main()
+    print("{countertwice(21)} {shapetwice(4)}")

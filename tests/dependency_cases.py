@@ -19,6 +19,10 @@ REPOSITORY_NAME = re.compile(r"^[a-z][a-z0-9]*$")
 RELEASE_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 PLACEHOLDER_PREFIXES = ("{repository:", "{commit:", "{shortcommit:", "{content:")
 ROOT_MANIFEST = "package/huros.toml"
+ROOT_LOCKFILE = "package/huros.lock"
+LOCKFILE_PLACEHOLDERS = {"repository", "commit", "content"}
+FETCH_OPTIONS = {"--locked"}
+"""The options that a fetch case may give to huros fetch; the runner gives --vendor to a case with vendor folders."""
 SPECIAL_FILE_FIELDS = ("symbolic-links", "undecodable-paths", "executable-files")
 UNCHECKED_REASON = re.compile(r'^ *unchecked "((?:[^"\\]|\\.)*)"$')
 # The escapes of one character of Section 2.9.4, which the reasons of audit cases may use.
@@ -97,13 +101,18 @@ def vendored_folders(entry: dict, lock: str, releases: dict[str, set[str]], pack
 
 
 def check_files(identifier: str, files: dict[str, str], releases: dict[str, set[str]], packages: set[str]) -> None:
-    """Placeholders stand only in the manifests of a fetch case, and those of a release name repositories only."""
+    """
+    Placeholders stand only in the manifests of a fetch case, where those of a release name
+    repositories only, and in the lockfile that its package has before huros fetch runs.
+    """
     for relative, content in files.items():
-        if Path(relative).name == "huros.toml":
+        if relative == ROOT_LOCKFILE:
+            check_placeholders(identifier, relative, content, LOCKFILE_PLACEHOLDERS, releases, packages)
+        elif Path(relative).name == "huros.toml":
             kinds = {"repository"} if relative.startswith("repositories/") else {"repository", "commit"}
             check_placeholders(identifier, relative, content, kinds, releases, packages)
         elif any(prefix in content for prefix in PLACEHOLDER_PREFIXES):
-            raise GenerationError(f"fetch case {identifier}: {relative} holds a placeholder, which only manifests may hold")
+            raise GenerationError(f"fetch case {identifier}: {relative} holds a placeholder, which only manifests and the lockfile may hold")
 
 
 def expect_lockfile(entry: dict, case: TestCase, releases: dict[str, set[str]], packages: set[str]) -> None:
@@ -112,7 +121,7 @@ def expect_lockfile(entry: dict, case: TestCase, releases: dict[str, set[str]], 
     if "code" in entry or "fetch-status" in entry:
         raise GenerationError(f"fetch case {identifier} gives a lockfile, so huros fetch succeeds")
     lock = entry["lock"].lstrip("\n")
-    check_placeholders(identifier, "its lockfile", lock, {"repository", "commit", "content"}, releases, packages)
+    check_placeholders(identifier, "its lockfile", lock, LOCKFILE_PLACEHOLDERS, releases, packages)
     case.files["expected.lock"] = lock
     case.extra["fetch-status"] = 0
     if "vendored" in entry:
@@ -140,6 +149,11 @@ def fetch_expectations(entry: dict, case: TestCase) -> None:
     releases, packages = fetch_releases(entry["id"], case.files)
     case.extra.update(special_files(entry, case.files))
     check_files(entry["id"], case.files, releases, packages)
+    if "fetch-options" in entry:
+        options = entry["fetch-options"]
+        if not options or not FETCH_OPTIONS.issuperset(options):
+            raise GenerationError(f"fetch case {entry['id']} gives the options {options}, which are not options of {sorted(FETCH_OPTIONS)}")
+        case.extra["fetch-options"] = options
     if "lock" in entry:
         expect_lockfile(entry, case, releases, packages)
     else:

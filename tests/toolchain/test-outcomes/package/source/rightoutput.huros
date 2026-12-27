@@ -1,0 +1,9 @@
+documentation
+    Returns half of a number.
+    parameter value the number
+    example
+        print("{halved(4)}")
+    output
+        2
+export function integer halved(integer value)
+    return value / 2

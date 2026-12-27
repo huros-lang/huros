@@ -1,0 +1,6 @@
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+gauge = { git = "{repository:gauge}", version = "1.0" }

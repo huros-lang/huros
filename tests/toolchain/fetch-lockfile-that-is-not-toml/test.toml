@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A lockfile that is not valid TOML, here one that a merge left with its markers, is H1001"
+origin = "Sections 8.12 and 8.13 and erratum E53"
+section = "8.13"
+source = "package"
+code = "H1001"
+requires = []
+fetch-status = 1
+procedure = "fetch"

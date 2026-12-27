@@ -1,0 +1,7 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "helper"
+source = "path+../helper"
+line = "1"

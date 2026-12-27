@@ -1,0 +1,11 @@
+# Written by huros fetch. Edit the manifest instead of this file.
+version = 1
+
+[[package]]
+name = "gauge"
+source = "git+{repository:gauge}"
+line = "1"
+requested = "1.0"
+selected = "1.0.0"
+commit = "{commit:gauge@1.0.0}"
+content = "sha256:0000000000000000000000000000000000000000000000000000000000000000"

@@ -1,0 +1,10 @@
+kind = "toolchain"
+milestone = 8
+title = "A dependency whose manifest is not valid TOML is H1001"
+origin = "Section 8.9 and erratum E32"
+section = "8.9"
+source = "package"
+code = "H1001"
+requires = []
+fetch-status = 3
+procedure = "fetch"

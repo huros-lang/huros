@@ -15,6 +15,7 @@ import sys
 import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
@@ -259,6 +260,28 @@ class CommandProcedureTests(StandInCompilerCase):
         for reason, line in faults.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(CaseFailure, reason):
                 run.run_case(self.compiling(case, archive, line), TOOLCHAIN / name, HOST, None)
+
+    def test_reproducible_output_fails_where_the_output_depends_on_the_build(self):
+        name = "compile-reproducible"
+        output = suite_case(name)["output"]
+        writing = """
+            import time
+            assert sys.argv[1:4] == ["compile", "--target", "x86_64-unknown-linux-gnu"], sys.argv
+            os.makedirs(os.path.dirname({output!r}))
+            open({output!r}, "w").write({content})
+            """
+        run.run_case(str(write_stand_in(self.root, writing.format(output=output, content='"built"'))), TOOLCHAIN / name, HOST, None)
+        differs = f"{output} depends on the folder, the time, the user or the number of jobs of its build"
+        with self.assertRaisesRegex(CaseFailure, differs):
+            run.run_case(str(write_stand_in(self.root, writing.format(output=output, content="str(int(time.time()))"))), TOOLCHAIN / name, HOST, None)
+        faults = {
+            "os.getcwd()": differs, 'os.environ.get("USER", "")': differs, 'os.environ.get("LOGNAME", "")': differs,
+            'sys.argv[sys.argv.index("--jobs") + 1]': differs, '"built"); os.remove(' + repr(output): f"huros compile succeeded but {output} cannot be read",
+        }
+        for content, reason in faults.items():
+            compiler = write_stand_in(self.root, writing.format(output=output, content=content))
+            with self.subTest(content=content), mock.patch("procedures.CLOCK_STEP_SECONDS", 0), self.assertRaisesRegex(CaseFailure, reason):
+                run.run_case(str(compiler), TOOLCHAIN / name, HOST, None)
 
     def c_library(self, statements: str, declarations: str = "") -> bytes:
         """

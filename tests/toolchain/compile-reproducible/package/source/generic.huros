@@ -1,0 +1,2 @@
+export function T sum(T first, T second) where T is addable and copyable
+    return first + second

@@ -1,0 +1,2 @@
+export function integer sides()
+    return 3
