@@ -144,19 +144,21 @@ class RuleTests(unittest.TestCase):
             self.check(accepted={"A tab is error `H0002`": ["lexical/space"]})
 
     def test_every_code_stands_in_the_text_of_a_rule_of_its_place(self):
-        rule = {"place": "Section 2.2", "text": self.TEXT, "reported": {"A tab": ["lexical/tab"]}}
-        rules.check_rules([rule], [], {"Section 2.2": [f"{self.TEXT} It says so twice: {self.TEXT}"]}, self.suite())
+        quoted = "Tabs are H0002"
+        rule = {"place": "Section 2.2", "text": quoted, "reported": {"Tabs": ["lexical/tab"]}}
+        rules.check_rules([rule], [], {"Section 2.2": [f"{quoted}. It says so twice: {quoted}"]}, self.suite())
         places = {
-            "Section 2.2": [f"{self.TEXT} {'<' * 90}H0011{'>' * 30}", "Tabs are `H0002`."],
-            "text.split": ["A tab is error `H0002`."],
+            "Section 2.2": [f"{'<' * 90}H0011{'>' * 30} {quoted}.", f"{quoted}, and others are H0011.", "A tab is H0002."],
+            "text.split": [f"{quoted}."],
         }
         with self.assertRaises(cases.GenerationError) as refusal:
             rules.check_rules([rule], [], places, self.suite())
         self.assertEqual(str(refusal.exception).splitlines(), [
             "no rule of tests/rules.toml quotes",
             f"H0011 of Section 2.2 in '{'<' * 80}H0011{'>' * 20}'",
-            "H0002 of Section 2.2 in 'Tabs are `H0002`.'",
-            "H0002 of text.split in 'A tab is error `H0002`.'",
+            "H0011 of Section 2.2 in 'Tabs are H0002, and others are H0011.'",
+            "H0002 of Section 2.2 in 'A tab is H0002.'",
+            "H0002 of text.split in 'Tabs are H0002.'",
         ])
 
     def test_every_program_shows_a_rule(self):

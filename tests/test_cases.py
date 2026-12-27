@@ -320,11 +320,13 @@ class DeclarationWarningTests(unittest.TestCase):
             "function function shapes.Holder (tuple of (Holder, function (Holder))) assert(Holder first)\n    pass\n\n"
             "function read optional of Holder range(read Holder first)\n    pass\n\n"
             "function edit array of (Holder, 2) trap(edit Holder first)\n    pass\n\n"
-            "function minimum(F action) where F is function Holder (integer)\n    pass\n"
+            "function minimum(F action) where F is function Holder (integer)\n    pass\n\n"
+            "function function () maximum(Holder first)\n    pass\n\n"
+            "function shapes.Ring of ((1 + 1) * 2, integer) ignore(Holder first)\n    pass\n"
         )
         specification.parse_source(program)
         declared = [token.value for token in declaration_warnings.module_declarations(specification.tokenize(program))]
-        self.assertEqual(declared, ["Holder", "view", "swap", "assert", "range", "trap", "minimum"])
+        self.assertEqual(declared, ["Holder", "view", "swap", "assert", "range", "trap", "minimum", "maximum", "ignore"])
         self.assertEqual(declaration_warnings.declaration_warnings(program, "sample.huros", self.hidden)[0], [
             "W0205 in sample.huros at line 4, column 36",
             "W0205 in sample.huros at line 7, column 53",
@@ -332,6 +334,8 @@ class DeclarationWarningTests(unittest.TestCase):
             "W0205 in sample.huros at line 13, column 34",
             "W0205 in sample.huros at line 16, column 36",
             "W0205 in sample.huros at line 19, column 10",
+            "W0205 in sample.huros at line 22, column 22",
+            "W0205 in sample.huros at line 25, column 48",
         ])
 
     def test_a_name_declared_in_a_body_needs_a_warning_at_one_of_its_places(self):
