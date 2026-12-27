@@ -1,0 +1,6 @@
+constant integer first = 1
+constant integer second = 2
+constant boolean ascending = addressof(first) < addressof(second)
+
+function main()
+    print("{ascending}")

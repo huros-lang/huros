@@ -1,0 +1,2 @@
+function boolean same(view of integer first, view of integer second)
+    return first == second

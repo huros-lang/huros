@@ -1,0 +1,2 @@
+function boolean same(optional of pointer of integer first, optional of pointer of integer second)
+    return first == second

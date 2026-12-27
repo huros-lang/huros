@@ -1,0 +1,7 @@
+function boolean same(T first, T second) where T is equatable
+    return first == second
+
+function main()
+    constant number = 1
+    constant place = addressof(number)
+    print("{same(place, place)}")

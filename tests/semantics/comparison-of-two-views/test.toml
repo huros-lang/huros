@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: no view is equatable, whatever its elements are, so == on two views of integers is H0301."
+origin = "tests/rules.toml, program comparison-of-two-views"
+section = "6.6"
+source = "views.huros"
+command = "check"
+code = "H0301"
+requires = []

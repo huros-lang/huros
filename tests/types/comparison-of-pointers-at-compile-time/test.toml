@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.14 with erratum E54: a comparison of pointers needs their addresses, so it cannot be evaluated at compile time (H0316)."
+origin = "tests/rules.toml, program comparison-of-pointers-at-compile-time"
+section = "4.14"
+source = "places.huros"
+command = "check"
+code = "H0316"
+requires = []

@@ -1,9 +1,0 @@
-kind = "reject-code"
-milestone = 4
-title = "Section 6.6 with erratum E51: a pointer has no comparison operators, and no declaration could give it one, so == on two pointers is H0301; their addresses can be compared."
-origin = "tests/rules.toml, program comparison-of-two-pointers"
-section = "6.6"
-source = "pointers.huros"
-command = "check"
-code = "H0301"
-requires = []

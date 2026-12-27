@@ -7005,7 +7005,7 @@ accepted."which is the form used in foreign signatures" = ["safety/review-log/c1
 [[program]]
 id = "pointers-in-checked-code"
 disposition = "run"
-rule = "Section 4.14: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero."
+rule = "Section 4.14 with erratum E54: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero; every comparison operator compares the addresses."
 source = "pointers.huros"
 program = '''
 function main()
@@ -7014,12 +7014,70 @@ function main()
     constant second = addressof(values[1])
     constant copy = first
     print("{copy == first} {first == second} {first != second}")
+    print("{first < second} {copy < first} {copy <= first} {first > second} {second >= first}")
     print("{second.address - first.address} {first.address != 0}")
 '''
 stdout = """
 true false true
+true false true false true
 4 true
 """
+
+[[program]]
+id = "pointer-where-a-bound-asks-for-equality"
+disposition = "program"
+code = "H0308"
+rule = "Section 4.14 with erratum E54: a pointer type satisfies no interface of the prelude, although == applies to two pointers, so a bound equatable does not accept one (H0308)."
+source = "place.huros"
+program = '''
+function boolean same(T first, T second) where T is equatable
+    return first == second
+
+function main()
+    constant number = 1
+    constant place = addressof(number)
+    print("{same(place, place)}")
+'''
+
+[[program]]
+id = "pointer-where-a-bound-asks-for-an-order"
+disposition = "program"
+code = "H0308"
+rule = "Section 4.14 with erratum E54: a pointer type satisfies no interface of the prelude, although < applies to two pointers, so a bound ordered does not accept one (H0308)."
+source = "places.huros"
+program = '''
+function main()
+    constant numbers = [1, 2]
+    variable places = [addressof(numbers[1]), addressof(numbers[0])]
+    places.sortelements()
+    print("{places[0].address < places[1].address}")
+'''
+
+[[program]]
+id = "comparison-of-optional-pointers"
+disposition = "program"
+code = "H0308"
+rule = "Section 4.14 with errata E51 and E54: an optional is equatable when its value is, and a pointer is not, so == on two optional pointers is H0308."
+source = "places.huros"
+program = '''
+function boolean same(optional of pointer of integer first, optional of pointer of integer second)
+    return first == second
+'''
+
+[[program]]
+id = "comparison-of-pointers-at-compile-time"
+disposition = "program"
+code = "H0316"
+rule = "Section 4.14 with erratum E54: a comparison of pointers needs their addresses, so it cannot be evaluated at compile time (H0316)."
+source = "places.huros"
+program = '''
+constant integer first = 1
+constant integer second = 2
+constant boolean ascending = addressof(first) < addressof(second)
+
+function main()
+    print("{ascending}")
+'''
 
 [[rule]]
 place = "Section 4.15"
@@ -15737,13 +15795,13 @@ function main()
 '''
 
 [[program]]
-id = "comparison-of-two-pointers"
+id = "comparison-of-two-views"
 disposition = "program"
 code = "H0301"
-rule = "Section 6.6 with erratum E51: a pointer has no comparison operators, and no declaration could give it one, so == on two pointers is H0301; their addresses can be compared."
-source = "pointers.huros"
+rule = "Section 6.6 with erratum E51: no view is equatable, whatever its elements are, so == on two views of integers is H0301."
+source = "views.huros"
 program = '''
-function boolean same(pointer of integer first, pointer of integer second)
+function boolean same(view of integer first, view of integer second)
     return first == second
 '''
 
@@ -15785,10 +15843,10 @@ structure holder of T
     T value
 
 function holder of integer create(integer value)
-    return holder of integer (value)
+    return holder of integer (value = value)
 
 function holder of boolean create(boolean value)
-    return holder of boolean (value)
+    return holder of boolean (value = value)
 '''
 
 [[program]]
@@ -24628,7 +24686,7 @@ reported."or an optional" = ["semantics/comparison-of-optionals-without-equals"]
 place = "Erratum E51"
 text = "Every other arithmetic or comparison operator that a built-in type does not have is error H0301, as the negation of an unsigned integer is, except where Section 4.15 gives H0312 for vectors."
 reported."Every other arithmetic" = ["semantics/arithmetic-operator-on-strings", "semantics/sum-of-two-arrays"]
-reported."or comparison operator that a built-in type does not have" = ["semantics/comparison-of-two-pointers"]
+reported."or comparison operator that a built-in type does not have" = ["semantics/comparison-of-two-views"]
 reported."except where Section 4.15 gives H0312 for vectors" = ["types/difference-of-integer-vectors", "types/product-of-integer-vectors"]
 
 [[rule]]
@@ -24671,3 +24729,20 @@ place = "Erratum E53"
 text = "H1007 and the H1001 of a lockfile end it with exit status 1, because the error is in a file of the root package, and every dependency may be sound."
 reported."H1007" = ["toolchain/fetch-locked-without-a-lockfile", "toolchain/fetch-locked-after-a-dependency-was-added"]
 reported."and the H1001 of a lockfile" = ["toolchain/fetch-lockfile-that-is-not-toml"]
+
+[[rule]]
+place = "Erratum E54"
+text = "The operators `==`, `!=`, `<`, `<=`, `>` and `>=` apply to two values of one pointer type, in checked code, and compare their addresses as they compare the values of `address`."
+accepted."The operators `==`, `!=`, `<`, `<=`, `>` and `>=` apply to two values of one pointer type, in checked code, and compare their addresses as they compare the values of `address`." = ["types/pointers-in-checked-code"]
+
+[[rule]]
+place = "Erratum E54"
+text = "A bound such as `equatable` or `ordered` therefore does not accept one, error H0308, and `==` on two optional pointers is error H0308 as well (erratum E51)."
+reported."A bound such as `equatable`" = ["types/pointer-where-a-bound-asks-for-equality"]
+reported."or `ordered` therefore does not accept one" = ["types/pointer-where-a-bound-asks-for-an-order"]
+reported."and `==` on two optional pointers" = ["types/comparison-of-optional-pointers"]
+
+[[rule]]
+place = "Erratum E54"
+text = "A comparison of pointers cannot be evaluated at compile time, error H0316, just as `address` cannot (Section 9.2)."
+reported."A comparison of pointers cannot be evaluated at compile time, error H0316, just as `address` cannot (Section 9.2)." = ["types/comparison-of-pointers-at-compile-time"]

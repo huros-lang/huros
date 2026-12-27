@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.14 with errata E51 and E54: an optional is equatable when its value is, and a pointer is not, so == on two optional pointers is H0308."
+origin = "tests/rules.toml, program comparison-of-optional-pointers"
+section = "4.14"
+source = "places.huros"
+command = "check"
+code = "H0308"
+requires = []

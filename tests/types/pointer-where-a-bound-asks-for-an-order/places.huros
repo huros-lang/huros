@@ -1,0 +1,5 @@
+function main()
+    constant numbers = [1, 2]
+    variable places = [addressof(numbers[1]), addressof(numbers[0])]
+    places.sortelements()
+    print("{places[0].address < places[1].address}")

@@ -1,6 +1,6 @@
 kind = "run"
 milestone = 6
-title = "Section 4.14: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero."
+title = "Section 4.14 with erratum E54: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero; every comparison operator compares the addresses."
 origin = "tests/rules.toml, program pointers-in-checked-code"
 section = "4.14"
 source = "pointers.huros"
