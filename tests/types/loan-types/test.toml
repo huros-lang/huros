@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.13: loan types may appear as the result type of a function with a from clause, as the type of a local constant, as the type of a field and as a type argument; fields are selected through a loan, operators apply to its referent, and an assignment to an edit loan replaces the referent."
+origin = "tests/rules.toml, program loan-types"
+section = "4.13"
+source = "loans.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

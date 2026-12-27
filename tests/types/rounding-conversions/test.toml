@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.19: T.nearest(x) gives the nearest value of a floating-point type, with ties to even and infinities beyond the range, and rounds a floating-point value to the nearest integer with ties to even, saturates it at the bounds of T and maps NaN to 0."
+origin = "tests/rules.toml, program rounding-conversions"
+section = "4.19"
+source = "nearest.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

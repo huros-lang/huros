@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.17: a bound is type, an interface, which may have arguments, a function type, optionally after edit or take, or a scalar type for a compile-time value; several bounds are joined with and, and the associated types of a bound interface are properties of the parameter."
+origin = "tests/rules.toml, program bounds-of-type-parameters"
+section = "4.17"
+source = "bounds.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.7: reinterpreting memory as an enumeration requires unchecked, so memory.reinterpret, which accepts plain types only, does not give one (H0301, erratum E15)."
+origin = "tests/rules.toml, program reinterpretation-as-an-enumeration"
+section = "4.7"
+source = "colors.huros"
+command = "check"
+code = "H0301"
+requires = []

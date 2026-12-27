@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.20: negation is not defined on unsigned types (H0301)."
+origin = "tests/rules.toml, program negation-of-an-unsigned-value"
+section = "4.20"
+source = "negated.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 4.1 and 4.11: tuples, arrays, views, optionals, outcomes and function types are structural, so a value whose type is written in one place fits a type with the same arguments written in another; the call of a failable function whose failure is not handled gives an outcome, with the variants success and failure."
+origin = "tests/rules.toml, program types-with-the-same-arguments"
+section = "4.1"
+source = "structural.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

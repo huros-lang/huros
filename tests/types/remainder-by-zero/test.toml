@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.20: a zero divisor traps with T0003 for % as it does for /."
+origin = "tests/rules.toml, program remainder-by-zero"
+section = "4.20"
+source = "remainder.huros"
+code = "T0003"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0003\\ in\\ remainder\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ rest$"

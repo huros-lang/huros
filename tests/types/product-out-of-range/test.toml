@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.20: * on integers traps with T0002 when the mathematical result is out of range."
+origin = "tests/rules.toml, program product-out-of-range"
+section = "4.20"
+source = "product.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ product\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ product$"

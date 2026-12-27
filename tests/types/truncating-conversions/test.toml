@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.19: T.truncate(x) gives the low bits of the two's complement value of an integer, and rounds a floating-point value toward zero, saturates it at the bounds of T and maps NaN to 0."
+origin = "tests/rules.toml, program truncating-conversions"
+section = "4.19"
+source = "truncate.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

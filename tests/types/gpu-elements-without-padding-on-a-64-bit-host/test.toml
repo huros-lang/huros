@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Sections 4.3 and 9.20: where unsignedinteger has 64 bits, Entry has no padding, so it is plain and may be the element type of a GPU buffer."
+origin = "tests/rules.toml, program gpu-elements-without-padding-on-a-64-bit-host"
+section = "4.3"
+source = "entries.huros"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+compiler-warnings = []

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.20: wrapping changes only the operators written directly inside it, and not those of the functions called from inside it, so raised(255) traps with T0002."
+origin = "tests/rules.toml, program overflow-in-a-function-called-inside-wrapping"
+section = "4.20"
+source = "raised.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ raised\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ raised$"

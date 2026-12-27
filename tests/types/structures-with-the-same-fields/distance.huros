@@ -1,0 +1,12 @@
+structure Meters
+    integer count
+
+structure Miles
+    integer count
+
+function integer doubled(Meters distance)
+    return distance.count * 2
+
+function main()
+    constant trip = Miles(count = 5)
+    print("{doubled(trip)}")

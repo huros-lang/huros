@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.20: inside wrapping, +, -, * and negation give the result modulo 2^N, and the minimum divided by -1 gives the minimum; inside saturating they give the result clamped to the range, and that quotient is the maximum; checked gives an optional, which is none when an operation overflows, divides by zero or shifts too far; the remainder of the minimum divided by -1 is 0 in each."
+origin = "tests/rules.toml, program overflow-forms"
+section = "4.20"
+source = "forms.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

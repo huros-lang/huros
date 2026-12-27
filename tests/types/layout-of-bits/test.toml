@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.21.2: a structure with the bits layout behaves as one unsigned integer of 8, 16, 32, 64 or 128 bits, whose size and alignment it has; its fields, which may be integers, booleans and enumerations with a representation, follow each other in declaration order from bit 0."
+origin = "tests/rules.toml, program layout-of-bits"
+section = "4.21.2"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

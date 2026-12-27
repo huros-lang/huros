@@ -1,0 +1,11 @@
+string 2 true
+view 2 true
+editview 2 true
+function value 2 true
+dynamic 2 true
+editdynamic 2 true
+read loan 1 true
+edit loan 1 true
+pointer 1 true
+0
+8 8 24 4

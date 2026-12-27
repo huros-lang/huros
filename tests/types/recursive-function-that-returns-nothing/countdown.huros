@@ -1,0 +1,8 @@
+function countdown(integer number)
+    if number == 0
+        return
+    print("{number}")
+    countdown(number - 1)
+
+function main()
+    countdown(3)

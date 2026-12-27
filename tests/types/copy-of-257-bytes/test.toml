@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6 and erratum E46: warning W0302 reports the implicit copy of a value of 257 bytes, at the expression that gives the value."
+origin = "tests/rules.toml, program copy-of-257-bytes"
+section = "4.6"
+source = "block.huros"
+requires = ["hosted"]
+compiler-warnings = ["W0302 in block.huros at line 3, column 23"]
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.20: & applies to integers of the same type, so the operands may not have two types (H0301)."
+origin = "tests/rules.toml, program bitwise-operands-of-two-types"
+section = "4.20"
+source = "mask.huros"
+command = "check"
+code = "H0301"
+requires = []

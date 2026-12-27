@@ -1,0 +1,6 @@
+function integer16 product(integer16 first, integer16 second)
+    return first * second
+
+function main()
+    print("{product(181, 181)}")
+    print("{product(182, 181)}")

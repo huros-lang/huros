@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.20: without pragma floatingpoint relaxed, a product and a sum are rounded one after the other and sums are not regrouped, so the results differ from those of a fused operation and of another grouping."
+origin = "tests/rules.toml, program floating-point-without-contraction"
+section = "4.20"
+source = "exactness.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

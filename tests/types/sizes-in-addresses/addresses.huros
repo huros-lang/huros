@@ -1,0 +1,29 @@
+type Address = pointer of integer
+
+structure Reading
+    unsignedinteger32 value
+    unsignedinteger8 unit
+
+function show(string name) where T is type
+    print("{name} {T.size / Address.size} {T.alignment == Address.size}")
+
+function main()
+    show of string ("string")
+    show of (view of integer8) ("view")
+    show of (editview of integer8) ("editview")
+    show of (function integer (integer)) ("function value")
+    show of (dynamic of printable) ("dynamic")
+    show of (editdynamic of printable) ("editdynamic")
+    show of (read Reading) ("read loan")
+    show of (edit Reading) ("edit loan")
+    show of (pointer of Reading) ("pointer")
+    print("{nothing.size}")
+    constant array of (Reading, 3) readings = [Reading(value = 1, unit = 2), Reading(value = 3, unit = 4), Reading(value = 5, unit = 6)]
+    constant stride = addressof(readings[1]).address - addressof(readings[0]).address
+    print("{Reading.size} {stride} {sizeof(readings)} {alignmentof(readings)}")
+
+function unsignedinteger sizeof(T value) where T is type
+    return T.size
+
+function unsignedinteger alignmentof(T value) where T is type
+    return T.alignment

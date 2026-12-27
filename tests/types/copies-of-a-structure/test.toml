@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6: a structure whose fields are copyable and that has no cleanup function is copied by initialization, by assignment and by an argument that is received by ownership, so a change of one copy leaves the others as they were."
+origin = "tests/rules.toml, program copies-of-a-structure"
+section = "4.6"
+source = "points.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

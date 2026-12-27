@@ -7,4 +7,5 @@ source = "filled.huros"
 command = "check"
 code = "H0308"
 requires = []
+position = "line 2, column 29"
 rule = "Sections 4.8 and 6.6 and erratum E44: only the operations that the bounds of a type parameter provide may be applied to its values, and T is type does not provide copying (H0308)."

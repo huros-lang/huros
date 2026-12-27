@@ -1,0 +1,48 @@
+enumeration Reason
+    odd
+
+function tuple of (integer, boolean) measured()
+    return (4, true)
+
+function array of (integer, 2) row()
+    return [5, 6]
+
+function optional of integer found()
+    return 7
+
+function integer half(integer number) fails Reason
+    if number % 2 != 0
+        fail odd
+    return number / 2
+
+function integer opposite(integer number)
+    return -number
+
+function integer sum(view of integer numbers)
+    variable total = 0
+    for number in numbers
+        total += number
+    return total
+
+function main()
+    variable tuple of (integer, boolean) pair = (1, false)
+    pair = measured()
+    variable array of (integer, 2) numbers = [1, 2]
+    numbers = row()
+    constant view of integer window = numbers
+    variable optional of integer index = none
+    index = found()
+    constant function integer (integer) change = opposite
+    print("{pair} {numbers} {sum(window)} {index} {change(9)}")
+    variable outcome of (integer, Reason) result = half(8)
+    match result
+        case success(number)
+            print("{number}")
+        case failure(reason)
+            print("odd: {reason is odd}")
+    result = half(3)
+    match result
+        case success(number)
+            print("{number}")
+        case failure(reason)
+            print("odd: {reason is odd}")

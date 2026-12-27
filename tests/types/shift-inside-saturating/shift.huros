@@ -1,0 +1,6 @@
+function unsignedinteger8 shifted(unsignedinteger8 value, unsignedinteger amount)
+    return saturating(value << amount)
+
+function main()
+    print("{shifted(200, 1)}")
+    print("{shifted(200, 8)}")

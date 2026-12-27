@@ -1,0 +1,16 @@
+import simd
+
+function show(vector of (unsignedinteger8, 16) lanes)
+    variable values = array of (unsignedinteger8, 16) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[15]}")
+
+function main()
+    variable numbers = array of (unsignedinteger8, 16) (12)
+    numbers[1] = 255
+    constant lanes = simd.load of (unsignedinteger8, 16) (numbers, 0)
+    constant tens = simd.splat of (unsignedinteger8, 16) (10)
+    show(lanes & tens)
+    show(lanes | tens)
+    show(lanes ^ tens)
+    show(~lanes)

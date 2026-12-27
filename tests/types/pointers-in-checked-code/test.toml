@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.14: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero."
+origin = "tests/rules.toml, program pointers-in-checked-code"
+section = "4.14"
+source = "pointers.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

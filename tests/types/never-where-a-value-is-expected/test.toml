@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 4.5 and 4.19: an expression of type never may be used where any type is expected, here as the fallback of an integer and as the value of a return."
+origin = "tests/rules.toml, program never-where-a-value-is-expected"
+section = "4.5"
+source = "halves.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

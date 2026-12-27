@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.8: arrays, views and editviews have a length, elements and ranges written with until and to, and a for loop visits their elements, or the characters of a string; an editview is a window through which the elements are modified."
+origin = "tests/rules.toml, program sequence-operations"
+section = "4.8"
+source = "windows.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

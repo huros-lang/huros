@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.4: a substring whose first offset is not on a character boundary traps with T0011."
+origin = "tests/rules.toml, program substring-from-inside-a-character"
+section = "4.4"
+source = "tail.huros"
+code = "T0011"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0011\\ in\\ tail\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ tail$"

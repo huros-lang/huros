@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.19: integer8(x) of an integer16 is not exact for every value (H0302)."
+origin = "tests/rules.toml, program integer8-of-an-integer16"
+section = "4.19"
+source = "narrow.huros"
+command = "check"
+code = "H0302"
+requires = []

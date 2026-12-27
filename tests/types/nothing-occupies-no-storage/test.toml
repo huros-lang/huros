@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.5: nothing occupies no storage, so its size is 0 and a field of it adds nothing to a structure."
+origin = "tests/rules.toml, program nothing-occupies-no-storage"
+section = "4.5"
+source = "nothing.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,12 @@
+interface shape of T
+    function integer area(T figure)
+
+structure Line
+    integer length
+
+function integer measured(dynamic of shape figure)
+    return figure.area()
+
+function main()
+    constant line = Line(length = 4)
+    print("{measured(line)}")

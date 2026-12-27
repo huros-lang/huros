@@ -423,3 +423,12 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3: the function that a statement calls shows whether it allocates, on every conforming compiler.
 - **Origin**: implementation review of milestone 1, cycle 10, finding 16.
 - **Implemented in**: milestone 6.
+
+## E46. The positions of warnings W0302 and W0314
+
+- **Location**: pages 41, 94 and 136; Sections 4.6, 6.4 and 8.13.
+- **Problem**: W0302 reports an implicit copy of a value larger than 256 bytes, and W0314 a case that no value can reach. Every diagnostic of Section 8.13 names a line and a column, and neither rule says which. The rules also leave open which copies count: Section 5.4 copies a copyable value wherever a place gives it, a `return` statement ends the local that it names, and a generic declaration is checked once, without the sizes of its type arguments. Whether an `else` that no value can reach counts as an unreachable case is open as well.
+- **Resolution**: W0302 is reported for every copy that Sections 4.19 and 5.4 make, in a function, of the value of a place or of the referent of a loan, when the size of its type on the compilation target is above 256 bytes: at the start of the expression that names the place or gives the loan, or, for a capture, at the name in the `take` clause. A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy. A value whose type contains a type parameter gives no warning W0302, because a generic declaration is checked once, for all its type arguments. W0314 is reported at the word `case` of every case whose patterns match only values that the cases before it without a guard match already. An `else` that no value can reach gives no warning.
+- **Goal**: G3 (one program, one list of warnings, at one position each, on every conforming compiler).
+- **Origin**: implementation of milestone 1, after review cycle 10: the programs that show these warnings.
+- **Implemented in**: milestone 4.

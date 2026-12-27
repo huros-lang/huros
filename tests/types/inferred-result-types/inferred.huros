@@ -1,0 +1,19 @@
+function doubled(integer number)
+    return number * 2
+
+function sign(integer number)
+    if number < 0
+        return "negative"
+    return "positive"
+
+function announce(string name)
+    if name.length == 0
+        return
+    print("hello {name}")
+
+function main()
+    function tripled(integer number)
+        return number * 3
+    announce("world")
+    announce("")
+    print("{doubled(4) + 1} {sign(-1)} {sign(1)} {tripled(5) + 1}")

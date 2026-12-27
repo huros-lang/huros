@@ -1,0 +1,7 @@
+function unsignedinteger8 raised(unsignedinteger8 level)
+    return level + 1
+
+function main()
+    constant unsignedinteger8 top = 255
+    print("{wrapping(top + 1)}")
+    print("{wrapping(raised(top))}")

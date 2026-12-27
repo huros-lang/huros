@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.15: +, -, *, / and negation of floating-point vectors follow IEEE 754 in every lane, so a division by zero gives an infinity or NaN and no trap."
+origin = "tests/rules.toml, program floating-point-vectors"
+section = "4.15"
+source = "lanes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,6 @@
+function view of integer head(view of integer values, unsignedinteger last) from values
+    return values[0 to last]
+
+function main()
+    print("{head([1, 2, 3], 2)}")
+    print("{head([1, 2, 3], 3)}")

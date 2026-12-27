@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.18 rule 6: a function that is not exported, main and a nested function may omit the result type, which is then the type of the values of the return statements, or nothing when no return carries a value."
+origin = "tests/rules.toml, program inferred-result-types"
+section = "4.18"
+source = "inferred.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

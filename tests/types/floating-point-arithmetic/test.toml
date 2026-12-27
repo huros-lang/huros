@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.20: floating-point operations never trap: a division by zero gives an infinity or NaN, NaN compares unequal to everything, including itself, and % gives the remainder of the division truncated toward zero."
+origin = "tests/rules.toml, program floating-point-arithmetic"
+section = "4.20"
+source = "floats.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

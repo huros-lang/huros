@@ -1,0 +1,12 @@
+function boolean even(unsignedinteger number)
+    if number == 0
+        return true
+    return odd(number - 1)
+
+function odd(unsignedinteger number)
+    if number == 0
+        return false
+    return even(number - 1)
+
+function main()
+    print("{even(4)}")

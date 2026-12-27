@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.18 rule 6 and erratum E27: a function that calls itself must state its result type also when no return carries a value, so this one is H0303, at its name."
+origin = "tests/rules.toml, program recursive-function-that-returns-nothing"
+section = "4.18"
+source = "countdown.huros"
+command = "check"
+code = "H0303"
+requires = []
+position = "line 1, column 10"

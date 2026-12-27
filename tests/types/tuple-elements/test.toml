@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.10: a tuple holds two or more values, which a parenthesized list creates, and its elements are selected with .0 and .1 or split by a declaration."
+origin = "tests/rules.toml, program tuple-elements"
+section = "4.10"
+source = "bounds.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

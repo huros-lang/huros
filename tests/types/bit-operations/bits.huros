@@ -1,0 +1,9 @@
+function main()
+    constant unsignedinteger8 first = 12
+    constant unsignedinteger8 second = 10
+    print("{first & second} {first | second} {first ^ second} {~first}")
+    constant integer8 negative = -12
+    constant integer8 mask = 10
+    print("{negative & mask} {negative | mask} {negative ^ mask} {~negative}")
+    constant unsignedinteger3 narrow = 5
+    print("{~narrow}")

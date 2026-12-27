@@ -1,0 +1,7 @@
+function main()
+    constant zero = 0.0
+    print("{unsignedinteger8.convert(300)} {unsignedinteger8.convert(255)} {unsignedinteger8.convert(-1)} {integer8.convert(-128)}")
+    print("{integer.convert(2.0)} {integer.convert(2.5)} {integer8.convert(200.0)} {integer.convert(zero / zero)}")
+    print("{float32.convert(16777216)} {float32.convert(16777217)} {float32.convert(0.5)} {float32.convert(0.1)}")
+    print("{character.convert(65)} {character.convert(0xD7FF) is none} {character.convert(0xD800)} {character.convert(0xDFFF)}")
+    print("{character.convert(0xE000) is none} {character.convert(0x10FFFF) is none} {character.convert(0x110000)} {character.convert(-1)}")

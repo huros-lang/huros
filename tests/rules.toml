@@ -5,8 +5,9 @@
 # A rule quotes its text at its place: a section, an erratum, or an entry of the specification's
 # data, such as strings.split. Its tables map passages of that text to directories of cases:
 # "reported" to cases that expect one of the text's codes, "accepted" to cases of what the rule
-# allows, and "untested" to the reason that no case can show the passage. The programs of a
-# section follow its rules; their fields are those of a counterexample in curated.toml.
+# allows, such as a passage that says that a code is not reported, and "untested" to the reason
+# that no case can show the passage. The programs of a section follow its rules; their fields
+# are those of a counterexample in curated.toml.
 
 [[rule]]
 place = "Section 1.5"
@@ -4509,6 +4510,3075 @@ pragma inline always
 '''
 
 [[rule]]
+place = "Section 4.1"
+text = "Structures and enumerations are nominal: two declarations with the same fields are different types."
+reported."two declarations with the same fields are different types" = ["types/structures-with-the-same-fields", "types/enumerations-with-the-same-variants"]
+
+[[rule]]
+place = "Section 4.1"
+text = "Tuples, arrays, views, optionals, outcomes and function types are structural: two uses with the same arguments are the same type."
+accepted."two uses with the same arguments are the same type" = ["types/types-with-the-same-arguments"]
+
+[[program]]
+id = "structures-with-the-same-fields"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.1: structures are nominal, so two declarations with the same fields are different types, and a value of one does not match a parameter of the other (H0301)."
+source = "distance.huros"
+program = '''
+structure Meters
+    integer count
+
+structure Miles
+    integer count
+
+function integer doubled(Meters distance)
+    return distance.count * 2
+
+function main()
+    constant trip = Miles(count = 5)
+    print("{doubled(trip)}")
+'''
+
+[[program]]
+id = "enumerations-with-the-same-variants"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.1: enumerations are nominal, so two declarations with the same variants are different types, and a value of one does not match a parameter of the other (H0301)."
+source = "signals.huros"
+program = '''
+enumeration Light
+    red
+    green
+
+enumeration Flag
+    red
+    green
+
+function boolean stops(Light light)
+    return light is red
+
+function main()
+    constant flag = Flag.red
+    print("{stops(flag)}")
+'''
+
+[[program]]
+id = "types-with-the-same-arguments"
+disposition = "run"
+rule = "Sections 4.1 and 4.11: tuples, arrays, views, optionals, outcomes and function types are structural, so a value whose type is written in one place fits a type with the same arguments written in another; the call of a failable function whose failure is not handled gives an outcome, with the variants success and failure."
+source = "structural.huros"
+program = '''
+enumeration Reason
+    odd
+
+function tuple of (integer, boolean) measured()
+    return (4, true)
+
+function array of (integer, 2) row()
+    return [5, 6]
+
+function optional of integer found()
+    return 7
+
+function integer half(integer number) fails Reason
+    if number % 2 != 0
+        fail odd
+    return number / 2
+
+function integer opposite(integer number)
+    return -number
+
+function integer sum(view of integer numbers)
+    variable total = 0
+    for number in numbers
+        total += number
+    return total
+
+function main()
+    variable tuple of (integer, boolean) pair = (1, false)
+    pair = measured()
+    variable array of (integer, 2) numbers = [1, 2]
+    numbers = row()
+    constant view of integer window = numbers
+    variable optional of integer index = none
+    index = found()
+    constant function integer (integer) change = opposite
+    print("{pair} {numbers} {sum(window)} {index} {change(9)}")
+    variable outcome of (integer, Reason) result = half(8)
+    match result
+        case success(number)
+            print("{number}")
+        case failure(reason)
+            print("odd: {reason is odd}")
+    result = half(3)
+    match result
+        case success(number)
+            print("{number}")
+        case failure(reason)
+            print("odd: {reason is odd}")
+'''
+stdout = """
+(4, true) [5, 6] 11 7 -9
+4
+odd: true
+"""
+
+[[rule]]
+place = "Section 4.2"
+text = "| `boolean` | 8 | none | 1 | 0 is false, 1 is true; other bit patterns are invalid | `true`, `false` | two |"
+reported."other bit patterns are invalid" = ["safety/review-log/c01-f09d"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer`N, 2 to 128 | N | signed | storage size | two's complement in N bits, sign-extended into its storage | integer literal | -2^(N-1) to 2^(N-1) - 1 |"
+accepted."-2^(N-1) to 2^(N-1) - 1" = ["types/integer-ranges"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger`N, 1 to 128 | N | unsigned | storage size | binary in N bits, zero-extended into its storage | integer literal | 0 to 2^N - 1 |"
+accepted."0 to 2^N - 1" = ["types/integer-ranges"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `bfloat16` | 16 | sign bit | 2 | 1 sign, 8 exponent and 7 fraction bits | floating-point literal | as above |"
+accepted."1 sign, 8 exponent and 7 fraction bits" = ["types/floating-point-widths"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `float128` | 128 | sign bit | 16 | IEEE 754 binary128 | floating-point literal | as above |"
+accepted."IEEE 754 binary128" = ["types/floating-point-widths"]
+
+[[rule]]
+place = "Section 4.2"
+text = "The **storage size** of an integer of width N is the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits."
+accepted."The **storage size** of an integer of width N is the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits." = ["types/scalar-sizes"]
+
+[[program]]
+id = "scalar-sizes"
+disposition = "run"
+rule = "Section 4.2: the widths and the alignments of the Huros layout are exact on every target; an integer of width N takes the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits, which is its alignment too, and integer and unsignedinteger take the bytes of an address."
+source = "sizes.huros"
+program = '''
+type Address = pointer of integer
+
+function show() where T is type
+    print("{T.name} {T.size} {T.alignment}")
+
+function main()
+    show of boolean ()
+    show of character ()
+    show of integer8 ()
+    show of integer16 ()
+    show of integer32 ()
+    show of integer64 ()
+    show of integer128 ()
+    show of integer2 ()
+    show of integer9 ()
+    show of integer24 ()
+    show of integer33 ()
+    show of integer65 ()
+    show of unsignedinteger8 ()
+    show of unsignedinteger16 ()
+    show of unsignedinteger32 ()
+    show of unsignedinteger64 ()
+    show of unsignedinteger128 ()
+    show of unsignedinteger1 ()
+    show of unsignedinteger15 ()
+    show of unsignedinteger17 ()
+    show of unsignedinteger63 ()
+    show of unsignedinteger127 ()
+    show of float16 ()
+    show of bfloat16 ()
+    show of float32 ()
+    show of float64 ()
+    show of float128 ()
+    print("{integer.size == Address.size} {integer.alignment == Address.size} {integer.bits == Address.size * 8}")
+    print("{unsignedinteger.size == Address.size} {unsignedinteger.alignment == Address.size} {unsignedinteger.bits == integer.bits}")
+'''
+stdout = """
+boolean 1 1
+character 4 4
+integer8 1 1
+integer16 2 2
+integer32 4 4
+integer64 8 8
+integer128 16 16
+integer2 1 1
+integer9 2 2
+integer24 4 4
+integer33 8 8
+integer65 16 16
+unsignedinteger8 1 1
+unsignedinteger16 2 2
+unsignedinteger32 4 4
+unsignedinteger64 8 8
+unsignedinteger128 16 16
+unsignedinteger1 1 1
+unsignedinteger15 2 2
+unsignedinteger17 4 4
+unsignedinteger63 8 8
+unsignedinteger127 16 16
+float16 2 2
+bfloat16 2 2
+float32 4 4
+float64 8 8
+float128 16 16
+true true true
+true true true
+"""
+
+[[program]]
+id = "integer-ranges"
+disposition = "run"
+rule = "Section 4.2: a signed integer of width N holds the values from -2^(N-1) to 2^(N-1) - 1, and an unsigned one those from 0 to 2^N - 1."
+source = "limits.huros"
+program = '''
+function show() where T is integral and printable
+    print("{T.name} {T.minimum} {T.maximum}")
+
+function main()
+    show of integer2 ()
+    show of integer7 ()
+    show of integer8 ()
+    show of integer16 ()
+    show of integer32 ()
+    show of integer64 ()
+    show of integer100 ()
+    show of integer128 ()
+    show of unsignedinteger1 ()
+    show of unsignedinteger8 ()
+    show of unsignedinteger12 ()
+    show of unsignedinteger16 ()
+    show of unsignedinteger32 ()
+    show of unsignedinteger64 ()
+    show of unsignedinteger128 ()
+'''
+stdout = """
+integer2 -2 1
+integer7 -64 63
+integer8 -128 127
+integer16 -32768 32767
+integer32 -2147483648 2147483647
+integer64 -9223372036854775808 9223372036854775807
+integer100 -633825300114114700748351602688 633825300114114700748351602687
+integer128 -170141183460469231731687303715884105728 170141183460469231731687303715884105727
+unsignedinteger1 0 1
+unsignedinteger8 0 255
+unsignedinteger12 0 4095
+unsignedinteger16 0 65535
+unsignedinteger32 0 4294967295
+unsignedinteger64 0 18446744073709551615
+unsignedinteger128 0 340282366920938463463374607431768211455
+"""
+
+[[program]]
+id = "overflow-of-an-odd-width"
+disposition = "trap"
+code = "T0002"
+trap-report = "trap T0002 in level.huros at line 2, column {column}, in function raised"
+rule = "Sections 4.2 and 4.20: all widths are exact, so 7 + 1 does not fit an unsignedinteger3, although it fits the byte that stores one, and traps with T0002."
+source = "level.huros"
+program = '''
+function unsignedinteger3 raised(unsignedinteger3 level)
+    return level + 1
+
+function main()
+    print("{raised(6)}")
+    print("{raised(7)}")
+'''
+stdout = "7\n"
+
+[[program]]
+id = "floating-point-widths"
+disposition = "run"
+rule = "Section 4.2: float16, bfloat16, float32, float64 and float128 compute with the precision and the range of their formats, also where the runtime support library performs the operation because the hardware lacks it."
+source = "thirds.huros"
+program = '''
+function show() where T is floatingpoint and printable
+    constant T one = 1.0
+    constant T three = 3.0
+    print("{T.name} {one / three} {T.maximum}")
+
+function main()
+    show of float16 ()
+    show of bfloat16 ()
+    show of float32 ()
+    show of float64 ()
+    show of float128 ()
+'''
+stdout = """
+float16 0.3333 65500.0
+bfloat16 0.334 3.39e38
+float32 0.33333334 3.4028235e38
+float64 0.3333333333333333 1.7976931348623157e308
+float128 0.3333333333333333333333333333333333 1.189731495357231765085759326628007e4932
+"""
+
+[[rule]]
+place = "Section 4.3"
+text = "`integer` and `unsignedinteger` have the width of an address on the target: 64 bits on 64-bit targets and 32 bits on 32-bit targets, including `arm64_32`."
+accepted."including `arm64_32`" = ["types/address-width-of-arm64-32"]
+
+[[rule]]
+place = "Section 4.3"
+text = "`integer` is distinct from `integer64` even where the widths agree"
+reported."`integer` is distinct from `integer64` even where the widths agree" = ["types/integer64-for-integer"]
+
+[[rule]]
+place = "Section 4.3"
+text = "The checks that do depend on the address width are those that use sizes, layouts or compile-time values, because compile-time evaluation uses the widths of the compilation target (Section 6.7): a literal that does not fit `integer` is error `H0309`, and a compile-time computation that overflows or fails a `staticassert` is error `H0318`; the sizes compared by a reinterpretation (`H0301`); whether a type has padding, and so whether it is plain, which decides overlay fields (`H0322`) and the element types of GPU buffers; and every type whose length or other value argument is computed from a size, such as `array of (unsignedinteger8, integer.size)`."
+reported."a literal that does not fit `integer` is error `H0309`" = ["safety/review-log/c14-f03b"]
+reported."a compile-time computation that overflows" = ["safety/review-log/c14-f03g"]
+reported."fails a `staticassert` is error `H0318`" = ["safety/review-log/c14-f03c"]
+reported."the sizes compared by a reinterpretation (`H0301`)" = ["safety/review-log/c14-f03d"]
+reported."decides overlay fields (`H0322`)" = ["safety/review-log/c14-f03e"]
+reported."the element types of GPU buffers" = ["types/gpu-elements-with-padding-on-a-32-bit-host"]
+reported."every type whose length or other value argument is computed from a size" = ["safety/review-log/c14-f03f"]
+accepted."whether a type has padding, and so whether it is plain" = ["types/gpu-elements-without-padding-on-a-64-bit-host"]
+
+[[rule]]
+place = "Section 4.3"
+text = "Overflow traps on every target, so a computation that fits in 64 bits but not in 32 traps on the 32-bit target instead of producing a different value."
+reported."Overflow traps on every target, so a computation that fits in 64 bits but not in 32 traps on the 32-bit target instead of producing a different value." = ["types/product-beyond-32-bits"]
+
+[[program]]
+id = "address-width-of-arm64-32"
+disposition = "accepted"
+target = "arm64_32-apple-watchos"
+rule = "Section 4.3: integer and unsignedinteger have the width of an address, which is 32 bits on arm64_32."
+source = "watch.huros"
+program = '''
+function main()
+    staticassert(integer.bits == 32 and unsignedinteger.bits == 32, "an address of arm64_32 has 32 bits")
+'''
+
+[[program]]
+id = "integer64-for-integer"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.3: integer is distinct from integer64 even where the widths agree, so an integer64 does not match a parameter of type integer (H0301)."
+source = "following.huros"
+program = '''
+function integer following(integer number)
+    return number + 1
+
+function main()
+    constant integer64 large = 5
+    print("{following(large)}")
+'''
+
+[[program]]
+id = "product-beyond-32-bits"
+disposition = "trap"
+requires = ["wasi"]
+code = "T0002"
+trap-report = "trap T0002 in product.huros at line 2, column {column}, in function product"
+rule = "Section 4.3: overflow traps on every target, so a product that fits in 64 bits but not in 32 traps on a 32-bit target (T0002)."
+source = "product.huros"
+program = '''
+function integer product(integer first, integer second)
+    return first * second
+
+function main()
+    print("{product(3000, 1000)}")
+    print("{product(3000, 1000000)}")
+'''
+stdout = "3000000\n"
+
+[[program]]
+id = "gpu-elements-with-padding-on-a-32-bit-host"
+disposition = "program"
+code = "H0301"
+target = "armv7-unknown-linux-gnueabihf"
+rule = "Sections 4.3 and 9.20: where unsignedinteger has 32 bits, Entry ends with 4 bytes of padding, so it is not plain and cannot be the element type of a GPU buffer (H0301, erratum E15)."
+source = "entries.huros"
+program = '''
+import gpu
+
+structure Entry
+    unsignedinteger64 key
+    unsignedinteger count
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of Entry (16)
+    ignore(move buffer)
+'''
+
+[[program]]
+id = "gpu-elements-without-padding-on-a-64-bit-host"
+disposition = "accepted"
+target = "x86_64-unknown-linux-gnu"
+rule = "Sections 4.3 and 9.20: where unsignedinteger has 64 bits, Entry has no padding, so it is plain and may be the element type of a GPU buffer."
+source = "entries.huros"
+program = '''
+import gpu
+
+structure Entry
+    unsignedinteger64 key
+    unsignedinteger count
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of Entry (16)
+    ignore(move buffer)
+'''
+
+[[rule]]
+place = "Section 4.4"
+text = "`s.length` is the length in bytes."
+accepted."`s.length` is the length in bytes." = ["types/strings-by-bytes"]
+
+[[rule]]
+place = "Section 4.4"
+text = "`s.bytes` is the same text as a `view of unsignedinteger8`."
+accepted."`s.bytes` is the same text as a `view of unsignedinteger8`." = ["types/strings-by-bytes"]
+
+[[rule]]
+place = "Section 4.4"
+text = "`s[a until b]` is the substring between two byte offsets; an offset that is not on a character boundary traps with `T0011`."
+reported."an offset that is not on a character boundary traps with `T0011`" = ["types/substring-from-inside-a-character", "semantics/trap-T0011-boundary"]
+accepted."the substring between two byte offsets" = ["types/strings-by-bytes"]
+
+[[rule]]
+place = "Section 4.4"
+text = "Equality compares bytes, and ordering is lexicographic by bytes, which is also the order of Unicode scalar values."
+accepted."Equality compares bytes, and ordering is lexicographic by bytes, which is also the order of Unicode scalar values." = ["types/strings-by-bytes"]
+
+[[program]]
+id = "strings-by-bytes"
+disposition = "run"
+rule = "Section 4.4: the length and the offsets of a string count bytes, bytes gives its text as a view of unsignedinteger8, equality compares bytes, and ordering is lexicographic by bytes, which is the order of Unicode scalar values."
+source = "text.huros"
+program = '''
+function main()
+    constant word = "ñandu"
+    print("{word.length} {word.bytes.length} {word.bytes[0]} {word[0 until 2]} {word[2 to 3]}")
+    constant composed = "\u{E9}"
+    constant decomposed = "e\u{301}"
+    print("{composed} {composed == decomposed} {composed != decomposed}")
+    constant capital = "Zebra"
+    constant small = "apple"
+    constant start = "app"
+    constant halfwidth = "\u{FF61}"
+    constant supplementary = "\u{10000}"
+    print("{capital < small} {start < small} {halfwidth < supplementary}")
+'''
+stdout = """
+6 6 195 ñ an
+é false true
+true true true
+"""
+
+[[program]]
+id = "substring-from-inside-a-character"
+disposition = "trap"
+code = "T0011"
+trap-report = "trap T0011 in tail.huros at line 2, column {column}, in function tail"
+rule = "Section 4.4: a substring whose first offset is not on a character boundary traps with T0011."
+source = "tail.huros"
+program = '''
+function string tail(string text, unsignedinteger offset) from text
+    return text[offset until text.length]
+
+function main()
+    print(tail("ñandu", 2))
+    print(tail("ñandu", 1))
+'''
+stdout = "andu\n"
+
+[[rule]]
+place = "Section 4.5"
+text = "`nothing` has exactly one value and occupies no storage."
+accepted."occupies no storage" = ["types/nothing-occupies-no-storage"]
+
+[[rule]]
+place = "Section 4.5"
+text = "an expression of type `never` may be used where any type is expected"
+accepted."an expression of type `never` may be used where any type is expected" = ["types/never-where-a-value-is-expected"]
+
+[[program]]
+id = "nothing-occupies-no-storage"
+disposition = "run"
+rule = "Section 4.5: nothing occupies no storage, so its size is 0 and a field of it adds nothing to a structure."
+source = "nothing.huros"
+program = '''
+structure Marked
+    nothing mark
+    unsignedinteger16 number
+
+function main()
+    print("{nothing.size} {Marked.size}")
+'''
+stdout = "0 2\n"
+
+[[program]]
+id = "never-where-a-value-is-expected"
+disposition = "run"
+rule = "Sections 4.5 and 4.19: an expression of type never may be used where any type is expected, here as the fallback of an integer and as the value of a return."
+source = "halves.huros"
+program = '''
+function integer half(integer number)
+    if number % 2 != 0
+        return trap("an odd number has no half")
+    return number / 2
+
+function main()
+    constant optional of integer found = 8
+    constant number = found else trap("a number is missing")
+    print("{number} {half(number)}")
+'''
+stdout = "8 4\n"
+
+[[rule]]
+place = "Section 4.6"
+text = "A structure is **copyable**, meaning that assignment and argument passing copy it bit for bit, when every field is copyable and its module declares no `cleanup` function for it (Section 6.2)."
+reported."its module declares no `cleanup` function for it" = ["types/copy-of-a-structure-with-a-cleanup-function"]
+accepted."assignment and argument passing copy it bit for bit" = ["types/copies-of-a-structure"]
+
+[[rule]]
+place = "Section 4.6"
+text = "Edit loans, editviews and `editdynamic` values are never copyable"
+reported."Edit loans, editviews and `editdynamic` values are never copyable" = ["safety/review-log/c02-f01d", "safety/review-log/c02-f01g", "safety/review-log/c02-f01h"]
+
+[[rule]]
+place = "Section 4.6"
+text = "Types with interior mutability, as Section 5.6 defines it, are never copyable either"
+reported."Types with interior mutability, as Section 5.6 defines it, are never copyable either" = ["safety/review-log/c05-f03a", "safety/review-log/c05-f03c"]
+
+[[rule]]
+place = "Section 4.6"
+text = "neither is `hardware.register`"
+reported."neither is `hardware.register`" = ["safety/review-log/c05-f03b"]
+
+[[rule]]
+place = "Section 4.6"
+text = "A type that contains any of these is not copyable."
+reported."A type that contains any of these is not copyable." = [
+    "safety/review-log/c05-f03d",
+    "safety/review-log/c05-f03o",
+    "safety/review-log/c05-f03p",
+    "safety/review-log/c05-f03q",
+    "safety/review-log/c05-f03r",
+]
+
+[[rule]]
+place = "Section 4.6"
+text = "Copying is never expensive by surprise: warning `W0302` reports an implicit copy of a value larger than 256 bytes."
+reported."Copying is never expensive by surprise: warning `W0302` reports an implicit copy of a value larger than 256 bytes." = ["types/implicit-copies", "types/copy-of-257-bytes"]
+accepted."larger than 256 bytes" = ["types/copy-of-256-bytes"]
+
+[[rule]]
+place = "Section 4.6"
+text = "A structure or enumeration that contains itself by value, directly or through structures, enumerations, tuples, arrays or optionals, would have no finite size and is error `H0320`; a pointer, a `memory.box` or a `collections.pool` handle breaks the cycle."
+reported."directly" = ["safety/review-log/c03-f16a", "safety/review-log/c03-f16e"]
+reported."through structures" = ["safety/review-log/c03-f16i"]
+reported."enumerations" = ["safety/review-log/c03-f16k"]
+reported."tuples" = ["safety/review-log/c03-f16g"]
+reported."arrays" = ["safety/review-log/c03-f16h"]
+reported."optionals" = ["safety/review-log/c03-f16f"]
+accepted."a pointer, a `memory.box` or a `collections.pool` handle breaks the cycle" = ["safety/review-log/c03-f16j"]
+
+[[program]]
+id = "copies-of-a-structure"
+disposition = "run"
+rule = "Section 4.6: a structure whose fields are copyable and that has no cleanup function is copied by initialization, by assignment and by an argument that is received by ownership, so a change of one copy leaves the others as they were."
+source = "points.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function integer shifted(take Point point)
+    point.x += 10
+    return point.x
+
+function main()
+    variable first = Point(x = 1, y = 2)
+    variable second = first
+    second.x = 5
+    print("{first.x} {second.x} {shifted(second)} {second.x}")
+    first = second
+    second.x = 6
+    print("{first.x} {second.x}")
+'''
+stdout = """
+1 5 15 5
+5 6
+"""
+
+[[program]]
+id = "copy-of-a-structure-with-a-cleanup-function"
+disposition = "program"
+code = "H0413"
+rule = "Section 4.6: a structure is not copyable when its module declares a cleanup function for it, although every field is, so it leaves a named place only with move (H0413)."
+source = "ticket.huros"
+program = '''
+structure Ticket
+    integer number
+
+function cleanup(edit Ticket ticket)
+    print("ticket {ticket.number} returned")
+
+function main()
+    constant first = Ticket(number = 1)
+    constant second = first
+    print("{second.number}")
+'''
+
+[[program]]
+id = "implicit-copies"
+disposition = "run"
+rule = "Section 4.6 and erratum E46: warning W0302 reports the implicit copy of a value larger than 256 bytes at the expression that gives the value: in a return of a value that a loan reaches, in an initializer, in an assignment, in a take clause at the name, and in an argument for a parameter in take mode; an argument in read mode, a temporary and the return of a local make no copy."
+source = "pages.huros"
+program = '''
+structure Page
+    array of (unsignedinteger8, 300) bytes
+
+function Page filled(unsignedinteger8 value)
+    constant page = Page(bytes = array of (unsignedinteger8, 300) (value))
+    return page
+
+function Page same(Page page)
+    return page
+
+function unsignedinteger8 first(take Page page)
+    return page.bytes[0]
+
+function main()
+    constant page = filled(7)
+    variable other = page
+    other = same(page)
+    other = page
+    function unsignedinteger8 last() take page
+        return page.bytes[299]
+    print("{first(other)} {last()}")
+'''
+stdout = "7 7\n"
+compiler-warnings = [
+    "W0302 in pages.huros at line 9, column 12",
+    "W0302 in pages.huros at line 16, column 22",
+    "W0302 in pages.huros at line 18, column 13",
+    "W0302 in pages.huros at line 19, column 43",
+    "W0302 in pages.huros at line 21, column 19",
+]
+
+[[program]]
+id = "copy-of-257-bytes"
+disposition = "run"
+rule = "Section 4.6 and erratum E46: warning W0302 reports the implicit copy of a value of 257 bytes, at the expression that gives the value."
+source = "block.huros"
+program = '''
+function main()
+    constant first = array of (unsignedinteger8, 257) (1)
+    variable second = first
+    second[0] = 2
+    print("{first[0]} {second[0]}")
+'''
+stdout = "1 2\n"
+compiler-warnings = ["W0302 in block.huros at line 3, column 23"]
+
+[[program]]
+id = "copy-of-256-bytes"
+disposition = "run"
+rule = "Section 4.6: warning W0302 reports only copies of values larger than 256 bytes, so the copy of a value of exactly 256 bytes gives none."
+source = "block.huros"
+program = '''
+function main()
+    constant first = array of (unsignedinteger8, 256) (1)
+    variable second = first
+    second[0] = 2
+    print("{first[0]} {second[0]}")
+'''
+stdout = "1 2\n"
+
+[[program]]
+id = "copy-in-generic-code"
+disposition = "run"
+rule = "Section 4.6 and erratum E46: generic code is checked once, for every type argument, so the copy of a value whose type contains a type parameter gives no warning W0302, here with a type argument of 300 bytes."
+source = "generic.huros"
+program = '''
+function T same(T value) where T is copyable
+    constant copy = value
+    return copy
+
+function main()
+    constant block = same(array of (unsignedinteger8, 300) (5))
+    print("{block[299]}")
+'''
+stdout = "5\n"
+
+[[rule]]
+place = "Section 4.7"
+text = "a `match` over an enumeration without `else` must handle every variant"
+reported."a `match` over an enumeration without `else` must handle every variant" = ["types/variant-without-a-case"]
+
+[[rule]]
+place = "Section 4.7"
+text = "A value can be created only by naming a variant or by `E.convert(n)` for an enumeration with a representation, which returns `none` for a number that is not a declared value."
+accepted."which returns `none` for a number that is not a declared value" = ["syntax/enumeration-values"]
+
+[[rule]]
+place = "Section 4.7"
+text = "Reinterpreting memory as an enumeration requires `unchecked`."
+reported."Reinterpreting memory as an enumeration requires `unchecked`." = ["types/reinterpretation-as-an-enumeration"]
+
+[[program]]
+id = "variant-without-a-case"
+disposition = "program"
+code = "H0305"
+rule = "Sections 4.7 and 6.4: a match over an enumeration without else must handle every variant, and winter has no case (H0305)."
+source = "seasons.huros"
+program = '''
+enumeration Season
+    spring
+    summer
+    autumn
+    winter
+
+function show(Season season)
+    match season
+        case spring
+            print("flowers")
+        case summer or autumn
+            print("fruit")
+
+function main()
+    show(spring)
+'''
+
+[[program]]
+id = "reinterpretation-as-an-enumeration"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.7: reinterpreting memory as an enumeration requires unchecked, so memory.reinterpret, which accepts plain types only, does not give one (H0301, erratum E15)."
+source = "colors.huros"
+program = '''
+import memory
+
+pragma representation unsignedinteger8
+enumeration Color
+    red = 0
+    green = 1
+
+function main()
+    constant unsignedinteger8 number = 1
+    constant color = memory.reinterpret of (Color, unsignedinteger8) (number)
+    print("{color is green}")
+'''
+
+[[rule]]
+place = "Section 4.8"
+text = "An array is created by an array literal with exactly N elements, such as `[1, 2, 3]`, or by a type call with one argument, `array of (T, N) (value)`, which creates an array whose N elements are copies of `value`; T must then be copyable."
+reported."an array literal with exactly N elements" = ["types/array-literal-of-another-length"]
+reported."T must then be copyable" = ["safety/review-log/c01-f13b", "safety/review-log/c01-f13c"]
+accepted."which creates an array whose N elements are copies of `value`" = ["safety/review-log/c01-f13a"]
+
+[[rule]]
+place = "Section 4.8"
+text = "A view is copyable; an editview is not"
+reported."an editview is not" = ["safety/review-log/c02-f01g"]
+accepted."A view is copyable" = ["safety/review-log/c05-f03s"]
+
+[[rule]]
+place = "Section 4.8"
+text = "| `s.length` | arrays, views, editviews, `string` | number of elements, `unsignedinteger` |"
+accepted."| `s.length` | arrays, views, editviews, `string` | number of elements, `unsignedinteger` |" = ["types/sequence-operations"]
+
+[[rule]]
+place = "Section 4.8"
+text = "| `s[i]` | arrays, views, editviews | the element place; `i` has any unsigned integer type and must be in range (Section 5.10) |"
+reported."must be in range" = ["semantics/trap-T0001-index"]
+accepted."`i` has any unsigned integer type" = ["safety/review-log/c01-f10d"]
+accepted."the element place" = ["types/sequence-operations"]
+
+[[rule]]
+place = "Section 4.8"
+text = "| `s[a until b]`, `s[a to b]` | arrays, views, editviews, `string` | a view, editview or string of the range |"
+accepted."| `s[a until b]`, `s[a to b]` | arrays, views, editviews, `string` | a view, editview or string of the range |" = ["types/sequence-operations"]
+
+[[rule]]
+place = "Section 4.8"
+text = "| `for x in s` | arrays, views, editviews, `string` | elements, or characters for `string` |"
+accepted."| `for x in s` | arrays, views, editviews, `string` | elements, or characters for `string` |" = ["types/sequence-operations"]
+
+[[rule]]
+place = "Section 4.8"
+text = "An array, `collections.list` or `collections.fixedlist` place passed where a view is expected is coerced to a view of its elements, and a `strings.text` place where a `string` is expected is coerced to a `string` of its contents."
+accepted."An array" = ["types/implicit-coercions"]
+accepted."`collections.fixedlist` place passed where a view is expected is coerced to a view of its elements" = ["safety/review-log/c09-f06"]
+accepted."a `strings.text` place where a `string` is expected is coerced to a `string` of its contents" = ["types/implicit-coercions"]
+
+[[rule]]
+place = "Section 4.8"
+text = "An editable array, `collections.list` or `collections.fixedlist` place passed where an editview is expected is coerced to an editview (Section 4.19)."
+accepted."An editable array" = ["types/implicit-coercions"]
+accepted."`collections.list` or `collections.fixedlist` place" = ["safety/review-log/c09-f02b"]
+
+[[rule]]
+place = "Section 4.8"
+text = "A `strings.text` place is never coerced to an editview"
+reported."A `strings.text` place is never coerced to an editview" = ["safety/review-log/c09-f02a"]
+
+[[rule]]
+place = "Section 4.8"
+text = "The library collections whose elements are contiguous, `collections.list` and `collections.fixedlist`, provide indexing by declaring the functions `elements` and `editelements`, which return a view and an editview; indexing such a value indexes that view."
+accepted."`collections.list`" = ["library/collections/elements", "library/collections/editelements"]
+
+[[program]]
+id = "array-literal-of-another-length"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.8: an array is created by an array literal with exactly N elements, so a literal with two elements does not match an array of three (H0301)."
+source = "row.huros"
+program = '''
+function main()
+    constant array of (integer, 3) row = [1, 2]
+    print("{row}")
+'''
+
+[[program]]
+id = "sequence-operations"
+disposition = "run"
+rule = "Section 4.8: arrays, views and editviews have a length, elements and ranges written with until and to, and a for loop visits their elements, or the characters of a string; an editview is a window through which the elements are modified."
+source = "windows.huros"
+program = '''
+function show(view of integer values)
+    print("{values.length} {values[0]} {values[1 until 3]} {values[1 to 3]}")
+
+function main()
+    variable array of (integer, 4) numbers = [3, 5, 7, 9]
+    show(numbers)
+    print("{numbers.length} {numbers[3]} {numbers[2 until 4]} {numbers[0 to 1]}")
+    constant editview of integer window = edit numbers
+    window[0] = 4
+    constant part = edit window[1 to 2]
+    part[0] += 10
+    print("{window.length} {window[0]} {window[1 until 2]}")
+    variable sum = 0
+    for number in window
+        sum += number
+    for edit number in window
+        number -= 1
+    for number in numbers
+        sum += number
+    print("{sum}")
+    for letter in "né"
+        print("{letter}")
+'''
+stdout = """
+4 3 [5, 7] [5, 7, 9]
+4 9 [7, 9] [3, 5]
+4 4 [15]
+66
+n
+é
+"""
+
+[[program]]
+id = "array-of-one-box"
+disposition = "program"
+code = "H0308"
+position = "line 5, column 59"
+rule = "Section 4.8 and erratum E44: a type call that fills an array with a value that is not copyable is H0308, at the value, also for one element and for a value written with move."
+source = "boxes.huros"
+program = '''
+import memory
+
+function main()
+    constant boxed = memory.box of integer (memory.heap, 5)
+    constant boxes = array of (memory.box of integer, 1) (move boxed)
+    print("{boxes.length}")
+'''
+
+[[rule]]
+place = "Section 4.9"
+text = "the two bounds have type T (Section 4.18)"
+accepted."the two bounds have type T (Section 4.18)" = ["safety/review-log/c12-f04"]
+
+[[rule]]
+place = "Section 4.9"
+text = "A range is copyable and holds its bounds and whether the upper bound is included."
+accepted."A range is copyable and holds its bounds and whether the upper bound is included." = ["safety/review-log/c02-f15c"]
+
+[[rule]]
+place = "Section 4.9"
+text = "a range of characters skips the surrogate code points U+D800 to U+DFFF, which are not characters, both when iterating and as a pattern"
+accepted."when iterating" = ["safety/review-log/c12-f20"]
+
+[[rule]]
+place = "Section 4.9"
+text = "a range whose upper end lies below its lower bound is empty, so `5 until 2` yields nothing"
+accepted."a range whose upper end lies below its lower bound is empty, so `5 until 2` yields nothing" = ["safety/review-log/c02-f15b"]
+
+[[rule]]
+place = "Section 4.9"
+text = "A range of an unsigned integer type used as an index of an array, view, editview or string selects the elements or bytes in it, and the selection must lie within the length (`T0001`)."
+reported."the selection must lie within the length (`T0001`)" = [
+    "types/selection-beyond-an-array",
+    "types/selection-beyond-a-view",
+    "types/selection-beyond-an-editview",
+    "types/selection-beyond-a-string",
+]
+accepted."selects the elements or bytes in it" = ["types/selections-up-to-the-length"]
+
+[[program]]
+id = "selection-beyond-an-array"
+disposition = "trap"
+code = "T0001"
+trap-report = "trap T0001 in tally.huros at line 3, column {column}, in function tally"
+rule = "Section 4.9: the elements that a range selects from an array must lie within its length, and 0 until 4 selects a fourth element of an array of three (T0001)."
+source = "tally.huros"
+program = '''
+function integer tally(array of (integer, 3) values, unsignedinteger end)
+    variable sum = 0
+    for value in values[0 until end]
+        sum += value
+    return sum
+
+function main()
+    print("{tally([1, 2, 3], 3)}")
+    print("{tally([1, 2, 3], 4)}")
+'''
+stdout = "6\n"
+
+[[program]]
+id = "selection-beyond-a-view"
+disposition = "trap"
+code = "T0001"
+trap-report = "trap T0001 in head.huros at line 2, column {column}, in function head"
+rule = "Section 4.9: the elements that a range selects from a view must lie within its length, and 0 to 3 selects a fourth element of a view of three (T0001)."
+source = "head.huros"
+program = '''
+function view of integer head(view of integer values, unsignedinteger last) from values
+    return values[0 to last]
+
+function main()
+    print("{head([1, 2, 3], 2)}")
+    print("{head([1, 2, 3], 3)}")
+'''
+stdout = "[1, 2, 3]\n"
+
+[[program]]
+id = "selection-beyond-an-editview"
+disposition = "trap"
+code = "T0001"
+trap-report = "trap T0001 in clear.huros at line 2, column {column}, in function clear"
+rule = "Section 4.9: the elements that a range selects from an editview must lie within its length, and 1 until 4 selects a fourth element of an editview of three (T0001)."
+source = "clear.huros"
+program = '''
+function clear(editview of integer values, unsignedinteger end)
+    constant part = edit values[1 until end]
+    part[0] = 0
+
+function main()
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    clear(edit numbers, 3)
+    print("{numbers}")
+    clear(edit numbers, 4)
+'''
+stdout = "[1, 0, 3]\n"
+
+[[program]]
+id = "selection-beyond-a-string"
+disposition = "trap"
+code = "T0001"
+trap-report = "trap T0001 in head.huros at line 2, column {column}, in function head"
+rule = "Section 4.9: the bytes that a range selects from a string must lie within its length, and 0 until 4 selects a fourth byte of a string of three (T0001)."
+source = "head.huros"
+program = '''
+function string head(string text, unsignedinteger count) from text
+    return text[0 until count]
+
+function main()
+    print(head("abc", 3))
+    print(head("abc", 4))
+'''
+stdout = "abc\n"
+
+[[program]]
+id = "selections-up-to-the-length"
+disposition = "run"
+rule = "Section 4.9: a range used as an index selects the elements or bytes in it, up to the whole length, and an empty range at the end selects none."
+source = "selections.huros"
+program = '''
+function main()
+    constant array of (integer, 3) values = [1, 2, 3]
+    constant text = "abc"
+    print("{values[0 until 3]} {values[1 to 2]} {values[3 until 3].length}")
+    print("{text[0 until 3]} {text[1 to 2]} {text[3 until 3].length}")
+'''
+stdout = """
+[1, 2, 3] [2, 3] 0
+abc bc 0
+"""
+
+[[rule]]
+place = "Section 4.10"
+text = "Elements are selected with `.0`, `.1` and so on, or split by a declaration such as `constant (low, high) = bounds`."
+accepted."Elements are selected with `.0`, `.1` and so on, or split by a declaration such as `constant (low, high) = bounds`." = ["types/tuple-elements"]
+
+[[program]]
+id = "tuple-elements"
+disposition = "run"
+rule = "Section 4.10: a tuple holds two or more values, which a parenthesized list creates, and its elements are selected with .0 and .1 or split by a declaration."
+source = "bounds.huros"
+program = '''
+function tuple of (integer, integer) bounds(view of integer values)
+    variable low = values[0]
+    variable high = values[0]
+    for value in values
+        if value < low
+            low = value
+        if value > high
+            high = value
+    return (low, high)
+
+function main()
+    constant pair = bounds([4, -2, 9])
+    constant (low, high) = pair
+    constant triple = (pair.1, "tuple", false)
+    print("{pair.0} {pair.1} {low} {high} {triple.0} {triple.1} {triple.2}")
+'''
+stdout = "-2 9 -2 9 9 tuple false\n"
+
+[[rule]]
+place = "Section 4.11"
+text = "A value of T is coerced to `optional of T` where the optional is expected, and a `match` on an optional uses the patterns `present(name)` and `none`."
+accepted."A value of T is coerced to `optional of T` where the optional is expected" = ["types/implicit-coercions"]
+accepted."a `match` on an optional uses the patterns `present(name)` and `none`" = ["safety/review-log/c02-f12"]
+
+[[rule]]
+place = "Section 4.11"
+text = "The contained value is reached with a binding condition, `match`, `try`, `must` or `else` (Section 6.3); there is no other way to read it"
+reported."there is no other way to read it" = ["types/optional-is-not-its-value"]
+
+[[program]]
+id = "optional-is-not-its-value"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.11: there is no way to read the value of an optional other than a binding condition, match, try, must and else, so an optional does not match a result type that is the type of its value (H0301)."
+source = "following.huros"
+program = '''
+function integer following(optional of integer number)
+    return number
+
+function main()
+    print("{following(4)}")
+'''
+
+[[rule]]
+place = "Section 4.12"
+text = "Parameter types may carry modes, as in `function (edit Buffer)`, and the type may carry a `fails` clause."
+accepted."Parameter types may carry modes, as in `function (edit Buffer)`, and the type may carry a `fails` clause." = ["types/function-values"]
+
+[[rule]]
+place = "Section 4.12"
+text = "A closure satisfies the bound written as its function type"
+accepted."A closure satisfies the bound written as its function type" = ["types/function-values"]
+
+[[rule]]
+place = "Section 4.12"
+text = "A closure is also coerced to the erased form `function Result (First, Second)`, which is two addresses"
+accepted."A closure is also coerced to the erased form" = ["types/function-values"]
+accepted."which is two addresses" = ["types/sizes-in-addresses"]
+
+[[rule]]
+place = "Section 4.12"
+text = "Only a closure that is not an editing closure can be coerced to its erased form (Section 6.5), so an erased function value never grants exclusive access: it is copyable and can be called through a read loan."
+reported."Only a closure that is not an editing closure can be coerced to its erased form" = ["safety/review-log/c02-f01c"]
+accepted."it is copyable and can be called through a read loan" = ["types/function-values"]
+
+[[rule]]
+place = "Section 4.12"
+text = "an erased function value is neither sendable nor shareable"
+reported."an erased function value is neither sendable nor shareable" = ["safety/review-log/c02-f04f"]
+
+[[rule]]
+place = "Section 4.12"
+text = "A function declared at module level is a value of function type that captures nothing and depends on no storage."
+accepted."A function declared at module level is a value of function type that captures nothing and depends on no storage." = ["types/function-values"]
+
+[[rule]]
+place = "Section 4.12"
+text = "An `unchecked function`, an unchecked member of an interface and a `foreign` function become function values only in an unchecked context, whose obligation then covers every call made through the value; naming one anywhere else other than as the callee of a direct call, including passing it for a bound that is a function type, is error `H0801` (Section 5.11)."
+reported."An `unchecked function`" = ["safety/review-log/c08-f01a"]
+reported."an unchecked member of an interface" = ["safety/review-log/c08-f01d"]
+reported."a `foreign` function" = ["safety/review-log/c08-f01b"]
+reported."passing it for a bound that is a function type" = ["safety/review-log/c08-f01e"]
+accepted."whose obligation then covers every call made through the value" = ["safety/review-log/c08-f01f", "safety/review-log/c08-f01h", "safety/review-log/c08-f01i"]
+
+[[rule]]
+place = "Section 4.12"
+text = "A function with a calling convention other than `huros` becomes a function value through an adapter that the compiler generates with the `huros` convention"
+accepted."A function with a calling convention other than `huros` becomes a function value through an adapter that the compiler generates with the `huros` convention" = ["safety/review-log/c08-f01c", "safety/review-log/c08-f01g"]
+
+[[program]]
+id = "function-values"
+disposition = "run"
+rule = "Section 4.12: a closure and a function declared at module level satisfy a bound that is their function type and are coerced to the erased form, which is copyable, can be called through a read loan and may stand in a module-level constant; the parameters of a function type may carry modes and the type a fails clause."
+source = "callables.huros"
+program = '''
+enumeration Reason
+    negative
+
+function integer applied(F change, integer number) where F is function integer (integer)
+    return change(number)
+
+function integer appliederased(read function integer (integer) change, integer number)
+    return change(number)
+
+function integer opposite(integer number)
+    return -number
+
+function raise(edit integer number)
+    number += 1
+
+function integer half(integer number) fails Reason
+    if number < 0
+        fail negative
+    return number / 2
+
+constant function integer (integer) chosen = opposite
+
+function main()
+    constant offset = 10
+    function integer shifted(integer number)
+        return number + offset
+    print("{applied(shifted, 1)} {applied(opposite, 2)} {appliederased(shifted, 3)} {appliederased(opposite, 4)}")
+    constant function integer (integer) first = shifted
+    constant second = first
+    print("{first(5)} {second(6)} {chosen(7)}")
+    constant function (edit integer) step = raise
+    variable count = 7
+    step(edit count)
+    constant function integer (integer) fails Reason halve = half
+    print("{count} {halve(8) else 0} {halve(-8) else 0}")
+'''
+stdout = """
+11 -2 13 -4
+15 16 -7
+8 4 0
+"""
+
+[[rule]]
+place = "Section 4.13"
+text = "Loan types may also appear as the result type of a function with a `from` clause, as the type of a local `constant`, as the type of a field, and as a type argument, as in `optional of read Entry`."
+accepted."Loan types may also appear as the result type of a function with a `from` clause, as the type of a local `constant`, as the type of a field, and as a type argument, as in `optional of read Entry`." = ["types/loan-types"]
+
+[[rule]]
+place = "Section 4.13"
+text = "fields are selected through it, operators apply to the referent, and a copyable referent is copied when a value is needed"
+accepted."fields are selected through it, operators apply to the referent" = ["types/loan-types"]
+accepted."a copyable referent is copied when a value is needed" = ["safety/review-log/c13-f02b"]
+
+[[rule]]
+place = "Section 4.13"
+text = "An `edit` loan may be assigned to, which replaces the referent."
+accepted."An `edit` loan may be assigned to, which replaces the referent." = ["types/loan-types"]
+
+[[rule]]
+place = "Section 4.13"
+text = "A read loan of a place that holds an edit loan gives read access only, as `read T` does (Section 5.5)."
+reported."gives read access only" = ["safety/review-log/c02-f01i", "safety/review-log/c02-f01j"]
+
+[[rule]]
+place = "Section 4.13"
+text = "This is what lets a loan type such as `read memory.arena` satisfy an interface whose functions take the conforming type in `read` mode (Section 9.10)."
+accepted."This is what lets a loan type such as `read memory.arena` satisfy an interface whose functions take the conforming type in `read` mode (Section 9.10)." = ["semantics/allocators-1"]
+
+[[program]]
+id = "loan-types"
+disposition = "run"
+rule = "Section 4.13: loan types may appear as the result type of a function with a from clause, as the type of a local constant, as the type of a field and as a type argument; fields are selected through a loan, operators apply to its referent, and an assignment to an edit loan replaces the referent."
+source = "loans.huros"
+program = '''
+structure Entry
+    integer key
+    integer value
+
+structure Cursor
+    read Entry entry
+
+function optional of read Entry entryof(view of Entry entries, integer key) from entries
+    for entry in entries
+        if entry.key == key
+            return read entry
+    return none
+
+function edit integer valueof(edit Entry entry) from entry
+    return edit entry.value
+
+function main()
+    variable array of (Entry, 2) entries = [Entry(key = 1, value = 10), Entry(key = 2, value = 20)]
+    constant slot = valueof(edit entries[1])
+    slot = 30
+    slot += 1
+    constant edit Entry whole = edit entries[0]
+    whole = Entry(key = 3, value = 40)
+    constant cursor = Cursor(entry = read entries[0])
+    constant read Entry second = read entries[1]
+    print("{cursor.entry.key} {cursor.entry.value + 1} {second.value}")
+    if constant found = entryof(entries, 2)
+        print("{found.value + 1}")
+'''
+stdout = """
+3 41 31
+32
+"""
+
+[[rule]]
+place = "Section 4.14"
+text = "Pointers may be created, copied, compared and converted to `unsignedinteger` in checked code with `addressof(place)` and `p.address`."
+accepted."Pointers may be created, copied, compared and converted to `unsignedinteger` in checked code with `addressof(place)` and `p.address`." = ["types/pointers-in-checked-code"]
+
+[[program]]
+id = "pointers-in-checked-code"
+disposition = "run"
+rule = "Section 4.14: checked code creates, copies and compares pointers and converts them to an unsignedinteger, which is never zero."
+source = "pointers.huros"
+program = '''
+function main()
+    constant array of (unsignedinteger32, 2) values = [1, 2]
+    constant first = addressof(values[0])
+    constant second = addressof(values[1])
+    constant copy = first
+    print("{copy == first} {first == second} {first != second}")
+    print("{second.address - first.address} {first.address != 0}")
+'''
+stdout = """
+true false true
+4 true
+"""
+
+[[rule]]
+place = "Section 4.15"
+text = "Floating-point vector `+`, `-`, `*`, `/` and negation follow IEEE 754 per lane."
+accepted."Floating-point vector `+`, `-`, `*`, `/` and negation follow IEEE 754 per lane." = ["types/floating-point-vectors"]
+
+[[rule]]
+place = "Section 4.15"
+text = "Integer vector `+`, `-`, `*` and negation must be written inside `wrapping(...)` or `saturating(...)`, because vector units do not report overflow per lane and a trap would need several extra instructions for every operation (`H0312`); each lane then has the result that form gives a scalar."
+reported."`+`" = ["safety/review-log/c17-f10a"]
+reported."`-`" = ["types/difference-of-integer-vectors"]
+reported."`*`" = ["types/product-of-integer-vectors"]
+reported."negation" = ["safety/review-log/c17-f10d", "safety/review-log/c17-f10l"]
+accepted."each lane then has the result that form gives a scalar" = ["safety/review-log/c17-f10f"]
+
+[[rule]]
+place = "Section 4.15"
+text = "`/` on integer vectors and `%` on any vector are not defined (`H0312`), because few vector units divide integers and a zero divisor or an overflow in any lane would need a test of every lane."
+reported."`/` on integer vectors" = ["safety/review-log/c17-f10b", "safety/review-log/c17-f10k"]
+reported."`%` on any vector" = ["safety/review-log/c17-f10c", "safety/review-log/c17-f10j"]
+
+[[rule]]
+place = "Section 4.15"
+text = "`<<` and `>>` shift every lane by one amount, a scalar of an unsigned integer type, under the rules for scalars and for `wrapping` and `saturating` (Section 4.20)"
+reported."under the rules for scalars" = ["safety/review-log/c17-f10g", "safety/review-log/c17-f10i"]
+accepted."`<<` and `>>` shift every lane by one amount" = ["safety/review-log/c17-f10e", "safety/review-log/c17-f10h"]
+
+[[rule]]
+place = "Section 4.15"
+text = "`&`, `|`, `^` and `~` apply to integer vectors lane by lane."
+accepted."`&`, `|`, `^` and `~` apply to integer vectors lane by lane." = ["types/bit-operations-on-vectors"]
+
+[[program]]
+id = "difference-of-integer-vectors"
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: - on integer vectors must be written inside wrapping or saturating (H0312)."
+source = "lanes.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (integer32, 4) (1)
+    constant difference = lanes - lanes
+    print("{simd.wrappingsum(difference)}")
+'''
+
+[[program]]
+id = "product-of-integer-vectors"
+disposition = "program"
+code = "H0312"
+rule = "Section 4.15: * on integer vectors must be written inside wrapping or saturating (H0312)."
+source = "lanes.huros"
+program = '''
+import simd
+
+function main()
+    constant lanes = simd.splat of (unsignedinteger16, 8) (3)
+    constant product = lanes * lanes
+    print("{simd.wrappingsum(product)}")
+'''
+
+[[program]]
+id = "floating-point-vectors"
+disposition = "run"
+rule = "Section 4.15: +, -, *, / and negation of floating-point vectors follow IEEE 754 in every lane, so a division by zero gives an infinity or NaN and no trap."
+source = "lanes.huros"
+program = '''
+import simd
+
+function show(vector of (float32, 4) lanes)
+    variable values = array of (float32, 4) (0.0)
+    simd.store(lanes, edit values, 0)
+    print("{values}")
+
+function main()
+    constant array of (float32, 4) numbers = [1.5, -2.0, 0.0, 8.0]
+    constant lanes = simd.load of (float32, 4) (numbers, 0)
+    constant twos = simd.splat of (float32, 4) (2.0)
+    show(lanes + twos)
+    show(lanes - twos)
+    show(lanes * twos)
+    show(twos / lanes)
+    show(lanes / simd.splat of (float32, 4) (0.0))
+    show(-lanes)
+'''
+stdout = """
+[3.5, 0.0, 2.0, 10.0]
+[-0.5, -4.0, -2.0, 6.0]
+[3.0, -4.0, 0.0, 16.0]
+[1.3333334, -1.0, inf, 0.25]
+[inf, -inf, nan, inf]
+[-1.5, 2.0, -0.0, -8.0]
+"""
+
+[[program]]
+id = "bit-operations-on-vectors"
+disposition = "run"
+rule = "Section 4.15: &, |, ^ and ~ apply to integer vectors lane by lane."
+source = "lanes.huros"
+program = '''
+import simd
+
+function show(vector of (unsignedinteger8, 16) lanes)
+    variable values = array of (unsignedinteger8, 16) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values[0]} {values[1]} {values[15]}")
+
+function main()
+    variable numbers = array of (unsignedinteger8, 16) (12)
+    numbers[1] = 255
+    constant lanes = simd.load of (unsignedinteger8, 16) (numbers, 0)
+    constant tens = simd.splat of (unsignedinteger8, 16) (10)
+    show(lanes & tens)
+    show(lanes | tens)
+    show(lanes ^ tens)
+    show(~lanes)
+'''
+stdout = """
+8 10 8
+14 255 14
+6 245 6
+243 0 243
+"""
+
+[[rule]]
+place = "Section 4.16"
+text = "A value is coerced to `dynamic of I` where one is expected, and an edit loan of a value, written `edit place` for a named place, to `editdynamic of I`."
+accepted."A value is coerced to `dynamic of I` where one is expected" = ["types/implicit-coercions"]
+accepted."an edit loan of a value, written `edit place` for a named place, to `editdynamic of I`" = ["safety/review-log/c17-f09"]
+
+[[rule]]
+place = "Section 4.16"
+text = "An interface can be used dynamically when each of its required functions takes the conforming type exactly once, as the first parameter, in `read` or `edit` mode, mentions neither the conforming type anywhere else, its result included, nor an associated type of the interface, and has no type parameters of its own, so that every call through the table has a type known without the conforming type; `dynamic of I` for any other interface is error `H0327`."
+reported."takes the conforming type exactly once" = ["safety/review-log/c08-f03c", "safety/review-log/c08-f03g"]
+reported."as the first parameter" = ["safety/review-log/c08-f03h"]
+reported."in `read` or `edit` mode" = ["safety/review-log/c08-f03e"]
+reported."mentions neither the conforming type anywhere else" = ["safety/review-log/c08-f03d"]
+reported."its result included" = ["safety/review-log/c08-f03a"]
+reported."an associated type of the interface" = ["safety/review-log/c08-f03b", "safety/review-log/c08-f03i"]
+reported."has no type parameters of its own" = ["safety/review-log/c08-f03f"]
+accepted."An interface can be used dynamically" = ["safety/review-log/c13-f10f", "safety/review-log/c17-f09"]
+
+[[rule]]
+place = "Section 4.16"
+text = "the conversion moves the box and keeps its anchors"
+accepted."the conversion moves the box" = ["safety/review-log/c01-f31a"]
+
+[[rule]]
+place = "Section 4.16"
+text = "the table also records T's size, alignment and cleanup function, so destroying the box destroys the value and releases its block correctly"
+accepted."the table also records T's size, alignment and cleanup function, so destroying the box destroys the value and releases its block correctly" = ["safety/review-log/c01-f31a", "safety/review-log/c01-f31b"]
+
+[[rule]]
+place = "Section 4.16"
+text = "its `contents` function returns `dynamic of I` from the box and its `editcontents` function returns `editdynamic of I` from the box, with the same costs as those of `box`"
+accepted."its `contents` function returns `dynamic of I` from the box" = ["safety/review-log/c01-f31a"]
+accepted."its `editcontents` function returns `editdynamic of I` from the box" = ["safety/review-log/c13-f10f"]
+
+[[rule]]
+place = "Section 4.16"
+text = "it is unanchored when A is unanchored and I requires its conforming type to be `unanchored`, as in `interface job of T where T is unanchored`, and the coercion then requires T to be unanchored"
+reported."A is unanchored" = ["safety/review-log/c13-f10d"]
+reported."I requires its conforming type to be `unanchored`" = ["safety/review-log/c13-f10b"]
+reported."the coercion then requires T to be unanchored" = ["safety/review-log/c13-f10e"]
+accepted."it is unanchored when" = ["safety/review-log/c13-f10c"]
+
+[[program]]
+id = "value-without-the-interface-of-a-dynamic-value"
+disposition = "program"
+code = "H0308"
+position = "line 12, column 22"
+rule = "Section 4.16 and erratum E43: a value whose type does not satisfy the interface is H0308 where a dynamic value of it is expected, at the value."
+source = "line.huros"
+program = '''
+interface shape of T
+    function integer area(T figure)
+
+structure Line
+    integer length
+
+function integer measured(dynamic of shape figure)
+    return figure.area()
+
+function main()
+    constant line = Line(length = 4)
+    print("{measured(line)}")
+'''
+
+[[program]]
+id = "edit-loan-without-the-interface-of-a-dynamic-value"
+disposition = "program"
+code = "H0308"
+position = "line 12, column 13"
+rule = "Section 4.16 and erratum E43: an edit loan of a value whose type does not satisfy the interface is H0308 where an editdynamic value of it is expected, at the edit loan."
+source = "stone.huros"
+program = '''
+interface growable of T
+    function grow(edit T item)
+
+structure Stone
+    integer weight
+
+function enlarge(editdynamic of growable item)
+    item.grow()
+
+function main()
+    variable stone = Stone(weight = 4)
+    enlarge(edit stone)
+'''
+
+[[program]]
+id = "box-with-another-allocator"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.16 and erratum E43: no conformance could make a box fit whose allocator is an arena where one with the allocator of the heap is expected, so it is a type mismatch (H0301)."
+source = "boxes.huros"
+program = '''
+import memory
+
+interface shape of T
+    function integer area(T figure)
+
+structure Square
+    integer side
+
+function integer area(Square figure)
+    return figure.side * figure.side
+
+function show(take memory.box of (dynamic of shape, memory.heapallocator) boxed)
+    print("{boxed.contents().area()}")
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant arena = memory.arena(edit storage)
+    constant boxed = must memory.box of Square (read arena, Square(side = 2))
+    show(move boxed)
+'''
+
+[[rule]]
+place = "Section 4.17"
+text = "Types declare them with `of` after the name; functions declare them in the `where` clause, where every type parameter of a function must appear."
+accepted."Types declare them with `of` after the name; functions declare them in the `where` clause" = ["types/generics-1"]
+
+[[rule]]
+place = "Section 4.17"
+text = "| an interface, possibly with arguments |"
+accepted."| an interface, possibly with arguments |" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "| a function type, optionally after `edit` or `take` | The type is callable with that signature: through a read loan, through edit access with `edit`, or once by ownership with `take` (Section 6.5). |"
+accepted."| a function type, optionally after `edit` or `take` | The type is callable with that signature: through a read loan, through edit access with `edit`, or once by ownership with `take` (Section 6.5). |" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "| a scalar type such as `unsignedinteger` | The parameter is a compile-time value of that type. |"
+accepted."| a scalar type such as `unsignedinteger` | The parameter is a compile-time value of that type. |" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "Several bounds are joined with `and`."
+accepted."Several bounds are joined with `and`." = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "the associated types of a bound interface are written as properties of the parameter, as in `Collection.item`"
+accepted."the associated types of a bound interface are written as properties of the parameter, as in `Collection.item`" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "a bound `T is plain` is assumed inside the generic declaration and checked at each instantiation, in the module where the instantiation is written"
+reported."checked at each instantiation, in the module where the instantiation is written" = ["safety/review-log/c07-f02a", "safety/review-log/c07-f02e"]
+accepted."is assumed inside the generic declaration" = ["safety/review-log/c07-f02d"]
+
+[[rule]]
+place = "Section 4.17"
+text = "Generic code is checked once, against its bounds, at its declaration, so an error inside a generic function is reported where it is written and not at a distant use."
+reported."an error inside a generic function is reported where it is written" = ["safety/review-log/c01-f13c"]
+
+[[program]]
+id = "bounds-of-type-parameters"
+disposition = "run"
+rule = "Section 4.17: a bound is type, an interface, which may have arguments, a function type, optionally after edit or take, or a scalar type for a compile-time value; several bounds are joined with and, and the associated types of a bound interface are properties of the parameter."
+source = "bounds.huros"
+program = '''
+interface convertible of (T, Target)
+    function Target converted(T value)
+
+interface container of C
+    type item
+    function item front(C source)
+
+structure Celsius
+    integer degrees
+
+function string converted(Celsius value)
+    if value.degrees > 25
+        return "warm"
+    return "cold"
+
+structure Shelf
+    integer first
+
+function integer front(Shelf source)
+    return source.first
+
+function string described(T value) where T is convertible of string
+    return converted(value)
+
+function C.item frontof(C source) where C is container
+    return front(source)
+
+function integer called(F task) where F is function integer ()
+    return task()
+
+function repeated(edit F step, unsignedinteger count) where F is edit function ()
+    for round in 0 until count
+        step()
+
+function integer finished(take F task) where F is take function integer ()
+    return task()
+
+function unsignedinteger lanes() where N is unsignedinteger
+    return N
+
+function T larger(T first, T second) where T is ordered and copyable
+    if first < second
+        return second
+    return first
+
+function unsignedinteger widthof(T value) where T is type
+    return T.size
+
+function main()
+    print("{described(Celsius(degrees = 30))} {frontof(Shelf(first = 5))}")
+    variable count = 0
+    function step()
+        count += 1
+    repeated(edit step, 3)
+    constant base = 4
+    function integer reading()
+        return base + 1
+    function integer finish() take base
+        return base + 2
+    print("{count} {called(reading)} {finished(move finish)}")
+    constant unsignedinteger16 small = 1
+    print("{lanes of (8) ()} {larger(3, 9)} {widthof(small)}")
+'''
+stdout = """
+warm 5
+3 5 6
+8 9 2
+"""
+
+[[rule]]
+place = "Section 4.18"
+text = "When the initializer is a named place reached through a loan, such as an `edit` parameter, the binding has the type of the referent: a copyable referent is copied, and binding a loan of it is written `read place` or `edit place`."
+accepted."a copyable referent is copied" = ["safety/review-log/c03-f11b", "safety/review-log/c13-f02b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "When the initializer is a call, or any other expression that is not a named place, and its type is a loan type, the binding holds the loan itself"
+reported."the binding holds the loan itself" = ["safety/review-log/c13-f02c"]
+accepted."When the initializer is a call" = ["safety/review-log/c03-f11b", "safety/review-log/c13-f02a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the default value of a parameter or a field, which expects the declared type"
+accepted."the default value of a parameter" = ["safety/review-log/c17-f02a"]
+accepted."a field" = ["safety/review-log/c17-f02b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the value given to an enumeration variant, which expects the enumeration's representation type"
+accepted."the value given to an enumeration variant, which expects the enumeration's representation type" = ["safety/review-log/c17-f02b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the operand of `fail`, which expects the error type that the function declares with `fails`"
+accepted."the operand of `fail`, which expects the error type that the function declares with `fails`" = ["safety/review-log/c17-f02a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the fallback of `else`, which expects the type of the value that the left operand gives when it has one, T for an `optional of T` or the result type of a failable call"
+accepted."the fallback of `else`, which expects the type of the value that the left operand gives when it has one, T for an `optional of T` or the result type of a failable call" = ["safety/review-log/c17-f02a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "an element of an array literal, which expects the element type of the array or view type expected of the literal"
+accepted."an element of an array literal, which expects the element type of the array or view type expected of the literal" = ["safety/review-log/c01-f10a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "an element of a tuple literal, which expects the corresponding element type of the tuple type expected of the literal"
+accepted."an element of a tuple literal, which expects the corresponding element type of the tuple type expected of the literal" = ["safety/review-log/c17-f02b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "a pattern, which expects the type of the `match` subject"
+accepted."a pattern, which expects the type of the `match` subject" = ["safety/review-log/c01-f10a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "An expression whose type cannot be determined is error `H0310`."
+reported."An expression whose type cannot be determined is error `H0310`." = [
+    "lexical/none-without-a-type",
+    "types/empty-array-without-a-type",
+    "types/anonymous-function-without-a-type",
+]
+
+[[rule]]
+place = "Section 4.18"
+text = "The two operands of an arithmetic, bitwise or comparison operator other than a shift, and the two sides of `is`, have one type."
+reported."The two operands of an arithmetic" = ["types/operands-of-two-types"]
+reported."bitwise" = ["types/bitwise-operands-of-two-types"]
+
+[[rule]]
+place = "Section 4.18"
+text = "When the type of one operand is determined without an expected type, the other operand expects it"
+accepted."When the type of one operand is determined without an expected type, the other operand expects it" = ["types/operands-of-one-type"]
+
+[[rule]]
+place = "Section 4.18"
+text = "When neither is determined, both expect the expected type of the whole expression if the operator is arithmetic or bitwise, and otherwise both take the defaults of rule 5."
+accepted."When neither is determined, both expect the expected type of the whole expression if the operator is arithmetic or bitwise, and otherwise both take the defaults of rule 5." = ["types/operands-of-one-type"]
+
+[[rule]]
+place = "Section 4.18"
+text = "a literal amount is an `unsignedinteger`"
+accepted."a literal amount is an `unsignedinteger`" = ["safety/review-log/c01-f10b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "an index whose type is determined otherwise must be an unsigned integer type"
+reported."an index whose type is determined otherwise must be an unsigned integer type" = ["safety/review-log/c01-f10c"]
+accepted."must be an unsigned integer type" = ["safety/review-log/c01-f10d"]
+
+[[rule]]
+place = "Section 4.18"
+text = "a range whose expected type is `range of T` gives both bounds the expected type T"
+accepted."a range whose expected type is `range of T` gives both bounds the expected type T" = ["safety/review-log/c12-f04"]
+
+[[rule]]
+place = "Section 4.18"
+text = "An integer literal without an expected type is `integer`, a floating-point literal is `float64`, and a string literal is `string`."
+accepted."An integer literal without an expected type is `integer`" = ["safety/review-log/c02-f05a"]
+accepted."a floating-point literal is `float64`, and a string literal is `string`" = ["safety/review-log/c02-f05c"]
+
+[[rule]]
+place = "Section 4.18"
+text = "Its result type is then the type of the values of its `return` statements, which must all have the same type, or `nothing` when no `return` carries a value; `main` and nested functions follow this rule, and the result type of `main` must come out as `nothing` (`H0323`, Section 6.3)."
+reported."the result type of `main` must come out as `nothing` (`H0323`, Section 6.3)" = ["safety/review-log/c20-f06b"]
+accepted."Its result type is then the type of the values of its `return` statements" = ["types/inferred-result-types"]
+accepted."`nothing` when no `return` carries a value" = ["types/inferred-result-types"]
+accepted."`main` and nested functions follow this rule" = ["types/inferred-result-types"]
+
+[[rule]]
+place = "Section 4.18"
+text = "In an exported function, an interface member and a foreign function, an omitted result type means `nothing` and is never inferred, so the signature alone fixes the type; returning a value from such a function is error `H0304`, as is an exported constant without a type."
+reported."returning a value from such a function is error `H0304`" = ["safety/review-log/c01-f11b", "safety/review-log/c01-f11d"]
+reported."an exported constant without a type" = ["types/exported-constant-without-a-type"]
+accepted."In an exported function" = ["safety/review-log/c01-f11a", "types/exported-recursive-functions"]
+accepted."an interface member and a foreign function, an omitted result type means `nothing`" = ["safety/review-log/c01-f11c"]
+
+[[rule]]
+place = "Section 4.18"
+text = "A function that is part of a recursive cycle of calls within its module must state its result type (`H0303`), because its type would otherwise depend on itself."
+reported."A function that is part of a recursive cycle of calls within its module must state its result type (`H0303`), because its type would otherwise depend on itself." = [
+    "types/recursive-function-without-a-result-type",
+    "types/recursive-function-that-returns-nothing",
+    "types/cycle-of-calls-with-an-omitted-result-type",
+]
+
+[[rule]]
+place = "Section 4.18"
+text = "skipping the arguments whose types need an expected type, such as literals, `none` and anonymous functions"
+accepted."literals" = ["safety/review-log/c19-f01b"]
+accepted."anonymous functions" = ["safety/review-log/c03-f11a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "As soon as a type parameter F bounded by a function type is determined, as the type of a closure, a function value or a named function, the parameter types, result type and `fails` type of its bound are matched against those of that callable, which determines the type parameters that occur in the bound before any skipped argument is typed."
+accepted."As soon as a type parameter F bounded by a function type is determined, as the type of a closure, a function value or a named function, the parameter types, result type and `fails` type of its bound are matched against those of that callable, which determines the type parameters that occur in the bound before any skipped argument is typed." = ["safety/review-log/c19-f01b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "An anonymous function given for a parameter whose type is a type parameter F bounded by a function type takes its parameter types from that bound, with the type arguments found so far substituted, and F is then the type of the resulting closure"
+accepted."An anonymous function given for a parameter whose type is a type parameter F bounded by a function type takes its parameter types from that bound, with the type arguments found so far substituted, and F is then the type of the resulting closure" = ["safety/review-log/c03-f11a", "library/collections/sort"]
+
+[[rule]]
+place = "Section 4.18"
+text = "A type parameter that is still undetermined, and that occurs in the types of skipped arguments, takes the types that rule 5 gives those arguments, which must agree and satisfy its bounds"
+reported."satisfy its bounds" = ["safety/review-log/c02-f05b"]
+accepted."takes the types that rule 5 gives those arguments" = ["safety/review-log/c02-f05a", "safety/review-log/c02-f05c"]
+
+[[rule]]
+place = "Section 4.18"
+text = "A parameter still undetermined after that is error `H0310`."
+reported."A parameter still undetermined after that is error `H0310`." = ["types/undetermined-type-parameter"]
+
+[[rule]]
+place = "Section 4.18"
+text = "Explicit type arguments, as in `f of integer (...)` or `f of (integer, string) (...)`, give the type parameters in the order of the `where` clause; when fewer are given than the function has, the rest are inferred by these rules."
+accepted."Explicit type arguments, as in `f of integer (...)` or `f of (integer, string) (...)`, give the type parameters in the order of the `where` clause; when fewer are given than the function has, the rest are inferred by these rules." = ["safety/review-log/c03-f11c"]
+
+[[program]]
+id = "empty-array-without-a-type"
+disposition = "program"
+code = "H0310"
+rule = "Section 4.18 rule 2: the expected type decides the type of an array literal, and nothing gives the type of the elements of an empty one here (H0310)."
+source = "row.huros"
+program = '''
+function main()
+    constant row = []
+    print("{row.length}")
+'''
+
+[[program]]
+id = "anonymous-function-without-a-type"
+disposition = "program"
+code = "H0310"
+rule = "Section 4.18 rule 2: the expected type decides the parameter types of an anonymous function, and nothing gives them here (H0310)."
+source = "twice.huros"
+program = '''
+function main()
+    constant twice = function(number) number * 2
+    print("{twice(4)}")
+'''
+
+[[program]]
+id = "undetermined-type-parameter"
+disposition = "program"
+code = "H0310"
+rule = "Section 4.18 rule 7: a type parameter that neither the arguments nor the expected type determine is error H0310."
+source = "width.huros"
+program = '''
+function unsignedinteger widthof() where T is type
+    return T.size
+
+function main()
+    print("{widthof()}")
+'''
+
+[[program]]
+id = "operands-of-one-type"
+disposition = "run"
+rule = "Section 4.18 rules 3 and 5: an operand whose type is not determined takes that of the other operand, on either side; when neither is determined, both take the expected type of an arithmetic or bitwise expression, and the defaults elsewhere."
+source = "operands.huros"
+program = '''
+function main()
+    constant unsignedinteger8 small = 200
+    constant float32 half = 0.5
+    constant text = "four"
+    print("{small + 5} {5 + small} {text.length == 4} {4 == text.length} {half / 3.0}")
+    constant float32 third = 1.0 / 3.0
+    constant unsignedinteger8 mask = 0xF0 | 0x0F
+    print("{third} {1.0 / 3.0} {mask}")
+'''
+stdout = """
+205 205 true true 0.16666667
+0.33333334 0.3333333333333333 255
+"""
+
+[[program]]
+id = "operands-of-two-types"
+disposition = "program"
+code = "H0301"
+rule = "Sections 4.18 rule 3 and 4.20: the two operands of an arithmetic operator have one type, so an unsignedinteger8 cannot be added to an unsignedinteger16 (H0301)."
+source = "sum.huros"
+program = '''
+function main()
+    constant unsignedinteger8 small = 1
+    constant unsignedinteger16 large = 2
+    print("{small + large}")
+'''
+
+[[program]]
+id = "inferred-result-types"
+disposition = "run"
+rule = "Section 4.18 rule 6: a function that is not exported, main and a nested function may omit the result type, which is then the type of the values of the return statements, or nothing when no return carries a value."
+source = "inferred.huros"
+program = '''
+function doubled(integer number)
+    return number * 2
+
+function sign(integer number)
+    if number < 0
+        return "negative"
+    return "positive"
+
+function announce(string name)
+    if name.length == 0
+        return
+    print("hello {name}")
+
+function main()
+    function tripled(integer number)
+        return number * 3
+    announce("world")
+    announce("")
+    print("{doubled(4) + 1} {sign(-1)} {sign(1)} {tripled(5) + 1}")
+'''
+stdout = """
+hello world
+9 negative positive 16
+"""
+
+[[program]]
+id = "recursive-function-without-a-result-type"
+disposition = "program"
+code = "H0303"
+position = "line 1, column 10"
+rule = "Section 4.18 rule 6 and erratum E27: a function that calls itself must state its result type, because its type would otherwise depend on itself (H0303, at its name)."
+source = "factorial.huros"
+program = '''
+function factorial(integer number)
+    if number < 2
+        return 1
+    return number * factorial(number - 1)
+
+function main()
+    print("{factorial(5)}")
+'''
+
+[[program]]
+id = "cycle-of-calls-with-an-omitted-result-type"
+disposition = "program"
+code = "H0303"
+position = "line 6, column 10"
+rule = "Section 4.18 rule 6 and erratum E27: every function of a recursive cycle of calls states its result type, so odd is H0303 at its name, although even, which calls it, states its own."
+source = "parity.huros"
+program = '''
+function boolean even(unsignedinteger number)
+    if number == 0
+        return true
+    return odd(number - 1)
+
+function odd(unsignedinteger number)
+    if number == 0
+        return false
+    return even(number - 1)
+
+function main()
+    print("{even(4)}")
+'''
+
+[[program]]
+id = "exported-recursive-functions"
+disposition = "run"
+rule = "Section 4.18 rule 6 and erratum E27: in an exported function an omitted result type states nothing, so it may be part of a recursive cycle of calls, as may a function that states its result type."
+source = "countdown.huros"
+program = '''
+export function countdown(integer number)
+    if number == 0
+        return
+    print("{number} {factorial(number)}")
+    countdown(number - 1)
+
+function integer factorial(integer number)
+    if number < 2
+        return 1
+    return number * factorial(number - 1)
+
+function main()
+    countdown(3)
+'''
+stdout = """
+3 6
+2 2
+1 1
+"""
+
+[[program]]
+id = "exported-constant-without-a-type"
+disposition = "program"
+code = "H0304"
+position = "line 1, column 17"
+rule = "Section 4.18 rule 6 and erratum E30: an exported constant without a type is H0304, at its name."
+source = "limit.huros"
+program = '''
+export constant limit = 10
+
+function main()
+    print("{limit}")
+'''
+
+[[program]]
+id = "recursive-function-that-returns-nothing"
+disposition = "program"
+code = "H0303"
+position = "line 1, column 10"
+rule = "Section 4.18 rule 6 and erratum E27: a function that calls itself must state its result type also when no return carries a value, so this one is H0303, at its name."
+source = "countdown.huros"
+program = '''
+function countdown(integer number)
+    if number == 0
+        return
+    print("{number}")
+    countdown(number - 1)
+
+function main()
+    countdown(3)
+'''
+
+[[rule]]
+place = "Section 4.19"
+text = "Huros performs no implicit numeric conversion."
+reported."Huros performs no implicit numeric conversion." = ["types/implicit-widening"]
+
+[[rule]]
+place = "Section 4.19"
+text = "Any other use is error `H0302`. |"
+reported."Any other use is error `H0302`." = [
+    "safety/review-log/c14-f03a",
+    "types/float64-of-an-integer64",
+    "types/integer8-of-an-integer16",
+    "types/unsignedinteger64-of-an-integer8",
+    "types/integer64-of-a-float32",
+]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.convert(x)` | all numeric pairs, integers to `character`, integers to enumerations with a representation | `optional of T`: the same value, or `none` if it cannot be represented exactly. |"
+accepted."all numeric pairs, integers to `character`" = ["types/conversions-that-may-fail"]
+accepted."integers to enumerations with a representation" = ["syntax/enumeration-values"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.truncate(x)` | integer to integer | The low N bits of the two's complement value. |"
+accepted."| `T.truncate(x)` | integer to integer | The low N bits of the two's complement value. |" = ["types/truncating-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.truncate(x)` | floating-point to integer | Rounds toward zero, saturates at the bounds of T, and maps NaN to 0. |"
+accepted."| `T.truncate(x)` | floating-point to integer | Rounds toward zero, saturates at the bounds of T, and maps NaN to 0. |" = ["types/truncating-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.saturate(x)` | integer to integer | The value clamped to the range of T. |"
+accepted."| `T.saturate(x)` | integer to integer | The value clamped to the range of T. |" = ["types/saturating-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.nearest(x)` | to a floating-point type | The nearest representable value, ties to even; values beyond the range become infinities. |"
+accepted."| `T.nearest(x)` | to a floating-point type | The nearest representable value, ties to even; values beyond the range become infinities. |" = ["types/rounding-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T.nearest(x)` | floating-point to integer | Rounds to nearest with ties to even, saturates at the bounds of T, and maps NaN to 0. |"
+accepted."| `T.nearest(x)` | floating-point to integer | Rounds to nearest with ties to even, saturates at the bounds of T, and maps NaN to 0. |" = ["types/rounding-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "`T(x)` is accepted when the conversion is exact for every value, judged for both possible widths of `integer` and `unsignedinteger`: `integer64(i)` and `float64(i32)` are accepted, while `integer(i64)` and `float64(i64)` are not."
+reported."`integer(i64)`" = ["safety/review-log/c14-f03a"]
+reported."`float64(i64)`" = ["types/float64-of-an-integer64"]
+accepted."`integer64(i)` and `float64(i32)` are accepted" = ["types/exact-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "`unsignedinteger8(flag)` converts a boolean to 0 or 1, and `unsignedinteger32(c)` converts a character to its scalar value."
+accepted."`unsignedinteger8(flag)` converts a boolean to 0 or 1, and `unsignedinteger32(c)` converts a character to its scalar value." = ["types/exact-conversions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "An array, list or fixed list place, or an array literal, to a view of its contents; a text place to a `string` of its contents; and an editable array, list or fixed list place, written `edit place`, to an editview (Section 3.4.3)."
+reported."a view of its contents" = ["safety/review-log/c01-f12b"]
+accepted."An array" = ["types/implicit-coercions"]
+accepted."an array literal, to a view of its contents" = ["types/implicit-coercions"]
+accepted."list or fixed list place, written `edit place`, to an editview" = ["safety/review-log/c09-f02b"]
+
+[[rule]]
+place = "Section 4.19"
+text = "An `editview of T` to a `view of T`, and an `edit T` loan to a `read T` loan."
+accepted."An `editview of T` to a `view of T`, and an `edit T` loan to a `read T` loan." = ["types/implicit-coercions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "A closure to its erased function type, a value whose type satisfies I to `dynamic of I`, an edit loan of such a value, written `edit place` for a named place, to `editdynamic of I`, and a `memory.box of (T, A)` whose T satisfies I to `memory.box of (dynamic of I, A)`."
+accepted."A closure to its erased function type, a value whose type satisfies I to `dynamic of I`" = ["types/implicit-coercions"]
+accepted."an edit loan of such a value, written `edit place` for a named place, to `editdynamic of I`" = ["safety/review-log/c17-f09"]
+accepted."a `memory.box of (T, A)` whose T satisfies I to `memory.box of (dynamic of I, A)`" = ["safety/review-log/c01-f31a"]
+
+[[rule]]
+place = "Section 4.19"
+text = "A loan of a copyable type to a copy of its referent where a value is needed, including an interpolation hole and an argument whose parameter type is a type parameter, where the copy is made before the bounds are checked"
+accepted."an interpolation hole" = ["safety/review-log/c10-f07a"]
+accepted."an argument whose parameter type is a type parameter, where the copy is made before the bounds are checked" = ["safety/review-log/c10-f07b"]
+
+[[program]]
+id = "exact-conversions"
+disposition = "run"
+rule = "Section 4.19: T(x) is accepted when every value of the type of x has the same value in T for both widths of integer, and converts a boolean to 0 or 1 and a character to its scalar value."
+source = "exact.huros"
+program = '''
+function main()
+    constant integer number = -5
+    constant integer32 narrow = 2147483647
+    constant unsignedinteger8 byte = 200
+    constant float32 half = 0.5
+    constant flag = true
+    constant character letter = "é"
+    print("{integer64(number)} {float64(narrow)} {integer(byte)} {unsignedinteger16(byte)} {float64(half)}")
+    print("{unsignedinteger8(flag)} {unsignedinteger8(not flag)} {unsignedinteger32(letter)}")
+'''
+stdout = """
+-5 2147483647.0 200 200 0.5
+1 0 233
+"""
+
+[[program]]
+id = "float64-of-an-integer64"
+disposition = "program"
+code = "H0302"
+rule = "Section 4.19: float64(x) of an integer64 is not exact for every value (H0302)."
+source = "ratio.huros"
+program = '''
+function main()
+    constant integer64 number = 5
+    print("{float64(number)}")
+'''
+
+[[program]]
+id = "integer8-of-an-integer16"
+disposition = "program"
+code = "H0302"
+rule = "Section 4.19: integer8(x) of an integer16 is not exact for every value (H0302)."
+source = "narrow.huros"
+program = '''
+function main()
+    constant integer16 number = 5
+    print("{integer8(number)}")
+'''
+
+[[program]]
+id = "unsignedinteger64-of-an-integer8"
+disposition = "program"
+code = "H0302"
+rule = "Section 4.19: unsignedinteger64(x) of an integer8 is not exact for a negative value (H0302)."
+source = "sign.huros"
+program = '''
+function main()
+    constant integer8 number = 5
+    print("{unsignedinteger64(number)}")
+'''
+
+[[program]]
+id = "integer64-of-a-float32"
+disposition = "program"
+code = "H0302"
+rule = "Section 4.19: integer64(x) of a float32 is not exact for every value (H0302)."
+source = "whole.huros"
+program = '''
+function main()
+    constant float32 number = 5.0
+    print("{integer64(number)}")
+'''
+
+[[program]]
+id = "conversions-that-may-fail"
+disposition = "run"
+rule = "Section 4.19: T.convert(x) gives the same value, or none if T cannot represent it exactly, for every pair of numeric types and for integers to character."
+source = "convert.huros"
+program = '''
+function main()
+    constant zero = 0.0
+    print("{unsignedinteger8.convert(300)} {unsignedinteger8.convert(255)} {unsignedinteger8.convert(-1)} {integer8.convert(-128)}")
+    print("{integer.convert(2.0)} {integer.convert(2.5)} {integer8.convert(200.0)} {integer.convert(zero / zero)}")
+    print("{float32.convert(16777216)} {float32.convert(16777217)} {float32.convert(0.5)} {float32.convert(0.1)}")
+    print("{character.convert(65)} {character.convert(0xD7FF) is none} {character.convert(0xD800)} {character.convert(0xDFFF)}")
+    print("{character.convert(0xE000) is none} {character.convert(0x10FFFF) is none} {character.convert(0x110000)} {character.convert(-1)}")
+'''
+stdout = """
+none 255 none -128
+2 none none none
+16777216.0 none 0.5 none
+A false none none
+false false none none
+"""
+
+[[program]]
+id = "truncating-conversions"
+disposition = "run"
+rule = "Section 4.19: T.truncate(x) gives the low bits of the two's complement value of an integer, and rounds a floating-point value toward zero, saturates it at the bounds of T and maps NaN to 0."
+source = "truncate.huros"
+program = '''
+function main()
+    constant zero = 0.0
+    print("{unsignedinteger8.truncate(260)} {integer8.truncate(200)} {unsignedinteger16.truncate(-1)} {integer16.truncate(-70000)}")
+    print("{integer8.truncate(-3.9)} {integer8.truncate(3.9)} {unsignedinteger8.truncate(300.5)} {unsignedinteger8.truncate(-2.5)}")
+    print("{integer8.truncate(-1000.0)} {integer8.truncate(zero / zero)} {integer8.truncate(1.0 / zero)}")
+'''
+stdout = """
+4 -56 65535 -4464
+-3 3 255 0
+-128 0 127
+"""
+
+[[program]]
+id = "saturating-conversions"
+disposition = "run"
+rule = "Section 4.19: T.saturate(x) gives the value of an integer clamped to the range of T."
+source = "saturate.huros"
+program = '''
+function main()
+    print("{unsignedinteger8.saturate(300)} {unsignedinteger8.saturate(-5)} {unsignedinteger8.saturate(7)}")
+    print("{integer8.saturate(-200)} {integer8.saturate(100)} {integer16.saturate(40000)}")
+'''
+stdout = """
+255 0 7
+-128 100 32767
+"""
+
+[[program]]
+id = "rounding-conversions"
+disposition = "run"
+rule = "Section 4.19: T.nearest(x) gives the nearest value of a floating-point type, with ties to even and infinities beyond the range, and rounds a floating-point value to the nearest integer with ties to even, saturates it at the bounds of T and maps NaN to 0."
+source = "nearest.huros"
+program = '''
+function main()
+    constant zero = 0.0
+    print("{float32.nearest(16777217)} {float32.nearest(16777219)} {float32.nearest(0.1)} {float32.nearest(1e300)} {float32.nearest(-1e300)}")
+    print("{integer.nearest(2.5)} {integer.nearest(3.5)} {integer.nearest(-2.5)} {integer.nearest(2.6)}")
+    print("{unsignedinteger8.nearest(1000.0)} {unsignedinteger8.nearest(-7.0)} {integer8.nearest(zero / zero)}")
+'''
+stdout = """
+16777216.0 16777220.0 0.1 inf -inf
+2 4 -2 3
+255 0 0
+"""
+
+[[program]]
+id = "implicit-coercions"
+disposition = "run"
+rule = "Section 4.19: where the type is expected, a value of T is coerced to an optional of T, an array and an array literal to a view, an editable array to an editview, an editview to a view, an edit loan to a read loan, a closure to its erased function type and a value whose type satisfies I to dynamic of I; a text place is coerced to a string."
+source = "coercions.huros"
+program = '''
+import memory
+import strings
+
+interface shape of T
+    function integer area(T figure)
+
+structure Square
+    integer side
+
+function integer area(Square figure)
+    return figure.side * figure.side
+
+structure Cell
+    integer value
+
+function edit integer valueof(edit Cell cell) from cell
+    return edit cell.value
+
+function editview of integer tailof(editview of integer values) from values
+    return edit values[1 until values.length]
+
+function integer sum(view of integer values)
+    variable total = 0
+    for value in values
+        total += value
+    return total
+
+function integer measured(dynamic of shape figure)
+    return figure.area()
+
+function integer applied(function integer (integer) change)
+    return change(1)
+
+function unsignedinteger bytecount(string text)
+    return text.length
+
+function main()
+    constant optional of integer present = 4
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    print("{present} {sum(numbers)} {sum([5, 6])} {sum(tailof(edit numbers))}")
+    variable cell = Cell(value = 7)
+    constant read integer seen = valueof(edit cell)
+    constant offset = 10
+    print("{seen} {measured(Square(side = 3))} {applied(function(number) number + offset)}")
+    constant word = strings.clone("four", memory.heap)
+    print("{bytecount(word)}")
+'''
+stdout = """
+4 6 11 5
+7 9 11
+4
+"""
+
+[[program]]
+id = "implicit-widening"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.19: Huros performs no implicit numeric conversion, so an integer32 does not match an integer64, although every value of it would fit (H0301)."
+source = "wide.huros"
+program = '''
+function main()
+    constant integer32 narrow = 5
+    constant integer64 wide = narrow
+    print("{wide}")
+'''
+
+[[rule]]
+place = "Section 4.20"
+text = "Arithmetic operators apply to two operands of the same numeric type and produce that type."
+reported."two operands of the same numeric type" = ["types/operands-of-two-types"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`+`, `-` and `*` on integers produce the mathematical result when it is in range and otherwise trap with `T0002`."
+reported."`+`" = ["safety/example-overflow-1"]
+reported."`-`" = ["types/difference-out-of-range"]
+reported."`*`" = ["types/product-out-of-range"]
+reported."when it is in range and otherwise trap with `T0002`" = ["types/overflow-of-an-odd-width"]
+
+[[rule]]
+place = "Section 4.20"
+text = "Division `/` rounds toward zero and `%` gives a remainder with the sign of the dividend; a zero divisor traps with `T0003`, and the signed minimum divided by -1 traps with `T0002`."
+reported."a zero divisor traps with `T0003`" = ["semantics/trap-T0003-division", "types/remainder-by-zero"]
+reported."the signed minimum divided by -1 traps with `T0002`" = ["types/minimum-divided-by-minus-one"]
+accepted."Division `/` rounds toward zero and `%` gives a remainder with the sign of the dividend" = ["types/division-and-remainder"]
+
+[[rule]]
+place = "Section 4.20"
+text = "The remainder of the signed minimum divided by -1 is 0, since it fits the type, in plain code and inside each of the three forms below"
+accepted."in plain code" = ["safety/review-log/c18-f05a"]
+accepted."inside each of the three forms below" = ["safety/review-log/c18-f05b", "types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
+text = "Negating the signed minimum traps with `T0002`."
+reported."Negating the signed minimum traps with `T0002`." = ["semantics/trap-T0002-negation"]
+
+[[rule]]
+place = "Section 4.20"
+text = "Negation is not defined on unsigned types (`H0301`)."
+reported."Negation is not defined on unsigned types (`H0301`)." = ["types/negation-of-an-unsigned-value"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`<<` and `>>` shift by an amount of any unsigned integer type; an amount equal to or greater than the bit width traps with `T0010`."
+reported."an amount equal to" = ["semantics/trap-T0010-shift"]
+reported."greater than the bit width" = ["types/shift-beyond-the-width"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`<<` and `>>` shift by an amount of any unsigned integer type"
+reported."an amount of any unsigned integer type" = ["types/shift-by-a-signed-amount"]
+accepted."`<<` and `>>` shift by an amount of any unsigned integer type" = ["types/shifted-bits"]
+
+[[rule]]
+place = "Section 4.20"
+text = "Shifts are bit operations: bits shifted out are discarded, `>>` on signed types copies the sign bit, and `>>` on unsigned types inserts zeros."
+accepted."Shifts are bit operations: bits shifted out are discarded, `>>` on signed types copies the sign bit, and `>>` on unsigned types inserts zeros." = ["types/shifted-bits"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`&`, `|`, `^` and `~` apply to integers of the same type."
+reported."of the same type" = ["types/bitwise-operands-of-two-types"]
+accepted."`&`, `|`, `^` and `~` apply to integers of the same type." = ["types/bit-operations"]
+
+[[rule]]
+place = "Section 4.20"
+text = "They do not affect functions called from inside them."
+reported."They do not affect functions called from inside them." = ["types/overflow-in-a-function-called-inside-wrapping"]
+
+[[rule]]
+place = "Section 4.20"
+text = "| `wrapping(e)` | modulo 2^N | minimum divided by -1 gives minimum, and its remainder 0; zero divisor traps | the amount is reduced modulo the width |"
+reported."zero divisor traps" = ["types/zero-divisor-inside-wrapping"]
+accepted."| `wrapping(e)` | modulo 2^N | minimum divided by -1 gives minimum, and its remainder 0; zero divisor traps | the amount is reduced modulo the width |" = ["types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
+text = "| `saturating(e)` | clamped to the range of the type | minimum divided by -1 gives maximum, and its remainder 0; zero divisor traps | traps |"
+reported."zero divisor traps" = ["types/zero-divisor-inside-saturating"]
+reported."zero divisor traps | traps" = ["types/shift-inside-saturating"]
+accepted."clamped to the range of the type | minimum divided by -1 gives maximum, and its remainder 0" = ["types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
+text = "| `checked(e)` | the whole form yields `none` | the whole form yields `none`, except that the remainder of minimum divided by -1 is 0 | the whole form yields `none` |"
+accepted."| `checked(e)` | the whole form yields `none` | the whole form yields `none`, except that the remainder of minimum divided by -1 is 0 | the whole form yields `none` |" = ["types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`checked(e)` has type `optional of T` where T is the type of e."
+accepted."`checked(e)` has type `optional of T` where T is the type of e." = ["types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
+text = "They never trap: division by zero gives an infinity or NaN, and NaN compares unequal to everything, including itself."
+accepted."They never trap: division by zero gives an infinity or NaN, and NaN compares unequal to everything, including itself." = ["types/floating-point-arithmetic"]
+
+[[rule]]
+place = "Section 4.20"
+text = "is the IEEE total order instead: negative NaNs, negative infinity, the negative numbers, negative zero, positive zero, the positive numbers, positive infinity, positive NaNs"
+accepted."is the IEEE total order instead: negative NaNs, negative infinity, the negative numbers, negative zero, positive zero, the positive numbers, positive infinity, positive NaNs" = ["safety/review-log/c03-f17b"]
+
+[[rule]]
+place = "Section 4.20"
+text = "It differs from the operators only for NaN and the zeros"
+accepted."It differs from the operators only for NaN and the zeros" = ["safety/review-log/c03-f17a", "safety/review-log/c04-f20"]
+
+[[rule]]
+place = "Section 4.20"
+text = "`%` on floating-point values gives the remainder of division truncated toward zero."
+accepted."`%` on floating-point values gives the remainder of division truncated toward zero." = ["types/floating-point-arithmetic"]
+
+[[rule]]
+place = "Section 4.20"
+text = "Floating-point operations are not reassociated or contracted unless `pragma floatingpoint relaxed` is in effect."
+accepted."are not reassociated or contracted" = ["types/floating-point-without-contraction"]
+
+[[program]]
+id = "difference-out-of-range"
+disposition = "trap"
+code = "T0002"
+trap-report = "trap T0002 in difference.huros at line 2, column {column}, in function difference"
+rule = "Section 4.20: - on integers traps with T0002 when the mathematical result is out of range, here below 0."
+source = "difference.huros"
+program = '''
+function unsignedinteger difference(unsignedinteger first, unsignedinteger second)
+    return first - second
+
+function main()
+    print("{difference(4, 4)}")
+    print("{difference(3, 4)}")
+'''
+stdout = "0\n"
+
+[[program]]
+id = "product-out-of-range"
+disposition = "trap"
+code = "T0002"
+trap-report = "trap T0002 in product.huros at line 2, column {column}, in function product"
+rule = "Section 4.20: * on integers traps with T0002 when the mathematical result is out of range."
+source = "product.huros"
+program = '''
+function integer16 product(integer16 first, integer16 second)
+    return first * second
+
+function main()
+    print("{product(181, 181)}")
+    print("{product(182, 181)}")
+'''
+stdout = "32761\n"
+
+[[program]]
+id = "division-and-remainder"
+disposition = "run"
+rule = "Section 4.20: division rounds toward zero, and the remainder has the sign of the dividend."
+source = "division.huros"
+program = '''
+function show(integer dividend, integer divisor)
+    print("{dividend / divisor} {dividend % divisor}")
+
+function main()
+    show(7, 2)
+    show(-7, 2)
+    show(7, -2)
+    show(-7, -2)
+'''
+stdout = """
+3 1
+-3 -1
+-3 1
+3 -1
+"""
+
+[[program]]
+id = "minimum-divided-by-minus-one"
+disposition = "trap"
+code = "T0002"
+trap-report = "trap T0002 in quotient.huros at line 2, column {column}, in function quotient"
+rule = "Section 4.20: the signed minimum divided by -1 traps with T0002."
+source = "quotient.huros"
+program = '''
+function integer32 quotient(integer32 dividend, integer32 divisor)
+    return dividend / divisor
+
+function main()
+    print("{quotient(-2147483647, -1)}")
+    print("{quotient(-2147483648, -1)}")
+'''
+stdout = "2147483647\n"
+
+[[program]]
+id = "remainder-by-zero"
+disposition = "trap"
+code = "T0003"
+trap-report = "trap T0003 in remainder.huros at line 2, column {column}, in function rest"
+rule = "Section 4.20: a zero divisor traps with T0003 for % as it does for /."
+source = "remainder.huros"
+program = '''
+function unsignedinteger8 rest(unsignedinteger8 dividend, unsignedinteger8 divisor)
+    return dividend % divisor
+
+function main()
+    print("{rest(9, 4)}")
+    print("{rest(9, 0)}")
+'''
+stdout = "1\n"
+
+[[program]]
+id = "negation-of-an-unsigned-value"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.20: negation is not defined on unsigned types (H0301)."
+source = "negated.huros"
+program = '''
+function main()
+    constant unsignedinteger32 count = 4
+    print("{-count}")
+'''
+
+[[program]]
+id = "shift-beyond-the-width"
+disposition = "trap"
+code = "T0010"
+trap-report = "trap T0010 in shift.huros at line 2, column {column}, in function shifted"
+rule = "Section 4.20: a shift to the right by an amount greater than the bit width traps with T0010."
+source = "shift.huros"
+program = '''
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger8 amount)
+    return value >> amount
+
+function main()
+    print("{shifted(4294967295, 31)}")
+    print("{shifted(4294967295, 40)}")
+'''
+stdout = "1\n"
+
+[[program]]
+id = "shift-by-a-signed-amount"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.20: << and >> shift by an amount of an unsigned integer type, so an amount of type integer is a type mismatch (H0301)."
+source = "shift.huros"
+program = '''
+function main()
+    constant integer amount = 2
+    constant unsignedinteger8 value = 1
+    print("{value << amount}")
+'''
+
+[[program]]
+id = "shifted-bits"
+disposition = "run"
+rule = "Section 4.20: shifts are bit operations, so bits shifted out are discarded, >> on signed types copies the sign bit and >> on unsigned types inserts zeros, for an amount of any unsigned integer type."
+source = "shifts.huros"
+program = '''
+function main()
+    constant unsignedinteger8 high = 200
+    constant integer8 negative = -100
+    constant unsignedinteger8 one = 1
+    constant unsignedinteger64 seven = 7
+    print("{high << one} {high >> one} {high >> seven}")
+    print("{negative << one} {negative >> one} {negative >> seven}")
+'''
+stdout = """
+144 100 1
+56 -50 -1
+"""
+
+[[program]]
+id = "bit-operations"
+disposition = "run"
+rule = "Section 4.20: &, |, ^ and ~ apply to integers bit by bit, signed and unsigned."
+source = "bits.huros"
+program = '''
+function main()
+    constant unsignedinteger8 first = 12
+    constant unsignedinteger8 second = 10
+    print("{first & second} {first | second} {first ^ second} {~first}")
+    constant integer8 negative = -12
+    constant integer8 mask = 10
+    print("{negative & mask} {negative | mask} {negative ^ mask} {~negative}")
+    constant unsignedinteger3 narrow = 5
+    print("{~narrow}")
+'''
+stdout = """
+8 14 6 243
+0 -2 -2 11
+2
+"""
+
+[[program]]
+id = "bitwise-operands-of-two-types"
+disposition = "program"
+code = "H0301"
+rule = "Section 4.20: & applies to integers of the same type, so the operands may not have two types (H0301)."
+source = "mask.huros"
+program = '''
+function main()
+    constant unsignedinteger16 value = 300
+    constant unsignedinteger8 mask = 15
+    print("{value & mask}")
+'''
+
+[[program]]
+id = "overflow-forms"
+disposition = "run"
+rule = "Section 4.20: inside wrapping, +, -, * and negation give the result modulo 2^N, and the minimum divided by -1 gives the minimum; inside saturating they give the result clamped to the range, and that quotient is the maximum; checked gives an optional, which is none when an operation overflows, divides by zero or shifts too far; the remainder of the minimum divided by -1 is 0 in each."
+source = "forms.huros"
+program = '''
+function main()
+    constant integer8 high = 100
+    constant integer8 low = -100
+    constant integer8 least = -128
+    constant integer8 minusone = -1
+    constant integer8 zero = 0
+    constant unsignedinteger8 nine = 9
+    print("{wrapping(high + high)} {wrapping(low - high)} {wrapping(high * low)} {wrapping(-least)}")
+    print("{wrapping(least / minusone)} {wrapping(least % minusone)} {wrapping(high << nine)} {wrapping(low >> nine)}")
+    print("{saturating(high + high)} {saturating(low - high)} {saturating(high * low)} {saturating(-least)}")
+    print("{saturating(least / minusone)} {saturating(least % minusone)}")
+    print("{checked(high + high)} {checked(low - high)} {checked(high * low)} {checked(-least)}")
+    print("{checked(least / minusone)} {checked(least % minusone)} {checked(high << nine)} {checked(high / zero)} {checked(high % zero)}")
+    constant optional of integer8 sum = checked(high + 27)
+    print("{sum} {checked(high - 27)}")
+'''
+stdout = """
+-56 56 -16 -128
+-128 0 -56 -50
+127 -128 -128 127
+127 0
+none none none none
+none 0 none none none
+127 73
+"""
+
+[[program]]
+id = "overflow-in-a-function-called-inside-wrapping"
+disposition = "trap"
+code = "T0002"
+trap-report = "trap T0002 in raised.huros at line 2, column {column}, in function raised"
+rule = "Section 4.20: wrapping changes only the operators written directly inside it, and not those of the functions called from inside it, so raised(255) traps with T0002."
+source = "raised.huros"
+program = '''
+function unsignedinteger8 raised(unsignedinteger8 level)
+    return level + 1
+
+function main()
+    constant unsignedinteger8 top = 255
+    print("{wrapping(top + 1)}")
+    print("{wrapping(raised(top))}")
+'''
+stdout = "0\n"
+
+[[program]]
+id = "zero-divisor-inside-wrapping"
+disposition = "trap"
+code = "T0003"
+trap-report = "trap T0003 in ratio.huros at line 2, column {column}, in function ratio"
+rule = "Section 4.20: a zero divisor inside wrapping traps with T0003, as it does in plain code."
+source = "ratio.huros"
+program = '''
+function integer ratio(integer dividend, integer divisor)
+    return wrapping(dividend / divisor)
+
+function main()
+    print("{ratio(8, 2)}")
+    print("{ratio(8, 0)}")
+'''
+stdout = "4\n"
+
+[[program]]
+id = "zero-divisor-inside-saturating"
+disposition = "trap"
+code = "T0003"
+trap-report = "trap T0003 in ratio.huros at line 2, column {column}, in function ratio"
+rule = "Section 4.20: a zero divisor inside saturating traps with T0003, as it does in plain code."
+source = "ratio.huros"
+program = '''
+function integer ratio(integer dividend, integer divisor)
+    return saturating(dividend / divisor)
+
+function main()
+    print("{ratio(8, 2)}")
+    print("{ratio(8, 0)}")
+'''
+stdout = "4\n"
+
+[[program]]
+id = "shift-inside-saturating"
+disposition = "trap"
+code = "T0010"
+trap-report = "trap T0010 in shift.huros at line 2, column {column}, in function shifted"
+rule = "Section 4.20: a shift amount out of range inside saturating traps with T0010, as it does in plain code."
+source = "shift.huros"
+program = '''
+function unsignedinteger8 shifted(unsignedinteger8 value, unsignedinteger amount)
+    return saturating(value << amount)
+
+function main()
+    print("{shifted(200, 1)}")
+    print("{shifted(200, 8)}")
+'''
+stdout = "144\n"
+
+[[program]]
+id = "floating-point-arithmetic"
+disposition = "run"
+rule = "Section 4.20: floating-point operations never trap: a division by zero gives an infinity or NaN, NaN compares unequal to everything, including itself, and % gives the remainder of the division truncated toward zero."
+source = "floats.huros"
+program = '''
+function main()
+    constant zero = 0.0
+    constant nan = zero / zero
+    print("{1.0 / zero} {-1.0 / zero} {nan} {1.0 % zero}")
+    print("{nan == nan} {nan != nan} {nan < 1.0} {nan >= 1.0} {nan == 1.0} {zero == -zero}")
+    print("{5.5 % 2.0} {-5.5 % 2.0} {5.5 % -2.0} {-5.5 % -2.0}")
+    constant float64 largest = 1.7976931348623157e308
+    print("{largest * 10.0} {0.1 + 0.2}")
+'''
+stdout = """
+inf -inf nan nan
+false true false false false true
+1.5 -1.5 1.5 -1.5
+inf 0.30000000000000004
+"""
+
+[[program]]
+id = "floating-point-without-contraction"
+disposition = "run"
+rule = "Section 4.20: without pragma floatingpoint relaxed, a product and a sum are rounded one after the other and sums are not regrouped, so the results differ from those of a fused operation and of another grouping."
+source = "exactness.huros"
+program = '''
+import math
+
+function float64 separate(float64 first, float64 second, float64 addend)
+    return first * second + addend
+
+function float64 leftfirst(float64 first, float64 second, float64 third)
+    return first + second + third
+
+function float64 rightfirst(float64 first, float64 second, float64 third)
+    return first + (second + third)
+
+function main()
+    constant float64 close = 1.0 + 1.0 / 1073741824.0
+    constant float64 square = 1.0 + 2.0 / 1073741824.0
+    print("{separate(close, close, -square)} {math.fusedmultiplyadd(close, close, -square)}")
+    print("{leftfirst(0.1, 0.2, 0.3)} {rightfirst(0.1, 0.2, 0.3)}")
+'''
+stdout = """
+0.0 8.673617379884035e-19
+0.6000000000000001 0.6
+"""
+
+[[rule]]
+place = "Section 4.21.1"
+text = "The size of a scalar is its storage size, and its alignment in the Huros layout equals its size."
+accepted."The size of a scalar is its storage size, and its alignment in the Huros layout equals its size." = ["types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.21.1"
+text = "A loan, a pointer and a `dynamic` value are one, one and two addresses."
+accepted."A loan, a pointer and a `dynamic` value are one, one and two addresses." = ["types/sizes-in-addresses"]
+
+[[rule]]
+place = "Section 4.21.1"
+text = "`nothing` has size 0."
+accepted."`nothing` has size 0." = ["types/sizes-in-addresses", "types/nothing-occupies-no-storage"]
+
+[[rule]]
+place = "Section 4.21.1"
+text = "An array of N elements of T has size N times the stride of T, where the stride is the size of T rounded up to its alignment, and the alignment of T."
+accepted."An array of N elements of T has size N times the stride of T, where the stride is the size of T rounded up to its alignment, and the alignment of T." = ["types/sizes-in-addresses"]
+
+[[program]]
+id = "sizes-in-addresses"
+disposition = "run"
+rule = "Section 4.21.1: a string, a view, an editview, an erased function value and a dynamic value are two addresses, a loan and a pointer one, all with the alignment of an address, and nothing has size 0; an array of N elements has N times the stride and the alignment of its element type."
+source = "addresses.huros"
+program = '''
+type Address = pointer of integer
+
+structure Reading
+    unsignedinteger32 value
+    unsignedinteger8 unit
+
+function show(string name) where T is type
+    print("{name} {T.size / Address.size} {T.alignment == Address.size}")
+
+function main()
+    show of string ("string")
+    show of (view of integer8) ("view")
+    show of (editview of integer8) ("editview")
+    show of (function integer (integer)) ("function value")
+    show of (dynamic of printable) ("dynamic")
+    show of (editdynamic of printable) ("editdynamic")
+    show of (read Reading) ("read loan")
+    show of (edit Reading) ("edit loan")
+    show of (pointer of Reading) ("pointer")
+    print("{nothing.size}")
+    constant array of (Reading, 3) readings = [Reading(value = 1, unit = 2), Reading(value = 3, unit = 4), Reading(value = 5, unit = 6)]
+    constant stride = addressof(readings[1]).address - addressof(readings[0]).address
+    print("{Reading.size} {stride} {sizeof(readings)} {alignmentof(readings)}")
+
+function unsignedinteger sizeof(T value) where T is type
+    return T.size
+
+function unsignedinteger alignmentof(T value) where T is type
+    return T.alignment
+'''
+stdout = """
+string 2 true
+view 2 true
+editview 2 true
+function value 2 true
+dynamic 2 true
+editdynamic 2 true
+read loan 1 true
+edit loan 1 true
+pointer 1 true
+0
+8 8 24 4
+"""
+
+[[rule]]
+place = "Section 4.21.2"
+text = "| `huros` | decreasing alignment, ties in declaration order | to each field's alignment; size rounded up to the structure's alignment | largest field alignment | allowed |"
+accepted."| `huros` | decreasing alignment, ties in declaration order | to each field's alignment; size rounded up to the structure's alignment | largest field alignment | allowed |" = ["types/layout-of-the-default"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "| `system` | declaration order | as the target's ABI specifies | as the target's ABI specifies | allowed |"
+accepted."| `system` | declaration order | as the target's ABI specifies | as the target's ABI specifies | allowed |" = ["types/layout-of-the-platform"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "| `packed` | declaration order | none | 1 | not allowed for fields with alignment above 1 (`H0412`), so such a field may not have a type that has, or contains, a type with a cleanup function, which destruction would lend (`H0322`) |"
+reported."not allowed for fields with alignment above 1 (`H0412`)" = ["safety/review-log/c15-f11a"]
+reported."a type that has, or contains, a type with a cleanup function, which destruction would lend (`H0322`)" = ["safety/review-log/c08-f15a", "types/packed-field-that-contains-a-value-to-clean-up"]
+accepted."declaration order | none | 1" = ["types/layout-without-padding"]
+accepted."fields with alignment above 1" = ["safety/review-log/c08-f15b", "safety/review-log/c15-f11b"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "| `bits` | declaration order, from bit 0 | none; total width rounded up to 8, 16, 32, 64 or 128 bits | the size of that integer | not allowed (`H0412`) |"
+reported."not allowed (`H0412`)" = ["safety/review-log/c15-f11c"]
+accepted."declaration order, from bit 0 | none; total width rounded up to 8, 16, 32, 64 or 128 bits | the size of that integer" = ["types/layout-of-bits"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "| `overlay` | every field at offset 0 | size is the largest field size rounded up to the largest alignment | largest field alignment | allowed; the fields overlap each other |"
+reported."the fields overlap each other" = ["safety/review-log/c02-f03c", "safety/review-log/c02-f03f", "safety/review-log/c02-f03g"]
+accepted."every field at offset 0 | size is the largest field size rounded up to the largest alignment | largest field alignment | allowed" = ["types/layout-of-overlapping-fields"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "In the `bits` layout the structure behaves as one unsigned integer of the rounded width, stored in the target's byte order; the first field occupies the least significant bits."
+accepted."In the `bits` layout the structure behaves as one unsigned integer of the rounded width, stored in the target's byte order; the first field occupies the least significant bits." = ["types/layout-of-bits"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "Its fields must be integers, `boolean` (one bit) or enumerations with a representation, and unused bits must be declared as explicit fields (`H0322`)."
+reported."Its fields must be integers, `boolean` (one bit) or enumerations with a representation" = ["safety/review-log/c04-f12h", "safety/review-log/c04-f12i"]
+reported."unused bits must be declared as explicit fields (`H0322`)" = ["safety/review-log/c04-f12j"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "In the `overlay` layout every field must be plain, and every field of its type must be visible in the module that declares the overlay (Section 5.11), so the bytes read through any field form a valid value of it and no private invariant of another module can be forged (`H0322`)."
+reported."every field must be plain" = ["safety/review-log/c02-f03a", "safety/review-log/c14-f03e"]
+reported."every field of its type must be visible in the module that declares the overlay" = ["safety/review-log/c05-f04a"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "For the same reason a field type of an overlay may not contain a type parameter, whose replacements the declaring module cannot see into (`H0322`)."
+reported."For the same reason a field type of an overlay may not contain a type parameter, whose replacements the declaring module cannot see into (`H0322`)." = ["safety/review-log/c07-f02b"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "An overlay value is constructed by naming exactly one field; the bytes that field does not cover are set to zero, so every byte is always initialized."
+reported."naming exactly one field" = ["safety/review-log/c02-f03d", "safety/review-log/c02-f03e"]
+accepted."the bytes that field does not cover are set to zero" = ["safety/review-log/c02-f03b"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "Reading, assigning and lending any field is then checked code"
+accepted."Reading, assigning and lending any field is then checked code" = ["types/layout-of-overlapping-fields"]
+
+[[program]]
+id = "layout-of-the-default"
+disposition = "run"
+rule = "Section 4.21.2: the Huros layout, which is the default, orders the fields by decreasing alignment, with ties in declaration order, pads to each field's alignment and rounds the size up to the largest alignment; pragma layout huros selects the same layout."
+source = "layout.huros"
+program = '''
+structure Mixed
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+    unsignedinteger8 extra
+
+pragma layout huros
+structure Named
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+    unsignedinteger8 extra
+
+function main()
+    print("{Mixed.offset(first)} {Mixed.offset(second)} {Mixed.offset(small)} {Mixed.offset(flag)} {Mixed.offset(last)} {Mixed.offset(extra)}")
+    print("{Mixed.size} {Mixed.alignment}")
+    print("{Named.offset(first)} {Named.offset(second)} {Named.offset(small)} {Named.offset(flag)} {Named.offset(last)} {Named.offset(extra)}")
+    print("{Named.size} {Named.alignment}")
+'''
+stdout = """
+0 4 8 10 11 12
+16 4
+0 4 8 10 11 12
+16 4
+"""
+
+[[program]]
+id = "layout-of-the-platform"
+disposition = "run"
+rule = "Section 4.21.2: the system layout keeps the fields in declaration order and pads them as the target's ABI specifies, here to the alignment of each field, with the size rounded up to the largest alignment."
+source = "layout.huros"
+program = '''
+pragma layout system
+structure Mixed
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+
+function main()
+    print("{Mixed.offset(flag)} {Mixed.offset(first)} {Mixed.offset(small)} {Mixed.offset(second)} {Mixed.offset(last)}")
+    print("{Mixed.size} {Mixed.alignment}")
+'''
+stdout = """
+0 4 8 12 16
+20 4
+"""
+
+[[program]]
+id = "layout-without-padding"
+disposition = "run"
+rule = "Section 4.21.2: the packed layout keeps the fields in declaration order without padding and has the alignment 1; its fields with alignment 1 may be lent, and its other fields are read and assigned."
+source = "layout.huros"
+program = '''
+pragma layout packed
+structure Mixed
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+
+function raise(edit unsignedinteger8 value)
+    value += 1
+
+function main()
+    print("{Mixed.offset(flag)} {Mixed.offset(first)} {Mixed.offset(small)} {Mixed.offset(second)} {Mixed.offset(last)}")
+    print("{Mixed.size} {Mixed.alignment}")
+    variable item = Mixed(flag = 1, first = 2, small = 3, second = 4, last = 5)
+    raise(edit item.last)
+    item.second = 70000
+    item.small += 1
+    print("{item.flag} {item.first} {item.small} {item.second} {item.last}")
+'''
+stdout = """
+0 1 5 7 11
+12 1
+1 2 4 70000 6
+"""
+
+[[program]]
+id = "layout-of-bits"
+disposition = "run"
+rule = "Section 4.21.2: a structure with the bits layout behaves as one unsigned integer of 8, 16, 32, 64 or 128 bits, whose size and alignment it has; its fields, which may be integers, booleans and enumerations with a representation, follow each other in declaration order from bit 0."
+source = "layout.huros"
+program = '''
+import memory
+
+pragma representation unsignedinteger2
+enumeration Mode
+    off
+    slow
+    fast
+
+pragma layout bits
+structure Status
+    unsignedinteger3 level
+    boolean ready
+    unsignedinteger12 count
+
+pragma layout bits
+structure Control
+    Mode mode
+    unsignedinteger30 rest
+
+pragma layout bits
+structure Byte
+    unsignedinteger5 low
+    integer3 high
+
+pragma layout bits
+structure Long
+    unsignedinteger33 low
+    unsignedinteger31 high
+
+pragma layout bits
+structure Longest
+    unsignedinteger64 low
+    unsignedinteger64 high
+
+function main()
+    print("{Byte.size} {Status.size} {Control.size} {Long.size} {Longest.size}")
+    print("{Byte.alignment} {Status.alignment} {Control.alignment} {Long.alignment} {Longest.alignment}")
+    variable status = Status(level = 5, ready = true, count = 0xABC)
+    print("{memory.reinterpret of (unsignedinteger16, Status) (status) == 0xABCD}")
+    status.level = 2
+    print("{memory.reinterpret of (unsignedinteger16, Status) (status) == 0xABCA} {status.level} {status.ready} {status.count}")
+    constant control = Control(mode = fast, rest = 1)
+    print("{control.mode is fast} {control.rest}")
+'''
+stdout = """
+1 2 4 8 16
+1 2 4 8 16
+true
+true 2 true 2748
+true 1
+"""
+
+[[program]]
+id = "layout-of-overlapping-fields"
+disposition = "run"
+rule = "Section 4.21.2: every field of an overlay is at offset 0, the size is the largest field size rounded up to the largest alignment, and reading, assigning and lending any field is checked code, so the bytes written through one field are read through another."
+source = "layout.huros"
+program = '''
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    array of (unsignedinteger8, 5) bytes
+
+function clear(edit unsignedinteger32 value)
+    value = 0
+
+function main()
+    print("{Word.offset(whole)} {Word.offset(bytes)} {Word.size} {Word.alignment}")
+    variable word = Word(bytes = [7, 7, 7, 7, 9])
+    print("{word.whole == 0x07070707}")
+    word.whole = 0x01010101
+    print("{word.bytes}")
+    clear(edit word.whole)
+    print("{word.bytes}")
+'''
+stdout = """
+0 0 8 4
+true
+[1, 1, 1, 1, 9]
+[0, 0, 0, 0, 9]
+"""
+
+[[program]]
+id = "packed-field-that-contains-a-value-to-clean-up"
+disposition = "program"
+code = "H0322"
+rule = "Section 4.21.2: a field with alignment above 1 of a packed structure may not have a type that contains one with a cleanup function either, here a structure that contains a memory.box (H0322)."
+source = "record.huros"
+program = '''
+import memory
+
+structure Entry
+    memory.box of integer content
+
+pragma layout packed
+structure Record
+    unsignedinteger8 tag
+    Entry entry
+'''
+
+[[rule]]
+place = "Section 4.21.3"
+text = "With `pragma representation`, the discriminant has the given integer type and is at offset 0, and a payload-free enumeration is exactly that integer."
+accepted."With `pragma representation`, the discriminant has the given integer type and is at offset 0, and a payload-free enumeration is exactly that integer." = ["types/layout-of-an-enumeration-with-a-representation"]
+
+[[rule]]
+place = "Section 4.21.3"
+text = "`optional of T` has the size and representation of T, with `none` as the all-zero address, when T is a `pointer`, a loan, a view, an editview, a `string`, an erased function value, a `dynamic` value, a `foreignfunction` or `memory.box`"
+accepted."`optional of T` has the size and representation of T, with `none` as the all-zero address, when T is a `pointer`, a loan, a view, an editview, a `string`, an erased function value, a `dynamic` value, a `foreignfunction` or `memory.box`" = ["safety/review-log/c04-f19b"]
+
+[[program]]
+id = "layout-of-an-enumeration-with-a-representation"
+disposition = "run"
+rule = "Section 4.21.3: with pragma representation, a payload-free enumeration is exactly an integer of the given type, and an enumeration with payloads has its discriminant of that type at offset 0."
+source = "layout.huros"
+program = '''
+import memory
+
+pragma representation unsignedinteger16
+enumeration Color
+    red = 3
+    green = 500
+
+pragma representation unsignedinteger8
+enumeration Shape
+    empty = 9
+    circle(unsignedinteger32 radius) = 10
+
+function unsignedinteger8 firstbyte(read Shape shape)
+    unchecked "the discriminant of Shape is an unsignedinteger8 at offset 0"
+        return pointer of unsignedinteger8.fromaddress(addressof(shape).address).load()
+
+function main()
+    print("{Color.size} {Color.alignment}")
+    unchecked "every byte of a Color is initialized, and every bit pattern is a valid unsignedinteger16"
+        print("{memory.uncheckedreinterpret of (unsignedinteger16, Color) (green)}")
+    print("{firstbyte(empty)} {firstbyte(circle(5))}")
+'''
+stdout = """
+2 2
+500
+9 10
+"""
+
+[[rule]]
 place = "Section 8.13"
 text = "| `H0001` | A carriage return that is not followed by a line feed. |"
 reported."A carriage return that is not followed by a line feed." = [
@@ -4718,6 +7788,53 @@ reported."a top-level name in a pattern that is not a variant" = ["syntax/name-t
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0301` | A type mismatch, including a reinterpretation between types of different sizes or with fields hidden from the caller, and an exclusive type argument for a type parameter that is the type of a parameter in `read` mode, written with `read` or without a mode. |"
+reported."A type mismatch" = [
+    "types/structures-with-the-same-fields",
+    "types/operands-of-two-types",
+    "types/implicit-widening",
+    "types/optional-is-not-its-value",
+]
+reported."a reinterpretation between types of different sizes" = ["safety/review-log/c01-f09b", "safety/review-log/c07-f02c", "safety/review-log/c14-f03d"]
+reported."with fields hidden from the caller" = ["safety/review-log/c02-f18a"]
+reported."an exclusive type argument for a type parameter that is the type of a parameter in `read` mode, written with `read`" = ["safety/review-log/c11-f02a", "safety/review-log/c11-f02c", "safety/review-log/c11-f02d"]
+reported."without a mode" = [
+    "safety/review-log/c10-f01b",
+    "safety/review-log/c10-f01c",
+    "safety/review-log/c10-f01d",
+    "safety/review-log/c10-f01e",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0302` | A conversion `T(x)` that is not exact for every value. |"
+reported."A conversion `T(x)` that is not exact for every value." = [
+    "safety/review-log/c14-f03a",
+    "types/float64-of-an-integer64",
+    "types/integer8-of-an-integer16",
+    "types/unsignedinteger64-of-an-integer8",
+    "types/integer64-of-a-float32",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0303` | A function in a recursive cycle without a stated result type. |"
+reported."A function in a recursive cycle without a stated result type." = [
+    "types/recursive-function-without-a-result-type",
+    "types/recursive-function-that-returns-nothing",
+    "types/cycle-of-calls-with-an-omitted-result-type",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0304` | An exported function, interface member or foreign function that returns a value without a stated result type, or an exported constant without a type. |"
+reported."An exported function" = ["safety/review-log/c01-f11b"]
+reported."interface member" = ["safety/review-log/c01-f11d"]
+reported."an exported constant without a type" = ["types/exported-constant-without-a-type"]
+untested."foreign function that returns a value without a stated result type" = "A foreign function has no body, so it has no return statement that could give a value."
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0305` | A `match` that does not cover every value. |"
 reported."A `match` that does not cover every value." = ["safety/review-log/c18-f01a", "safety/review-log/c18-f01b", "safety/review-log/c18-f01d"]
 
@@ -4750,6 +7867,16 @@ reported."A literal outside the range of its type." = [
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0310` | A type that cannot be inferred. |"
+reported."A type that cannot be inferred." = [
+    "lexical/none-without-a-type",
+    "types/empty-array-without-a-type",
+    "types/anonymous-function-without-a-type",
+    "types/undetermined-type-parameter",
+]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0311` | A format word that does not apply to the type, or two conflicting format words. |"
 reported."A format word that does not apply to the type" = [
     "lexical/format-word-of-another-type",
@@ -4765,6 +7892,39 @@ reported."two conflicting format words" = ["lexical/two-base-words", "lexical/tw
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0312` | Integer vector `+`, `-`, `*` or negation outside `wrapping` or `saturating`, `/` on an integer vector, or `%` on any vector. |"
+reported."Integer vector `+`" = ["safety/review-log/c17-f10a"]
+reported."`-`" = ["types/difference-of-integer-vectors"]
+reported."`*`" = ["types/product-of-integer-vectors"]
+reported."negation outside `wrapping` or `saturating`" = ["safety/review-log/c17-f10d", "safety/review-log/c17-f10l"]
+reported."`/` on an integer vector" = ["safety/review-log/c17-f10b", "safety/review-log/c17-f10k"]
+reported."`%` on any vector" = ["safety/review-log/c17-f10c", "safety/review-log/c17-f10j"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0320` | A structure or enumeration that contains itself by value. |"
+reported."A structure or enumeration that contains itself by value." = [
+    "safety/review-log/c03-f16a",
+    "safety/review-log/c03-f16e",
+    "safety/review-log/c03-f16i",
+    "safety/review-log/c03-f16k",
+    "safety/review-log/c03-f16g",
+    "safety/review-log/c03-f16h",
+    "safety/review-log/c03-f16f",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0322` | A field type that the `bits`, `overlay` or `packed` layout does not allow, including an overlay field type that contains a type parameter and a packed field with alignment above 1 whose type needs a cleanup function, or unused bits of a `bits` structure that are not declared. |"
+reported."`bits`" = ["safety/review-log/c04-f12h", "safety/review-log/c04-f12i"]
+reported."`overlay`" = ["safety/review-log/c02-f03a", "safety/review-log/c05-f04a", "safety/review-log/c14-f03e"]
+reported."`packed` layout does not allow" = ["safety/review-log/c08-f15a"]
+reported."an overlay field type that contains a type parameter" = ["safety/review-log/c07-f02b"]
+reported."a packed field with alignment above 1 whose type needs a cleanup function" = ["safety/review-log/c08-f15a", "types/packed-field-that-contains-a-value-to-clean-up"]
+reported."unused bits of a `bits` structure that are not declared" = ["safety/review-log/c04-f12j"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0324` | A parameter default that is not a compile-time constant, or a parameter with a default before one without. |"
 reported."A parameter default that is not a compile-time constant" = ["safety/review-log/c04-f12g"]
 reported."a parameter with a default before one without" = ["safety/review-log/c04-f12a"]
@@ -4776,6 +7936,12 @@ reported."A function without a body outside an interface or a `foreign` declarat
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0327` | `dynamic of I` or `editdynamic of I` for an interface that cannot be used dynamically. |"
+reported."`dynamic of I`" = ["safety/review-log/c08-f03a", "safety/review-log/c08-f03b"]
+reported."`editdynamic of I`" = ["safety/review-log/c08-f03i"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0329` | A deferred statement that leaves itself through `return`, `fail`, `try`, an exiting `else` fallback, or a `break` or `continue` of an outer loop. |"
 reported."`return`" = ["safety/review-log/c08-f11a"]
 reported."`fail`" = ["safety/review-log/c08-f11c"]
@@ -4783,6 +7949,12 @@ reported."`try`" = ["safety/review-log/c08-f11d"]
 reported."an exiting `else` fallback" = ["safety/review-log/c08-f11g", "safety/review-log/c08-f11h", "safety/review-log/c08-f11i"]
 reported."a `break`" = ["safety/review-log/c08-f11b"]
 reported."`continue` of an outer loop" = ["safety/review-log/c08-f11e"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0412` | A loan of a field of a `bits` structure, or of a field with alignment above 1 of a `packed` structure. |"
+reported."A loan of a field of a `bits` structure" = ["safety/review-log/c15-f11c"]
+reported."of a field with alignment above 1 of a `packed` structure" = ["safety/review-log/c15-f11a"]
 
 [[rule]]
 place = "Section 8.13"
@@ -4832,6 +8004,11 @@ place = "Section 8.13"
 text = "| `W0205` | A module-level declaration that hides a prelude function, type or constant other than an interface member. |"
 reported."A module-level declaration that hides a prelude function, type or constant other than an interface member." = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
 accepted."other than an interface member" = ["safety/review-log/c20-f05a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0302` | An implicit copy larger than 256 bytes. |"
+reported."An implicit copy larger than 256 bytes." = ["types/implicit-copies", "types/copy-of-257-bytes"]
 
 [[program]]
 id = "closing-bracket-alone"
@@ -4906,6 +8083,34 @@ text = "A line such as `function f(x) x + 1` is therefore a function header foll
 reported."A line such as `function f(x) x + 1` is therefore a function header followed by stray tokens, error `H0101`, and not an anonymous function whose result type is `f`; an anonymous function used as a statement on its own would have no effect anyway." = ["safety/review-log/c08-f10b"]
 
 [[rule]]
+place = "Erratum E15"
+text = "A type that does not satisfy `plain` is H0301, as the entries for reinterpretation and GPU buffers state, and an exclusive type given where Section 6.6 forbids one is H0301."
+reported."A type that does not satisfy `plain` is H0301" = ["safety/review-log/c01-f09a", "safety/review-log/c03-f07a"]
+reported."an exclusive type given where Section 6.6 forbids one is H0301" = ["safety/review-log/c10-f01b", "safety/review-log/c10-f01c"]
+
+[[rule]]
+place = "Erratum E15"
+text = "A callable whose capability a function-type bound does not allow is H0418."
+reported."A callable whose capability a function-type bound does not allow is H0418." = ["safety/review-log/c03-f03c", "safety/review-log/c04-f01a", "safety/review-log/c04-f01c"]
+
+[[rule]]
+place = "Erratum E15"
+text = "Where a value is passed to a parameter whose type is a type parameter bounded by `sendable`, `shareable` or `unanchored`, or a callable so passed returns a value whose type is a type parameter with such a bound, a type that lacks the property is H0601, H0602 or H0603 respectively (rule R11)."
+reported."a value is passed to a parameter whose type is a type parameter bounded by `sendable`, `shareable` or `unanchored`" = ["safety/review-log/c02-f04b", "safety/review-log/c02-f04x", "safety/review-log/c03-f05a"]
+reported."a callable so passed returns a value whose type is a type parameter with such a bound" = ["safety/review-log/c01-f07d", "safety/review-log/c01-f07a"]
+
+[[rule]]
+place = "Erratum E15"
+text = "An operator applied to values of a declared type that does not satisfy the operator's prelude interface (Section 6.6) is H0308."
+reported."An operator applied to values of a declared type that does not satisfy the operator's prelude interface (Section 6.6) is H0308." = ["safety/review-log/c12-f05"]
+
+[[rule]]
+place = "Erratum E15"
+text = "Every other unsatisfied bound, including one on a type argument written in a type, is H0308."
+reported."Every other unsatisfied bound" = ["safety/review-log/c02-f05b"]
+reported."one on a type argument written in a type" = ["safety/review-log/c01-f07g", "safety/review-log/c01-f07h"]
+
+[[rule]]
 place = "Erratum E17"
 text = "A source file whose bytes are not valid UTF-8 is error H0011, wherever the bytes stand, string literals, comments and documentation included; this extends the meaning that Section 8.13 gives H0011. It is reported at the first byte that does not begin or continue a valid UTF-8 sequence; its column counts the Unicode scalar values before that byte on its line (erratum E14), after the byte order mark that may begin the file, which is ignored (Section 2.1)."
 reported."string literals" = ["lexical/invalid-byte-in-a-string"]
@@ -4951,6 +8156,20 @@ reported."A documentation fails field on a declaration without a fails clause" =
 place = "Erratum E26"
 text = "The condition of a pragma when that contains anything other than literals, properties of the target module, the variants of their enumerations and the operators and, or, not, == and != is error H0101, an invalid pragma argument, reported at the first such part."
 reported."The condition of a pragma when that contains anything other than literals, properties of the target module, the variants of their enumerations and the operators and, or, not, == and != is error H0101, an invalid pragma argument, reported at the first such part." = ["safety/review-log/c08-f08a"]
+
+[[rule]]
+place = "Erratum E27"
+text = "In an exported function, an interface member and a foreign function, an omitted result type states the result type nothing, so such a function in a recursive cycle of calls is not error H0303."
+accepted."In an exported function, an interface member and a foreign function, an omitted result type states the result type nothing, so such a function in a recursive cycle of calls is not error H0303." = ["types/exported-recursive-functions"]
+
+[[rule]]
+place = "Erratum E27"
+text = "Every other function of a recursive cycle of calls within its module whose result type is omitted is error H0303, reported at its name."
+reported."Every other function of a recursive cycle of calls within its module whose result type is omitted is error H0303, reported at its name." = [
+    "types/recursive-function-without-a-result-type",
+    "types/recursive-function-that-returns-nothing",
+    "types/cycle-of-calls-with-an-omitted-result-type",
+]
 
 [[rule]]
 place = "Erratum E29"
@@ -5032,6 +8251,12 @@ reported."the first argument that no parameter takes" = ["syntax/too-many-argume
 reported."when an argument is missing, at the start of the call" = ["syntax/too-few-arguments"]
 
 [[rule]]
+place = "Erratum E33"
+text = "Coercing an editing closure to an erased function type is error H0418, as it is for a consuming closure."
+reported."Coercing an editing closure to an erased function type is error H0418" = ["safety/review-log/c02-f01c"]
+reported."a consuming closure" = ["safety/review-log/c03-f03b"]
+
+[[rule]]
 place = "Erratum E36"
 text = "A first logical line whose indentation is not zero is error H0005, whatever the amount, reported at its first token: no block encloses the line, so its indentation matches none."
 reported."whatever the amount" = ["lexical/first-line-indented-by-four", "lexical/first-line-indented-by-two"]
@@ -5076,3 +8301,37 @@ reported."that names no field of an overlay" = ["safety/review-log/c02-f03e"]
 place = "Erratum E42"
 text = "A numeric literal followed directly by a digit is error H0010 as well, at the first character of the literal (erratum E29)."
 reported."A numeric literal followed directly by a digit is error H0010 as well, at the first character of the literal (erratum E29)." = ["safety/review-log/c01-f26g", "safety/review-log/c01-f26n"]
+
+[[rule]]
+place = "Erratum E43"
+text = "Where `dynamic of I`, `editdynamic of I` or `memory.box of (dynamic of I, A)` is expected, a value, an edit loan or a box that would be coerced to it if its type, or for a box its T, satisfied I is error H0308, reported at that value."
+reported."a value" = ["types/value-without-the-interface-of-a-dynamic-value"]
+reported."an edit loan" = ["types/edit-loan-without-the-interface-of-a-dynamic-value"]
+reported."a box" = ["safety/review-log/c13-f10e"]
+
+[[rule]]
+place = "Erratum E43"
+text = "A value that no conformance could make fit, such as a box with another allocator, is error H0301."
+reported."A value that no conformance could make fit, such as a box with another allocator, is error H0301." = ["types/box-with-another-allocator"]
+
+[[rule]]
+place = "Erratum E44"
+text = "A type call `array of (T, N) (value)` whose T is not copyable is error H0308, reported at the value, whatever N is and whether or not the value is written with `move`."
+reported."whose T is not copyable" = ["safety/review-log/c01-f13b", "safety/review-log/c01-f13c"]
+reported."whatever N is and whether or not the value is written with `move`" = ["types/array-of-one-box"]
+
+[[rule]]
+place = "Erratum E46"
+text = "W0302 is reported for every copy that Sections 4.19 and 5.4 make, in a function, of the value of a place or of the referent of a loan, when the size of its type on the compilation target is above 256 bytes: at the start of the expression that names the place or gives the loan, or, for a capture, at the name in the `take` clause."
+reported."at the start of the expression that names the place or gives the loan" = ["types/implicit-copies", "types/copy-of-257-bytes"]
+reported."for a capture, at the name in the `take` clause" = ["types/implicit-copies"]
+
+[[rule]]
+place = "Erratum E46"
+text = "A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy."
+accepted."A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy." = ["types/copy-of-256-bytes"]
+
+[[rule]]
+place = "Erratum E46"
+text = "A value whose type contains a type parameter gives no warning W0302, because a generic declaration is checked once, for all its type arguments."
+accepted."A value whose type contains a type parameter gives no warning W0302, because a generic declaration is checked once, for all its type arguments." = ["types/copy-in-generic-code"]

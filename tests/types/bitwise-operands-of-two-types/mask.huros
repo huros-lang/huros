@@ -1,0 +1,4 @@
+function main()
+    constant unsignedinteger16 value = 300
+    constant unsignedinteger8 mask = 15
+    print("{value & mask}")

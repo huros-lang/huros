@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.21.2: every field of an overlay is at offset 0, the size is the largest field size rounded up to the largest alignment, and reading, assigning and lending any field is checked code, so the bytes written through one field are read through another."
+origin = "tests/rules.toml, program layout-of-overlapping-fields"
+section = "4.21.2"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

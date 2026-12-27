@@ -1,0 +1,5 @@
+function main()
+    constant zero = 0.0
+    print("{float32.nearest(16777217)} {float32.nearest(16777219)} {float32.nearest(0.1)} {float32.nearest(1e300)} {float32.nearest(-1e300)}")
+    print("{integer.nearest(2.5)} {integer.nearest(3.5)} {integer.nearest(-2.5)} {integer.nearest(2.6)}")
+    print("{unsignedinteger8.nearest(1000.0)} {unsignedinteger8.nearest(-7.0)} {integer8.nearest(zero / zero)}")

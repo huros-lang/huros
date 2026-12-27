@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.15: * on integer vectors must be written inside wrapping or saturating (H0312)."
+origin = "tests/rules.toml, program product-of-integer-vectors"
+section = "4.15"
+source = "lanes.huros"
+command = "check"
+code = "H0312"
+requires = []

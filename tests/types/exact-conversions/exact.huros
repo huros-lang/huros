@@ -1,0 +1,9 @@
+function main()
+    constant integer number = -5
+    constant integer32 narrow = 2147483647
+    constant unsignedinteger8 byte = 200
+    constant float32 half = 0.5
+    constant flag = true
+    constant character letter = "é"
+    print("{integer64(number)} {float64(narrow)} {integer(byte)} {unsignedinteger16(byte)} {float64(half)}")
+    print("{unsignedinteger8(flag)} {unsignedinteger8(not flag)} {unsignedinteger32(letter)}")

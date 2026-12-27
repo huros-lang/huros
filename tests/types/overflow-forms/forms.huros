@@ -1,0 +1,15 @@
+function main()
+    constant integer8 high = 100
+    constant integer8 low = -100
+    constant integer8 least = -128
+    constant integer8 minusone = -1
+    constant integer8 zero = 0
+    constant unsignedinteger8 nine = 9
+    print("{wrapping(high + high)} {wrapping(low - high)} {wrapping(high * low)} {wrapping(-least)}")
+    print("{wrapping(least / minusone)} {wrapping(least % minusone)} {wrapping(high << nine)} {wrapping(low >> nine)}")
+    print("{saturating(high + high)} {saturating(low - high)} {saturating(high * low)} {saturating(-least)}")
+    print("{saturating(least / minusone)} {saturating(least % minusone)}")
+    print("{checked(high + high)} {checked(low - high)} {checked(high * low)} {checked(-least)}")
+    print("{checked(least / minusone)} {checked(least % minusone)} {checked(high << nine)} {checked(high / zero)} {checked(high % zero)}")
+    constant optional of integer8 sum = checked(high + 27)
+    print("{sum} {checked(high - 27)}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6 and erratum E46: generic code is checked once, for every type argument, so the copy of a value whose type contains a type parameter gives no warning W0302, here with a type argument of 300 bytes."
+origin = "tests/rules.toml, program copy-in-generic-code"
+section = "4.6"
+source = "generic.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

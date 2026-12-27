@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.21.2: the packed layout keeps the fields in declaration order without padding and has the alignment 1; its fields with alignment 1 may be lent, and its other fields are read and assigned."
+origin = "tests/rules.toml, program layout-without-padding"
+section = "4.21.2"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

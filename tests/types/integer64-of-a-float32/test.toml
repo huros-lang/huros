@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.19: integer64(x) of a float32 is not exact for every value (H0302)."
+origin = "tests/rules.toml, program integer64-of-a-float32"
+section = "4.19"
+source = "whole.huros"
+command = "check"
+code = "H0302"
+requires = []

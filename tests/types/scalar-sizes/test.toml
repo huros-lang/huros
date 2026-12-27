@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.2: the widths and the alignments of the Huros layout are exact on every target; an integer of width N takes the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits, which is its alignment too, and integer and unsignedinteger take the bytes of an address."
+origin = "tests/rules.toml, program scalar-sizes"
+section = "4.2"
+source = "sizes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

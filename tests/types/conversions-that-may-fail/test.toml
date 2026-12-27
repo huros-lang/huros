@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.19: T.convert(x) gives the same value, or none if T cannot represent it exactly, for every pair of numeric types and for integers to character."
+origin = "tests/rules.toml, program conversions-that-may-fail"
+section = "4.19"
+source = "convert.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

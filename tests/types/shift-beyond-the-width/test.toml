@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.20: a shift to the right by an amount greater than the bit width traps with T0010."
+origin = "tests/rules.toml, program shift-beyond-the-width"
+section = "4.20"
+source = "shift.huros"
+code = "T0010"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0010\\ in\\ shift\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ shifted$"

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.12: a closure and a function declared at module level satisfy a bound that is their function type and are coerced to the erased form, which is copyable, can be called through a read loan and may stand in a module-level constant; the parameters of a function type may carry modes and the type a fails clause."
+origin = "tests/rules.toml, program function-values"
+section = "4.12"
+source = "callables.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

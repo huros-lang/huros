@@ -1,0 +1,4 @@
+function main()
+    constant integer32 narrow = 5
+    constant integer64 wide = narrow
+    print("{wide}")

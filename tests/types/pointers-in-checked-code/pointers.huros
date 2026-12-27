@@ -1,0 +1,7 @@
+function main()
+    constant array of (unsignedinteger32, 2) values = [1, 2]
+    constant first = addressof(values[0])
+    constant second = addressof(values[1])
+    constant copy = first
+    print("{copy == first} {first == second} {first != second}")
+    print("{second.address - first.address} {first.address != 0}")

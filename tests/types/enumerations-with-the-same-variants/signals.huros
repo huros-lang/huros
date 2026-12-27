@@ -1,0 +1,14 @@
+enumeration Light
+    red
+    green
+
+enumeration Flag
+    red
+    green
+
+function boolean stops(Light light)
+    return light is red
+
+function main()
+    constant flag = Flag.red
+    print("{stops(flag)}")

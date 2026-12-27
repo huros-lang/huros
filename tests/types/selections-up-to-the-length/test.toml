@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.9: a range used as an index selects the elements or bytes in it, up to the whole length, and an empty range at the end selects none."
+origin = "tests/rules.toml, program selections-up-to-the-length"
+section = "4.9"
+source = "selections.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

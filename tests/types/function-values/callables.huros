@@ -1,0 +1,35 @@
+enumeration Reason
+    negative
+
+function integer applied(F change, integer number) where F is function integer (integer)
+    return change(number)
+
+function integer appliederased(read function integer (integer) change, integer number)
+    return change(number)
+
+function integer opposite(integer number)
+    return -number
+
+function raise(edit integer number)
+    number += 1
+
+function integer half(integer number) fails Reason
+    if number < 0
+        fail negative
+    return number / 2
+
+constant function integer (integer) chosen = opposite
+
+function main()
+    constant offset = 10
+    function integer shifted(integer number)
+        return number + offset
+    print("{applied(shifted, 1)} {applied(opposite, 2)} {appliederased(shifted, 3)} {appliederased(opposite, 4)}")
+    constant function integer (integer) first = shifted
+    constant second = first
+    print("{first(5)} {second(6)} {chosen(7)}")
+    constant function (edit integer) step = raise
+    variable count = 7
+    step(edit count)
+    constant function integer (integer) fails Reason halve = half
+    print("{count} {halve(8) else 0} {halve(-8) else 0}")

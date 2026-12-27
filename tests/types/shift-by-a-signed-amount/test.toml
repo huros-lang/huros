@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.20: << and >> shift by an amount of an unsigned integer type, so an amount of type integer is a type mismatch (H0301)."
+origin = "tests/rules.toml, program shift-by-a-signed-amount"
+section = "4.20"
+source = "shift.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,21 @@
+structure Page
+    array of (unsignedinteger8, 300) bytes
+
+function Page filled(unsignedinteger8 value)
+    constant page = Page(bytes = array of (unsignedinteger8, 300) (value))
+    return page
+
+function Page same(Page page)
+    return page
+
+function unsignedinteger8 first(take Page page)
+    return page.bytes[0]
+
+function main()
+    constant page = filled(7)
+    variable other = page
+    other = same(page)
+    other = page
+    function unsignedinteger8 last() take page
+        return page.bytes[299]
+    print("{first(other)} {last()}")

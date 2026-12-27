@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.19: where the type is expected, a value of T is coerced to an optional of T, an array and an array literal to a view, an editable array to an editview, an editview to a view, an edit loan to a read loan, a closure to its erased function type and a value whose type satisfies I to dynamic of I; a text place is coerced to a string."
+origin = "tests/rules.toml, program implicit-coercions"
+section = "4.19"
+source = "coercions.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

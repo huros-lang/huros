@@ -1,0 +1,6 @@
+function string tail(string text, unsignedinteger offset) from text
+    return text[offset until text.length]
+
+function main()
+    print(tail("ñandu", 2))
+    print(tail("ñandu", 1))

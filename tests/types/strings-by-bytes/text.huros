@@ -1,0 +1,12 @@
+function main()
+    constant word = "ñandu"
+    print("{word.length} {word.bytes.length} {word.bytes[0]} {word[0 until 2]} {word[2 to 3]}")
+    constant composed = "\u{E9}"
+    constant decomposed = "e\u{301}"
+    print("{composed} {composed == decomposed} {composed != decomposed}")
+    constant capital = "Zebra"
+    constant small = "apple"
+    constant start = "app"
+    constant halfwidth = "\u{FF61}"
+    constant supplementary = "\u{10000}"
+    print("{capital < small} {start < small} {halfwidth < supplementary}")

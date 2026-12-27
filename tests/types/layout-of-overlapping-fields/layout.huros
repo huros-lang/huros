@@ -1,0 +1,16 @@
+pragma layout overlay
+structure Word
+    unsignedinteger32 whole
+    array of (unsignedinteger8, 5) bytes
+
+function clear(edit unsignedinteger32 value)
+    value = 0
+
+function main()
+    print("{Word.offset(whole)} {Word.offset(bytes)} {Word.size} {Word.alignment}")
+    variable word = Word(bytes = [7, 7, 7, 7, 9])
+    print("{word.whole == 0x07070707}")
+    word.whole = 0x01010101
+    print("{word.bytes}")
+    clear(edit word.whole)
+    print("{word.bytes}")

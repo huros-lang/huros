@@ -1,0 +1,5 @@
+function unsignedinteger widthof() where T is type
+    return T.size
+
+function main()
+    print("{widthof()}")

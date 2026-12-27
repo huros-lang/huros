@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant boxed = memory.box of integer (memory.heap, 5)
+    constant boxes = array of (memory.box of integer, 1) (move boxed)
+    print("{boxes.length}")

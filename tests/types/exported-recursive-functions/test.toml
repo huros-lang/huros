@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.18 rule 6 and erratum E27: in an exported function an omitted result type states nothing, so it may be part of a recursive cycle of calls, as may a function that states its result type."
+origin = "tests/rules.toml, program exported-recursive-functions"
+section = "4.18"
+source = "countdown.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+function clear(editview of integer values, unsignedinteger end)
+    constant part = edit values[1 until end]
+    part[0] = 0
+
+function main()
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    clear(edit numbers, 3)
+    print("{numbers}")
+    clear(edit numbers, 4)

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.9: the bytes that a range selects from a string must lie within its length, and 0 until 4 selects a fourth byte of a string of three (T0001)."
+origin = "tests/rules.toml, program selection-beyond-a-string"
+section = "4.9"
+source = "head.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0001\\ in\\ head\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ head$"

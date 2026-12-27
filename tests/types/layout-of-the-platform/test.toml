@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.21.2: the system layout keeps the fields in declaration order and pads them as the target's ABI specifies, here to the alignment of each field, with the size rounded up to the largest alignment."
+origin = "tests/rules.toml, program layout-of-the-platform"
+section = "4.21.2"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

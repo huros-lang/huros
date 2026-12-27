@@ -1,0 +1,3 @@
+function main()
+    constant unsignedinteger32 count = 4
+    print("{-count}")

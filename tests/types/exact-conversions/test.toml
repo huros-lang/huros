@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.19: T(x) is accepted when every value of the type of x has the same value in T for both widths of integer, and converts a boolean to 0 or 1 and a character to its scalar value."
+origin = "tests/rules.toml, program exact-conversions"
+section = "4.19"
+source = "exact.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

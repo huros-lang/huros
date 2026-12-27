@@ -1,0 +1,5 @@
+function integer following(optional of integer number)
+    return number
+
+function main()
+    print("{following(4)}")

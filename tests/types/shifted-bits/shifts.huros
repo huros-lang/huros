@@ -1,0 +1,7 @@
+function main()
+    constant unsignedinteger8 high = 200
+    constant integer8 negative = -100
+    constant unsignedinteger8 one = 1
+    constant unsignedinteger64 seven = 7
+    print("{high << one} {high >> one} {high >> seven}")
+    print("{negative << one} {negative >> one} {negative >> seven}")

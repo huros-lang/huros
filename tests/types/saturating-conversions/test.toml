@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.19: T.saturate(x) gives the value of an integer clamped to the range of T."
+origin = "tests/rules.toml, program saturating-conversions"
+section = "4.19"
+source = "saturate.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,22 @@
+function show(view of integer values)
+    print("{values.length} {values[0]} {values[1 until 3]} {values[1 to 3]}")
+
+function main()
+    variable array of (integer, 4) numbers = [3, 5, 7, 9]
+    show(numbers)
+    print("{numbers.length} {numbers[3]} {numbers[2 until 4]} {numbers[0 to 1]}")
+    constant editview of integer window = edit numbers
+    window[0] = 4
+    constant part = edit window[1 to 2]
+    part[0] += 10
+    print("{window.length} {window[0]} {window[1 until 2]}")
+    variable sum = 0
+    for number in window
+        sum += number
+    for edit number in window
+        number -= 1
+    for number in numbers
+        sum += number
+    print("{sum}")
+    for letter in "né"
+        print("{letter}")

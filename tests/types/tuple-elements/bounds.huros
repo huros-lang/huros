@@ -1,0 +1,15 @@
+function tuple of (integer, integer) bounds(view of integer values)
+    variable low = values[0]
+    variable high = values[0]
+    for value in values
+        if value < low
+            low = value
+        if value > high
+            high = value
+    return (low, high)
+
+function main()
+    constant pair = bounds([4, -2, 9])
+    constant (low, high) = pair
+    constant triple = (pair.1, "tuple", false)
+    print("{pair.0} {pair.1} {low} {high} {triple.0} {triple.1} {triple.2}")

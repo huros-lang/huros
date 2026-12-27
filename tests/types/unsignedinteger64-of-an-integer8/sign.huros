@@ -1,0 +1,3 @@
+function main()
+    constant integer8 number = 5
+    print("{unsignedinteger64(number)}")

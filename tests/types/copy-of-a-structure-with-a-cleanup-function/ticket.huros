@@ -1,0 +1,10 @@
+structure Ticket
+    integer number
+
+function cleanup(edit Ticket ticket)
+    print("ticket {ticket.number} returned")
+
+function main()
+    constant first = Ticket(number = 1)
+    constant second = first
+    print("{second.number}")

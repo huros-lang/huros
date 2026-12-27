@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.20: the signed minimum divided by -1 traps with T0002."
+origin = "tests/rules.toml, program minimum-divided-by-minus-one"
+section = "4.20"
+source = "quotient.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ quotient\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ quotient$"

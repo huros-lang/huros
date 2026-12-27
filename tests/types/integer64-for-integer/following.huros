@@ -1,0 +1,6 @@
+function integer following(integer number)
+    return number + 1
+
+function main()
+    constant integer64 large = 5
+    print("{following(large)}")

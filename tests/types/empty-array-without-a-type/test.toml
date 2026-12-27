@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.18 rule 2: the expected type decides the type of an array literal, and nothing gives the type of the elements of an empty one here (H0310)."
+origin = "tests/rules.toml, program empty-array-without-a-type"
+section = "4.18"
+source = "row.huros"
+command = "check"
+code = "H0310"
+requires = []

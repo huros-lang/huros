@@ -1,0 +1,16 @@
+structure Point
+    integer x
+    integer y
+
+function integer shifted(take Point point)
+    point.x += 10
+    return point.x
+
+function main()
+    variable first = Point(x = 1, y = 2)
+    variable second = first
+    second.x = 5
+    print("{first.x} {second.x} {shifted(second)} {second.x}")
+    first = second
+    second.x = 6
+    print("{first.x} {second.x}")

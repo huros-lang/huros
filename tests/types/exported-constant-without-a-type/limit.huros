@@ -1,0 +1,4 @@
+export constant limit = 10
+
+function main()
+    print("{limit}")

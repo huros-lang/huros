@@ -1,0 +1,28 @@
+structure Entry
+    integer key
+    integer value
+
+structure Cursor
+    read Entry entry
+
+function optional of read Entry entryof(view of Entry entries, integer key) from entries
+    for entry in entries
+        if entry.key == key
+            return read entry
+    return none
+
+function edit integer valueof(edit Entry entry) from entry
+    return edit entry.value
+
+function main()
+    variable array of (Entry, 2) entries = [Entry(key = 1, value = 10), Entry(key = 2, value = 20)]
+    constant slot = valueof(edit entries[1])
+    slot = 30
+    slot += 1
+    constant edit Entry whole = edit entries[0]
+    whole = Entry(key = 3, value = 40)
+    constant cursor = Cursor(entry = read entries[0])
+    constant read Entry second = read entries[1]
+    print("{cursor.entry.key} {cursor.entry.value + 1} {second.value}")
+    if constant found = entryof(entries, 2)
+        print("{found.value + 1}")

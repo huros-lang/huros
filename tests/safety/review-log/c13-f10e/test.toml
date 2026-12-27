@@ -7,4 +7,5 @@ source = "label.huros"
 command = "check"
 code = "H0308"
 requires = []
+position = "line 16, column 12"
 rule = "Section 4.16 with erratum E43: the coercion requires T to be unanchored when the interface does, and Label holds a string (H0308)."

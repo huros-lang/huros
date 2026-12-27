@@ -1,0 +1,6 @@
+function integer ratio(integer dividend, integer divisor)
+    return wrapping(dividend / divisor)
+
+function main()
+    print("{ratio(8, 2)}")
+    print("{ratio(8, 0)}")

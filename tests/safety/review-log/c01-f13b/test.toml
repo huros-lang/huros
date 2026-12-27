@@ -7,4 +7,5 @@ source = "boxes.huros"
 command = "check"
 code = "H0308"
 requires = []
+position = "line 4, column 59"
 rule = "Section 4.8 and erratum E44: the elements of the array are copies of the value, so T must be copyable, and memory.box of integer is not (H0308)."

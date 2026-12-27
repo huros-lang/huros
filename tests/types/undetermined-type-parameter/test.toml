@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.18 rule 7: a type parameter that neither the arguments nor the expected type determine is error H0310."
+origin = "tests/rules.toml, program undetermined-type-parameter"
+section = "4.18"
+source = "width.huros"
+command = "check"
+code = "H0310"
+requires = []

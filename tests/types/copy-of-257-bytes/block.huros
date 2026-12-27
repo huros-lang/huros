@@ -1,0 +1,5 @@
+function main()
+    constant first = array of (unsignedinteger8, 257) (1)
+    variable second = first
+    second[0] = 2
+    print("{first[0]} {second[0]}")

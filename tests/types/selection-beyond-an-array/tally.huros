@@ -1,0 +1,9 @@
+function integer tally(array of (integer, 3) values, unsignedinteger end)
+    variable sum = 0
+    for value in values[0 until end]
+        sum += value
+    return sum
+
+function main()
+    print("{tally([1, 2, 3], 3)}")
+    print("{tally([1, 2, 3], 4)}")

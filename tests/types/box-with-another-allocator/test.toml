@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.16 and erratum E43: no conformance could make a box fit whose allocator is an arena where one with the allocator of the heap is expected, so it is a type mismatch (H0301)."
+origin = "tests/rules.toml, program box-with-another-allocator"
+section = "4.16"
+source = "boxes.huros"
+command = "check"
+code = "H0301"
+requires = []

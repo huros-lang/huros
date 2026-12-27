@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 4.7 and 6.4: a match over an enumeration without else must handle every variant, and winter has no case (H0305)."
+origin = "tests/rules.toml, program variant-without-a-case"
+section = "4.7"
+source = "seasons.huros"
+command = "check"
+code = "H0305"
+requires = []

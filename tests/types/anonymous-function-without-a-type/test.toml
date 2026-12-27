@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.18 rule 2: the expected type decides the parameter types of an anonymous function, and nothing gives them here (H0310)."
+origin = "tests/rules.toml, program anonymous-function-without-a-type"
+section = "4.18"
+source = "twice.huros"
+command = "check"
+code = "H0310"
+requires = []

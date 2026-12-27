@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.8 and erratum E44: a type call that fills an array with a value that is not copyable is H0308, at the value, also for one element and for a value written with move."
+origin = "tests/rules.toml, program array-of-one-box"
+section = "4.8"
+source = "boxes.huros"
+command = "check"
+code = "H0308"
+requires = []
+position = "line 5, column 59"

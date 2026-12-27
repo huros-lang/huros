@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.21.3: with pragma representation, a payload-free enumeration is exactly an integer of the given type, and an enumeration with payloads has its discriminant of that type at offset 0."
+origin = "tests/rules.toml, program layout-of-an-enumeration-with-a-representation"
+section = "4.21.3"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

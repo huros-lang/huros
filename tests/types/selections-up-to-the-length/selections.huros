@@ -1,0 +1,5 @@
+function main()
+    constant array of (integer, 3) values = [1, 2, 3]
+    constant text = "abc"
+    print("{values[0 until 3]} {values[1 to 2]} {values[3 until 3].length}")
+    print("{text[0 until 3]} {text[1 to 2]} {text[3 until 3].length}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.4: the length and the offsets of a string count bytes, bytes gives its text as a view of unsignedinteger8, equality compares bytes, and ordering is lexicographic by bytes, which is the order of Unicode scalar values."
+origin = "tests/rules.toml, program strings-by-bytes"
+section = "4.4"
+source = "text.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

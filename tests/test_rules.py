@@ -133,6 +133,15 @@ class RuleTests(unittest.TestCase):
         with self.assertRaisesRegex(cases.GenerationError, "names lexical/warned for 'Match is a name', whose program is not accepted"):
             rules.check_rules([{**rule, "accepted": {"Match is a name": ["lexical/warned"]}}], [], places, self.suite())
 
+    def test_an_accepted_program_shows_that_a_code_is_not_reported(self):
+        for words in ("so H0205 is never reported for two of them", "which is not error H0205", "and gives no error H0205"):
+            text = f"Two functions may be named create, {words}."
+            rule = {"place": "Erratum E41", "text": text, "accepted": {words: ["lexical/space"]}}
+            with self.subTest(words=words):
+                rules.check_rules([rule], [], {"Erratum E41": [text]}, self.suite())
+        with self.assertRaisesRegex(cases.GenerationError, "gives 'A tab is error `H0002`' as accepted, which says that H0002 is reported$"):
+            self.check(accepted={"A tab is error `H0002`": ["lexical/space"]})
+
     def test_every_program_shows_a_rule(self):
         self.check(programs=[{"id": "tab"}])
         with self.assertRaisesRegex(cases.GenerationError, "^no rule of tests/rules.toml names letter, space$"):

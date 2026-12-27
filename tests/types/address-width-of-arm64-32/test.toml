@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 4.3: integer and unsignedinteger have the width of an address, which is 32 bits on arm64_32."
+origin = "tests/rules.toml, program address-width-of-arm64-32"
+section = "4.3"
+source = "watch.huros"
+target = "arm64_32-apple-watchos"
+requires = []
+compiler-warnings = []

@@ -1,0 +1,21 @@
+import memory
+
+pragma representation unsignedinteger16
+enumeration Color
+    red = 3
+    green = 500
+
+pragma representation unsignedinteger8
+enumeration Shape
+    empty = 9
+    circle(unsignedinteger32 radius) = 10
+
+function unsignedinteger8 firstbyte(read Shape shape)
+    unchecked "the discriminant of Shape is an unsignedinteger8 at offset 0"
+        return pointer of unsignedinteger8.fromaddress(addressof(shape).address).load()
+
+function main()
+    print("{Color.size} {Color.alignment}")
+    unchecked "every byte of a Color is initialized, and every bit pattern is a valid unsignedinteger16"
+        print("{memory.uncheckedreinterpret of (unsignedinteger16, Color) (green)}")
+    print("{firstbyte(empty)} {firstbyte(circle(5))}")

@@ -1,0 +1,6 @@
+function unsignedinteger difference(unsignedinteger first, unsignedinteger second)
+    return first - second
+
+function main()
+    print("{difference(4, 4)}")
+    print("{difference(3, 4)}")

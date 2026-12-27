@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.1: enumerations are nominal, so two declarations with the same variants are different types, and a value of one does not match a parameter of the other (H0301)."
+origin = "tests/rules.toml, program enumerations-with-the-same-variants"
+section = "4.1"
+source = "signals.huros"
+command = "check"
+code = "H0301"
+requires = []

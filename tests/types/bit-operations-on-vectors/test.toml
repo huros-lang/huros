@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.15: &, |, ^ and ~ apply to integer vectors lane by lane."
+origin = "tests/rules.toml, program bit-operations-on-vectors"
+section = "4.15"
+source = "lanes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

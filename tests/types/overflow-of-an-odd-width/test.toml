@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Sections 4.2 and 4.20: all widths are exact, so 7 + 1 does not fit an unsignedinteger3, although it fits the byte that stores one, and traps with T0002."
+origin = "tests/rules.toml, program overflow-of-an-odd-width"
+section = "4.2"
+source = "level.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ level\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ raised$"

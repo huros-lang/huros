@@ -1,0 +1,9 @@
+function integer half(integer number)
+    if number % 2 != 0
+        return trap("an odd number has no half")
+    return number / 2
+
+function main()
+    constant optional of integer found = 8
+    constant number = found else trap("a number is missing")
+    print("{number} {half(number)}")

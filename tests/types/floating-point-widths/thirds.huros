@@ -1,0 +1,11 @@
+function show() where T is floatingpoint and printable
+    constant T one = 1.0
+    constant T three = 3.0
+    print("{T.name} {one / three} {T.maximum}")
+
+function main()
+    show of float16 ()
+    show of bfloat16 ()
+    show of float32 ()
+    show of float64 ()
+    show of float128 ()

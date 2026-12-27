@@ -1,0 +1,17 @@
+import simd
+
+function show(vector of (float32, 4) lanes)
+    variable values = array of (float32, 4) (0.0)
+    simd.store(lanes, edit values, 0)
+    print("{values}")
+
+function main()
+    constant array of (float32, 4) numbers = [1.5, -2.0, 0.0, 8.0]
+    constant lanes = simd.load of (float32, 4) (numbers, 0)
+    constant twos = simd.splat of (float32, 4) (2.0)
+    show(lanes + twos)
+    show(lanes - twos)
+    show(lanes * twos)
+    show(twos / lanes)
+    show(lanes / simd.splat of (float32, 4) (0.0))
+    show(-lanes)

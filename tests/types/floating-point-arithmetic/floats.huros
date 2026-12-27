@@ -1,0 +1,8 @@
+function main()
+    constant zero = 0.0
+    constant nan = zero / zero
+    print("{1.0 / zero} {-1.0 / zero} {nan} {1.0 % zero}")
+    print("{nan == nan} {nan != nan} {nan < 1.0} {nan >= 1.0} {nan == 1.0} {zero == -zero}")
+    print("{5.5 % 2.0} {-5.5 % 2.0} {5.5 % -2.0} {-5.5 % -2.0}")
+    constant float64 largest = 1.7976931348623157e308
+    print("{largest * 10.0} {0.1 + 0.2}")

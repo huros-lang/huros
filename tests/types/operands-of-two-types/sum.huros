@@ -1,0 +1,4 @@
+function main()
+    constant unsignedinteger8 small = 1
+    constant unsignedinteger16 large = 2
+    print("{small + large}")

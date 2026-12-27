@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.19: unsignedinteger64(x) of an integer8 is not exact for a negative value (H0302)."
+origin = "tests/rules.toml, program unsignedinteger64-of-an-integer8"
+section = "4.19"
+source = "sign.huros"
+command = "check"
+code = "H0302"
+requires = []

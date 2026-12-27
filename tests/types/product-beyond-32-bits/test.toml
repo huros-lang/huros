@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.3: overflow traps on every target, so a product that fits in 64 bits but not in 32 traps on a 32-bit target (T0002)."
+origin = "tests/rules.toml, program product-beyond-32-bits"
+section = "4.3"
+source = "product.huros"
+code = "T0002"
+requires = ["hosted", "wasi"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ product\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ product$"

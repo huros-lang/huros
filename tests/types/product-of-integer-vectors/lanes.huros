@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant lanes = simd.splat of (unsignedinteger16, 8) (3)
+    constant product = lanes * lanes
+    print("{simd.wrappingsum(product)}")

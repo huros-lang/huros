@@ -1,0 +1,6 @@
+function unsignedinteger3 raised(unsignedinteger3 level)
+    return level + 1
+
+function main()
+    print("{raised(6)}")
+    print("{raised(7)}")

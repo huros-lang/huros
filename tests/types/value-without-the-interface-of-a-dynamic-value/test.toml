@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.16 and erratum E43: a value whose type does not satisfy the interface is H0308 where a dynamic value of it is expected, at the value."
+origin = "tests/rules.toml, program value-without-the-interface-of-a-dynamic-value"
+section = "4.16"
+source = "line.huros"
+command = "check"
+code = "H0308"
+requires = []
+position = "line 12, column 22"

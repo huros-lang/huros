@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.21.1: a string, a view, an editview, an erased function value and a dynamic value are two addresses, a loan and a pointer one, all with the alignment of an address, and nothing has size 0; an array of N elements has N times the stride and the alignment of its element type."
+origin = "tests/rules.toml, program sizes-in-addresses"
+section = "4.21.1"
+source = "addresses.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

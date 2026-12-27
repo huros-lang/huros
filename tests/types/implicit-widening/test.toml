@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.19: Huros performs no implicit numeric conversion, so an integer32 does not match an integer64, although every value of it would fit (H0301)."
+origin = "tests/rules.toml, program implicit-widening"
+section = "4.19"
+source = "wide.huros"
+command = "check"
+code = "H0301"
+requires = []

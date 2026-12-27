@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6: warning W0302 reports only copies of values larger than 256 bytes, so the copy of a value of exactly 256 bytes gives none."
+origin = "tests/rules.toml, program copy-of-256-bytes"
+section = "4.6"
+source = "block.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

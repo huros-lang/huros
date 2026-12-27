@@ -1,0 +1,46 @@
+import memory
+import strings
+
+interface shape of T
+    function integer area(T figure)
+
+structure Square
+    integer side
+
+function integer area(Square figure)
+    return figure.side * figure.side
+
+structure Cell
+    integer value
+
+function edit integer valueof(edit Cell cell) from cell
+    return edit cell.value
+
+function editview of integer tailof(editview of integer values) from values
+    return edit values[1 until values.length]
+
+function integer sum(view of integer values)
+    variable total = 0
+    for value in values
+        total += value
+    return total
+
+function integer measured(dynamic of shape figure)
+    return figure.area()
+
+function integer applied(function integer (integer) change)
+    return change(1)
+
+function unsignedinteger bytecount(string text)
+    return text.length
+
+function main()
+    constant optional of integer present = 4
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    print("{present} {sum(numbers)} {sum([5, 6])} {sum(tailof(edit numbers))}")
+    variable cell = Cell(value = 7)
+    constant read integer seen = valueof(edit cell)
+    constant offset = 10
+    print("{seen} {measured(Square(side = 3))} {applied(function(number) number + offset)}")
+    constant word = strings.clone("four", memory.heap)
+    print("{bytecount(word)}")

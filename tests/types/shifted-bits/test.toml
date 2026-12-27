@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.20: shifts are bit operations, so bits shifted out are discarded, >> on signed types copies the sign bit and >> on unsigned types inserts zeros, for an amount of any unsigned integer type."
+origin = "tests/rules.toml, program shifted-bits"
+section = "4.20"
+source = "shifts.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Sections 4.3 and 9.20: where unsignedinteger has 32 bits, Entry ends with 4 bytes of padding, so it is not plain and cannot be the element type of a GPU buffer (H0301, erratum E15)."
+origin = "tests/rules.toml, program gpu-elements-with-padding-on-a-32-bit-host"
+section = "4.3"
+source = "entries.huros"
+target = "armv7-unknown-linux-gnueabihf"
+command = "check"
+code = "H0301"
+requires = []

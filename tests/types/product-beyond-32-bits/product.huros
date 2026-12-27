@@ -1,0 +1,6 @@
+function integer product(integer first, integer second)
+    return first * second
+
+function main()
+    print("{product(3000, 1000)}")
+    print("{product(3000, 1000000)}")

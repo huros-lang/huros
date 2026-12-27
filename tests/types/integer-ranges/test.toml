@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.2: a signed integer of width N holds the values from -2^(N-1) to 2^(N-1) - 1, and an unsigned one those from 0 to 2^N - 1."
+origin = "tests/rules.toml, program integer-ranges"
+section = "4.2"
+source = "limits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

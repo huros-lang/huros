@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.8: an array is created by an array literal with exactly N elements, so a literal with two elements does not match an array of three (H0301)."
+origin = "tests/rules.toml, program array-literal-of-another-length"
+section = "4.8"
+source = "row.huros"
+command = "check"
+code = "H0301"
+requires = []

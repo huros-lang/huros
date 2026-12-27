@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.16 and erratum E43: an edit loan of a value whose type does not satisfy the interface is H0308 where an editdynamic value of it is expected, at the edit loan."
+origin = "tests/rules.toml, program edit-loan-without-the-interface-of-a-dynamic-value"
+section = "4.16"
+source = "stone.huros"
+command = "check"
+code = "H0308"
+requires = []
+position = "line 12, column 13"

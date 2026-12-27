@@ -1,0 +1,10 @@
+import gpu
+
+structure Entry
+    unsignedinteger64 key
+    unsignedinteger count
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of Entry (16)
+    ignore(move buffer)

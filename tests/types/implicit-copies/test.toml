@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6 and erratum E46: warning W0302 reports the implicit copy of a value larger than 256 bytes at the expression that gives the value: in a return of a value that a loan reaches, in an initializer, in an assignment, in a take clause at the name, and in an argument for a parameter in take mode; an argument in read mode, a temporary and the return of a local make no copy."
+origin = "tests/rules.toml, program implicit-copies"
+section = "4.6"
+source = "pages.huros"
+requires = ["hosted"]
+compiler-warnings = ["W0302 in pages.huros at line 9, column 12", "W0302 in pages.huros at line 16, column 22", "W0302 in pages.huros at line 18, column 13", "W0302 in pages.huros at line 19, column 43", "W0302 in pages.huros at line 21, column 19"]
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,6 @@
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger8 amount)
+    return value >> amount
+
+function main()
+    print("{shifted(4294967295, 31)}")
+    print("{shifted(4294967295, 40)}")

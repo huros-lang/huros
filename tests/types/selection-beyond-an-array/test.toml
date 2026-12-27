@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 4.9: the elements that a range selects from an array must lie within its length, and 0 until 4 selects a fourth element of an array of three (T0001)."
+origin = "tests/rules.toml, program selection-beyond-an-array"
+section = "4.9"
+source = "tally.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0001\\ in\\ tally\\.huros\\ at\\ line\\ 3,\\ column\\ [0-9]+,\\ in\\ function\\ tally$"

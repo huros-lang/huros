@@ -1,0 +1,12 @@
+interface growable of T
+    function grow(edit T item)
+
+structure Stone
+    integer weight
+
+function enlarge(editdynamic of growable item)
+    item.grow()
+
+function main()
+    variable stone = Stone(weight = 4)
+    enlarge(edit stone)

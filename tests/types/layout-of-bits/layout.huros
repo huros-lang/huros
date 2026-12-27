@@ -1,0 +1,43 @@
+import memory
+
+pragma representation unsignedinteger2
+enumeration Mode
+    off
+    slow
+    fast
+
+pragma layout bits
+structure Status
+    unsignedinteger3 level
+    boolean ready
+    unsignedinteger12 count
+
+pragma layout bits
+structure Control
+    Mode mode
+    unsignedinteger30 rest
+
+pragma layout bits
+structure Byte
+    unsignedinteger5 low
+    integer3 high
+
+pragma layout bits
+structure Long
+    unsignedinteger33 low
+    unsignedinteger31 high
+
+pragma layout bits
+structure Longest
+    unsignedinteger64 low
+    unsignedinteger64 high
+
+function main()
+    print("{Byte.size} {Status.size} {Control.size} {Long.size} {Longest.size}")
+    print("{Byte.alignment} {Status.alignment} {Control.alignment} {Long.alignment} {Longest.alignment}")
+    variable status = Status(level = 5, ready = true, count = 0xABC)
+    print("{memory.reinterpret of (unsignedinteger16, Status) (status) == 0xABCD}")
+    status.level = 2
+    print("{memory.reinterpret of (unsignedinteger16, Status) (status) == 0xABCA} {status.level} {status.ready} {status.count}")
+    constant control = Control(mode = fast, rest = 1)
+    print("{control.mode is fast} {control.rest}")

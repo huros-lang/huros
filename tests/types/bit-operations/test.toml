@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.20: &, |, ^ and ~ apply to integers bit by bit, signed and unsigned."
+origin = "tests/rules.toml, program bit-operations"
+section = "4.20"
+source = "bits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

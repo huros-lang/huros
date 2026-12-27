@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.3: integer is distinct from integer64 even where the widths agree, so an integer64 does not match a parameter of type integer (H0301)."
+origin = "tests/rules.toml, program integer64-for-integer"
+section = "4.3"
+source = "following.huros"
+command = "check"
+code = "H0301"
+requires = []

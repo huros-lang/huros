@@ -1,0 +1,6 @@
+function unsignedinteger8 rest(unsignedinteger8 dividend, unsignedinteger8 divisor)
+    return dividend % divisor
+
+function main()
+    print("{rest(9, 4)}")
+    print("{rest(9, 0)}")

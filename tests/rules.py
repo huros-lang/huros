@@ -17,6 +17,8 @@ from sample_cases import CHAPTER_CATEGORY
 from specification import CHAPTERS, HEADING, SPECIFICATION, build
 
 CODE = re.compile(r"\b[HTW][0-9]{4}\b")
+NEGATION = re.compile(r"\b(?:no|not|never)\b")
+"""A word with which a rule says that a code is not reported."""
 CROSS_REFERENCE = re.compile(r"\[[^][]*\]\(#([^()]+)\)\{\.xref\}")
 INDEX_ENTRY = re.compile(r"\[([^][]+)\]\{\.ix\}")
 ERRATA = SPECIFICATION / "errata.md"
@@ -107,10 +109,16 @@ def check_reported(owner: str, passage: str, codes: set[str], case: TestCase) ->
 
 
 def check_accepted(owner: str, passage: str, codes: set[str], case: TestCase) -> set[str]:
-    """No code: a case that shows what a rule allows is none of a rejected program, and reports no code of the rule."""
+    """
+    The codes that the passage says are not reported. A case that shows what a rule allows is
+    none of a rejected program, and reports no code of the rule.
+    """
     if case.kind in REJECTED_KINDS or codes & expected_codes(case):
         raise GenerationError(f"{owner} names {case.directory()} for {passage!r}, whose program is not accepted without one of its codes")
-    return set()
+    absent = set(CODE.findall(passage))
+    if absent and not NEGATION.search(passage):
+        raise GenerationError(f"{owner} gives {passage!r} as accepted, which says that {', '.join(sorted(absent))} is reported")
+    return absent
 
 
 def check_rule(rule: dict, places: dict[str, list[str]], cases: dict[str, TestCase]) -> None:

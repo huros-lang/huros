@@ -1,0 +1,5 @@
+function main()
+    constant zero = 0.0
+    print("{unsignedinteger8.truncate(260)} {integer8.truncate(200)} {unsignedinteger16.truncate(-1)} {integer16.truncate(-70000)}")
+    print("{integer8.truncate(-3.9)} {integer8.truncate(3.9)} {unsignedinteger8.truncate(300.5)} {unsignedinteger8.truncate(-2.5)}")
+    print("{integer8.truncate(-1000.0)} {integer8.truncate(zero / zero)} {integer8.truncate(1.0 / zero)}")

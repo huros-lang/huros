@@ -1,0 +1,6 @@
+structure Marked
+    nothing mark
+    unsignedinteger16 number
+
+function main()
+    print("{nothing.size} {Marked.size}")

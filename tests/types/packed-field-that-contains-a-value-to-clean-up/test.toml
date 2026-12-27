@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.21.2: a field with alignment above 1 of a packed structure may not have a type that contains one with a cleanup function either, here a structure that contains a memory.box (H0322)."
+origin = "tests/rules.toml, program packed-field-that-contains-a-value-to-clean-up"
+section = "4.21.2"
+source = "record.huros"
+command = "check"
+code = "H0322"
+requires = []

@@ -1,0 +1,8 @@
+function main()
+    constant unsignedinteger8 small = 200
+    constant float32 half = 0.5
+    constant text = "four"
+    print("{small + 5} {5 + small} {text.length == 4} {4 == text.length} {half / 3.0}")
+    constant float32 third = 1.0 / 3.0
+    constant unsignedinteger8 mask = 0xF0 | 0x0F
+    print("{third} {1.0 / 3.0} {mask}")

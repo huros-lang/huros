@@ -1,0 +1,16 @@
+import math
+
+function float64 separate(float64 first, float64 second, float64 addend)
+    return first * second + addend
+
+function float64 leftfirst(float64 first, float64 second, float64 third)
+    return first + second + third
+
+function float64 rightfirst(float64 first, float64 second, float64 third)
+    return first + (second + third)
+
+function main()
+    constant float64 close = 1.0 + 1.0 / 1073741824.0
+    constant float64 square = 1.0 + 2.0 / 1073741824.0
+    print("{separate(close, close, -square)} {math.fusedmultiplyadd(close, close, -square)}")
+    print("{leftfirst(0.1, 0.2, 0.3)} {rightfirst(0.1, 0.2, 0.3)}")

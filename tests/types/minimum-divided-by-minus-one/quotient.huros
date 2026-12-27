@@ -1,0 +1,6 @@
+function integer32 quotient(integer32 dividend, integer32 divisor)
+    return dividend / divisor
+
+function main()
+    print("{quotient(-2147483647, -1)}")
+    print("{quotient(-2147483648, -1)}")

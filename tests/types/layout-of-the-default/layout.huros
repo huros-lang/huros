@@ -1,0 +1,22 @@
+structure Mixed
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+    unsignedinteger8 extra
+
+pragma layout huros
+structure Named
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+    unsignedinteger8 extra
+
+function main()
+    print("{Mixed.offset(first)} {Mixed.offset(second)} {Mixed.offset(small)} {Mixed.offset(flag)} {Mixed.offset(last)} {Mixed.offset(extra)}")
+    print("{Mixed.size} {Mixed.alignment}")
+    print("{Named.offset(first)} {Named.offset(second)} {Named.offset(small)} {Named.offset(flag)} {Named.offset(last)} {Named.offset(extra)}")
+    print("{Named.size} {Named.alignment}")

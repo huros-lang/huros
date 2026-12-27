@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.18 rule 6 and erratum E27: every function of a recursive cycle of calls states its result type, so odd is H0303 at its name, although even, which calls it, states its own."
+origin = "tests/rules.toml, program cycle-of-calls-with-an-omitted-result-type"
+section = "4.18"
+source = "parity.huros"
+command = "check"
+code = "H0303"
+requires = []
+position = "line 6, column 10"

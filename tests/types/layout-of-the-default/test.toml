@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.21.2: the Huros layout, which is the default, orders the fields by decreasing alignment, with ties in declaration order, pads to each field's alignment and rounds the size up to the largest alignment; pragma layout huros selects the same layout."
+origin = "tests/rules.toml, program layout-of-the-default"
+section = "4.21.2"
+source = "layout.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,19 @@
+import memory
+
+interface shape of T
+    function integer area(T figure)
+
+structure Square
+    integer side
+
+function integer area(Square figure)
+    return figure.side * figure.side
+
+function show(take memory.box of (dynamic of shape, memory.heapallocator) boxed)
+    print("{boxed.contents().area()}")
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant arena = memory.arena(edit storage)
+    constant boxed = must memory.box of Square (read arena, Square(side = 2))
+    show(move boxed)

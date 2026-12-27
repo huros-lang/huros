@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.6: a structure is not copyable when its module declares a cleanup function for it, although every field is, so it leaves a named place only with move (H0413)."
+origin = "tests/rules.toml, program copy-of-a-structure-with-a-cleanup-function"
+section = "4.6"
+source = "ticket.huros"
+command = "check"
+code = "H0413"
+requires = []

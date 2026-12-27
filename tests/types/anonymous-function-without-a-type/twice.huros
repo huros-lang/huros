@@ -1,0 +1,3 @@
+function main()
+    constant twice = function(number) number * 2
+    print("{twice(4)}")

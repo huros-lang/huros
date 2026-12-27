@@ -1,0 +1,15 @@
+enumeration Season
+    spring
+    summer
+    autumn
+    winter
+
+function show(Season season)
+    match season
+        case spring
+            print("flowers")
+        case summer or autumn
+            print("fruit")
+
+function main()
+    show(spring)

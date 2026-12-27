@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 4.11: there is no way to read the value of an optional other than a binding condition, match, try, must and else, so an optional does not match a result type that is the type of its value (H0301)."
+origin = "tests/rules.toml, program optional-is-not-its-value"
+section = "4.11"
+source = "following.huros"
+command = "check"
+code = "H0301"
+requires = []

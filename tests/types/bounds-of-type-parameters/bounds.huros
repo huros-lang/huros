@@ -1,0 +1,62 @@
+interface convertible of (T, Target)
+    function Target converted(T value)
+
+interface container of C
+    type item
+    function item front(C source)
+
+structure Celsius
+    integer degrees
+
+function string converted(Celsius value)
+    if value.degrees > 25
+        return "warm"
+    return "cold"
+
+structure Shelf
+    integer first
+
+function integer front(Shelf source)
+    return source.first
+
+function string described(T value) where T is convertible of string
+    return converted(value)
+
+function C.item frontof(C source) where C is container
+    return front(source)
+
+function integer called(F task) where F is function integer ()
+    return task()
+
+function repeated(edit F step, unsignedinteger count) where F is edit function ()
+    for round in 0 until count
+        step()
+
+function integer finished(take F task) where F is take function integer ()
+    return task()
+
+function unsignedinteger lanes() where N is unsignedinteger
+    return N
+
+function T larger(T first, T second) where T is ordered and copyable
+    if first < second
+        return second
+    return first
+
+function unsignedinteger widthof(T value) where T is type
+    return T.size
+
+function main()
+    print("{described(Celsius(degrees = 30))} {frontof(Shelf(first = 5))}")
+    variable count = 0
+    function step()
+        count += 1
+    repeated(edit step, 3)
+    constant base = 4
+    function integer reading()
+        return base + 1
+    function integer finish() take base
+        return base + 2
+    print("{count} {called(reading)} {finished(move finish)}")
+    constant unsignedinteger16 small = 1
+    print("{lanes of (8) ()} {larger(3, 9)} {widthof(small)}")

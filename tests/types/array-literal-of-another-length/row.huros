@@ -1,0 +1,3 @@
+function main()
+    constant array of (integer, 3) row = [1, 2]
+    print("{row}")

@@ -1,0 +1,19 @@
+pragma layout packed
+structure Mixed
+    unsignedinteger8 flag
+    unsignedinteger32 first
+    unsignedinteger16 small
+    unsignedinteger32 second
+    unsignedinteger8 last
+
+function raise(edit unsignedinteger8 value)
+    value += 1
+
+function main()
+    print("{Mixed.offset(flag)} {Mixed.offset(first)} {Mixed.offset(small)} {Mixed.offset(second)} {Mixed.offset(last)}")
+    print("{Mixed.size} {Mixed.alignment}")
+    variable item = Mixed(flag = 1, first = 2, small = 3, second = 4, last = 5)
+    raise(edit item.last)
+    item.second = 70000
+    item.small += 1
+    print("{item.flag} {item.first} {item.small} {item.second} {item.last}")

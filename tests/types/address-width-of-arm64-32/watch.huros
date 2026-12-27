@@ -1,0 +1,2 @@
+function main()
+    staticassert(integer.bits == 32 and unsignedinteger.bits == 32, "an address of arm64_32 has 32 bits")

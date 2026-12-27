@@ -1,0 +1,3 @@
+function main()
+    print("{unsignedinteger8.saturate(300)} {unsignedinteger8.saturate(-5)} {unsignedinteger8.saturate(7)}")
+    print("{integer8.saturate(-200)} {integer8.saturate(100)} {integer16.saturate(40000)}")
