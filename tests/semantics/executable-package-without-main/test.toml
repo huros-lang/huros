@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.3 with erratum E16: compiling an executable package whose main module declares no function main is H0323 on a hosted target, also when another of its modules declares one."
+origin = "tests/rules.toml, program executable-package-without-main"
+section = "6.3"
+source = "package"
+command = "compile"
+code = "H0323"
+requires = []
+file = "main.huros"
+position = "line 1, column 1"

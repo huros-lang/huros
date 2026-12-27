@@ -1,0 +1,8 @@
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 5)
+    function finish() take box
+        ignore(move box)
+    constant lent = read finish
+    lent()

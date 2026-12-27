@@ -1,0 +1,6 @@
+[package]
+name = "unmatched"
+version = "1.0.0"
+
+[build]
+targets = ["x86_64-linux-gnu"]

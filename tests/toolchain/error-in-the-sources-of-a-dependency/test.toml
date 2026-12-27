@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 8.8 with erratum E32: an error in the sources of any package, a dependency included, is an error of the program and ends the command with exit status 1."
+origin = "tests/rules.toml, program error-in-the-sources-of-a-dependency"
+section = "8.8"
+source = "package"
+command = "check"
+code = "H0301"
+requires = []
+file = "library.huros"

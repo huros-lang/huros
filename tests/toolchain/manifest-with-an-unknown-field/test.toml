@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 8.9: an unknown field of the manifest is error H1002, so a misspelt setting, here with a letter too many, is never ignored."
+origin = "tests/rules.toml, program manifest-with-an-unknown-field"
+section = "8.9"
+source = "package"
+command = "check"
+code = "H1002"
+requires = []
+file = "huros.toml"

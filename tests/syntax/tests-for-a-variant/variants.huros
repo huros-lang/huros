@@ -1,0 +1,16 @@
+enumeration Level
+    low
+    high
+
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant level = Level.high
+    constant optional of integer found = 4
+    constant optional of integer missing = none
+    print("{level is low} {level is high}")
+    print("{found is present} {missing is present} {missing is none}")
+    print("{half(4) is success} {half(4) is failure} {half(5) is failure}")

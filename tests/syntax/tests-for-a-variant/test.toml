@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.4.5: is tests whether an enumeration, an optional or an outcome is the variant that its right side names, and is none tests for absence."
+origin = "tests/rules.toml, program tests-for-a-variant"
+section = "3.4.5"
+source = "variants.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

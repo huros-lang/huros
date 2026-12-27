@@ -54,16 +54,22 @@ def cited_section(owner: str, rule: str) -> str:
     return cited.group(1)
 
 
-def written_milestone(entry: dict, kind: str, category: str, uses_library: bool) -> int:
+def written_milestone(owner: str, entry: dict, kind: str, category: str, uses_library: bool) -> int:
     """
-    The milestone whose phase decides the case, or the later one that its package, its target
-    or the entry needs. An error that only huros compile reports comes after code generation.
+    The milestone whose phase decides the case, or the later one that its package or its target
+    needs or that the entry gives. An error that only huros compile reports comes after code
+    generation.
     """
     decides = reject_milestone(entry["code"], uses_library) if kind == "reject-code" else program_milestone(kind, category, uses_library)
     generation = Milestone.PROGRAMS if entry.get("command") == "compile" else 0
     package = Milestone.TOOLCHAIN if "manifest" in entry else 0
     target = Milestone.TARGETS if "target" in entry or "kernels" in entry else 0
-    return max(decides, generation, package, target, entry.get("milestone", 0))
+    needed = max(decides, generation, package, target)
+    if "milestone" not in entry:
+        return needed
+    if entry["milestone"] <= needed:
+        raise GenerationError(f"{owner} gives milestone {entry['milestone']}, but its program needs milestone {needed} without that")
+    return entry["milestone"]
 
 
 def checked_position(owner: str, position: str, program: str) -> str:
@@ -154,7 +160,7 @@ def written_case(entry: dict, owner: str, catalog: dict, **identity: str) -> Tes
     case = TestCase(
         **identity,
         kind=kind,
-        milestone=written_milestone(entry, kind, identity["category"], uses_library),
+        milestone=written_milestone(owner, entry, kind, identity["category"], uses_library),
         section=cited_section(owner, entry["rule"]),
         target=entry.get("target", ""),
         code=entry.get("code", ""),

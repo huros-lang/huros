@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 6
+title = "Section 6.3 with erratum E16: compiling a single-file program whose file declares no function main is H0323 on a hosted target, reported at the start of the file."
+origin = "tests/rules.toml, program program-without-main"
+section = "6.3"
+source = "greeting.huros"
+command = "compile"
+code = "H0323"
+requires = []
+position = "line 1, column 1"

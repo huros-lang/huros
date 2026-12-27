@@ -1,0 +1,14 @@
+enumeration Colour
+    red
+    green
+
+function string described(tuple of (Colour, integer) pair)
+    match pair
+        case (red, count)
+            return "red {count}"
+        case (other, count)
+            return "not red {count}"
+
+function main()
+    print(described((Colour.red, 1)))
+    print(described((Colour.green, 2)))

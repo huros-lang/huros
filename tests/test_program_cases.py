@@ -114,8 +114,8 @@ class WrittenCaseTests(unittest.TestCase):
         library = {"program": "import text\n\n" + self.PROGRAM}
         manifest = {"manifest": "[package]\n", "source": "source/main.huros"}
         milestones = {
-            5: {"milestone": 4},
-            7: {"milestone": 7},
+            5: {},
+            6: {"milestone": 6},
             8: manifest,
             10: {**manifest, "target": "wasm32-wasip1"},
         }
@@ -124,6 +124,11 @@ class WrittenCaseTests(unittest.TestCase):
                 self.assertEqual(self.case("accepted", **fields).milestone, milestone)
         self.assertEqual(self.case("accepted", {"text": {}}, **library).milestone, 7)
         self.assertEqual(self.case("program", {"text": {}}, code="H0301", **library).milestone, 5)
+
+    def test_an_entry_gives_only_a_milestone_that_its_program_does_not_need_already(self):
+        for needed, fields in ((5, {"milestone": 5}), (5, {"milestone": 1}), (8, {"milestone": 7, "manifest": "[package]\n", "source": "source/main.huros"})):
+            with self.subTest(fields=fields), self.assertRaisesRegex(cases.GenerationError, f"but its program needs milestone {needed} without that$"):
+                self.case("accepted", **fields)
 
     def test_the_files_of_a_package_lie_in_its_folder(self):
         files = {"files": {"source/shapes.huros": "\nfunction area()\n    pass\n"}}

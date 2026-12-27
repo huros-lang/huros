@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E41: two functions named create that return nothing return the same type, so the second is H0326, although the types of their parameters differ."
+origin = "tests/rules.toml, program two-create-functions-without-a-result"
+section = "6.6"
+source = "creators.huros"
+command = "check"
+code = "H0326"
+requires = []
+position = "line 4, column 10"

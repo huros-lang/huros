@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 6.3 with erratum E16: huros check does not require an entry function, so it accepts a file that declares none."
+origin = "tests/rules.toml, program module-without-main-when-checked"
+section = "6.3"
+source = "greeting.huros"
+requires = []
+compiler-warnings = []

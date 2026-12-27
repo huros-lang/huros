@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E41: a call of create that is no type call is H0326 at the name create, before its arguments are checked, so the unknown name in it is not reported."
+origin = "tests/rules.toml, program call-of-create-with-an-unknown-argument"
+section = "6.6"
+source = "directcall.huros"
+command = "check"
+code = "H0326"
+requires = []
+position = "line 8, column 22"

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 8.9: package.version is three numbers separated by dots, so one of two numbers is an invalid value in a manifest field (H1003)."
+origin = "tests/rules.toml, program manifest-with-a-version-of-two-numbers"
+section = "8.9"
+source = "package"
+command = "check"
+code = "H1003"
+requires = []
+file = "huros.toml"

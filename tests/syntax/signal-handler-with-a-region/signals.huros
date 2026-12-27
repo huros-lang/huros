@@ -1,0 +1,23 @@
+import atomics
+
+pragma linkname "signal"
+foreign function unsignedinteger sethandler(integer32 number, foreignfunction of (function (integer32)) handler)
+
+pragma linkname "raise"
+foreign function integer32 raisesignal(integer32 number)
+
+constant integer32 interruption = 2
+
+variable atomics.atomic of unsignedinteger written = atomics.atomic of unsignedinteger (0)
+
+pragma callingconvention system
+pragma region 256
+function handle(integer32 number)
+    constant message = "signal {number}"
+    written.store(message.length, atomics.ordering.relaxed)
+
+function main()
+    unchecked "the handler builds its text in a region of its own and stores one atomic number, which is safe at any moment"
+        ignore(sethandler(interruption, handle))
+        ignore(raisesignal(interruption))
+    print(written.load(atomics.ordering.relaxed))

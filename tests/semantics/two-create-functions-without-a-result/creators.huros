@@ -1,0 +1,5 @@
+function create(integer value)
+    print(value)
+
+function create(string value)
+    print(value)

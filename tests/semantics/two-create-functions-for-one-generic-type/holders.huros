@@ -1,0 +1,8 @@
+structure holder of T
+    T value
+
+function holder of integer create(integer value)
+    return holder of integer (value)
+
+function holder of boolean create(boolean value)
+    return holder of boolean (value)

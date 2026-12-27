@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 7.4: whether a BPF program fits its 512 bytes of stack is known only after code generation, before which huros check stops, so it does not report the 1024 bytes of block, which huros compile refuses (H0812)."
+origin = "tests/rules.toml, program bpf-program-with-a-large-frame-when-checked"
+section = "7.4"
+source = "filterframe.huros"
+target = "bpfel-unknown-none"
+requires = []
+compiler-warnings = []

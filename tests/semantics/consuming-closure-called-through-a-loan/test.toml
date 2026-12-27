@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 6.5 and 8.13: a consuming closure is called by ownership, so a call of one through a read loan is H0418."
+origin = "tests/rules.toml, program consuming-closure-called-through-a-loan"
+section = "6.5"
+source = "lent.huros"
+command = "check"
+code = "H0418"
+requires = []

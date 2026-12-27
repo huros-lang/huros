@@ -1,0 +1,4 @@
+from entryless.other import greet
+
+function start()
+    greet()

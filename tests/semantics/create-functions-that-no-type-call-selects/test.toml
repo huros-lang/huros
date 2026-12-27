@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 6.6 with erratum E41: functions named create whose results are types that their module does not declare are no error, and neither is a second one with another result type, although a call without arguments fits both."
+origin = "tests/rules.toml, program create-functions-that-no-type-call-selects"
+section = "6.6"
+source = "unselected.huros"
+requires = []
+compiler-warnings = []

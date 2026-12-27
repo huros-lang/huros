@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Section 8.2 and erratum E21: on a target whose executables have no extension, compiling an executable package named reports is H1003, since the target and profile directory holds a folder of that name."
+origin = "tests/rules.toml, program package-named-like-a-build-folder"
+section = "8.2"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+command = "compile"
+code = "H1003"
+requires = []
+file = "huros.toml"

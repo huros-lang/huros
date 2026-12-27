@@ -1,0 +1,8 @@
+function integer create()
+    return 1
+
+function string create()
+    return "one"
+
+function create()
+    print("nothing calls this function")

@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 7.4: whether a trap handler fits its trap stack is known only after code generation, before which huros check stops, so it does not report the 4 KiB of block, which huros compile refuses (H0811)."
+origin = "tests/rules.toml, program trap-handler-with-a-large-frame-when-checked"
+section = "7.4"
+source = "handlerframe.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []

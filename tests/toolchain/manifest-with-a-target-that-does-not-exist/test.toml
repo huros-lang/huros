@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Sections 8.9 and 8.10: build.targets is an array of target identifiers, which are matched exactly, so one without its vendor is an invalid value in a manifest field (H1003)."
+origin = "tests/rules.toml, program manifest-with-a-target-that-does-not-exist"
+section = "8.9"
+source = "package"
+command = "check"
+code = "H1003"
+requires = []
+file = "huros.toml"

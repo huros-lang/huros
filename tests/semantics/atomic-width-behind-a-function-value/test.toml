@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Section 7.4: a call through a function value counts as using every atomic width, and this processor emulates widths, so code that the non-maskable interrupt's handler reaches may not make one, here in a function with a region of its own (H0207)."
+origin = "tests/rules.toml, program atomic-width-behind-a-function-value"
+section = "7.4"
+source = "behindvalue.huros"
+target = "thumbv6m-none-eabi"
+command = "check"
+code = "H0207"
+requires = []

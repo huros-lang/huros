@@ -1981,6 +1981,7 @@ accepted."An import line may be preceded by `pragma when` and a configuration co
 place = "Section 3.1"
 text = "An import line names a module path whose first word is a standard library module, a dependency named in the manifest, or the name of the current package (Section 6.9)."
 accepted."a standard library module" = ["syntax/import-forms"]
+accepted."a dependency named in the manifest" = ["toolchain/interface-reached-declarations"]
 accepted."the name of the current package" = ["semantics/modules-in-folders"]
 
 [[rule]]
@@ -2231,7 +2232,7 @@ accepted."Fields with defaults may be omitted." = ["syntax/field-defaults"]
 [[rule]]
 place = "Section 3.2.2"
 text = "A parameter may have a default, as in `of (T, A = memory.heapallocator)`; a type written with fewer arguments than parameters uses the defaults of the trailing parameters."
-accepted."A parameter may have a default, as in `of (T, A = memory.heapallocator)`; a type written with fewer arguments than parameters uses the defaults of the trailing parameters." = ["safety/review-log/c08-f06a", "safety/review-log/c08-f06b"]
+accepted."a type written with fewer arguments than parameters uses the defaults of the trailing parameters" = ["safety/review-log/c08-f12b", "safety/review-log/c04-f19b"]
 
 [[rule]]
 place = "Section 3.2.2"
@@ -2579,7 +2580,7 @@ stdout = """
 place = "Section 3.3.1"
 text = "Loans are never rebound: assigning to a place whose type is `edit T`, whether a local, a parameter or a field, writes the referent, so `constant slot = edit numbers[1]` followed by `slot = 50` stores 50 into `numbers[1]`, and assigning to a place whose type is `read T` is error `H0409`, because it can neither write the referent nor rebind the loan."
 reported."assigning to a place whose type is `read T`" = ["safety/review-log/c08-f09a", "safety/review-log/c08-f09d"]
-accepted."assigning to a place whose type is `edit T`, whether a local, a parameter or a field, writes the referent" = ["safety/review-log/c08-f09b", "safety/review-log/c08-f09c", "safety/review-log/c17-f07"]
+accepted."assigning to a place whose type is `edit T`, whether a local, a parameter or a field, writes the referent" = ["safety/review-log/c08-f09b", "safety/review-log/c08-f09c", "safety/review-log/c14-f05b"]
 
 [[rule]]
 place = "Section 3.3.1"
@@ -3784,8 +3785,7 @@ reported."Comparisons do not chain (`H0103`)." = ["syntax/chained-comparison", "
 [[rule]]
 place = "Section 3.4.5"
 text = "`x is name` tests whether an enumeration, optional or outcome value is the named variant, and `x is none` tests for absence."
-accepted."an enumeration" = ["lexical/aliases"]
-accepted."optional or outcome value" = ["semantics/uses-of-an-outcome"]
+accepted."tests whether an enumeration, optional or outcome value is the named variant" = ["syntax/tests-for-a-variant"]
 accepted."`x is none` tests for absence" = ["types/conversions-that-may-fail", "library/collections/get"]
 
 [[rule]]
@@ -3932,6 +3932,35 @@ stdout = """
 true true
 """
 
+[[program]]
+id = "tests-for-a-variant"
+disposition = "run"
+rule = "Section 3.4.5: is tests whether an enumeration, an optional or an outcome is the variant that its right side names, and is none tests for absence."
+source = "variants.huros"
+stdout = '''
+false true
+true false true
+true false true
+'''
+program = '''
+enumeration Level
+    low
+    high
+
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function main()
+    constant level = Level.high
+    constant optional of integer found = 4
+    constant optional of integer missing = none
+    print("{level is low} {level is high}")
+    print("{found is present} {missing is present} {missing is none}")
+    print("{half(4) is success} {half(4) is failure} {half(5) is failure}")
+'''
+
 [[rule]]
 place = "Section 3.5"
 text = "The table lists operators from the strongest binding to the weakest."
@@ -4015,7 +4044,9 @@ reported."At the top level of a case, a name always denotes a variant of the sub
 [[rule]]
 place = "Section 3.6"
 text = "Inside parentheses, a name that denotes a variant of the expected payload type is a variant pattern, `_` matches anything, and any other name binds the corresponding value."
-accepted."Inside parentheses, a name that denotes a variant of the expected payload type is a variant pattern, `_` matches anything, and any other name binds the corresponding value." = ["syntax/pattern-forms"]
+accepted."a name that denotes a variant of the expected payload type is a variant pattern" = ["syntax/variant-names-inside-parentheses"]
+accepted."`_` matches anything" = ["syntax/pattern-forms"]
+accepted."any other name binds the corresponding value" = ["syntax/variant-names-inside-parentheses", "syntax/pattern-forms"]
 
 [[rule]]
 place = "Section 3.6"
@@ -4129,6 +4160,32 @@ function boolean agreed(string word)
 
 function main()
     print("{agreed("yes")}")
+'''
+
+[[program]]
+id = "variant-names-inside-parentheses"
+disposition = "run"
+rule = "Section 3.6: inside parentheses, a name that denotes a variant of the expected type is a variant pattern, so the first case matches only pairs that begin with red, while count and other bind the corresponding values."
+source = "pairs.huros"
+stdout = '''
+red 1
+not red 2
+'''
+program = '''
+enumeration Colour
+    red
+    green
+
+function string described(tuple of (Colour, integer) pair)
+    match pair
+        case (red, count)
+            return "red {count}"
+        case (other, count)
+            return "not red {count}"
+
+function main()
+    print(described((Colour.red, 1)))
+    print(described((Colour.green, 2)))
 '''
 
 [[rule]]
@@ -4356,7 +4413,7 @@ reported."a positive integer literal, a number of bytes" = ["syntax/invalid-regi
 place = "Section 3.7"
 text = "It lets callbacks on threads without a region, and interrupt and signal handlers, create fresh values (Section 5.7)."
 accepted."callbacks on threads without a region" = ["safety/review-log/c16-f01b"]
-accepted."and interrupt and signal handlers" = ["safety/review-log/c16-f02g"]
+accepted."and interrupt and signal handlers" = ["safety/review-log/c16-f02g", "syntax/signal-handler-with-a-region"]
 
 [[rule]]
 place = "Section 3.7"
@@ -5311,6 +5368,39 @@ function main()
     print("done")
 
 pragma inline always
+'''
+
+[[program]]
+id = "signal-handler-with-a-region"
+disposition = "run"
+requires = ["posix"]
+rule = "Sections 3.7 and 5.7: pragma region gives a signal handler a region in its own stack frame, so it can create a fresh string."
+source = "signals.huros"
+stdout = "8\n"
+program = '''
+import atomics
+
+pragma linkname "signal"
+foreign function unsignedinteger sethandler(integer32 number, foreignfunction of (function (integer32)) handler)
+
+pragma linkname "raise"
+foreign function integer32 raisesignal(integer32 number)
+
+constant integer32 interruption = 2
+
+variable atomics.atomic of unsignedinteger written = atomics.atomic of unsignedinteger (0)
+
+pragma callingconvention system
+pragma region 256
+function handle(integer32 number)
+    constant message = "signal {number}"
+    written.store(message.length, atomics.ordering.relaxed)
+
+function main()
+    unchecked "the handler builds its text in a region of its own and stores one atomic number, which is safe at any moment"
+        ignore(sethandler(interruption, handle))
+        ignore(raisesignal(interruption))
+    print(written.load(atomics.ordering.relaxed))
 '''
 
 [[rule]]
@@ -6284,7 +6374,7 @@ function main()
 [[rule]]
 place = "Section 4.8"
 text = "`array of (T, N)` holds exactly N elements of T inline; N is a compile-time constant."
-reported."N is a compile-time constant" = ["semantics/value-argument-from-a-local"]
+reported."N is a compile-time constant" = ["types/array-length-from-a-parameter"]
 accepted."holds exactly N elements of T inline" = ["types/sizes-in-addresses"]
 
 [[rule]]
@@ -14286,6 +14376,58 @@ nothing to do
 """
 exit-status = 7
 
+[[program]]
+id = "program-without-main"
+disposition = "program"
+code = "H0323"
+position = "line 1, column 1"
+command = "compile"
+rule = "Section 6.3 with erratum E16: compiling a single-file program whose file declares no function main is H0323 on a hosted target, reported at the start of the file."
+source = "greeting.huros"
+program = '''
+function greet()
+    print("hello")
+'''
+
+[[program]]
+id = "executable-package-without-main"
+disposition = "program"
+code = "H0323"
+position = "line 1, column 1"
+command = "compile"
+rule = "Section 6.3 with erratum E16: compiling an executable package whose main module declares no function main is H0323 on a hosted target, also when another of its modules declares one."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "entryless"
+version = "1.0.0"
+'''
+program = '''
+from entryless.other import greet
+
+function start()
+    greet()
+'''
+
+[program.files]
+"source/other.huros" = '''
+export function greet()
+    print("hello")
+
+function main()
+    greet()
+'''
+
+[[program]]
+id = "module-without-main-when-checked"
+disposition = "accepted"
+rule = "Section 6.3 with erratum E16: huros check does not require an entry function, so it accepts a file that declares none."
+source = "greeting.huros"
+program = '''
+function greet()
+    print("hello")
+'''
+
 [[rule]]
 place = "Section 6.4"
 text = "The subject of a `match` is evaluated once."
@@ -15074,6 +15216,23 @@ function main()
     called(advance)
 '''
 
+[[program]]
+id = "consuming-closure-called-through-a-loan"
+disposition = "program"
+code = "H0418"
+rule = "Sections 6.5 and 8.13: a consuming closure is called by ownership, so a call of one through a read loan is H0418."
+source = "lent.huros"
+program = '''
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 5)
+    function finish() take box
+        ignore(move box)
+    constant lent = read finish
+    lent()
+'''
+
 [[rule]]
 place = "Section 6.6"
 text = "A generic declaration is checked once, at its definition, against the bounds in its `where` clause or type parameter list."
@@ -15581,6 +15740,74 @@ source = "shifted.huros"
 program = '''
 function float64 doubled(float64 value)
     return value << 1
+'''
+
+[[program]]
+id = "two-create-functions-without-a-result"
+disposition = "program"
+code = "H0326"
+position = "line 4, column 10"
+rule = "Section 6.6 with erratum E41: two functions named create that return nothing return the same type, so the second is H0326, although the types of their parameters differ."
+source = "creators.huros"
+program = '''
+function create(integer value)
+    print(value)
+
+function create(string value)
+    print(value)
+'''
+
+[[program]]
+id = "two-create-functions-for-one-generic-type"
+disposition = "program"
+code = "H0326"
+position = "line 7, column 28"
+rule = "Section 6.6 with erratum E41: a module declares at most one create for each type it declares, whatever the type arguments, so the second one that returns a holder is H0326."
+source = "holders.huros"
+program = '''
+structure holder of T
+    T value
+
+function holder of integer create(integer value)
+    return holder of integer (value)
+
+function holder of boolean create(boolean value)
+    return holder of boolean (value)
+'''
+
+[[program]]
+id = "create-functions-that-no-type-call-selects"
+disposition = "accepted"
+rule = "Section 6.6 with erratum E41: functions named create whose results are types that their module does not declare are no error, and neither is a second one with another result type, although a call without arguments fits both."
+source = "unselected.huros"
+program = '''
+function integer create()
+    return 1
+
+function string create()
+    return "one"
+
+function create()
+    print("nothing calls this function")
+'''
+
+[[program]]
+id = "call-of-create-with-an-unknown-argument"
+disposition = "program"
+code = "H0326"
+position = "line 8, column 22"
+rule = "Section 6.6 with erratum E41: a call of create that is no type call is H0326 at the name create, before its arguments are checked, so the unknown name in it is not reported."
+source = "directcall.huros"
+program = '''
+structure counter
+    integer value
+
+function counter create(integer start)
+    return counter(value = start)
+
+function main()
+    constant first = create(missing)
+    print(first.value)
 '''
 
 [[rule]]
@@ -19260,6 +19487,1160 @@ function main()
 stdout = ""
 
 [[rule]]
+place = "Section 7.4"
+text = "It reports `H0401`, `H0501` and `H0502`, and decides the static destruction points of Section 5.4."
+reported."`H0401`" = ["safety/value-read-after-a-move-on-one-path", "safety/structure-used-after-a-partial-move"]
+reported."`H0501`" = ["semantics/constant-read-where-one-path-leaves-it-empty", "safety/example-uninitialized-1"]
+reported."and `H0502`" = ["semantics/constant-assigned-twice", "semantics/constant-assigned-in-a-loop"]
+
+[[rule]]
+place = "Section 7.4"
+text = "The same pass computes which points are reachable under the rules of Section 3.3.5 and reports `H0328` when the end of a body that may not be reached is reachable."
+reported."The same pass computes which points are reachable under the rules of Section 3.3.5 and reports `H0328` when the end of a body that may not be reached is reachable." = [
+    "safety/review-log/c08-f04a",
+    "safety/review-log/c08-f04e",
+    "safety/review-log/c08-f04g",
+    "safety/review-log/c08-f04h",
+]
+
+[[rule]]
+place = "Section 7.4"
+text = "A few rules concern everything that a function can reach, not only its signature: handler code (Section 6.12), kernel code (`H0809`), BPF programs (`H0812`), trap handlers (`H0811`) and emulated atomic widths in code that a handler of an exception that cannot be masked reaches (`H0207`)."
+reported."kernel code (`H0809`)" = ["safety/review-log/c07-f04b", "safety/review-log/c07-f04c"]
+reported."BPF programs (`H0812`)" = ["safety/review-log/c05-f10a", "safety/review-log/c05-f10e"]
+reported."trap handlers (`H0811`)" = [
+    "safety/review-log/c06-f02a",
+    "safety/review-log/c05-f05a",
+    "safety/review-log/c05-f05b",
+    "safety/review-log/c14-f02a",
+    "safety/review-log/c14-f02c",
+]
+reported."emulated atomic widths in code that a handler of an exception that cannot be masked reaches (`H0207`)" = ["safety/review-log/c17-f03b", "safety/review-log/c08-f14a", "safety/review-log/c08-f14b"]
+
+[[rule]]
+place = "Section 7.4"
+text = "allocate in the result region, or call through a function value or a `dynamic` value, without first entering a function with `pragma region`, which is what handler code may not do"
+reported."allocate in the result region" = ["safety/review-log/c16-f02a"]
+reported."or call through a function value" = ["safety/review-log/c16-f02b"]
+reported."or a `dynamic` value" = ["safety/review-log/c16-f02c"]
+accepted."without first entering a function with `pragma region`" = ["safety/review-log/c16-f02i"]
+
+[[rule]]
+place = "Section 7.4"
+text = "call through a function value or a `dynamic` value at all"
+reported."call through a function value or a `dynamic` value at all" = ["safety/review-log/c05-f05b", "safety/review-log/c07-f04c", "safety/review-log/c05-f10e"]
+
+[[rule]]
+place = "Section 7.4"
+text = "reach a cycle of calls"
+reported."reach a cycle of calls" = ["safety/review-log/c05-f05a", "safety/review-log/c07-f04b", "safety/review-log/c05-f10a"]
+
+[[rule]]
+place = "Section 7.4"
+text = "reach `hardware.enableinterrupts` or `hardware.restoreinterrupts`"
+reported."reach `hardware.enableinterrupts`" = ["safety/review-log/c14-f02a"]
+reported."or `hardware.restoreinterrupts`" = ["safety/review-log/c14-f02c"]
+
+[[rule]]
+place = "Section 7.4"
+text = "which atomic widths it can use, where a call through a value counts as using every width"
+reported."a call through a value counts as using every width" = ["semantics/atomic-width-behind-a-function-value"]
+
+[[rule]]
+place = "Section 7.4"
+text = "Within a package, the compiler computes summaries over the package's call graph, taking each cycle of calls together, after specializing the generic functions it uses, so that calls of function-typed parameters are direct."
+accepted."calls of function-typed parameters are direct" = ["semantics/handler-that-gives-a-closure-to-a-generic-function"]
+
+[[rule]]
+place = "Section 7.4"
+text = "The summaries of other packages' functions come from their interface files (Section 7.10), so no callee body from another package is examined and the analysis stays modular."
+reported."The summaries of other packages' functions come from their interface files" = ["safety/review-log/c17-f03a"]
+
+[[rule]]
+place = "Section 7.4"
+text = "It adds the frame sizes along those calls, which for these functions form no cycle and contain no call through a value, together with the stack use that the support package records for each runtime builtin the code calls, and reports `H0811` and `H0812` then."
+reported."`H0811`" = ["safety/review-log/c06-f02b"]
+reported."and `H0812` then" = ["safety/review-log/c05-f10f"]
+
+[[rule]]
+place = "Section 7.4"
+text = "`huros check` stops before code generation and so does not report these two limits."
+accepted."`huros check` stops before code generation and so does not report these two limits." = [
+    "semantics/trap-handler-with-a-large-frame-when-checked",
+    "semantics/bpf-program-with-a-large-frame-when-checked",
+]
+
+[[program]]
+id = "handler-that-gives-a-closure-to-a-generic-function"
+disposition = "accepted"
+target = "thumbv7em-none-eabihf"
+rule = "Section 7.4: effect summaries are computed after specialization, so the call of a parameter bounded by a function type is direct, and handler code may reach it; through a function value it would be H0408 (Section 6.12)."
+source = "advancing.huros"
+program = '''
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+function perform(F action) where F is function ()
+    action()
+
+pragma callingconvention interrupt
+function tick()
+    constant unsignedinteger32 step = 2
+    function advance()
+        ignore(ticks.add(step, atomics.ordering.relaxed))
+    perform(advance)
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()
+'''
+
+[[program]]
+id = "atomic-width-behind-a-function-value"
+disposition = "program"
+code = "H0207"
+target = "thumbv6m-none-eabi"
+rule = "Section 7.4: a call through a function value counts as using every atomic width, and this processor emulates widths, so code that the non-maskable interrupt's handler reaches may not make one, here in a function with a region of its own (H0207)."
+source = "behindvalue.huros"
+program = '''
+import diagnostics
+import hardware
+
+function note()
+    pass
+
+function perform(function () action)
+    action()
+
+pragma region 64
+function report()
+    perform(note)
+
+pragma callingconvention interrupt
+function nonmaskable()
+    report()
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) vectors = [hardware.handler(nonmaskable)]
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()
+'''
+
+[[program]]
+id = "trap-handler-with-a-large-frame-when-checked"
+disposition = "accepted"
+target = "thumbv7em-none-eabihf"
+rule = "Section 7.4: whether a trap handler fits its trap stack is known only after code generation, before which huros check stops, so it does not report the 4 KiB of block, which huros compile refuses (H0811)."
+source = "handlerframe.huros"
+program = '''
+import atomics
+import diagnostics
+
+variable seed = atomics.atomic of unsignedinteger32 (1)
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    variable block = array of (unsignedinteger32, 1024) (1)
+    constant offset = unsignedinteger(seed.load(atomics.ordering.relaxed))
+    for index in 0 until block.length
+        block[index] = block[(index + offset) % block.length] + 1
+    seed.store(block[0], atomics.ordering.relaxed)
+    while true
+        pass
+'''
+
+[[program]]
+id = "bpf-program-with-a-large-frame-when-checked"
+disposition = "accepted"
+target = "bpfel-unknown-none"
+rule = "Section 7.4: whether a BPF program fits its 512 bytes of stack is known only after code generation, before which huros check stops, so it does not report the 1024 bytes of block, which huros compile refuses (H0812)."
+source = "filterframe.huros"
+program = '''
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    variable block = array of (unsignedinteger64, 128) (1)
+    variable unsignedinteger8 chosen = 0
+    unchecked "the kernel passes a readable context of at least one byte"
+        chosen = context.load()
+    for index in 0 until block.length
+        block[index] = block[(index + unsignedinteger(chosen)) % block.length] + 1
+    return integer64.truncate(block[unsignedinteger(chosen) % block.length])
+'''
+
+[[rule]]
+place = "Section 7.5"
+text = "A definition without `pragma linkname` gets a symbol name that begins with `_H` and encodes the identity of its package (Section 8.11), its module path, its name and, for a specialization of a generic function or type, its type arguments."
+accepted."begins with `_H` and encodes the identity of its package (Section 8.11), its module path, its name" = ["safety/review-log/c21-f11", "toolchain/compile-library"]
+accepted."for a specialization of a generic function or type, its type arguments" = ["safety/review-log/c19-f04b"]
+
+[[rule]]
+place = "Section 7.5"
+text = "Identical specializations made in different modules get the same name and are emitted as link-once definitions, which the linker merges into one."
+accepted."Identical specializations made in different modules get the same name and are emitted as link-once definitions, which the linker merges into one." = ["safety/review-log/c19-f04c"]
+
+[[rule]]
+place = "Section 7.5"
+text = "Only `pragma linkname` gives a definition another name, which is why it is an audited assumption pragma (Section 5.11)."
+accepted."Only `pragma linkname` gives a definition another name" = ["toolchain/compile-library"]
+accepted."an audited assumption pragma" = ["toolchain/unchecked-definitions"]
+
+[[rule]]
+place = "Section 7.6"
+text = "The semantics of a program never depend on the profile: residual checks, overflow traps and evaluation order are identical in all profiles, and `pragma checks forbid` accepts or rejects the same programs."
+accepted."residual checks, overflow traps" = ["toolchain/profiles-keep-every-check"]
+
+[[rule]]
+place = "Section 7.6"
+text = "Only `debugassert` is profile-dependent, by definition (Section 9.2)."
+accepted."Only `debugassert` is profile-dependent, by definition (Section 9.2)." = ["toolchain/profiles-keep-every-check", "toolchain/profile-defaults"]
+
+[[rule]]
+place = "Section 7.7"
+text = "The Windows targets in the `gnu` environment and `x86_64-pc-cygwin` carry DWARF version 5 in sections of their executable files, which the GNU debugger reads."
+accepted."The Windows targets in the `gnu` environment" = ["toolchain/debug-information-windows-gnu"]
+accepted."and `x86_64-pc-cygwin`" = ["toolchain/debug-information-cygwin"]
+
+[[rule]]
+place = "Section 7.10"
+text = "the checked representation of exported generic declarations and of functions marked for cross-module inlining, so importers can specialise and inline them"
+accepted."exported generic declarations" = ["toolchain/interface-reached-declarations"]
+accepted."functions marked for cross-module inlining" = ["toolchain/interface-reached-declarations"]
+
+[[rule]]
+place = "Section 7.10"
+text = "the effect summary of every function that an importer can call, directly or through the generic and inline bodies above (Section 7.4)"
+reported."every function that an importer can call, directly" = ["safety/review-log/c17-f03a"]
+
+[[rule]]
+place = "Section 7.11"
+text = "calls `main` and turns its return into exit status 0 and its failure into exit status 1"
+accepted."its return into exit status 0" = ["semantics/first-program-1"]
+accepted."its failure into exit status 1" = ["safety/review-log/c19-f06b", "safety/review-log/c19-f06d"]
+
+[[rule]]
+place = "Section 7.12"
+text = "Given the same sources, lockfile, toolchain version, target and profile, `huros compile` produces bit-identical outputs on any host."
+accepted."`huros compile` produces bit-identical outputs" = ["toolchain/compile-reproducible"]
+
+[[rule]]
+place = "Section 7.12"
+text = "writes no timestamps, host names or user names into outputs, and uses the `SOURCE_DATE_EPOCH` environment variable where a format requires a date"
+accepted."writes no timestamps" = ["toolchain/compile-reproducible"]
+accepted."or user names into outputs" = ["toolchain/compile-reproducible"]
+
+[[rule]]
+place = "Section 7.12"
+text = "records source paths in debug information relative to the package root under a fixed prefix"
+accepted."records source paths in debug information relative to the package root under a fixed prefix" = ["toolchain/compile-reproducible"]
+
+[[rule]]
+place = "Section 7.12"
+text = "orders symbols, sections and archive members deterministically, independent of the number of parallel jobs"
+accepted."independent of the number of parallel jobs" = ["toolchain/compile-reproducible"]
+
+[[rule]]
+place = "Section 8.1"
+text = "The commands that work on a package, `compile`, `run`, `test`, `check`, `document` and `clean`, take an optional **source**: a `.huros` file, or a directory containing a manifest."
+accepted."a `.huros` file" = ["toolchain/command-new-creates-packages", "toolchain/command-examples", "toolchain/test-outcomes"]
+accepted."or a directory containing a manifest" = ["toolchain/command-new-creates-packages"]
+
+[[rule]]
+place = "Section 8.1"
+text = "Without one, the current directory is used, and so it is for `fetch`, which works on the package in the current directory."
+accepted."Without one, the current directory is used, and so it is for `fetch`, which works on the package in the current directory." = ["toolchain/command-examples"]
+
+[[rule]]
+place = "Section 8.1"
+text = "`new` takes the name of the package to create, `format` the files and directories to rewrite, and `targets` and `languageserver` take no source."
+accepted."`new` takes the name of the package to create" = ["toolchain/command-examples"]
+accepted."`format` the files and directories to rewrite" = ["toolchain/command-format-checks-and-rewrites", "toolchain/command-examples"]
+accepted."`targets` and `languageserver` take no source" = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.1"
+text = "When the source is a file, the file is compiled as a single-module program that may import only the standard library."
+accepted."When the source is a file, the file is compiled as a single-module program" = ["toolchain/command-run-returns-the-status-of-the-program", "toolchain/test-outcomes"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `huros new name [--library]` | Create a package directory with a manifest and `source/main.huros`, or `source/library.huros` with `--library`. |"
+accepted."| `huros new name [--library]` | Create a package directory with a manifest and `source/main.huros`, or `source/library.huros` with `--library`. |" = ["toolchain/command-new-creates-packages"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `huros run [source] [-- arguments]` | Compile for the host and run the program with the given arguments. |"
+accepted."| `huros run [source] [-- arguments]` | Compile for the host and run the program with the given arguments. |" = ["toolchain/command-run-returns-the-status-of-the-program", "toolchain/command-examples"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `huros test [source]` | Compile and run tests and documentation examples (Section 8.4). |"
+accepted."| `huros test [source]` | Compile and run tests and documentation examples (Section 8.4). |" = ["toolchain/test-outcomes"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `huros targets` | List the supported targets and whether their support packages are installed. |"
+accepted."List the supported targets" = ["toolchain/targets-list"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `--help` | none | | Print usage for the command. |"
+accepted."`--help` | none" = ["toolchain/command-help-and-version"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `--version` | none | | Print the toolchain version and the LLVM release it contains. |"
+accepted."`--version` | none" = ["toolchain/command-help-and-version"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `--jobs` | a number | the number of processors | Maximum parallel jobs. |"
+accepted."a number" = ["toolchain/compile-reproducible", "toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `--offline` | none | off | Never use the network; use only the cache and the `vendor` folder. |"
+reported."| `--offline` | none | off | Never use the network; use only the cache and the `vendor` folder. |" = ["toolchain/manifest-every-field"]
+
+[[rule]]
+place = "Section 8.1"
+text = "| `--locked` | none | off | Fail if the lockfile is missing or would change. |"
+reported."is missing" = ["toolchain/fetch-locked-without-a-lockfile"]
+reported."or would change" = ["toolchain/fetch-locked-after-a-dependency-was-added"]
+
+[[rule]]
+place = "Section 8.2"
+text = "**With no `--output` option, the artefacts are written to a folder named `compiled` in the source root**, which is created if it does not exist."
+accepted."**With no `--output` option, the artefacts are written to a folder named `compiled` in the source root**, which is created if it does not exist." = ["toolchain/compile-library", "toolchain/compile-reproducible"]
+
+[[rule]]
+place = "Section 8.2"
+text = "Inside the output folder, each target and profile has its own directory"
+accepted."Inside the output folder, each target and profile has its own directory" = [
+    "toolchain/compile-library",
+    "toolchain/compile-library-windows",
+    "toolchain/compile-freestanding-executable",
+]
+
+[[rule]]
+place = "Section 8.2"
+text = "Executables are named after the package (after the file for a single-file program), with the conventional extension of the target: `.exe` on Windows, `.wasm` on WebAssembly, `.efi` on UEFI and `.elf` on freestanding targets."
+accepted."named after the package" = ["toolchain/compile-reproducible"]
+accepted."`.exe` on Windows" = ["toolchain/debug-information-windows-gnu"]
+accepted."`.wasm` on WebAssembly" = ["toolchain/compile-webassembly-module"]
+accepted."`.elf` on freestanding targets" = ["toolchain/compile-freestanding-executable"]
+accepted."(after the file for a single-file program)" = ["toolchain/executables-named-like-build-folders"]
+
+[[rule]]
+place = "Section 8.2"
+text = "For `nvptx64-nvidia-cuda` the executable kind is a PTX text file with the extension `.ptx`, which a host program embeds with `embedfile` (Section 9.20)."
+accepted."the executable kind is a PTX text file with the extension `.ptx`" = ["toolchain/compile-kernel-module"]
+
+[[rule]]
+place = "Section 8.2"
+text = "| `--target` | a target identifier | `build.targets` from the manifest, else the host | Target to compile for."
+accepted."Target to compile for" = ["toolchain/compile-library", "toolchain/compile-library-windows"]
+accepted."a target identifier" = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.2"
+text = "| `--profile` | a profile name | `debug` | Build profile (Section 7.6). |"
+accepted."a profile name" = ["toolchain/compile-freestanding-executable", "toolchain/profile-defaults"]
+
+[[rule]]
+place = "Section 8.2"
+text = "| `--emit` | `executable`, `library`, `object`, `assembly`, `llvm` or `interface` | `executable` for executable packages, `library` for libraries | Kinds of output."
+accepted."`library` for libraries" = ["toolchain/compile-library"]
+accepted."`executable`, `library`, `object`, `assembly`, `llvm` or `interface`" = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.2"
+text = "A `library` is a static archive named after the package, `NAME.lib` on Windows and `libNAME.a` elsewhere, holding the object files of every module, and the interface files beside it; its symbols are those of exported declarations and of functions with `pragma linkname`."
+accepted."`NAME.lib` on Windows" = ["toolchain/compile-library-windows"]
+accepted."and `libNAME.a` elsewhere" = ["toolchain/compile-library"]
+accepted."its symbols are those of exported declarations and of functions with `pragma linkname`" = ["toolchain/compile-library"]
+
+[[rule]]
+place = "Section 8.2"
+text = "| `--report` | `checks`, `unchecked`, `layout` or `timings` | none | Writes the named report to the `reports` directory."
+accepted."`checks`, `unchecked`, `layout` or `timings`" = ["toolchain/command-arguments"]
+
+[[program]]
+id = "package-named-like-a-build-folder"
+disposition = "program"
+code = "H1003"
+command = "compile"
+target = "x86_64-unknown-linux-gnu"
+rule = "Section 8.2 and erratum E21: on a target whose executables have no extension, compiling an executable package named reports is H1003, since the target and profile directory holds a folder of that name."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "reports"
+version = "1.0.0"
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[rule]]
+place = "Section 8.3"
+text = "`huros run` compiles for the host target and runs the executable with the arguments that follow `--`, and returns the program's exit status."
+accepted."with the arguments that follow `--`" = ["toolchain/command-examples", "toolchain/command-run-returns-the-status-of-the-program"]
+accepted."returns the program's exit status" = ["toolchain/command-run-returns-the-status-of-the-program"]
+
+[[rule]]
+place = "Section 8.3"
+text = "Its options are those of `huros compile` that apply to one host build."
+accepted."Its options are those of `huros compile` that apply to one host build." = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.4"
+text = "`huros test` compiles the package with its tests, which are functions marked `pragma test`, together with the examples of its documentation, and runs them."
+accepted."which are functions marked `pragma test`" = ["toolchain/test-outcomes", "toolchain/tool-test-1"]
+accepted."together with the examples of its documentation" = ["toolchain/test-outcomes"]
+
+[[rule]]
+place = "Section 8.4"
+text = "A test passes when it returns normally, or, if it declares `fails`, when it returns without failure."
+accepted."when it returns normally" = [
+    "toolchain/test-outcomes",
+    "toolchain/test-model-board",
+    "toolchain/test-model-bpf",
+    "toolchain/test-model-uefi",
+    "toolchain/test-model-webassembly",
+]
+accepted."if it declares `fails`, when it returns without failure" = ["toolchain/test-outcomes"]
+
+[[rule]]
+place = "Section 8.4"
+text = "A documentation example passes when it compiles, runs without a trap, and prints exactly its `output` field when it has one."
+accepted."A documentation example passes when it compiles, runs without a trap, and prints exactly its `output` field when it has one." = ["toolchain/test-outcomes", "toolchain/documentation-example-fields"]
+
+[[rule]]
+place = "Section 8.4"
+text = "Tests and examples run with an empty standard input that is already at its end, so code that reads standard input sees its end at once."
+accepted."Tests and examples run with an empty standard input that is already at its end, so code that reads standard input sees its end at once." = ["toolchain/test-standard-input"]
+
+[[rule]]
+place = "Section 8.4"
+text = "For a target other than the host, each test executable is run by the target's **runner**: a command line from the `runners` table of the manifest, or else the default that the target's support package records, such as `qemu-riscv64 {executable}` for a RISC-V Linux target or a QEMU system emulator command line for the reference board of a freestanding target."
+accepted."a command line from the `runners` table of the manifest" = ["toolchain/test-runner-of-the-manifest"]
+accepted."a QEMU system emulator command line for the reference board of a freestanding target" = ["toolchain/test-model-board"]
+
+[[rule]]
+place = "Section 8.4"
+text = "for a test, the harness's `example` calls the test function and then reports `passed`"
+accepted."for a test, the harness's `example` calls the test function and then reports `passed`" = ["toolchain/test-model-board"]
+
+[[rule]]
+place = "Section 8.4"
+text = "Other documentation examples may use the hosted layer, such as `print`, so they are compiled and run only when the package is tested on a hosted target."
+accepted."Other documentation examples may use the hosted layer, such as `print`, so they are compiled and run only when the package is tested on a hosted target." = ["toolchain/documentation-example-on-a-board"]
+
+[[rule]]
+place = "Section 8.4"
+text = "A trap makes the trap handler report the trap's message, so the output differs and the test fails."
+accepted."A trap makes the trap handler report the trap's message, so the output differs and the test fails." = ["toolchain/test-model-board"]
+
+[[rule]]
+place = "Section 8.4"
+text = "On the WebAssembly targets without a system the runner is Node, which calls the harness's entry function and prints what the harness passes to its imported `report`; on UEFI targets the runner shows the firmware's console; BPF tests follow the model of Section 6.12, and their documentation examples are compiled but not run."
+accepted."On the WebAssembly targets without a system the runner is Node" = ["toolchain/test-model-webassembly"]
+accepted."on UEFI targets the runner shows the firmware's console" = ["toolchain/test-model-uefi"]
+accepted."BPF tests follow the model of Section 6.12" = ["toolchain/test-model-bpf"]
+
+[[rule]]
+place = "Section 8.4"
+text = "| `--filter` | text | none | Run only tests whose qualified name contains the text. |"
+accepted."| `--filter` | text | none | Run only tests whose qualified name contains the text. |" = ["toolchain/test-outcomes", "toolchain/test-model-board"]
+
+[[rule]]
+place = "Section 8.4"
+text = "| `--documentation` | `on` or `off` | `on` | Include documentation examples. |"
+accepted."| `--documentation` | `on` or `off` | `on` | Include documentation examples. |" = ["toolchain/test-outcomes"]
+accepted."`on` or `off`" = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.5"
+text = "| `checks` | Every residual run-time check: location, kind (`bounds`, `overflow`, `division`, `shift`, `slice`, `region`, `stack` or `must`) and the fact that would have discharged it. |"
+accepted."location, kind (`bounds`, `overflow`" = ["toolchain/report-checks"]
+accepted."and the fact that would have discharged it" = ["toolchain/report-checks"]
+
+[[rule]]
+place = "Section 8.5"
+text = "| `unchecked` | Every unchecked block, unchecked function, foreign declaration and assumption pragma in the package and its dependencies, and every replaced linker script or start-up code."
+accepted."Every unchecked block, unchecked function, foreign declaration and assumption pragma in the package" = ["toolchain/unchecked-items", "toolchain/unchecked-definitions"]
+accepted."and its dependencies" = ["toolchain/audit-covers-the-whole-package", "toolchain/fetch-unchecked-versions"]
+accepted."every replaced linker script" = ["toolchain/unchecked-linker-script"]
+accepted."or start-up code" = ["toolchain/unchecked-startup-code"]
+
+[[rule]]
+place = "Section 8.5"
+text = "The report is UTF-8 text with one line per item, ordered by package, file path and line."
+accepted."The report is UTF-8 text with one line per item, ordered by package, file path and line." = [
+    "toolchain/unchecked-items",
+    "toolchain/unchecked-definitions",
+    "toolchain/fetch-unchecked-versions",
+]
+
+[[rule]]
+place = "Section 8.5"
+text = "A line gives, separated by tab characters: the package; its version, which is the selected release, or the full commit hash for a dependency selected by tag, branch or commit; the file path relative to the package root; the line number; the kind of item; the content hash of the whole package (Section 8.11), which for a git dependency is the hash that the lockfile records; and the reason or `safety` text."
+accepted."which is the selected release, or the full commit hash for a dependency selected by tag, branch or commit" = ["toolchain/fetch-unchecked-versions"]
+accepted."the file path relative to the package root; the line number" = ["toolchain/unchecked-items"]
+accepted."the content hash of the whole package" = ["toolchain/audit-covers-the-whole-package", "toolchain/unchecked-items"]
+accepted."which for a git dependency is the hash that the lockfile records" = ["toolchain/fetch-unchecked-versions"]
+accepted."the reason or `safety` text" = ["toolchain/unchecked-items"]
+
+[[rule]]
+place = "Section 8.5"
+text = "In every field a backslash is written `\\\\`, a tab `\\t` and a line feed `\\n`, so a line can always be split back into its fields."
+accepted."a backslash is written `\\\\`" = ["toolchain/unchecked-items"]
+accepted."a tab `\\t`" = ["toolchain/audit-covers-the-whole-package"]
+accepted."and a line feed `\\n`" = ["toolchain/unchecked-items"]
+
+[[rule]]
+place = "Section 8.5"
+text = "The `audit` value of a dependency is the SHA-256 hash of that dependency's lines, each ended by one line feed (Section 8.11)."
+accepted."The `audit` value of a dependency is the SHA-256 hash of that dependency's lines, each ended by one line feed (Section 8.11)." = ["toolchain/audit-covers-the-whole-package"]
+
+[[rule]]
+place = "Section 8.6"
+text = "`huros format` rewrites files in the canonical layout: four-space indentation, one space around binary operators, no space inside brackets, one blank line between declarations, and imports sorted."
+accepted."one space around binary operators, no space inside brackets" = ["toolchain/command-format-checks-and-rewrites"]
+
+[[rule]]
+place = "Section 8.6"
+text = "Its paths are files or directories, and default to the `source` directory of the package."
+accepted."Its paths are files or directories, and default to the `source` directory of the package." = ["toolchain/command-format-checks-and-rewrites"]
+
+[[rule]]
+place = "Section 8.6"
+text = "| `--check` | none | off | Report the files that would change and exit with status 1, without rewriting them. |"
+accepted."exit with status 1, without rewriting them" = ["toolchain/command-format-checks-and-rewrites"]
+
+[[rule]]
+place = "Section 8.6"
+text = "| `--canonical` | none | off | Also replace aliases with their canonical words (Section 2.8). |"
+accepted."| `--canonical` | none | off | Also replace aliases with their canonical words (Section 2.8). |" = ["toolchain/command-format-checks-and-rewrites"]
+
+[[rule]]
+place = "Section 8.7"
+text = "`huros new` creates a package directory named after its argument, with a manifest whose name field is that name."
+accepted."creates a package directory named after its argument" = ["toolchain/command-new-creates-packages"]
+
+[[rule]]
+place = "Section 8.7"
+text = "| `--library` | none | off | Create a library with `source/library.huros` instead of an executable with `source/main.huros`. |"
+accepted."| `--library` | none | off | Create a library with `source/library.huros` instead of an executable with `source/main.huros`. |" = ["toolchain/command-new-creates-packages"]
+
+[[rule]]
+place = "Section 8.7"
+text = "| `--vendor` | none | off | Also copy every dependency into `vendor/NAME-SELECTION/` in the source root (Section 8.11). |"
+accepted."| `--vendor` | none | off | Also copy every dependency into `vendor/NAME-SELECTION/` in the source root (Section 8.11). |" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.7"
+text = "`huros clean`, `huros targets` and `huros languageserver` have no options of their own beyond those of Section 8.1."
+accepted."`huros clean`, `huros targets` and `huros languageserver` have no options of their own beyond those of Section 8.1." = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.7"
+text = "`huros targets` prints one line per supported target with its identifier, whether it is hosted or freestanding, and whether its support package is installed."
+accepted."one line per supported target with its identifier, whether it is hosted or freestanding" = ["toolchain/targets-list"]
+
+[[rule]]
+place = "Section 8.8"
+text = "| 0 | Success. |"
+accepted."| 0 | Success. |" = ["toolchain/command-examples"]
+
+[[rule]]
+place = "Section 8.8"
+text = "| 1 | The program has errors, a test failed, or `format --check` found differences. |"
+reported."The program has errors" = ["toolchain/error-in-the-sources-of-a-dependency", "syntax/unhandled-failure"]
+accepted."a test failed" = ["toolchain/test-outcomes"]
+accepted."or `format --check` found differences" = ["toolchain/command-format-checks-and-rewrites"]
+
+[[rule]]
+place = "Section 8.8"
+text = "| 2 | The command line is invalid. |"
+accepted."| 2 | The command line is invalid. |" = ["toolchain/command-arguments"]
+
+[[rule]]
+place = "Section 8.8"
+text = "| 3 | A dependency could not be resolved, fetched or verified. |"
+reported."could not be resolved" = ["toolchain/fetch-cycle-through-git", "toolchain/fetch-pin-beside-another-request"]
+reported."fetched" = ["toolchain/manifest-every-field"]
+reported."or verified" = ["toolchain/fetch-content-other-than-the-lockfile-records"]
+
+[[rule]]
+place = "Section 8.8"
+text = "`huros run` returns the status of the program it ran instead."
+accepted."`huros run` returns the status of the program it ran instead." = ["toolchain/command-run-returns-the-status-of-the-program"]
+
+[[program]]
+id = "error-in-the-sources-of-a-dependency"
+disposition = "program"
+code = "H0301"
+rule = "Section 8.8 with erratum E32: an error in the sources of any package, a dependency included, is an error of the program and ends the command with exit status 1."
+source = "source/main.huros"
+file = "library.huros"
+manifest = '''
+[package]
+name = "app"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "helper" }
+'''
+program = '''
+from helper.library import seven
+
+function main()
+    print("{seven()}")
+'''
+
+[program.files]
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer seven()
+    return "seven"
+'''
+
+[[rule]]
+place = "Section 8.9"
+text = "A package is described by a **manifest** named `huros.toml` in its source root, written in TOML version 1.0."
+reported."written in TOML version 1.0" = ["safety/review-log/c01-f15b"]
+
+[[rule]]
+place = "Section 8.9"
+text = "Only the `package` table is required, and only two of its fields."
+accepted."Only the `package` table is required, and only two of its fields." = ["toolchain/command-examples"]
+
+[[rule]]
+place = "Section 8.9"
+text = "The example shows every field."
+accepted."The example shows every field." = ["toolchain/manifest-every-field"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `package.name` | string, an identifier | | yes | The package name; the first word of its module paths. |"
+reported."string, an identifier" = ["toolchain/manifest-with-a-name-that-is-no-identifier"]
+accepted."the first word of its module paths" = ["safety/review-log/c19-f04c"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `package.version` | string | | yes | The package version, three numbers separated by dots. |"
+reported."three numbers separated by dots" = ["toolchain/manifest-with-a-version-of-two-numbers"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `package.kind` | `\"executable\"` or `\"library\"` | `\"executable\"` | no | An executable has `main` in `source/main.huros` or, when freestanding, an entry function; a library has `source/library.huros`. |"
+reported."`\"executable\"` or `\"library\"`" = [
+    "toolchain/manifest-with-a-kind-that-does-not-exist",
+    "toolchain/fetch-dependency-with-an-invalid-value",
+]
+accepted."`\"executable\"` | no" = ["toolchain/command-examples"]
+accepted."An executable has `main` in `source/main.huros`" = ["safety/review-log/c19-f04c"]
+accepted."or, when freestanding, an entry function" = ["toolchain/compile-freestanding-executable"]
+accepted."a library has `source/library.huros`" = ["toolchain/compile-library"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `package.private` | array of module paths | empty | no | Modules that other packages cannot import. |"
+reported."| `package.private` | array of module paths | empty | no | Modules that other packages cannot import. |" = ["semantics/import-of-a-private-module"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME` | table | | no | A dependency, imported under NAME. |"
+accepted."| `dependencies.NAME` | table | | no | A dependency, imported under NAME. |" = ["toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.git` | string, a git address | | one of `git` or `path` | Any repository address that git accepts: an `https`, `http`, `ssh`, `git` or `file` URL, or the form `user@host:path`. |"
+accepted."Any repository address that git accepts: an `https`, `http`, `ssh`, `git` or `file` URL, or the form `user@host:path`" = ["toolchain/manifest-git-addresses"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.version` | string | | with `git`, exactly one of `version`, `tag`, `branch`, `commit` | Minimum version within its compatibility line (Section 8.11). |"
+accepted."Minimum version within its compatibility line" = ["toolchain/fetch-selection-keeps-requests", "toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.tag` | string | | as above | An exact tag. |"
+accepted."| `dependencies.NAME.tag` | string | | as above | An exact tag. |" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.branch` | string | | as above | The current head of a branch, pinned in the lockfile. |"
+accepted."The current head of a branch" = ["toolchain/fetch-vendor"]
+accepted."pinned in the lockfile" = ["toolchain/fetch-with-its-lockfile"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.commit` | string, a full commit hash | | as above | An exact commit. |"
+accepted."| `dependencies.NAME.commit` | string, a full commit hash | | as above | An exact commit. |" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.path` | string | | one of `git` or `path` | A local directory, relative to the source root. |"
+accepted."| `dependencies.NAME.path` | string | | one of `git` or `path` | A local directory, relative to the source root. |" = ["toolchain/interface-reached-declarations"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.directory` | string | the repository root | no | Subdirectory of the repository that holds the package. |"
+accepted."| `dependencies.NAME.directory` | string | the repository root | no | Subdirectory of the repository that holds the package. |" = ["toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.unchecked` | `\"allow\"` or `\"deny\"` | `\"allow\"` | no | `\"deny\"` fails the build if the dependency contains unchecked code. |"
+reported."| `dependencies.NAME.unchecked` | `\"allow\"` or `\"deny\"` | `\"allow\"` | no | `\"deny\"` fails the build if the dependency contains unchecked code. |" = ["safety/unchecked-block-in-a-dependency-that-is-denied-it"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `dependencies.NAME.audit` | string, `\"sha256:\"` and a hash | none | no | Fails the build if the dependency's unchecked report differs from the audited one. |"
+reported."| `dependencies.NAME.audit` | string, `\"sha256:\"` and a hash | none | no | Fails the build if the dependency's unchecked report differs from the audited one. |" = ["toolchain/audit-covers-the-whole-package"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.unchecked` | `\"allow\"` or `\"deny\"` | `\"allow\"` | no | Whether this package may contain unchecked code. |"
+reported."| `build.unchecked` | `\"allow\"` or `\"deny\"` | `\"allow\"` | no | Whether this package may contain unchecked code. |" = [
+    "safety/unchecked-block-where-the-package-denies-it",
+    "safety/unchecked-function-where-the-package-denies-it",
+]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.resultregion` | integer | 8388608 on hosted targets, 0 on freestanding targets | no | Result region size of the main thread, in bytes; GPU kernel modules have no region (Section 6.12). |"
+reported."GPU kernel modules have no region" = ["safety/review-log/c07-f04e"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.threadregion` | integer | 1048576 | no | Result region size of each thread created by the `threads` module, in bytes. |"
+accepted."| `build.threadregion` | integer | 1048576 | no | Result region size of each thread created by the `threads` module, in bytes. |" = ["safety/review-log/c03-f12c"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.linkerscript` | string, a path | the reference board's script from the target support package | no | Linker script for freestanding targets, relative to the source root (Section 6.12). |"
+accepted."relative to the source root" = ["toolchain/unchecked-linker-script"]
+
+[[rule]]
+place = "Section 8.9"
+text = "`\"none\"`, like a `build.linkerscript` of the package's own, is listed in the audit report (Section 5.11)."
+accepted."`\"none\"`" = ["toolchain/unchecked-startup-code"]
+accepted."like a `build.linkerscript` of the package's own" = ["toolchain/unchecked-linker-script"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.trapstack` | integer | 1024 | no | Size of the trap stack of freestanding targets, in bytes (Section 6.13). |"
+reported."integer" = ["toolchain/manifest-with-a-value-of-another-type"]
+accepted."| `build.trapstack` | integer | 1024 | no | Size of the trap stack of freestanding targets, in bytes (Section 6.13). |" = ["toolchain/trap-stack-size"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.compiletimelimit` | integer | 100000000 | no | Operation limit for compile-time evaluation. |"
+reported."| `build.compiletimelimit` | integer | 100000000 | no | Operation limit for compile-time evaluation. |" = ["semantics/evaluation-beyond-the-limit-of-the-manifest"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `build.targets` | array of target identifiers | the host | no | Targets compiled when `--target` is not given. |"
+reported."array of target identifiers" = ["toolchain/manifest-with-a-target-that-does-not-exist"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `runners.TARGET` | string, a command line | the target support package's runner | no | Command that runs a test executable of TARGET; `{executable}` is replaced by its path. |"
+accepted."| `runners.TARGET` | string, a command line | the target support package's runner | no | Command that runs a test executable of TARGET; `{executable}` is replaced by its path. |" = ["toolchain/test-runner-of-the-manifest"]
+
+[[rule]]
+place = "Section 8.9"
+text = "A profile that the manifest defines takes every setting it does not give from `release`."
+accepted."A profile that the manifest defines takes every setting it does not give from `release`." = ["toolchain/profile-defaults"]
+
+[[rule]]
+place = "Section 8.9"
+text = "| `profile.NAME.lto` | `\"off\"`, `\"thin\"` or `\"full\"` | per profile | no | Link-time optimization. | An unknown field is error `H1002`, so a misspelt setting is never ignored."
+reported."| `profile.NAME.lto` | `\"off\"`, `\"thin\"` or `\"full\"` | per profile | no | Link-time optimization. | An unknown field is error `H1002`, so a misspelt setting is never ignored." = ["toolchain/manifest-with-an-unknown-field", "toolchain/fetch-dependency-with-an-unknown-field"]
+
+[[rule]]
+place = "Section 8.9"
+text = "A manifest that is not valid TOML is error `H1001`."
+reported."A manifest that is not valid TOML is error `H1001`." = ["safety/review-log/c01-f15b", "toolchain/fetch-dependency-whose-manifest-is-not-toml"]
+
+[[program]]
+id = "manifest-with-an-unknown-field"
+disposition = "program"
+code = "H1002"
+rule = "Section 8.9: an unknown field of the manifest is error H1002, so a misspelt setting, here with a letter too many, is never ignored."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "misspelt"
+version = "1.0.0"
+
+[build]
+resultregions = 1048576
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[program]]
+id = "manifest-with-a-kind-that-does-not-exist"
+disposition = "program"
+code = "H1003"
+rule = "Section 8.9: package.kind is executable or library, and any other value is an invalid value in a manifest field (H1003)."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "wrongkind"
+version = "1.0.0"
+kind = "program"
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[program]]
+id = "manifest-with-a-version-of-two-numbers"
+disposition = "program"
+code = "H1003"
+rule = "Section 8.9: package.version is three numbers separated by dots, so one of two numbers is an invalid value in a manifest field (H1003)."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "shortversion"
+version = "1.0"
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[program]]
+id = "manifest-with-a-name-that-is-no-identifier"
+disposition = "program"
+code = "H1003"
+rule = "Section 8.9: package.name is an identifier, the first word of the module paths of the package, so a name with a hyphen is an invalid value in a manifest field (H1003)."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "hello-world"
+version = "1.0.0"
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[program]]
+id = "manifest-with-a-value-of-another-type"
+disposition = "program"
+code = "H1003"
+rule = "Section 8.9: build.trapstack is an integer, so a string is an invalid value in a manifest field (H1003)."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "quoted"
+version = "1.0.0"
+
+[build]
+trapstack = "4096"
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[program]]
+id = "manifest-with-a-target-that-does-not-exist"
+disposition = "program"
+code = "H1003"
+rule = "Sections 8.9 and 8.10: build.targets is an array of target identifiers, which are matched exactly, so one without its vendor is an invalid value in a manifest field (H1003)."
+source = "source/main.huros"
+file = "huros.toml"
+manifest = '''
+[package]
+name = "unmatched"
+version = "1.0.0"
+
+[build]
+targets = ["x86_64-linux-gnu"]
+'''
+program = '''
+function main()
+    print("ready")
+'''
+
+[[rule]]
+place = "Section 8.10"
+text = "Identifiers are matched exactly; `huros targets` lists all accepted identifiers."
+reported."Identifiers are matched exactly" = ["toolchain/manifest-with-a-target-that-does-not-exist"]
+accepted."`huros targets` lists all accepted identifiers" = ["toolchain/targets-list"]
+
+[[rule]]
+place = "Section 8.10"
+text = "whether it is **hosted** (it has an operating system: every Linux, Android, Windows, Apple, BSD, illumos, Solaris, Cygwin, WASI and Emscripten target) or **freestanding** (every `none`, `uefi`, `cuda` and `wasm32-unknown-unknown`, `wasm64-unknown-unknown` and `wasm32v1-none` target)"
+accepted."whether it is **hosted** (it has an operating system: every Linux, Android, Windows, Apple, BSD, illumos, Solaris, Cygwin, WASI and Emscripten target) or **freestanding** (every `none`, `uefi`, `cuda` and `wasm32-unknown-unknown`, `wasm64-unknown-unknown` and `wasm32v1-none` target)" = ["toolchain/targets-list", "toolchain/target-systems"]
+
+[[rule]]
+place = "Section 8.11"
+text = "A dependency is a **package** in a git repository on any host, or in a local directory."
+accepted."in a git repository" = ["toolchain/fetch-vendor"]
+accepted."or in a local directory" = ["toolchain/fetch-vendor", "toolchain/interface-reached-declarations"]
+
+[[rule]]
+place = "Section 8.11"
+text = "`version = \"2.1\"` accepts any tagged release of the same compatibility line at or above 2.1.0."
+accepted."`version = \"2.1\"` accepts any tagged release of the same compatibility line at or above 2.1.0." = ["toolchain/fetch-selection-keeps-requests", "toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.11"
+text = "A release is a tag of the form `v2.4.0` or `2.4.0`."
+accepted."`v2.4.0`" = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.11"
+text = "The compatibility line of a version with a non-zero major number is its major number; for major version 0, it is the major and minor number, so `0.3` and `0.4` are different lines."
+accepted."for major version 0, it is the major and minor number, so `0.3` and `0.4` are different lines" = ["toolchain/fetch-lines-and-minimums"]
+accepted."with a non-zero major number is its major number" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "`tag = \"v0.4.2\"` selects that tag."
+accepted."`tag = \"v0.4.2\"` selects that tag." = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "`branch = \"main\"` selects the branch head at the time of resolution; the lockfile records the commit, so later builds use the same commit until the dependency is updated."
+accepted."selects the branch head at the time of resolution" = ["toolchain/fetch-vendor"]
+accepted."the lockfile records the commit, so later builds use the same commit" = ["toolchain/fetch-with-its-lockfile"]
+
+[[rule]]
+place = "Section 8.11"
+text = "`commit = \"...\"` selects that commit."
+accepted."`commit = \"...\"` selects that commit." = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "Resolution reads the manifests of dependencies at their selected revisions, recursively, and selects one version for each repository and compatibility line: the **lowest release at or above the highest minimum version** requested anywhere in the graph, so a minimum that is not itself a release selects the next release above it."
+accepted."selects one version for each repository and compatibility line: the **lowest release at or above the highest minimum version** requested anywhere in the graph" = ["toolchain/fetch-selection-keeps-requests"]
+accepted."a minimum that is not itself a release selects the next release above it" = ["toolchain/fetch-lines-and-minimums", "toolchain/fetch-unchecked-versions"]
+
+[[rule]]
+place = "Section 8.11"
+text = "The lockfile records that highest minimum as `requested`."
+accepted."The lockfile records that highest minimum as `requested`." = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.11"
+text = "Two compatibility lines of one repository may both appear in a program, under different dependency names."
+accepted."Two compatibility lines of one repository may both appear in a program, under different dependency names." = ["toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.11"
+text = "A tag, branch or commit in the root manifest overrides every version request for that repository; a pin in a non-root package is accepted only if no other package requests the same repository (`H1004`)."
+reported."a pin in a non-root package is accepted only if no other package requests the same repository (`H1004`)" = ["toolchain/fetch-pin-beside-another-request"]
+accepted."A tag, branch or commit in the root manifest overrides every version request for that repository; a pin in a non-root package is accepted" = ["toolchain/fetch-pins-of-root-and-dependency"]
+
+[[rule]]
+place = "Section 8.11"
+text = "A cycle among packages is error `H0204`."
+reported."A cycle among packages is error `H0204`." = ["toolchain/fetch-cycle-through-git", "toolchain/fetch-cycle-through-paths"]
+
+[[rule]]
+place = "Section 8.11"
+text = "For every package fetched from a git repository, the lockfile records the commit and the package's content hash."
+accepted."For every package fetched from a git repository, the lockfile records the commit and the package's content hash." = ["toolchain/fetch-vendor", "toolchain/content-hash-vector"]
+
+[[rule]]
+place = "Section 8.11"
+text = "Every fetch, and every build from a vendored copy, recomputes the hash; a mismatch is error `H1005` and nothing is built."
+reported."Every fetch" = ["toolchain/fetch-content-other-than-the-lockfile-records"]
+reported."and every build from a vendored copy" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "For a git dependency, the files are the regular files of the selected commit's tree below the package's directory, with the bytes git stores for them, before any conversion of line endings or other filter."
+accepted."For a git dependency, the files are the regular files of the selected commit's tree below the package's directory, with the bytes git stores for them, before any conversion of line endings or other filter." = ["toolchain/fetch-vendor", "toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
+place = "Section 8.11"
+text = "Each file is named by its path relative to the package's directory, in UTF-8, with `/` between components, and the files are taken in the order of these paths, compared byte by byte."
+accepted."Each file is named by its path relative to the package's directory, in UTF-8, with `/` between components, and the files are taken in the order of these paths, compared byte by byte." = ["toolchain/content-hash-vector"]
+
+[[rule]]
+place = "Section 8.11"
+text = "For each file, the string holds its path, a zero byte, its size in bytes as an eight-byte unsigned integer in little-endian order, and its bytes."
+accepted."For each file, the string holds its path, a zero byte, its size in bytes as an eight-byte unsigned integer in little-endian order, and its bytes." = ["toolchain/content-hash-vector"]
+
+[[rule]]
+place = "Section 8.11"
+text = "The mode of a file is not part of the hash, because no file of a package is ever executed (see below)."
+accepted."The mode of a file is not part of the hash, because no file of a package is ever executed (see below)." = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "The mode of a file is not part of the hash, because no file of a package is ever executed (see below). - A package that contains a symbolic link, or a path that is not valid UTF-8, is error `H1008`, since neither could be hashed in the same way on every system."
+reported."a symbolic link" = ["toolchain/fetch-symbolic-link"]
+reported."or a path that is not valid UTF-8" = ["toolchain/fetch-undecodable-path"]
+
+[[rule]]
+place = "Section 8.11"
+text = "With `--offline`, only the cache and the `vendor` folder are used, and a missing package is error `H1006`."
+reported."With `--offline`, only the cache and the `vendor` folder are used, and a missing package is error `H1006`." = ["toolchain/manifest-every-field"]
+
+[[rule]]
+place = "Section 8.11"
+text = "`huros fetch --vendor` copies every dependency into `vendor/NAME-SELECTION/` in the source root, where SELECTION is the selected release for a version request, the tag for a tag, and the first twelve hexadecimal digits of the commit for a branch or commit; a dependency in a local directory is not copied, since it is already part of the source tree or the machine."
+accepted."`huros fetch --vendor` copies every dependency into `vendor/NAME-SELECTION/` in the source root, where SELECTION is the selected release for a version request, the tag for a tag, and the first twelve hexadecimal digits of the commit for a branch or commit; a dependency in a local directory is not copied, since it is already part of the source tree or the machine." = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "It also writes `vendor/.gitattributes` with the line `* -text -filter -ident -working-tree-encoding`, which turns off every conversion that git can apply when it stores or checks out the vendored files, so their content hashes are the same on every system."
+accepted."It also writes `vendor/.gitattributes` with the line `* -text -filter -ident -working-tree-encoding`" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "When the folder exists, builds use it, verify it against the lockfile, and never access the network."
+accepted."When the folder exists, builds use it, verify it against the lockfile, and never access the network." = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.11"
+text = "compile-time evaluation cannot perform input or output beyond `embedfile` within the package"
+reported."compile-time evaluation cannot perform input or output beyond `embedfile` within the package" = [
+    "semantics/module-constant-that-reads-input",
+    "semantics/module-variable-whose-value-writes-output",
+    "semantics/embedded-file-of-another-package",
+]
+
+[[rule]]
+place = "Section 8.12"
+text = "`huros fetch`, and any command that has to resolve dependencies, writes `huros.lock` in the source root."
+accepted."`huros fetch`" = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `version` | integer | always | The format of the file; this specification defines format 1. |"
+accepted."| `version` | integer | always | The format of the file; this specification defines format 1. |" = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.name` | string | always | The package's own name, `package.name` in its manifest."
+accepted."The package's own name" = ["toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.source` | string | always | `git+` followed by the repository address in the form that identifies the package (Section 8.11), or `path+` followed by the path of a local package relative to the root package's source root, with `/` between components. |"
+accepted."`git+` followed by the repository address" = ["toolchain/fetch-vendor"]
+accepted."or `path+` followed by the path of a local package relative to the root package's source root" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.directory` | string | when a git package is not at the root of its repository | The package's directory within the repository, with `/` between components. |"
+accepted."| `package.directory` | string | when a git package is not at the root of its repository | The package's directory within the repository, with `/` between components. |" = ["toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.line` | string | always | The compatibility line of the version in the package's manifest at the selected revision. |"
+accepted."| `package.line` | string | always | The compatibility line of the version in the package's manifest at the selected revision. |" = ["toolchain/fetch-lines-and-minimums", "toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.requested` | string | for a version request | The highest minimum version requested anywhere in the graph. |"
+accepted."| `package.requested` | string | for a version request | The highest minimum version requested anywhere in the graph. |" = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.selected` | string | for a version request | The selected release. |"
+accepted."| `package.selected` | string | for a version request | The selected release. |" = ["toolchain/fetch-lines-and-minimums", "toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.tag` | string | for a tag | The tag. |"
+accepted."| `package.tag` | string | for a tag | The tag. |" = ["toolchain/fetch-vendor", "toolchain/fetch-pins-of-root-and-dependency"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.branch` | string | for a branch | The branch whose head was resolved. |"
+accepted."| `package.branch` | string | for a branch | The branch whose head was resolved. |" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.commit` | string | for a git package | The full hash of the selected commit. |"
+accepted."| `package.commit` | string | for a git package | The full hash of the selected commit. |" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.12"
+text = "| `package.content` | string | for a git package | The content hash of the package at that commit (Section 8.11). |"
+accepted."| `package.content` | string | for a git package | The content hash of the package at that commit (Section 8.11). |" = ["toolchain/fetch-vendor", "toolchain/content-hash-vector"]
+
+[[rule]]
+place = "Section 8.12"
+text = "A git package selected by a commit has none of `requested`, `selected`, `tag` and `branch`, and a package in a local directory has only `name`, `source` and `line`: its files are part of the developer's tree, are never fetched, and so have nothing to verify."
+accepted."A git package selected by a commit has none of `requested`, `selected`, `tag` and `branch`, and a package in a local directory has only `name`, `source` and `line`" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.12"
+text = "The file has one canonical text, so every conforming tool writes the same bytes for the same graph: the comment line and `version = 1` as in the example, then the package tables ordered by `source`, then `directory`, with an absent directory first, then `line`, each compared byte by byte."
+accepted."ordered by `source`" = ["toolchain/fetch-vendor", "toolchain/lockfile-canonical"]
+accepted."then `directory`" = ["toolchain/fetch-path-dependency-in-repository"]
+accepted."then `line`" = ["toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Section 8.12"
+text = "Each table follows a blank line and writes its fields in the order of the table above, one per line, as `key = value` with TOML basic strings, and every line ends with a line feed."
+accepted."Each table follows a blank line and writes its fields in the order of the table above, one per line, as `key = value` with TOML basic strings, and every line ends with a line feed." = ["toolchain/fetch-vendor", "toolchain/lockfile-canonical"]
+
+[[rule]]
+place = "Section 8.12"
+text = "When the lockfile exists and agrees with the manifests, commands use it as is."
+accepted."When the lockfile exists and agrees with the manifests, commands use it as is." = ["toolchain/fetch-with-its-lockfile"]
+
+[[rule]]
+place = "Section 8.12"
+text = "When a manifest adds, removes or changes a dependency, only the affected part of the graph is resolved again and the lockfile is updated, unless `--locked` is given, in which case the command fails with `H1007`."
+reported."When a manifest adds, removes or changes a dependency, only the affected part of the graph is resolved again and the lockfile is updated, unless `--locked` is given, in which case the command fails with `H1007`." = ["toolchain/fetch-locked-after-a-dependency-was-added"]
+
+[[rule]]
 place = "Section 8.13"
 text = "| `H0001` | A carriage return that is not followed by a line feed. |"
 reported."A carriage return that is not followed by a line feed." = [
@@ -19469,6 +20850,49 @@ reported."a top-level name in a pattern that is not a variant" = ["syntax/name-t
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0203` | A name or module that is not visible from here. |"
+reported."A name" = [
+    "semantics/call-of-a-function-that-is-not-exported",
+    "semantics/import-of-a-function-that-is-not-exported",
+    "syntax/private-field",
+]
+reported."or module that is not visible from here" = ["semantics/import-of-a-private-module"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0204` | A cycle between packages. |"
+reported."A cycle between packages." = ["toolchain/fetch-cycle-through-git", "toolchain/fetch-cycle-through-paths"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0205` | A duplicate declaration. |"
+reported."A duplicate declaration." = [
+    "semantics/two-types-of-one-name",
+    "semantics/two-locals-of-one-name",
+    "semantics/two-parameters-of-one-name",
+    "semantics/two-fields-of-one-name",
+    "semantics/two-variants-of-one-name",
+    "semantics/constant-and-function-of-one-name",
+    "safety/review-log/c18-f06a",
+    "safety/review-log/c09-f07a",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0206` | A package name equal to a standard library module, or a dependency name equal to a standard library module or the package's own name. |"
+reported."A package name equal to a standard library module" = ["safety/review-log/c08-f16"]
+reported."or a dependency name equal to a standard library module" = ["semantics/dependency-with-the-name-of-a-library-module"]
+reported."or the package's own name" = ["semantics/dependency-with-the-name-of-its-package"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0207` | A module, function or type that is not available on the compilation target. |"
+reported."A module" = ["semantics/hosted-module-on-a-freestanding-target"]
+reported."function" = ["safety/review-log/c04-f10", "safety/review-log/c17-f12b"]
+reported."or type" = ["safety/review-log/c20-f04a", "safety/review-log/c20-f04b"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0301` | A type mismatch, including a reinterpretation between types of different sizes or with fields hidden from the caller, and an exclusive type argument for a type parameter that is the type of a parameter in `read` mode, written with `read` or without a mode. |"
 reported."A type mismatch" = [
     "types/structures-with-the-same-fields",
@@ -19538,6 +20962,12 @@ reported."A value that is not used." = [
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0308` | An interface that is not satisfied, or satisfied ambiguously. |"
+reported."An interface that is not satisfied" = ["safety/review-log/c03-f10j", "semantics/comparison-of-tuples-without-compare"]
+reported."or satisfied ambiguously" = ["semantics/conformance-through-two-functions"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0309` | A literal outside the range of its type. |"
 reported."A literal outside the range of its type." = [
     "lexical/literal-above-its-type",
@@ -19583,6 +21013,54 @@ reported."`%` on any vector" = ["safety/review-log/c17-f10c", "safety/review-log
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0313` | A feature name that the compilation target does not define. |"
+reported."A feature name that the compilation target does not define." = ["safety/review-log/c01-f22b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0314` | A module-level constant or compile-time result whose type has interior mutability or contains an exclusive value. |"
+reported."A module-level constant" = ["safety/review-log/c01-f22c", "safety/review-log/c02-f02b"]
+reported."or compile-time result" = ["safety/review-log/c02-f02d", "safety/review-log/c03-f09b"]
+reported."whose type has interior mutability" = ["safety/review-log/c01-f22c", "safety/review-log/c03-f09b"]
+reported."or contains an exclusive value" = ["safety/review-log/c02-f02b", "safety/review-log/c02-f02d"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0315` | A compile-time argument outside the range the function allows. |"
+reported."A compile-time argument outside the range the function allows." = ["safety/review-log/c01-f22d"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0316` | An expression that cannot be evaluated at compile time where that is required. |"
+reported."An expression that cannot be evaluated at compile time where that is required." = [
+    "semantics/module-constant-with-an-unchecked-operation",
+    "semantics/module-constant-with-a-foreign-call",
+    "semantics/module-constant-that-creates-a-thread",
+    "semantics/module-constant-that-reads-input",
+    "semantics/module-variable-whose-value-writes-output",
+    "semantics/module-constant-that-reads-a-module-variable",
+    "semantics/enumeration-value-from-a-module-variable",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0317` | A compile-time evaluation that exceeds its operation limit. |"
+reported."A compile-time evaluation that exceeds its operation limit." = ["semantics/evaluation-without-an-end", "semantics/evaluation-beyond-the-limit-of-the-manifest"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0318` | A trap during compile-time evaluation. |"
+reported."A trap during compile-time evaluation." = [
+    "semantics/index-out-of-range-at-compile-time",
+    "semantics/overflow-at-compile-time",
+    "semantics/must-on-none-at-compile-time",
+    "semantics/assertion-that-fails-at-compile-time",
+    "semantics/trap-at-compile-time",
+    "safety/review-log/c14-f03g",
+]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0320` | A structure or enumeration that contains itself by value. |"
 reported."A structure or enumeration that contains itself by value." = [
     "safety/review-log/c03-f16a",
@@ -19596,6 +21074,11 @@ reported."A structure or enumeration that contains itself by value." = [
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0321` | A module-level constant whose value depends on itself. |"
+reported."A module-level constant whose value depends on itself." = ["safety/review-log/c03-f16l", "safety/review-log/c03-f16b"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0322` | A field type that the `bits`, `overlay` or `packed` layout does not allow, including an overlay field type that contains a type parameter and a packed field with alignment above 1 whose type needs a cleanup function, or unused bits of a `bits` structure that are not declared. |"
 reported."`bits`" = ["safety/review-log/c04-f12h", "safety/review-log/c04-f12i"]
 reported."`overlay`" = ["safety/review-log/c02-f03a", "safety/review-log/c05-f04a", "safety/review-log/c14-f03e"]
@@ -19603,6 +21086,19 @@ reported."`packed` layout does not allow" = ["safety/review-log/c08-f15a"]
 reported."an overlay field type that contains a type parameter" = ["safety/review-log/c07-f02b"]
 reported."a packed field with alignment above 1 whose type needs a cleanup function" = ["safety/review-log/c08-f15a", "types/packed-field-that-contains-a-value-to-clean-up"]
 reported."unused bits of a `bits` structure that are not declared" = ["safety/review-log/c04-f12j"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0323` | An entry function whose signature is not the one its target requires, a `main` with parameters or a result type other than `nothing`, or a trap handler whose signature differs from `function never name(diagnostics.trapinfo information)`. |"
+reported."An entry function whose signature is not the one its target requires" = [
+    "safety/review-log/c05-f10b",
+    "safety/review-log/c05-f10c",
+    "safety/review-log/c05-f10d",
+    "safety/review-log/c05-f10l",
+]
+reported."a `main` with parameters" = ["safety/review-log/c19-f06a"]
+reported."or a result type other than `nothing`" = ["safety/review-log/c19-f06c", "safety/review-log/c20-f06b"]
+reported."or a trap handler whose signature differs from" = ["safety/review-log/c01-f21c"]
 
 [[rule]]
 place = "Section 8.13"
@@ -19617,9 +21113,21 @@ reported."A function without a body outside an interface or a `foreign` declarat
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0326` | A second `create` function for one type, or a call of `create` other than through a type call. |"
+reported."A second `create` function for one type" = ["safety/review-log/c04-f12d"]
+reported."or a call of `create` other than through a type call" = ["safety/review-log/c04-f12c"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0327` | `dynamic of I` or `editdynamic of I` for an interface that cannot be used dynamically. |"
 reported."`dynamic of I`" = ["safety/review-log/c08-f03a", "safety/review-log/c08-f03b"]
 reported."`editdynamic of I`" = ["safety/review-log/c08-f03i"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0328` | A function whose result type is not `nothing` and whose end is reachable, or a function whose result type is `never` that contains `return`. |"
+reported."A function whose result type is not `nothing` and whose end is reachable" = ["safety/review-log/c08-f04a", "safety/review-log/c08-f04e"]
+reported."or a function whose result type is `never` that contains `return`" = ["safety/review-log/c08-f04b"]
 
 [[rule]]
 place = "Section 8.13"
@@ -19630,6 +21138,11 @@ reported."`try`" = ["safety/review-log/c08-f11d"]
 reported."an exiting `else` fallback" = ["safety/review-log/c08-f11g", "safety/review-log/c08-f11h", "safety/review-log/c08-f11i"]
 reported."a `break`" = ["safety/review-log/c08-f11b"]
 reported."`continue` of an outer loop" = ["safety/review-log/c08-f11e"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0330` | A cleanup function declared `unchecked function`. |"
+reported."A cleanup function declared `unchecked function`." = ["safety/review-log/c10-f05a"]
 
 [[rule]]
 place = "Section 8.13"
@@ -19745,6 +21258,16 @@ reported."A module-level variable of an anchored type." = [
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0418` | A callable used with more access than its call capability allows: a consuming closure called without ownership or coerced to an erased function type, a closure given for a bound that asks for more than its capability, a generic body that calls or passes a callable beyond its bound, or a closure that owns a value with a cleanup function returned as an erased value. |"
+reported."a consuming closure called without ownership" = ["semantics/consuming-closure-called-through-a-loan"]
+reported."or coerced to an erased function type" = ["safety/review-log/c03-f03b"]
+reported."a closure given for a bound that asks for more than its capability" = ["safety/review-log/c03-f03c", "safety/review-log/c04-f01a", "safety/review-log/c04-f01c"]
+reported."a generic body that calls" = ["safety/review-log/c04-f01b", "safety/review-log/c04-f01e"]
+reported."or passes a callable beyond its bound" = ["safety/review-log/c04-f01f"]
+reported."or a closure that owns a value with a cleanup function returned as an erased value" = ["safety/review-log/c06-f11a", "safety/review-log/c06-f11b"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0419` | A move out of a module-level constant. |"
 reported."A move out of a module-level constant." = ["safety/review-log/c03-f04"]
 
@@ -19768,6 +21291,11 @@ reported."an editview" = ["safety/review-log/c05-f01e"]
 place = "Section 8.13"
 text = "| `H0501` | A read before assignment. |"
 reported."A read before assignment." = ["safety/example-uninitialized-1"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0502` | A constant assigned more than once. |"
+reported."A constant assigned more than once." = ["semantics/constant-assigned-twice", "semantics/constant-assigned-in-a-loop"]
 
 [[rule]]
 place = "Section 8.13"
@@ -19812,6 +21340,15 @@ reported."a foreign declaration" = ["safety/review-log/c13-f04a"]
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0803` | A type not allowed in a foreign signature. |"
+reported."A type not allowed in a foreign signature." = [
+    "semantics/string-in-a-foreign-signature",
+    "semantics/string-as-a-foreign-result",
+    "semantics/array-in-a-foreign-signature",
+]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0804` | A `naked` function whose body is not a single unchecked block of assembly. |"
 reported."A `naked` function whose body is not a single unchecked block of assembly." = [
     "syntax/naked-function-without-assembly",
@@ -19839,6 +21376,111 @@ reported."A dependency whose unchecked code differs from its audited hash." = ["
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0808` | A freestanding program without a trap handler on a target whose program model requires one. |"
+reported."A freestanding program without a trap handler on a target whose program model requires one." = ["safety/review-log/c01-f21b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0809` | A kernel parameter of a type that kernels do not accept, or kernel code that recurses or calls through a function value. |"
+reported."A kernel parameter of a type that kernels do not accept" = [
+    "safety/review-log/c03-f16c",
+    "safety/review-log/c03-f16m",
+    "safety/review-log/c03-f16n",
+    "safety/review-log/c03-f16o",
+    "safety/review-log/c03-f16p",
+]
+reported."or kernel code that recurses" = ["safety/review-log/c07-f04b"]
+reported."or calls through a function value" = ["safety/review-log/c07-f04c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0810` | A direct call of a function with the `interrupt` or `ptxkernel` calling convention, a use of one as a value other than as the argument of `hardware.handler`, or an argument of `hardware.handler` that is not an interrupt function. |"
+reported."A direct call of a function with the `interrupt`" = ["safety/review-log/c04-f04a"]
+reported."or `ptxkernel` calling convention" = ["safety/review-log/c04-f04d"]
+reported."a use of one as a value other than as the argument of `hardware.handler`" = ["safety/review-log/c05-f09a", "safety/review-log/c04-f04g"]
+reported."or an argument of `hardware.handler` that is not an interrupt function" = ["safety/review-log/c05-f09c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0811` | A trap handler whose calls could need more stack than the trap stack, that recurses or calls through a function value, or whose calls can reach `hardware.enableinterrupts` or `hardware.restoreinterrupts`. |"
+reported."A trap handler whose calls could need more stack than the trap stack" = ["safety/review-log/c06-f02b"]
+reported."that recurses" = ["safety/review-log/c05-f05a", "safety/review-log/c06-f02a"]
+reported."or calls through a function value" = ["safety/review-log/c05-f05b"]
+reported."or whose calls can reach `hardware.enableinterrupts`" = ["safety/review-log/c14-f02a"]
+reported."or `hardware.restoreinterrupts`" = ["safety/review-log/c14-f02c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0812` | A BPF program that recurses, calls through a function value, or could use more than 512 bytes of stack. |"
+reported."A BPF program that recurses" = ["safety/review-log/c05-f10a"]
+reported."calls through a function value" = ["safety/review-log/c05-f10e"]
+reported."or could use more than 512 bytes of stack" = ["safety/review-log/c05-f10f"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0813` | A vector array longer than the part of the board's vector table that follows the entries of the start-up code, or a second constant in the `vectors` section. |"
+reported."A vector array longer than the part of the board's vector table that follows the entries of the start-up code" = ["safety/review-log/c06-f09b"]
+reported."or a second constant in the `vectors` section" = ["safety/review-log/c06-f09a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0901` | A conformance that would need a function from a third module. |"
+reported."A conformance that would need a function from a third module." = ["semantics/conformance-through-a-third-module"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1001` | A manifest or lockfile that is not valid TOML. |"
+reported."A manifest" = ["safety/review-log/c01-f15b", "toolchain/fetch-dependency-whose-manifest-is-not-toml"]
+reported."or lockfile" = ["toolchain/fetch-lockfile-that-is-not-toml"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1002` | An unknown manifest field. |"
+reported."An unknown manifest field." = ["toolchain/manifest-with-an-unknown-field", "toolchain/fetch-dependency-with-an-unknown-field"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1003` | An invalid value in a manifest field. |"
+reported."An invalid value in a manifest field." = [
+    "toolchain/manifest-with-a-kind-that-does-not-exist",
+    "toolchain/manifest-with-a-version-of-two-numbers",
+    "toolchain/manifest-with-a-name-that-is-no-identifier",
+    "toolchain/manifest-with-a-value-of-another-type",
+    "toolchain/manifest-with-a-target-that-does-not-exist",
+    "toolchain/package-named-like-a-build-folder",
+    "toolchain/fetch-dependency-with-an-invalid-value",
+    "toolchain/fetch-path-dependency-outside-repository",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1004` | Dependency requests that cannot be satisfied together. |"
+reported."Dependency requests that cannot be satisfied together." = ["toolchain/fetch-pin-beside-another-request"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1005` | A fetched or vendored package whose content hash differs from the lockfile. |"
+reported."A fetched" = ["toolchain/fetch-content-other-than-the-lockfile-records"]
+reported."or vendored package whose content hash differs from the lockfile" = ["toolchain/fetch-vendor"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1006` | A package missing from the cache and the `vendor` folder while offline. |"
+reported."A package missing from the cache and the `vendor` folder while offline." = ["toolchain/manifest-every-field"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1007` | A lockfile that would change when `--locked` is given. |"
+reported."A lockfile that would change when `--locked` is given." = ["toolchain/fetch-locked-after-a-dependency-was-added", "toolchain/fetch-locked-without-a-lockfile"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H1008` | A package that contains a symbolic link or a file path that is not valid UTF-8. |"
+reported."a symbolic link" = ["toolchain/fetch-symbolic-link"]
+reported."or a file path that is not valid UTF-8" = ["toolchain/fetch-undecodable-path"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `W0101` | An identifier that differs from a reserved word only in letter case. |"
 reported."An identifier that differs from a reserved word only in letter case." = ["lexical/names-by-letter-case", "lexical/declarations-that-resemble-reserved-words"]
 
@@ -19861,6 +21503,21 @@ accepted."other than an interface member" = ["safety/review-log/c20-f05a"]
 place = "Section 8.13"
 text = "| `W0302` | An implicit copy larger than 256 bytes. |"
 reported."An implicit copy larger than 256 bytes." = ["types/implicit-copies", "types/copy-of-257-bytes"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0314` | An unreachable `case`. |"
+reported."An unreachable `case`." = ["semantics/unreachable-cases"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0901` | A use of a deprecated declaration. | Every diagnostic is printed in the same format: the severity, the code, the file, line and column; the message; the relevant source lines with markers under the spans involved and a short label for each; and, where useful, a `why` line and a `help` line, as in Section 5.12."
+reported."| `W0901` | A use of a deprecated declaration. | Every diagnostic is printed in the same format: the severity, the code, the file, line and column; the message; the relevant source lines with markers under the spans involved and a short label for each; and, where useful, a `why` line and a `help` line, as in Section 5.12." = ["syntax/deprecated-function"]
+
+[[rule]]
+place = "Section 8.13"
+text = "Every diagnostic is printed in the same format: the severity, the code, the file, line and column; the message; the relevant source lines with markers under the spans involved and a short label for each; and, where useful, a `why` line and a `help` line, as in Section 5.12."
+reported."Every diagnostic is printed in the same format: the severity, the code, the file, line and column; the message; the relevant source lines with markers under the spans involved and a short label for each; and, where useful, a `why` line and a `help` line, as in Section 5.12." = ["safety/example-dangling-1", "safety/example-iterator-1"]
 
 [[program]]
 id = "closing-bracket-alone"
@@ -19918,7 +21575,8 @@ reported."plain-string = string-literal ; (* without interpolation *)" = ["synta
 [[rule]]
 place = "Section A.3"
 text = "In `constant` and `variable`, an identifier followed by `=` or by the end of the line is the name; otherwise a type is read first."
-accepted."In `constant` and `variable`, an identifier followed by `=` or by the end of the line is the name; otherwise a type is read first." = ["syntax/bindings"]
+accepted."an identifier followed by `=`" = ["syntax/fallbacks"]
+accepted."otherwise a type is read first" = ["syntax/bindings"]
 
 [[rule]]
 place = "Section A.3"
@@ -19959,7 +21617,7 @@ accepted."anywhere else it is the fallback operator" = ["syntax/fallbacks"]
 [[rule]]
 place = "Section A.3"
 text = "inside parentheses, a name is a variant if the expected type has a variant of that name, and otherwise a binding (Section 3.6)"
-accepted."inside parentheses, a name is a variant if the expected type has a variant of that name, and otherwise a binding (Section 3.6)" = ["syntax/pattern-forms"]
+accepted."inside parentheses, a name is a variant if the expected type has a variant of that name, and otherwise a binding (Section 3.6)" = ["syntax/variant-names-inside-parentheses"]
 
 [[rule]]
 place = "Section A.3"
@@ -20057,6 +21715,12 @@ reported."a missing file" = ["semantics/embedded-file-that-is-missing"]
 reported."or a path outside the package" = ["semantics/embedded-file-of-another-package"]
 
 [[rule]]
+place = "Erratum E8"
+text = "It must stay inside that repository, otherwise H1003, and it is locked as a git package with that directory and commit."
+reported."It must stay inside that repository, otherwise H1003" = ["toolchain/fetch-path-dependency-outside-repository"]
+accepted."and it is locked as a git package with that directory and commit" = ["toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
 place = "Erratum E15"
 text = "A type that does not satisfy `plain` is H0301, as the entries for reinterpretation and GPU buffers state, and an exclusive type given where Section 6.6 forbids one is H0301."
 reported."A type that does not satisfy `plain` is H0301" = ["safety/review-log/c01-f09a", "safety/review-log/c03-f07a"]
@@ -20083,6 +21747,24 @@ place = "Erratum E15"
 text = "Every other unsatisfied bound, including one on a type argument written in a type, is H0308."
 reported."Every other unsatisfied bound" = ["safety/review-log/c02-f05b"]
 reported."one on a type argument written in a type" = ["safety/review-log/c01-f07g", "safety/review-log/c01-f07h"]
+
+[[rule]]
+place = "Erratum E16"
+text = "`huros compile` of a single-file program, or of an executable package, whose main module declares no function `main` on a hosted target, or no function with `pragma entry` on a freestanding target other than nvptx64-nvidia-cuda, is error H0323, reported at line 1, column 1 of that module."
+reported."`huros compile` of a single-file program" = ["semantics/program-without-main"]
+reported."or of an executable package, whose main module declares no function `main` on a hosted target" = ["semantics/executable-package-without-main"]
+reported."or no function with `pragma entry` on a freestanding target" = ["safety/review-log/c05-f10k"]
+accepted."other than nvptx64-nvidia-cuda" = ["toolchain/compile-kernel-module"]
+
+[[rule]]
+place = "Erratum E16"
+text = "A kernel module needs no entry function (Section 6.12)."
+accepted."A kernel module needs no entry function (Section 6.12)." = ["toolchain/compile-kernel-module"]
+
+[[rule]]
+place = "Erratum E16"
+text = "`huros check` does not require an entry function: it checks a file that declares none as a module, as the rejected programs of Section 5.12 show."
+accepted."`huros check` does not require an entry function: it checks a file that declares none as a module" = ["semantics/module-without-main-when-checked"]
 
 [[rule]]
 place = "Erratum E17"
@@ -20112,6 +21794,12 @@ place = "Erratum E20"
 text = "An expression used as a statement that is not a call, possibly under try, must or else, is error H0307, reported at the expression, whose value is not used."
 reported."An expression used as a statement that is not a call, possibly under try, must or else, is error H0307, reported at the expression, whose value is not used." = ["syntax/sum-on-its-own"]
 reported."possibly under try, must or else" = ["syntax/fallback-on-its-own"]
+
+[[rule]]
+place = "Erratum E21"
+text = "Compiling an executable whose name, with the target's executable extension, is modules, reports, a single dot or two dots is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package."
+reported."and error H1003 at its package.name for a package" = ["toolchain/package-named-like-a-build-folder"]
+accepted."an invalid command line, exit status 2, for a single-file program" = ["toolchain/executables-named-like-build-folders"]
 
 [[rule]]
 place = "Erratum E23"
@@ -20230,10 +21918,25 @@ reported."the first argument that no parameter takes" = ["syntax/too-many-argume
 reported."when an argument is missing, at the start of the call" = ["syntax/too-few-arguments"]
 
 [[rule]]
+place = "Erratum E32"
+text = "A command that stops at an error in the manifest of a dependency, H1001, H1002 or H1003, the H1003 of erratum E8 included, at error H1008 for a package fetched from git, or at error H0807, ends with exit status"
+reported."H1001" = ["toolchain/fetch-dependency-whose-manifest-is-not-toml"]
+reported."H1002" = ["toolchain/fetch-dependency-with-an-unknown-field"]
+reported."or H1003" = ["toolchain/fetch-dependency-with-an-invalid-value"]
+reported."the H1003 of erratum E8 included" = ["toolchain/fetch-path-dependency-outside-repository"]
+reported."at error H1008 for a package fetched from git" = ["toolchain/fetch-symbolic-link", "toolchain/fetch-undecodable-path"]
+reported."or at error H0807" = ["toolchain/audit-covers-the-whole-package"]
+
+[[rule]]
 place = "Erratum E33"
 text = "Coercing an editing closure to an erased function type is error H0418, as it is for a consuming closure."
 reported."Coercing an editing closure to an erased function type is error H0418" = ["safety/review-log/c02-f01c"]
 reported."a consuming closure" = ["safety/review-log/c03-f03b"]
+
+[[rule]]
+place = "Erratum E35"
+text = "Because no hash covers such a file, a build never reads one: `embedfile` treats it as a missing file (H0316)."
+reported."Because no hash covers such a file, a build never reads one: `embedfile` treats it as a missing file (H0316)." = ["safety/review-log/c16-f04e"]
 
 [[rule]]
 place = "Erratum E36"
@@ -20294,6 +21997,41 @@ place = "Erratum E40"
 text = "A type call that leaves out a field without a default, or that names no field of an overlay, is error H0301, reported at the start of the call, as erratum E30 reports a missing argument."
 reported."A type call that leaves out a field without a default" = ["syntax/type-call-without-a-field"]
 reported."that names no field of an overlay" = ["safety/review-log/c02-f03e"]
+
+[[rule]]
+place = "Erratum E41"
+text = "The exception holds for every function named `create` that a module declares, whatever its result type, so H0205 is never reported for two of them."
+accepted."H0205 is never reported for two of them" = [
+    "semantics/create-functions-that-no-type-call-selects",
+    "syntax/types-built-by-their-create-functions",
+]
+
+[[rule]]
+place = "Erratum E41"
+text = "Two functions named `create` in one module are error H0326 when they return the same type, or one declared type with whatever type arguments, and no error otherwise; two that return nothing return the same type."
+reported."when they return the same type" = ["safety/review-log/c04-f12d"]
+reported."or one declared type with whatever type arguments" = ["semantics/two-create-functions-for-one-generic-type"]
+reported."two that return nothing return the same type" = ["semantics/two-create-functions-without-a-result"]
+accepted."and no error otherwise" = [
+    "semantics/create-functions-that-no-type-call-selects",
+    "syntax/types-built-by-their-create-functions",
+]
+
+[[rule]]
+place = "Erratum E41"
+text = "A function named `create` whose result type its module does not declare is no error, and since no type call selects it, nothing can call it."
+accepted."A function named `create` whose result type its module does not declare is no error" = ["semantics/create-functions-that-no-type-call-selects"]
+
+[[rule]]
+place = "Erratum E41"
+text = "H0326 for two functions is reported at the name of the later one, with a label at the earlier one."
+reported."at the name of the later one" = ["safety/review-log/c04-f12d", "semantics/two-create-functions-without-a-result"]
+
+[[rule]]
+place = "Erratum E41"
+text = "H0326 for a call of a function named `create` that is no type call is reported at the name `create`, before the arguments of the call are checked."
+reported."reported at the name `create`" = ["safety/review-log/c04-f12c"]
+reported."before the arguments of the call are checked" = ["semantics/call-of-create-with-an-unknown-argument"]
 
 [[rule]]
 place = "Erratum E42"
@@ -20471,3 +22209,17 @@ reported."The conversion still needs an unchecked context" = ["safety/review-log
 place = "Erratum E52"
 text = "Every other unchecked operation is error H0316."
 reported."Every other unchecked operation is error H0316." = ["semantics/module-constant-with-an-unchecked-operation"]
+
+[[rule]]
+place = "Erratum E53"
+text = "H0204 and H1004 end a command with exit status 3, because the dependencies cannot be resolved; so does H1006, because a package cannot be fetched, and H1005, because one cannot be verified."
+reported."H0204" = ["toolchain/fetch-cycle-through-git", "toolchain/fetch-cycle-through-paths"]
+reported."and H1004" = ["toolchain/fetch-pin-beside-another-request"]
+reported."so does H1006, because a package cannot be fetched" = ["toolchain/manifest-every-field"]
+reported."and H1005, because one cannot be verified" = ["toolchain/fetch-content-other-than-the-lockfile-records"]
+
+[[rule]]
+place = "Erratum E53"
+text = "H1007 and the H1001 of a lockfile end it with exit status 1, because the error is in a file of the root package, and every dependency may be sound."
+reported."H1007" = ["toolchain/fetch-locked-without-a-lockfile", "toolchain/fetch-locked-after-a-dependency-was-added"]
+reported."and the H1001 of a lockfile" = ["toolchain/fetch-lockfile-that-is-not-toml"]

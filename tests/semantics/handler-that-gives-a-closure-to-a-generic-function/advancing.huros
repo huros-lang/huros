@@ -1,0 +1,26 @@
+import atomics
+import diagnostics
+import hardware
+
+variable atomics.atomic of unsignedinteger32 ticks = atomics.atomic of unsignedinteger32 (0)
+
+function perform(F action) where F is function ()
+    action()
+
+pragma callingconvention interrupt
+function tick()
+    constant unsignedinteger32 step = 2
+    function advance()
+        ignore(ticks.add(step, atomics.ordering.relaxed))
+    perform(advance)
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

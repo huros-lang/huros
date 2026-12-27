@@ -1,0 +1,9 @@
+structure counter
+    integer value
+
+function counter create(integer start)
+    return counter(value = start)
+
+function main()
+    constant first = create(missing)
+    print(first.value)

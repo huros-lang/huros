@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Sections 3.7 and 5.7: pragma region gives a signal handler a region in its own stack frame, so it can create a fresh string."
+origin = "tests/rules.toml, program signal-handler-with-a-region"
+section = "3.7"
+source = "signals.huros"
+requires = ["atomics64", "hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

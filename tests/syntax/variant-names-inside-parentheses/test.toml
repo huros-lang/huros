@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 3.6: inside parentheses, a name that denotes a variant of the expected type is a variant pattern, so the first case matches only pairs that begin with red, while count and other bind the corresponding values."
+origin = "tests/rules.toml, program variant-names-inside-parentheses"
+section = "3.6"
+source = "pairs.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

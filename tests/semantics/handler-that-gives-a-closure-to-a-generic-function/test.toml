@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 7.4: effect summaries are computed after specialization, so the call of a parameter bounded by a function type is direct, and handler code may reach it; through a function value it would be H0408 (Section 6.12)."
+origin = "tests/rules.toml, program handler-that-gives-a-closure-to-a-generic-function"
+section = "7.4"
+source = "advancing.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E41: a module declares at most one create for each type it declares, whatever the type arguments, so the second one that returns a holder is H0326."
+origin = "tests/rules.toml, program two-create-functions-for-one-generic-type"
+section = "6.6"
+source = "holders.huros"
+command = "check"
+code = "H0326"
+requires = []
+position = "line 7, column 28"

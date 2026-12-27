@@ -1,0 +1,6 @@
+[package]
+name = "misspelt"
+version = "1.0.0"
+
+[build]
+resultregions = 1048576

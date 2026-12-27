@@ -144,7 +144,7 @@ Each case belongs to the milestone whose phase decides it:
 | the other toolchain cases, and cases that need a package manifest | 8 |
 | cases for a target other than the host | 10 |
 
-Milestone 5 therefore provides the declarations of the library functions and types that the rejected programs of Section 5.12 use, since those programs must produce their diagnostics byte for byte in milestone 5. A counterexample whose rule an erratum decides that a later milestone implements names that milestone, as c08-f08a names milestone 4 for erratum E26.
+Milestone 5 therefore provides the declarations of the library functions and types that the rejected programs of Section 5.12 use, since those programs must produce their diagnostics byte for byte in milestone 5. A program whose rule an erratum decides that a later milestone implements names that milestone, as c08-f08a names milestone 4 for erratum E26, and the generator refuses a milestone that the program needs without its being named.
 
 ### Running
 

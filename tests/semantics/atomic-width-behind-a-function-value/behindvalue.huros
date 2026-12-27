@@ -1,0 +1,30 @@
+import diagnostics
+import hardware
+
+function note()
+    pass
+
+function perform(function () action)
+    action()
+
+pragma region 64
+function report()
+    perform(note)
+
+pragma callingconvention interrupt
+function nonmaskable()
+    report()
+
+pragma section "vectors"
+constant array of (hardware.handler, 1) vectors = [hardware.handler(nonmaskable)]
+
+pragma entry
+function never start()
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        hardware.waitforinterrupt()

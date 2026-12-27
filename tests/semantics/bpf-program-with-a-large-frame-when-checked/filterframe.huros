@@ -1,0 +1,10 @@
+pragma entry
+pragma section "socket"
+function integer64 filter(pointer of unsignedinteger8 context)
+    variable block = array of (unsignedinteger64, 128) (1)
+    variable unsignedinteger8 chosen = 0
+    unchecked "the kernel passes a readable context of at least one byte"
+        chosen = context.load()
+    for index in 0 until block.length
+        block[index] = block[(index + unsignedinteger(chosen)) % block.length] + 1
+    return integer64.truncate(block[unsignedinteger(chosen) % block.length])
