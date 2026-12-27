@@ -1,0 +1,8 @@
+structure Flags
+    unsignedinteger8 bits
+
+function main()
+    constant first = Flags(bits = 1)
+    constant second = Flags(bits = 2)
+    constant both = first | second
+    print("{both.bits}")

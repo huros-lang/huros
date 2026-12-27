@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 6.7: the resolver evaluates the conditions, so a declaration whose pragma when does not hold has been parsed before, and a syntax error in it is reported (H0101)."
+origin = "tests/rules.toml, program syntax-error-in-a-declaration-that-is-not-selected"
+section = "6.7"
+source = "narrow.huros"
+command = "check"
+code = "H0101"
+requires = []
+position = "line 3, column 19"

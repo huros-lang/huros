@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.2 with erratum E48: an assignment of a constant in a loop body that a further iteration reaches again is H0502."
+origin = "tests/rules.toml, program constant-assigned-in-a-loop"
+section = "6.2"
+source = "latest.huros"
+command = "check"
+code = "H0502"
+requires = []

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: no array is addable, whatever its elements are, so + on two arrays of integers is H0301."
+origin = "tests/rules.toml, program sum-of-two-arrays"
+section = "6.6"
+source = "sum.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,4 @@
+constant limit = 5
+
+function integer limit(integer value)
+    return value

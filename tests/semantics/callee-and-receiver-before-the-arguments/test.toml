@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: the callee expression is evaluated before the arguments of a call, and the receiver of a method call first."
+origin = "tests/rules.toml, program callee-and-receiver-before-the-arguments"
+section = "6.1"
+source = "calls.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

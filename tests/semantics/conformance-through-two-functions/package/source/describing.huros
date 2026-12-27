@@ -1,0 +1,10 @@
+from labels.tags import Tag
+
+export interface describable of T
+    function string describe(T value)
+
+export function string describe(Tag tag)
+    return "described {tag.label}"
+
+export function show(T value) where T is describable
+    print(describe(value))

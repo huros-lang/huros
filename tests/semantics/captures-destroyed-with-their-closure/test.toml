@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.5: a variable captured by ownership belongs to the closure, lives through every call of it and is destroyed with it, here at the end of the block that declares the nested function."
+origin = "tests/rules.toml, program captures-destroyed-with-their-closure"
+section = "6.5"
+source = "captured.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

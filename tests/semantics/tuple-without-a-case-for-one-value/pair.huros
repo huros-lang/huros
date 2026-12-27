@@ -1,0 +1,6 @@
+function show(tuple of (boolean, boolean) pair)
+    match pair
+        case (true, _)
+            print("first")
+        case (false, true)
+            print("second")

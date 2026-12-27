@@ -1,0 +1,17 @@
+import memory
+from collections import list
+
+function boolean fits(integer count)
+    variable storage = array of (unsignedinteger8, 256) (0)
+    constant arena = memory.arena(edit storage)
+    variable bytes = list of unsignedinteger8 (read arena)
+    for index in 0 until count
+        if bytes.append(1) is failure
+            return false
+    return true
+
+function main()
+    variable numbers = list of integer (memory.heap)
+    for index in 0 until 1000
+        numbers.append(index)
+    print("{numbers.length} {fits(8)} {fits(1000)}")

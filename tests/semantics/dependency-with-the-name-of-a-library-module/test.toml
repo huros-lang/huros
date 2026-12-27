@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.9: a dependency name that equals a standard library module is H0206 when the manifest is read."
+origin = "tests/rules.toml, program dependency-with-the-name-of-a-library-module"
+section = "6.9"
+source = "package"
+command = "check"
+code = "H0206"
+requires = []
+file = "huros.toml"

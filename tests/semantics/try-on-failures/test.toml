@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.3: try fails with the same error when the types agree, and wraps the error in the only variant of the enclosing function's error type whose single payload has the callee's error type."
+origin = "tests/rules.toml, program try-on-failures"
+section = "6.3"
+source = "quarters.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

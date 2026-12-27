@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: a trap during compile-time evaluation, here that of an integer overflow, is H0318."
+origin = "tests/rules.toml, program overflow-at-compile-time"
+section = "6.7"
+source = "limits.huros"
+command = "check"
+code = "H0318"
+requires = []

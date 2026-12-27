@@ -1,0 +1,22 @@
+type Action = foreignfunction of (function integer32 ())
+
+pragma callingconvention system
+function integer32 answer()
+    return 42
+
+structure Callbacks
+    Action first
+    optional of Action second
+
+function Callbacks registered(Action action, boolean both)
+    if both
+        return Callbacks(first = action, second = action)
+    return Callbacks(first = action, second = none)
+
+function main()
+    unchecked "answer has this signature and the system convention, and is safe to call on every thread"
+        constant callbacks = registered(answer, true)
+        constant copied = callbacks
+        constant first = copied.first
+        constant second = callbacks.second else return
+        print("{first()} {second()} {registered(answer, false).second is none}")

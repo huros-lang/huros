@@ -1,0 +1,4 @@
+function main()
+    constant first = "one"
+    constant second = "two"
+    print(first + second)

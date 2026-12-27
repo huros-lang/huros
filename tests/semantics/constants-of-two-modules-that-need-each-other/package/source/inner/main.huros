@@ -1,0 +1,3 @@
+from sizes.main import height
+
+export constant integer depth = height + 1

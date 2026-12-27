@@ -1,0 +1,6 @@
+structure Color
+    integer code
+
+enumeration Color
+    red
+    green

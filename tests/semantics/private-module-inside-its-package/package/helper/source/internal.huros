@@ -1,0 +1,2 @@
+export function integer secret()
+    return 21

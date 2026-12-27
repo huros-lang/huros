@@ -1,0 +1,17 @@
+pragma linkname "signal"
+foreign function unsignedinteger handlesignal(integer32 number, foreignfunction of (function (integer32)) handler)
+
+pragma linkname "dup2"
+foreign function integer32 duplicate(integer32 open, integer32 chosen)
+
+pragma callingconvention system
+function trapagain(integer32 number)
+    unchecked "both descriptors are open, and dup2 may be called in a signal handler"
+        ignore(duplicate(1, 2))
+    trap("the second trap")
+
+function main()
+    unchecked "6 is the abort signal, and trapagain has the signature and the convention of its handlers"
+        ignore(handlesignal(6, trapagain))
+
+    trap("the first trap")

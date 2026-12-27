@@ -1,0 +1,4 @@
+constant view of unsignedinteger8 note = embedfile("../../source/note.txt")
+
+export function unsignedinteger notelength()
+    return note.length

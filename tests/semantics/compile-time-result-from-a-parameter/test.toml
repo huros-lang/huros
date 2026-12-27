@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: the operand of compiletime is evaluated at compile time, which the parameter of a function does not allow (H0316)."
+origin = "tests/rules.toml, program compile-time-result-from-a-parameter"
+section = "6.7"
+source = "doubled.huros"
+command = "check"
+code = "H0316"
+requires = []

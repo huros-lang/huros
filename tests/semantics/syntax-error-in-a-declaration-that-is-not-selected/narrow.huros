@@ -1,0 +1,7 @@
+pragma when target.pointerbits == 16
+function describe()
+    constant size 16
+    print("{size}")
+
+function main()
+    print("done")

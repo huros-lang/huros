@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.4 and rule R2: the binding of a place is a read loan of the matched part, so the place cannot be assigned while radius is still in use (H0402)."
+origin = "tests/rules.toml, program subject-assigned-while-a-binding-reads-it"
+section = "6.4"
+source = "shapes.huros"
+command = "check"
+code = "H0402"
+requires = []

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: of the floating-point types only float32 and float64 are foreign-compatible, so a foreign signature with a float128 is H0803."
+origin = "tests/rules.toml, program float128-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

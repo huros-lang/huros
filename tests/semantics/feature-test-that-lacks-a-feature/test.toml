@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.12: a feature test implies the features that it names and no others, so one of avx2 allows no call of a function that needs fma as well (H0704)."
+origin = "tests/rules.toml, program feature-test-that-lacks-a-feature"
+section = "6.12"
+source = "features.huros"
+command = "check"
+code = "H0704"
+requires = []

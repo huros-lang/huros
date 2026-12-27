@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: in an assignment the index expressions of the target place are evaluated before the value, and a compound assignment evaluates the target place once."
+origin = "tests/rules.toml, program place-of-an-assignment-before-its-value"
+section = "6.1"
+source = "places.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

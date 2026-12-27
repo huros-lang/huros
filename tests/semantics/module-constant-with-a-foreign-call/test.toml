@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: the evaluator rejects foreign calls (H0316)."
+origin = "tests/rules.toml, program module-constant-with-a-foreign-call"
+section = "6.7"
+source = "identified.huros"
+command = "check"
+code = "H0316"
+requires = []

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.5: a closure is copyable when it is neither editing nor consuming and all its captures are copyable."
+origin = "tests/rules.toml, program closure-that-is-copied"
+section = "6.5"
+source = "copied.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

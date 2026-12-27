@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.11: memory.fallibleheap is the heap with the failure type memory.outofmemory, so a list on it that cannot grow to the size of the address space reports a failure and does not trap."
+origin = "tests/rules.toml, program growth-on-the-fallible-heap"
+section = "6.11"
+source = "grown.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

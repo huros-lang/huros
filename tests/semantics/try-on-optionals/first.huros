@@ -1,0 +1,13 @@
+function optional of integer first(view of integer values)
+    if values.length == 0
+        return none
+    return values[0]
+
+function optional of integer doubledfirst(view of integer values)
+    constant value = try first(values)
+    print("value {value}")
+    return value * 2
+
+function main()
+    print("{doubledfirst([4, 5]) else -1}")
+    print("{doubledfirst([]) else -1}")

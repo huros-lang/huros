@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: bitwise operators apply only to integer and vector types and have no interface, so one on a structure is H0301."
+origin = "tests/rules.toml, program bitwise-operator-on-a-structure"
+section = "6.6"
+source = "flags.huros"
+command = "check"
+code = "H0301"
+requires = []

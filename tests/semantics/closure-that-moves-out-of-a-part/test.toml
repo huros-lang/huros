@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5: a closure that moves out of a part of a variable it owns is a consuming closure as well, so a second call is H0401."
+origin = "tests/rules.toml, program closure-that-moves-out-of-a-part"
+section = "6.5"
+source = "consume.huros"
+command = "check"
+code = "H0401"
+requires = []

@@ -1,0 +1,16 @@
+function function integer (integer) chosen(string name)
+    print("callee {name}")
+    function scaled(integer value)
+        return value * 10
+    return scaled
+
+function integer noted(integer value)
+    print("value {value}")
+    return value
+
+function integer combined(integer first, integer second)
+    return first * 10 + second
+
+function main()
+    print("{chosen("scaled")(noted(2))}")
+    print("{noted(3).combined(noted(4))}")

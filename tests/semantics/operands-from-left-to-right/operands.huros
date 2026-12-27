@@ -1,0 +1,7 @@
+function integer noted(integer value)
+    print("operand {value}")
+    return value
+
+function main()
+    print("{noted(10) - noted(3) * noted(2)}")
+    print("{noted(1) < noted(2)}")

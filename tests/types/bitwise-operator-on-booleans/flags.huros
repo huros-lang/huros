@@ -1,0 +1,4 @@
+function main()
+    constant first = true
+    constant second = false
+    print("{first & second}")

@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Section 6.3: process.exit ends the process with any other status, here 7, before the statements that follow it."
+origin = "tests/rules.toml, program exit-with-another-status"
+section = "6.3"
+source = "leaving.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+exit-status = 7

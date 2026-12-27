@@ -1,0 +1,8 @@
+import strings
+
+enumeration ConfigError
+    missing
+    badport(strings.parseerror cause, integer line)
+
+function integer readport(string word) fails ConfigError
+    return try strings.parseinteger(word)

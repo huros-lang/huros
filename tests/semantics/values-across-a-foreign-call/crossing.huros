@@ -1,0 +1,59 @@
+pragma layout system
+structure Point
+    float32 x
+    float64 y
+
+pragma representation unsignedinteger8
+enumeration Direction
+    backward
+    forward
+
+pragma linkname "hurossuitesum"
+pragma callingconvention system
+export function integer64 sum(integer8 first, unsignedinteger8 second, integer16 third, unsignedinteger16 fourth,
+        integer32 fifth, unsignedinteger32 sixth, integer64 seventh, unsignedinteger64 eighth, integer ninth,
+        unsignedinteger tenth)
+    constant small = integer64(first) + integer64(second) + integer64(third) + integer64(fourth)
+    constant middle = integer64(fifth) + integer64(sixth) + seventh + (integer64.convert(eighth) else 0)
+    return small + middle + (integer64.convert(ninth) else 0) + (integer64.convert(tenth) else 0)
+
+pragma linkname "hurossuitemoved"
+pragma callingconvention system
+export function Point moved(Point point, float32 distance, float64 height, Direction direction, boolean raised)
+    variable result = point
+    match direction
+        case forward
+            result.x += distance
+        case backward
+            result.x -= distance
+    if raised
+        result.y += height
+    return result
+
+pragma linkname "hurossuitechosen"
+pragma callingconvention system
+export function pointer of integer chosen(pointer of integer first, optional of pointer of integer second)
+    return second else first
+
+pragma linkname "hurossuitesum"
+foreign function integer64 foreignsum(integer8 first, unsignedinteger8 second, integer16 third, unsignedinteger16 fourth,
+        integer32 fifth, unsignedinteger32 sixth, integer64 seventh, unsignedinteger64 eighth, integer ninth,
+        unsignedinteger tenth)
+
+pragma linkname "hurossuitemoved"
+foreign function Point foreignmoved(Point point, float32 distance, float64 height, Direction direction, boolean raised)
+
+pragma linkname "hurossuitechosen"
+foreign function pointer of integer foreignchosen(pointer of integer first, optional of pointer of integer second)
+
+function main()
+    constant integer low = 3
+    constant integer high = 4
+    unchecked "each link name is that of a function above with the same signature and convention, and both constants live until main returns"
+        print("{foreignsum(-1, 2, -3, 4, -5, 6, -7, 8, -9, 20)}")
+        constant point = foreignmoved(Point(x = 1.5, y = 2.0), 0.5, 3.0, Direction.backward, true)
+        constant other = foreignmoved(Point(x = 1.5, y = 2.0), 0.5, 3.0, Direction.forward, false)
+        print("{point.x} {point.y} {other.x} {other.y}")
+        constant first = foreignchosen(addressof(low), none)
+        constant second = foreignchosen(addressof(low), addressof(high))
+        print("{first.load()} {second.load()}")

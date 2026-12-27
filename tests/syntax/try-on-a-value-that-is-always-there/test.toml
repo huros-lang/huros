@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 3.4.4 and 6.3 with erratum E50: try applies to optionals, outcomes and calls of failable functions, and an integer is none of them (H0301)."
+origin = "tests/rules.toml, program try-on-a-value-that-is-always-there"
+section = "3.4.4"
+source = "counts.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 2, column 12"

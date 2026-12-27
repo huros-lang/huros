@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: a trap during compile-time evaluation, here that of must on none, is H0318."
+origin = "tests/rules.toml, program must-on-none-at-compile-time"
+section = "6.7"
+source = "halves.huros"
+command = "check"
+code = "H0318"
+requires = []

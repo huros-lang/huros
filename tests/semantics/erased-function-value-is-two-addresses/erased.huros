@@ -1,0 +1,9 @@
+type reading = function integer ()
+
+function main()
+    constant first = 3
+    constant second = 4
+    function integer sum()
+        return first + second
+    constant reading current = sum
+    print("{reading.size == 2 * unsignedinteger.size} {current()}")

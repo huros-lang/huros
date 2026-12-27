@@ -1,0 +1,6 @@
+from parity.odd import isodd
+
+export function boolean iseven(integer number)
+    if number == 0
+        return true
+    return isodd(number - 1)

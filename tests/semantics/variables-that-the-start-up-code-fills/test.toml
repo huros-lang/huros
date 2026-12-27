@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: before the entry function runs, the start-up code copies initialized data to its place in memory and clears zero-initialized data, so both variables have their values when volatile loads read them."
+origin = "tests/rules.toml, program variables-that-the-start-up-code-fills"
+section = "6.12"
+source = "filled.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

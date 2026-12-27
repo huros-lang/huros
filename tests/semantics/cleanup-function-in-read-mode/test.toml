@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.2 with erratum E49: a cleanup function takes its value in edit mode, so one whose parameter has no mode is H0330."
+origin = "tests/rules.toml, program cleanup-function-in-read-mode"
+section = "6.2"
+source = "guards.huros"
+command = "check"
+code = "H0330"
+requires = []
+position = "line 4, column 10"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 6.7 and 9.2: embedfile of a file that does not exist is H0316."
+origin = "tests/rules.toml, program embedded-file-that-is-missing"
+section = "6.7"
+source = "missing.huros"
+command = "check"
+code = "H0316"
+requires = []

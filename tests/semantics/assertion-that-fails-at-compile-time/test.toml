@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 6.7 and 9.2: an assert whose condition is false at compile time is H0318."
+origin = "tests/rules.toml, program assertion-that-fails-at-compile-time"
+section = "6.7"
+source = "asserted.huros"
+command = "check"
+code = "H0318"
+requires = []

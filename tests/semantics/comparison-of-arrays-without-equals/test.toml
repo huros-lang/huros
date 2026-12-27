@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: an array is equatable when its elements are, and Point declares no equals function, so == on two arrays of it is H0308."
+origin = "tests/rules.toml, program comparison-of-arrays-without-equals"
+section = "6.6"
+source = "points.huros"
+command = "check"
+code = "H0308"
+requires = []

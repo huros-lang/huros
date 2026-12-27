@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.8: an acquire load that reads what a release store wrote orders the other accesses of the two threads, so each round reads the value that the producer stored in that round, although neither access to it is atomic."
+origin = "tests/rules.toml, program release-and-acquire-order-the-accesses-between-them"
+section = "6.8"
+source = "handover.huros"
+requires = ["atomics64", "hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

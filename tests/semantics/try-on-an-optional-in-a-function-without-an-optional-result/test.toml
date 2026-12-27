@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.3 with erratum E50: try on an optional returns none, which only a function with an optional result type can return (H0301)."
+origin = "tests/rules.toml, program try-on-an-optional-in-a-function-without-an-optional-result"
+section = "6.3"
+source = "first.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 7, column 22"

@@ -1,0 +1,4 @@
+function unsignedinteger8 raised(unsignedinteger8 value)
+    return value + 1
+
+constant unsignedinteger8 beyond = raised(255)

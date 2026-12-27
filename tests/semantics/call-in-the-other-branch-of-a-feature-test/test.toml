@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.12: a function with pragma targetfeature may be called only in the true branch of a feature test, so a call in the else branch is H0704."
+origin = "tests/rules.toml, program call-in-the-other-branch-of-a-feature-test"
+section = "6.12"
+source = "features.huros"
+command = "check"
+code = "H0704"
+requires = []

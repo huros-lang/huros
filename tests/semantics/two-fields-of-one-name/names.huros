@@ -1,0 +1,3 @@
+structure Point
+    integer x
+    string x

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: the fallback of else is evaluated only when the left operand is absent or failed."
+origin = "tests/rules.toml, program fallbacks-that-are-not-evaluated"
+section = "6.1"
+source = "spares.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,46 @@
+function integer triangular(integer count)
+    variable sum = 0
+    for index in 1 to count
+        sum += index
+    return sum
+
+function unsignedinteger doubled(unsignedinteger count)
+    return count * 2
+
+function unsignedinteger8 code(unsignedinteger8 position)
+    return position * 10
+
+pragma representation unsignedinteger8
+enumeration Level
+    low = code(1)
+    high = code(2)
+
+function string name(Level level)
+    match level
+        case low
+            return "low"
+        case high
+            return "high"
+
+structure Settings
+    integer retries = triangular(3)
+    string title
+
+structure Ring of (T, unsignedinteger capacity)
+    array of (T, capacity) slots
+
+constant integer limit = triangular(4)
+variable integer counter = triangular(5)
+
+function integer scaled(integer value, integer factor = triangular(2))
+    return value * factor
+
+function main()
+    staticassert(triangular(4) == 10, "1 + 2 + 3 + 4 is 10")
+    constant slots = array of (integer, doubled(2)) (7)
+    constant ring = Ring of (integer, doubled(3)) (slots = array of (integer, doubled(3)) (1))
+    constant settings = Settings(title = "first")
+    print("{limit} {counter} {scaled(2)} {settings.retries}")
+    print("{slots.length} {ring.slots.length}")
+    print("{name(must Level.convert(10))} {name(must Level.convert(20))}")
+    print("{compiletime(triangular(6))}")

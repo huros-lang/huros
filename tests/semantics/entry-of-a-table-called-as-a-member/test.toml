@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.10 and erratum E30: services.convert(21) calls a function named convert with services as its first argument, not the entry that the field holds, so without such a function convert is an unknown name (H0201)."
+origin = "tests/rules.toml, program entry-of-a-table-called-as-a-member"
+section = "6.10"
+source = "services.huros"
+command = "check"
+code = "H0201"
+requires = []
+position = "line 13, column 26"

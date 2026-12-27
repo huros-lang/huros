@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.10: only a module-level function becomes a foreignfunction value, so the name of a nested one has another type than the constant expects (H0301)."
+origin = "tests/rules.toml, program nested-function-as-a-callback"
+section = "6.10"
+source = "callbacks.huros"
+command = "check"
+code = "H0301"
+requires = []

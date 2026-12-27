@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 6.11: freestanding programs use arenas over buffers instead of the heap, and collections with them."
+origin = "tests/rules.toml, program arena-on-a-freestanding-target"
+section = "6.11"
+source = "arena.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []

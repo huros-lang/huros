@@ -1,0 +1,2 @@
+function integer doubled(integer value)
+    return compiletime(value * 2)

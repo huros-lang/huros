@@ -1,0 +1,35 @@
+structure Refusal
+    integer code
+    string reason
+
+function integer half(integer value) fails Refusal
+    if value % 2 != 0
+        fail Refusal(code = value, reason = "odd")
+    return value / 2
+
+function integer tenth(integer value) fails integer
+    if value % 10 != 0
+        fail value % 10
+    return value / 10
+
+function integer quotient(integer value, integer divisor) fails tuple of (integer, integer)
+    if divisor == 0
+        fail (value, divisor)
+    return value / divisor
+
+function main()
+    match half(7)
+        case success(result)
+            print("{result}")
+        case failure(refusal)
+            print("{refusal.code} is {refusal.reason}")
+    match tenth(23)
+        case success(result)
+            print("{result}")
+        case failure(rest)
+            print("rest {rest}")
+    match quotient(8, 0)
+        case success(result)
+            print("{result}")
+        case failure(pair)
+            print("no quotient of {pair}")

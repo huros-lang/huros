@@ -1,0 +1,13 @@
+pragma layout system
+structure Address
+    unsignedinteger32 first
+    unsignedinteger32 second
+    unsignedinteger32 third
+    unsignedinteger32 fourth
+
+pragma linkname "in6addr_loopback"
+foreign constant Address loopback
+
+function main()
+    unchecked "the C library defines in6addr_loopback with sixteen bytes that nothing changes"
+        print("{loopback.first} {loopback.second} {loopback.third} {loopback.fourth == 0}")

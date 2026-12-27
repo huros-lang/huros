@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Sections 6.1, 3.4.2 and 5.5: the loans of a call are created after all its arguments are evaluated, so an argument may read the place that another argument or the receiver lends for editing."
+origin = "tests/rules.toml, program argument-that-reads-what-its-call-edits"
+section = "6.1"
+source = "lengths.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

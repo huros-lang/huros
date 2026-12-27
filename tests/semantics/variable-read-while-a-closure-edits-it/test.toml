@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5 and rule R1: a variable that the closure assigns is captured by an edit loan, so it cannot be read between two calls of the closure (H0403)."
+origin = "tests/rules.toml, program variable-read-while-a-closure-edits-it"
+section = "6.5"
+source = "count.huros"
+command = "check"
+code = "H0403"
+requires = []

@@ -1,0 +1,7 @@
+import strings
+
+constant view of unsignedinteger8 beside = embedfile("beside.txt")
+
+function main()
+    print(must strings.fromutf8(beside))
+    print(must strings.fromutf8(embedfile("../data/apart.txt")))

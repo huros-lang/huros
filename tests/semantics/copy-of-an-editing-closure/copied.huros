@@ -1,0 +1,6 @@
+function main()
+    variable count = 0
+    function advance()
+        count += 1
+    variable again = advance
+    again()

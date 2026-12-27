@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.2: memory.uninitialized provides storage that is filled later, and reading it is unchecked (H0801)."
+origin = "tests/rules.toml, program uninitialized-storage-read-in-checked-code"
+section = "6.2"
+source = "slot.huros"
+command = "check"
+code = "H0801"
+requires = []

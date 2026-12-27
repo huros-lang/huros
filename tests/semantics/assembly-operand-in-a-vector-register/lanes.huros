@@ -1,0 +1,9 @@
+import simd
+
+function main()
+    variable lanes = simd.splat of (unsignedinteger32, 4) (0)
+    unchecked "pcmpeqd reads and writes only its operands, which are both the register of lanes"
+        assembly("pcmpeqd \{0\}, \{0\}", inputoutput(lanes, "vector"), options("nomemory", "nostack"))
+    variable values = array of (unsignedinteger32, 4) (0)
+    simd.store(lanes, edit values, 0)
+    print("{values}")

@@ -1,0 +1,7 @@
+foreign function integer32 getpid()
+
+function integer32 identified()
+    unchecked "getpid has no preconditions"
+        return getpid()
+
+constant integer32 process = identified()

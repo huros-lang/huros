@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.7: the evaluator supports every checked operation, here structures, enumerations, optionals, arrays and views, match and for, closures, generic functions, a sort, floating-point numbers and text in the result region, with the widths of the compilation target."
+origin = "tests/rules.toml, program operations-at-compile-time"
+section = "6.7"
+source = "evaluated.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

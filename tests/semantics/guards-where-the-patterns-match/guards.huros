@@ -1,0 +1,19 @@
+function boolean noted(string name, boolean value)
+    print("guard {name}")
+    return value
+
+function string kind(integer number)
+    match number
+        case 1 if noted("one", true)
+            return "one"
+        case 2 if noted("two", false)
+            return "two"
+        case 2
+            return "still two"
+        else
+            return "other"
+
+function main()
+    print(kind(1))
+    print(kind(2))
+    print(kind(3))

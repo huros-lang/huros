@@ -1,0 +1,6 @@
+structure Guard
+    integer number
+
+function cleanup(edit Guard guard) fails string
+    if guard.number == 0
+        fail "no number"

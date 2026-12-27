@@ -1,0 +1,1 @@
+foreign function sample(integer24 value)

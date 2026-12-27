@@ -1,0 +1,6 @@
+pragma layout system
+structure Label
+    integer32 number
+    string text
+
+foreign function draw(Label label)

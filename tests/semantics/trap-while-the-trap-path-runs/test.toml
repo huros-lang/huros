@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 6.13: a trap that occurs while the trap path is running ends the process at once and without a report on a hosted target. The trap path of the first trap raises the abort signal, whose handler here sends standard error to standard output and traps again, and standard output stays empty."
+origin = "tests/rules.toml, program trap-while-the-trap-path-runs"
+section = "6.13"
+source = "twice.huros"
+code = "T0009"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0009\\ in\\ twice\\.huros\\ at\\ line\\ 17,\\ column\\ [0-9]+,\\ in\\ function\\ main$"

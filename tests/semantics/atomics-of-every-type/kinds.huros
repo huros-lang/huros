@@ -1,0 +1,19 @@
+import atomics
+
+function boolean keeps(T first, T second) where T is atomics.atomicvalue and equatable
+    constant place = atomics.atomic of T (first)
+    constant before = place.exchange(second, atomics.ordering.sequential)
+    return before == first and place.load(atomics.ordering.sequential) == second
+
+function unsignedinteger addressafter(pointer of integer first, pointer of integer second)
+    constant place = atomics.atomic of (pointer of integer) (first)
+    place.store(second, atomics.ordering.sequential)
+    return place.load(atomics.ordering.sequential).address
+
+function main()
+    print("{keeps of integer8 (-1, 5)} {keeps of integer16 (-1, 5)} {keeps of integer32 (-1, 5)} {keeps of integer64 (-1, 5)}")
+    print("{keeps of unsignedinteger8 (1, 255)} {keeps of unsignedinteger16 (1, 5)}")
+    print("{keeps of unsignedinteger32 (1, 5)} {keeps of unsignedinteger64 (1, 5)}")
+    print("{keeps of integer (-1, 5)} {keeps of unsignedinteger (1, 5)} {keeps(false, true)}")
+    constant values = [1, 2]
+    print("{addressafter(addressof(values[0]), addressof(values[1])) == addressof(values[1]).address}")

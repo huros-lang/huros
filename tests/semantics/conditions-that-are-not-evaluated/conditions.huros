@@ -1,0 +1,9 @@
+function boolean noted(string name, boolean value)
+    print("evaluated {name}")
+    return value
+
+function main()
+    print("{noted("a", false) and noted("b", true)}")
+    print("{noted("c", true) or noted("d", false)}")
+    print("{noted("e", true) and noted("f", false)}")
+    print("{noted("g", false) or noted("h", true)}")

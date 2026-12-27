@@ -1,0 +1,15 @@
+enumeration Task
+    idle
+    running(integer identifier)
+
+function cleanup(edit Task task)
+    match task
+        case running(identifier)
+            print("stopped {identifier}")
+        case idle
+            print("nothing to stop")
+
+function main()
+    constant first = Task.running(7)
+    constant second = Task.idle
+    print("working")

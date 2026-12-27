@@ -1,0 +1,5 @@
+from labels.describing import show
+from labels.tags import Tag
+
+function main()
+    show(Tag(label = "first"))

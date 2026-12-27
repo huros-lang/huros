@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.9 and erratum E30: the fields of one structure are declared in one scope, so the second of one name is H0205."
+origin = "tests/rules.toml, program two-fields-of-one-name"
+section = "6.9"
+source = "names.huros"
+command = "check"
+code = "H0205"
+requires = []
+position = "line 3, column 12"

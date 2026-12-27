@@ -1,0 +1,17 @@
+from shop.goods import Size, priced
+
+structure Parcel
+    Size size
+
+function integer price(Parcel parcel)
+    match parcel.size
+        case small
+            return 3
+        case large(extra)
+            return 5 + extra
+
+function integer doubled(T item) where T is priced
+    return price(item) * 2
+
+function main()
+    print("{doubled(Parcel(size = Size.small))} {doubled(Parcel(size = Size.large(4)))}")

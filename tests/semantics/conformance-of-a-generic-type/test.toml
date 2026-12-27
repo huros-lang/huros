@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.6: a generic function satisfies the requirement for every type argument that its bounds allow, so a Pair of printable values is printable."
+origin = "tests/rules.toml, program conformance-of-a-generic-type"
+section = "6.6"
+source = "pairs.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

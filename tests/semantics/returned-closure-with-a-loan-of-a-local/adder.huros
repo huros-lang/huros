@@ -1,0 +1,5 @@
+function function integer (integer) makeadder(integer amount)
+    constant step = amount * 2
+    function integer add(integer value)
+        return value + step
+    return add

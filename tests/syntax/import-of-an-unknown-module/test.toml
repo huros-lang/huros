@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Sections 3.1 and 6.9: an import line names a module of the standard library, of a dependency or of the package itself, and a module that none of them has is an unknown name (H0201)."
+origin = "tests/rules.toml, program import-of-an-unknown-module"
+section = "3.1"
+source = "package"
+command = "check"
+code = "H0201"
+requires = []
+file = "main.huros"

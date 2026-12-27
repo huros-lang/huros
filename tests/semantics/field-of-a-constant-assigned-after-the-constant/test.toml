@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.2 with erratum E48: after its assignment a constant declared without an initializer is as immutable as every other, so an assignment of a part of it is H0409."
+origin = "tests/rules.toml, program field-of-a-constant-assigned-after-the-constant"
+section = "6.2"
+source = "point.huros"
+command = "check"
+code = "H0409"
+requires = []

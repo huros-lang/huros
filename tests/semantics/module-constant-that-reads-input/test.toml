@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.7: the evaluator rejects input other than embedfile (H0316)."
+origin = "tests/rules.toml, program module-constant-that-reads-input"
+section = "6.7"
+source = "answered.huros"
+command = "check"
+code = "H0316"
+requires = ["hosted"]

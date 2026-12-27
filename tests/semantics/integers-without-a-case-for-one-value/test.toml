@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.4: a match over an integer type without else must cover every value of the type, and 0 has no case (H0305)."
+origin = "tests/rules.toml, program integers-without-a-case-for-one-value"
+section = "6.4"
+source = "sign.huros"
+command = "check"
+code = "H0305"
+requires = []

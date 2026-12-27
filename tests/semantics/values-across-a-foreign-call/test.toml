@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.10: the integers of 8, 16, 32 and 64 bits, integer, unsignedinteger, float32, float64, boolean, pointers and optional pointers, structures with the system layout and enumerations with a representation may appear in foreign signatures. The foreign declarations here reach functions of the program itself under their link names, so every value arrives as the other side passed it."
+origin = "tests/rules.toml, program values-across-a-foreign-call"
+section = "6.10"
+source = "crossing.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

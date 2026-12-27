@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: an optional is equatable when its value is, and Point declares no equals function, so == on two optionals of it is H0308."
+origin = "tests/rules.toml, program comparison-of-optionals-without-equals"
+section = "6.6"
+source = "same.huros"
+command = "check"
+code = "H0308"
+requires = []

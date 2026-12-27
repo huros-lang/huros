@@ -1,0 +1,5 @@
+function integer counted(boolean known)
+    constant integer count
+    if known
+        count = 3
+    return count

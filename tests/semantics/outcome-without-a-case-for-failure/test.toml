@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.4: a match over an outcome without else must cover the failure as well (H0305)."
+origin = "tests/rules.toml, program outcome-without-a-case-for-failure"
+section = "6.4"
+source = "outcome.huros"
+command = "check"
+code = "H0305"
+requires = []

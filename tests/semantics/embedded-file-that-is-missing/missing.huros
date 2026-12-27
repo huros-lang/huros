@@ -1,0 +1,1 @@
+constant view of unsignedinteger8 note = embedfile("no-such-file.txt")

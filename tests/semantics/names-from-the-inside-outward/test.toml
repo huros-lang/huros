@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 6.9: a name is looked up in the enclosing blocks from the innermost outward, then among the module's declarations, then among the imported names, then in the prelude."
+origin = "tests/rules.toml, program names-from-the-inside-outward"
+section = "6.9"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

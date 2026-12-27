@@ -1,0 +1,12 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: options take pure, nomemory, readonly, nostack, preservesflags and noreturn. The first instruction reverses the bytes of its operand, the second reads a byte of memory, and the third does not return, since it ends the process with the status 7."
+origin = "tests/rules.toml, program assembly-that-reads-memory-and-ends-the-program"
+section = "6.12"
+source = "options.huros"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+exit-status = 7

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.3: try on an optional value returns none from a function whose result type is optional, and gives the value otherwise."
+origin = "tests/rules.toml, program try-on-optionals"
+section = "6.3"
+source = "first.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

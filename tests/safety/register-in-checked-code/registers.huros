@@ -1,0 +1,17 @@
+import diagnostics
+import hardware
+
+function unsignedinteger32 state(pointer of unsignedinteger32 address)
+    constant register = hardware.register of unsignedinteger32 (address)
+    return register.load()
+
+pragma entry
+function never start()
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

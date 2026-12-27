@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 10
+title = "Sections 6.12 and 9.1 and erratum E30: modules of the hosted layer, such as filesystem, are unavailable on freestanding targets, so importing one is H0207, at the module's name."
+origin = "tests/rules.toml, program hosted-module-on-a-freestanding-target"
+section = "6.12"
+source = "firmware.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0207"
+requires = []
+position = "line 2, column 8"

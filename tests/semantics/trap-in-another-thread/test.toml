@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "Section 6.13: a trap in any thread ends the whole process, so main prints nothing after it, and the trap path writes the standard output that is buffered."
+origin = "tests/rules.toml, program trap-in-another-thread"
+section = "6.13"
+source = "worker.huros"
+code = "T0009"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0009 "
+stderr-text = "the worker cannot go on"

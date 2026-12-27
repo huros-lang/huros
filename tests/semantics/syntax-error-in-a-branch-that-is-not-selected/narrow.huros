@@ -1,0 +1,4 @@
+function main()
+    if target.pointerbits == 16
+        constant = 5
+    print("done")

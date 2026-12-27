@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.2: memory.forget ends a value without running its cleanup function, in checked code, and a moved value is not destroyed by its old place."
+origin = "tests/rules.toml, program value-that-is-forgotten"
+section = "6.2"
+source = "forgotten.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

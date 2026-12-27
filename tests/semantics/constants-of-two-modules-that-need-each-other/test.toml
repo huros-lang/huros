@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.7: a module-level constant whose value depends on itself through a constant of another module of its package is H0321. Both modules stand in a file named main.huros, whichever of the two constants the diagnostic names."
+origin = "tests/rules.toml, program constants-of-two-modules-that-need-each-other"
+section = "6.7"
+source = "package"
+command = "check"
+code = "H0321"
+requires = []
+file = "main.huros"

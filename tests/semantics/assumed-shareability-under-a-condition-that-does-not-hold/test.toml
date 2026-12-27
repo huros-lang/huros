@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.8: pragma assume shareable when T sendable makes the type shareable only when its argument T is sendable, and memory.shared never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+origin = "tests/rules.toml, program assumed-shareability-under-a-condition-that-does-not-hold"
+section = "6.8"
+source = "slot.huros"
+command = "check"
+code = "H0308"
+requires = []

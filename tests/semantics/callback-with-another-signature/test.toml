@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.10: a function becomes a foreignfunction of S only when S is its signature, so one that returns an integer64 is no foreignfunction whose result is an integer32 (H0301)."
+origin = "tests/rules.toml, program callback-with-another-signature"
+section = "6.10"
+source = "callbacks.huros"
+command = "check"
+code = "H0301"
+requires = []

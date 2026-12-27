@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Section 6.10: a trap in a function that foreign code called, here the comparison that qsort calls, ends the process, so neither the rest of qsort nor that of main runs."
+origin = "tests/rules.toml, program trap-in-a-callback"
+section = "6.10"
+source = "sorted.huros"
+code = "T0009"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0009 "
+stderr-text = "the comparison cannot go on"

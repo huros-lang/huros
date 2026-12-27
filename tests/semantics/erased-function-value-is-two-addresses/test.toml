@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.5: the erased form of a function type is two addresses, the code and the state of the closure, whatever the closure captures."
+origin = "tests/rules.toml, program erased-function-value-is-two-addresses"
+section = "6.5"
+source = "erased.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

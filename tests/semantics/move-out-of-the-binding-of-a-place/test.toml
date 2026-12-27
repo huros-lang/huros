@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.4 and rule R3: the binding of a place is a loan of the matched part, so nothing can be moved out of it (H0421)."
+origin = "tests/rules.toml, program move-out-of-the-binding-of-a-place"
+section = "6.4"
+source = "parcels.huros"
+command = "check"
+code = "H0421"
+requires = []

@@ -1,0 +1,26 @@
+enumeration Season
+    winter
+    summer
+
+function string feeling(Season season)
+    constant string text
+    match season
+        case winter
+            text = "cold"
+        case summer
+            text = "warm"
+    return text
+
+function integer sign(integer number)
+    constant integer result
+    if number < 0
+        result = -1
+    elseif number == 0
+        result = 0
+    else
+        result = 1
+    return result
+
+function main()
+    print("{feeling(Season.winter)} {feeling(Season.summer)}")
+    print("{sign(-5)} {sign(0)} {sign(8)}")

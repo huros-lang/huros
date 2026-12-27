@@ -1,0 +1,7 @@
+function integer first(view of integer values)
+    if values.length == 0
+        return 0
+    unchecked "the branch above leaves only views with an element"
+        return uncheckedelement(values, 0)
+
+constant integer start = first([3, 4])

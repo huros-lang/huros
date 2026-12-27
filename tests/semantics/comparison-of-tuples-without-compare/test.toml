@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: a tuple is ordered when its elements are, and Point declares no compare function, so < on two tuples that hold a Point is H0308."
+origin = "tests/rules.toml, program comparison-of-tuples-without-compare"
+section = "6.6"
+source = "ordered.huros"
+command = "check"
+code = "H0308"
+requires = []

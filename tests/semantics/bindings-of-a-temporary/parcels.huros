@@ -1,0 +1,24 @@
+import memory
+
+enumeration Parcel
+    full(memory.box of integer box)
+    empty
+
+function Parcel made(integer value)
+    if value == 0
+        return Parcel.empty
+    return Parcel.full(memory.box of integer (memory.heap, value))
+
+function integer opened(take memory.box of integer box)
+    return box.contents()
+
+function show(integer value)
+    match made(value)
+        case full(box)
+            print("{opened(move box)}")
+        case empty
+            print("nothing")
+
+function main()
+    show(5)
+    show(0)

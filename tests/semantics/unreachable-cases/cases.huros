@@ -1,0 +1,62 @@
+enumeration Season
+    winter
+    spring
+    summer
+
+function string feeling(Season season)
+    match season
+        case winter or spring
+            return "cold"
+        case spring
+            return "never"
+        case summer
+            return "warm"
+
+function string size(integer count)
+    match count
+        case 0 to 4
+            return "few"
+        case 5 to 9
+            return "some"
+        case 3 until 8
+            return "never"
+        case 8 to 12
+            return "many"
+        else
+            return "other"
+
+function string reply(string word)
+    match word
+        case "yes" or "y"
+            return "agreed"
+        case "y"
+            return "never"
+        else
+            return "refused"
+
+function string state(optional of integer value, boolean extra)
+    match value
+        case present(_) if extra
+            return "extra"
+        case present(_)
+            return "present"
+        case none
+            return "none"
+        case present(5)
+            return "never"
+
+function string answer(boolean value)
+    match value
+        case true
+            return "yes"
+        case false
+            return "no"
+        else
+            return "never"
+
+function main()
+    print("{feeling(Season.spring)} {feeling(Season.summer)}")
+    print("{size(4)} {size(7)} {size(9)} {size(10)}")
+    print("{reply("y")} {reply("no")}")
+    print("{state(5, true)} {state(5, false)} {state(none, true)}")
+    print("{answer(true)} {answer(false)}")

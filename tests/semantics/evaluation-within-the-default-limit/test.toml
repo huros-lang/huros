@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.7: an evaluation may take up to 100 million operations by default, for which the million steps of this loop have a hundred each."
+origin = "tests/rules.toml, program evaluation-within-the-default-limit"
+section = "6.7"
+source = "counting.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

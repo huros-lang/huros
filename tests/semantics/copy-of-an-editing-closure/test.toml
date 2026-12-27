@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5: an editing closure is not copyable, so its name without move does not give it to another variable (H0413)."
+origin = "tests/rules.toml, program copy-of-an-editing-closure"
+section = "6.5"
+source = "copied.huros"
+command = "check"
+code = "H0413"
+requires = []

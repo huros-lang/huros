@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.6: a function declared in a module that declares neither the type nor the interface never counts for a conformance, and one that would otherwise satisfy the requirement is reported with H0901."
+origin = "tests/rules.toml, program conformance-through-a-third-module"
+section = "6.6"
+source = "package"
+command = "check"
+code = "H0901"
+requires = []
+file = "main.huros"

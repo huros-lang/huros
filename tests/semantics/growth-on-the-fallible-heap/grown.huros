@@ -1,0 +1,7 @@
+import memory
+from collections import list
+
+function main()
+    variable bytes = list of unsignedinteger8 (memory.fallibleheap)
+    must bytes.append(1)
+    print("{bytes.reserve(unsignedinteger.maximum) is failure} {bytes.length}")

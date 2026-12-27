@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: a structure is foreign-compatible only with pragma layout system, so a foreign signature with one of the default layout is H0803."
+origin = "tests/rules.toml, program structure-of-the-default-layout-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

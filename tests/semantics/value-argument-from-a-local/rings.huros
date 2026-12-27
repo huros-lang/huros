@@ -1,0 +1,8 @@
+structure Ring of (T, unsignedinteger capacity)
+    array of (T, capacity) slots
+
+function main()
+    variable unsignedinteger size = 2
+    size += 1
+    constant optional of Ring of (integer, size) ring = none
+    print("{ring is none}")

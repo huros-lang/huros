@@ -1,0 +1,8 @@
+function called(F action) where F is function ()
+    action()
+
+function main()
+    variable count = 5
+    function advance() take count
+        count += 1
+    called(advance)

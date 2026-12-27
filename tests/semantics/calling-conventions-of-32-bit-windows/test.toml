@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 6.10: pragma callingconvention gives the convention of a foreign function, here three that functions of 32-bit Windows use."
+origin = "tests/rules.toml, program calling-conventions-of-32-bit-windows"
+section = "6.10"
+source = "windows.huros"
+target = "i686-pc-windows-msvc"
+requires = []
+compiler-warnings = []

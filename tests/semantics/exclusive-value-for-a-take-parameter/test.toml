@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.6, exclusive type arguments: a type parameter that is only the type of parameters in take mode may stand for an exclusive type, here an editview, which is moved into the call and out of it."
+origin = "tests/rules.toml, program exclusive-value-for-a-take-parameter"
+section = "6.6"
+source = "kept.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

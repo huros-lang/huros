@@ -1,0 +1,4 @@
+function show(optional of integer value)
+    match value
+        case present(number)
+            print("{number}")

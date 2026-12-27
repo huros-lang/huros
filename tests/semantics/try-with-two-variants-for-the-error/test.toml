@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.3 with erratum E50: a try wraps an error only when exactly one variant of the enumeration has it as its single payload, and here two have it (H0301)."
+origin = "tests/rules.toml, program try-with-two-variants-for-the-error"
+section = "6.3"
+source = "port.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 8, column 12"

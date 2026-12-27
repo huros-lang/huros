@@ -1,0 +1,8 @@
+function increase(edit integer value)
+    value += 1
+
+function main()
+    constant integer count
+    count = 1
+    increase(edit count)
+    print("{count}")

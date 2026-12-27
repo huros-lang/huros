@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.2 with erratum E48: a path that assigns a constant nowhere is no error in itself when no such path reads it."
+origin = "tests/rules.toml, program constant-that-one-path-leaves-empty"
+section = "6.2"
+source = "partial.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

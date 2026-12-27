@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.2: a constant declared without an initializer may be assigned once on every path, so an if or a match can compute it."
+origin = "tests/rules.toml, program constants-computed-by-branches"
+section = "6.2"
+source = "branches.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

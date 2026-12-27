@@ -1,0 +1,15 @@
+pragma when not target.hosted or target.pointerbits == 16
+function string kind()
+    return missing()
+
+pragma when target.hosted and target.pointerbits != 16
+function string kind()
+    return "hosted"
+
+function main()
+    if not (target.endian == little or target.endian == big)
+        print(missing())
+    if target.os != freestanding and true
+        print(kind())
+    else
+        print(missing())

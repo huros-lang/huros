@@ -1,0 +1,9 @@
+import io
+
+function boolean answered()
+    variable input = io.standardinput()
+    variable bytes = array of (unsignedinteger8, 1) (0)
+    constant count = io.readinto(edit input, edit bytes) else 0
+    return count > 0
+
+constant boolean given = answered()

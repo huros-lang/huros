@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.8: atomic types exist for integers of 8, 16, 32 and 64 bits, for integer and unsignedinteger, for boolean and for pointers."
+origin = "tests/rules.toml, program atomics-of-every-type"
+section = "6.8"
+source = "kinds.huros"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

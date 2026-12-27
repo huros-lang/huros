@@ -1,0 +1,8 @@
+function optional of integer first(view of integer values)
+    if values.length == 0
+        return none
+    return values[0]
+
+function integer doubledfirst(view of integer values)
+    constant value = try first(values)
+    return value * 2

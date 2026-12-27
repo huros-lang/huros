@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: an explicit enumeration value is evaluated at compile time, which a module-level variable does not allow (H0316)."
+origin = "tests/rules.toml, program enumeration-value-from-a-module-variable"
+section = "6.7"
+source = "levels.huros"
+command = "check"
+code = "H0316"
+requires = []

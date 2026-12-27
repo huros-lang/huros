@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.3 with erratum E50: a try wraps an error only in a variant whose single payload has its type, and the payload of badport has two parts (H0301)."
+origin = "tests/rules.toml, program try-with-an-error-beside-another-payload"
+section = "6.3"
+source = "port.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 8, column 12"

@@ -1,0 +1,6 @@
+variable unsignedinteger8 start = 3
+
+pragma representation unsignedinteger8
+enumeration Level
+    low = start
+    high = 9

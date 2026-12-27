@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.2 with erratum E48: a constant that one path assigns nowhere is not assigned on every path before the read after both (H0501)."
+origin = "tests/rules.toml, program constant-read-where-one-path-leaves-it-empty"
+section = "6.2"
+source = "partial.huros"
+command = "check"
+code = "H0501"
+requires = []

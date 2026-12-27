@@ -1,0 +1,5 @@
+enumeration Color
+    red
+    green
+
+foreign function paint(Color color)

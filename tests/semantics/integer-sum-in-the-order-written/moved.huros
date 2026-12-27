@@ -1,0 +1,6 @@
+function integer8 moved(integer8 value, integer8 step)
+    return value + step - step
+
+function main()
+    print("{moved(100, 27)}")
+    print("{moved(100, 28)}")

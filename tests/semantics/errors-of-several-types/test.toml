@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.3: any type may be an error type, here a structure, an integer and a tuple, and fail ends the function with that error."
+origin = "tests/rules.toml, program errors-of-several-types"
+section = "6.3"
+source = "refusals.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.3 with erratum E50: the error type of the function around a try must be that of the failure, or an enumeration that wraps it, and integer is neither (H0301)."
+origin = "tests/rules.toml, program try-with-an-error-of-another-type"
+section = "6.3"
+source = "port.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 4, column 12"

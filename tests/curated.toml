@@ -10772,7 +10772,8 @@ part = "a"
 summary = "An unchecked function could be a cleanup function, which the language calls on its own."
 disposition = "program"
 code = "H0330"
-rule = "Section 6.2: a cleanup function may not be an unchecked function (H0330)."
+position = "line 7, column 20"
+rule = "Section 6.2 and erratum E49: a cleanup function may not be an unchecked function (H0330), which is reported at its name."
 source = "cleanup.huros"
 program = '''
 structure Token

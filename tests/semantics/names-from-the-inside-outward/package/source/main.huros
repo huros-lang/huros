@@ -1,0 +1,18 @@
+from lookup.words import difference as minimum, farewell, greeting
+
+constant level = "module"
+
+function string greeting()
+    return "greeting of the module"
+
+function string modulelevel()
+    return level
+
+function main()
+    print("{greeting()}, {farewell()}")
+    print("{minimum(3, 4)} {maximum(3, 4)}")
+    constant level = "function"
+    if true
+        constant level = "block"
+        print("{modulelevel()} {level}")
+    print(level)

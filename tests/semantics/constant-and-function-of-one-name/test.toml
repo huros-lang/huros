@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.9 and erratum E30: only functions may share a name, so a function with the name of a constant of its module is H0205, at the later name."
+origin = "tests/rules.toml, program constant-and-function-of-one-name"
+section = "6.9"
+source = "names.huros"
+command = "check"
+code = "H0205"
+requires = []
+position = "line 3, column 18"

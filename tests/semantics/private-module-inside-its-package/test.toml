@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 6.9: the modules of a package import its private modules, and other packages reach them only through what the others export."
+origin = "tests/rules.toml, program private-module-inside-its-package"
+section = "6.9"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

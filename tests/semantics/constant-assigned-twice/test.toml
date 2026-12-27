@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.2 with erratum E48: an assignment of a constant that a path reaches after another assignment of it is H0502."
+origin = "tests/rules.toml, program constant-assigned-twice"
+section = "6.2"
+source = "total.huros"
+command = "check"
+code = "H0502"
+requires = []

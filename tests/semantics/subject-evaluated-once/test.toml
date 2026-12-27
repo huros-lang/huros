@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.4: the subject of a match is evaluated once, however many cases are tried."
+origin = "tests/rules.toml, program subject-evaluated-once"
+section = "6.4"
+source = "subject.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

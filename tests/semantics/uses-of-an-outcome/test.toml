@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.3: any use of a failable call's value as an outcome handles it, such as testing it with is, passing it to ignore or passing it to a parameter of the outcome type."
+origin = "tests/rules.toml, program uses-of-an-outcome"
+section = "6.3"
+source = "outcomes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

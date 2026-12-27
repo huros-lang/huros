@@ -1,0 +1,28 @@
+type Comparison = foreignfunction of (function integer32 (pointer of integer32, pointer of integer32))
+
+pragma linkname "qsort"
+foreign function sortwith(pointer of integer32 values, unsignedinteger count, unsignedinteger size, Comparison comparison)
+
+pragma callingconvention system
+function integer32 descending(pointer of integer32 first, pointer of integer32 second)
+    unchecked "qsort passes the addresses of two elements of the array"
+        constant left = first.load()
+        constant right = second.load()
+        if left > right
+            return -1
+        if left < right
+            return 1
+        return 0
+
+function Comparison comparison()
+    unchecked "only qsort calls the function, with the addresses of two elements"
+        return descending
+
+constant Comparison descendingorder = comparison()
+
+function main()
+    variable array of (integer32, 4) values = [3, 1, 4, 2]
+    unchecked "room has four elements of four bytes, which descendingorder orders"
+        constant editview of integer32 room = edit values
+        sortwith(room.start, room.length, integer32.size, descendingorder)
+    print("{values}")

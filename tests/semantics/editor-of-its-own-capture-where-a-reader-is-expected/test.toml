@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5: a closure that assigns a variable it captured by ownership is an editing closure too, so it does not satisfy a plain function bound (H0418)."
+origin = "tests/rules.toml, program editor-of-its-own-capture-where-a-reader-is-expected"
+section = "6.5"
+source = "called.huros"
+command = "check"
+code = "H0418"
+requires = []

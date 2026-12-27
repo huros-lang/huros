@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: foreignfunction of S is foreign-compatible when the parameter and result types of S are, so a foreign signature with a callback that takes a string is H0803."
+origin = "tests/rules.toml, program callback-with-a-string-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

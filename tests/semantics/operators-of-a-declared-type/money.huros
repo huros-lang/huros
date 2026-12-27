@@ -1,0 +1,39 @@
+structure Money
+    integer cents
+
+function Money add(Money first, Money second)
+    return Money(cents = first.cents + second.cents)
+
+function Money subtract(Money first, Money second)
+    return Money(cents = first.cents - second.cents)
+
+function Money multiply(Money first, Money second)
+    return Money(cents = first.cents * second.cents)
+
+function Money divide(Money first, Money second)
+    return Money(cents = first.cents / second.cents)
+
+function Money remainder(Money first, Money second)
+    return Money(cents = first.cents % second.cents)
+
+function Money negate(Money value)
+    return Money(cents = -value.cents)
+
+function boolean equals(Money first, Money second)
+    return first.cents / 100 == second.cents / 100
+
+function order compare(Money first, Money second)
+    if first.cents > second.cents
+        return less
+    if first.cents < second.cents
+        return greater
+    return equal
+
+function main()
+    constant large = Money(cents = 170)
+    constant small = Money(cents = 50)
+    constant other = Money(cents = 120)
+    print("{(large + small).cents} {(large - small).cents} {(large * small).cents}")
+    print("{(large / small).cents} {(large % small).cents} {(-large).cents}")
+    print("{large == other} {large != other} {large == small} {large != small}")
+    print("{large < small} {large <= small} {large > small} {large >= small} {large <= large}")

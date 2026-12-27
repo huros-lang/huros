@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.9 and erratum E30: two declarations of one name in one module are H0205, at the name of the later one, here a structure and an enumeration."
+origin = "tests/rules.toml, program two-types-of-one-name"
+section = "6.9"
+source = "names.huros"
+command = "check"
+code = "H0205"
+requires = []
+position = "line 4, column 13"

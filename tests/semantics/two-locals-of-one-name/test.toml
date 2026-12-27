@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.9 and erratum E30: two declarations of one name in one block are H0205, at the name of the later one."
+origin = "tests/rules.toml, program two-locals-of-one-name"
+section = "6.9"
+source = "names.huros"
+command = "check"
+code = "H0205"
+requires = []
+position = "line 3, column 14"

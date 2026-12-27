@@ -1,0 +1,5 @@
+function integer positive(integer value)
+    assert(value > 0, "value is positive")
+    return value
+
+constant integer start = positive(-1)

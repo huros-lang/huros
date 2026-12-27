@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: the constraint vector places an operand of assembly in a vector register, here one whose bits pcmpeqd all sets, since it compares the register with itself."
+origin = "tests/rules.toml, program assembly-operand-in-a-vector-register"
+section = "6.12"
+source = "lanes.huros"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

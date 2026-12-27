@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.3 with erratum E50: a function that can fail declares its error type with fails, so fail in a function without the clause is H0301."
+origin = "tests/rules.toml, program fail-in-a-function-that-cannot-fail"
+section = "6.3"
+source = "half.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 3, column 9"

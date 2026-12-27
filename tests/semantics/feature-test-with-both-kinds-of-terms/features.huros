@@ -1,0 +1,20 @@
+import simd
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer inner(integer count)
+    return count * 2
+
+pragma when target.architecture == x64
+pragma targetfeature "avx2,sse2"
+function integer outer(integer count)
+    return inner(count) + 1
+
+function integer chosen(integer count)
+    if target.architecture == x64
+        if simd.supports("avx2") and target.hasfeature("sse2")
+            return outer(count)
+    return count * 2 + 1
+
+function main()
+    print("{chosen(20)}")

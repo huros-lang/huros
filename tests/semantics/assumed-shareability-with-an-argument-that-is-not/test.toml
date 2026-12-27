@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.8: pragma assume shareable without a condition holds when all type arguments of the type are shareable, and memory.cell never is, so the bound of requireshareable is not satisfied (H0308, erratum E15)."
+origin = "tests/rules.toml, program assumed-shareability-with-an-argument-that-is-not"
+section = "6.8"
+source = "shareable.huros"
+command = "check"
+code = "H0308"
+requires = []

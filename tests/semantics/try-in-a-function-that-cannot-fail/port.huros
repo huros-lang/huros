@@ -1,0 +1,5 @@
+import strings
+
+function main()
+    constant port = try strings.parseinteger("8080")
+    print("{port}")

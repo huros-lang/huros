@@ -1,0 +1,4 @@
+import bank.accounts as accounts
+
+function main()
+    print("{accounts.opened()}")

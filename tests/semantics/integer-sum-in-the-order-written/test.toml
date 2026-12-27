@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Section 6.1: an integer expression is evaluated in the order written and not reassociated, so the sum overflows although the difference that follows it would bring the result back into range (T0002)."
+origin = "tests/rules.toml, program integer-sum-in-the-order-written"
+section = "6.1"
+source = "moved.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0002\\ in\\ moved\\.huros\\ at\\ line\\ 2,\\ column\\ [0-9]+,\\ in\\ function\\ moved$"
+stderr-text = "integer overflow: 100 + 28 does not fit in integer8"

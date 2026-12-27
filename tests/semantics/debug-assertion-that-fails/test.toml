@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 6
+title = "Section 6.13: debugassert traps with T0007 when it receives false, here in the profile debug, which is used when a command names none."
+origin = "tests/rules.toml, program debug-assertion-that-fails"
+section = "6.13"
+source = "level.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+stderr-text = "the level is negative"

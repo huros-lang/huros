@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.2 with erratum E49: a function named cleanup is a cleanup function only with one parameter whose type its module declares. The two here are ordinary functions, which are called directly and not when hall is destroyed."
+origin = "tests/rules.toml, program functions-named-cleanup-with-other-parameters"
+section = "6.2"
+source = "rooms.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

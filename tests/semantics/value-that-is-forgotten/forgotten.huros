@@ -1,0 +1,18 @@
+import memory
+
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function keep(take Guard guard)
+    print("keep {guard.name}")
+
+function main()
+    constant first = Guard(name = "first")
+    constant second = Guard(name = "second")
+    constant third = Guard(name = "third")
+    memory.forget(move first)
+    keep(move second)
+    print("end of main")

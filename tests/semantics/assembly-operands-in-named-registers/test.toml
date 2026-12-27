@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: the operands of assembly are input(value, constraint), output(place, constraint) and inputoutput(place, constraint) with a register class or a specific register, clobbers names what the code changes besides, and options what it does not do. The first instruction fills three bytes, and the second gives the highest function of cpuid, which is at least 1."
+origin = "tests/rules.toml, program assembly-operands-in-named-registers"
+section = "6.12"
+source = "registers.huros"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

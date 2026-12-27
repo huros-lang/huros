@@ -1,0 +1,5 @@
+import web.net.http as http
+from web.net.wire.frames import size
+
+function main()
+    print("{http.port()} {size()}")

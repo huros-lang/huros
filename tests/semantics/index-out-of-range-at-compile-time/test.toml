@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: a trap during compile-time evaluation, here that of an index beyond an array, is H0318."
+origin = "tests/rules.toml, program index-out-of-range-at-compile-time"
+section = "6.7"
+source = "primes.huros"
+command = "check"
+code = "H0318"
+requires = []

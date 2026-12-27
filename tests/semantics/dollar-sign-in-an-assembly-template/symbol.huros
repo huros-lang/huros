@@ -1,0 +1,4 @@
+function main()
+    unchecked "the directive gives a symbol a value and emits no instruction"
+        assembly(".set hurossuite$value, 7")
+    print("assembled")

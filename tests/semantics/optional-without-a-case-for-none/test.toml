@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.4: a match over an optional without else must cover none as well (H0305)."
+origin = "tests/rules.toml, program optional-without-a-case-for-none"
+section = "6.4"
+source = "optional.huros"
+command = "check"
+code = "H0305"
+requires = []

@@ -1,0 +1,6 @@
+function show(integer8 value)
+    match value
+        case -128 to -1
+            print("negative")
+        case 1 to 127
+            print("positive")

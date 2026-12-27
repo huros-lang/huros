@@ -1,0 +1,16 @@
+import diagnostics
+import memory
+from collections import list
+
+pragma entry
+function never start()
+    variable numbers = list of integer (memory.heap)
+    numbers.append(1)
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

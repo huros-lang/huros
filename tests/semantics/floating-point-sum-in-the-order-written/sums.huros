@@ -1,0 +1,9 @@
+function float64 summed(float64 first, float64 second, float64 third)
+    return first + second + third
+
+function float64 grouped(float64 first, float64 second, float64 third)
+    return first + (second + third)
+
+function main()
+    print("{summed(1.0e16, 1.0, 1.0)} {grouped(1.0e16, 1.0, 1.0)}")
+    print("{summed(-1.0e16, 1.0e16, 1.0)} {grouped(-1.0e16, 1.0e16, 1.0)}")

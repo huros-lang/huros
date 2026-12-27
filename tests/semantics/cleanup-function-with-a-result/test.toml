@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.2 with erratum E49: a cleanup function has the form function cleanup(edit T value), so one with a result type is H0330."
+origin = "tests/rules.toml, program cleanup-function-with-a-result"
+section = "6.2"
+source = "guard.huros"
+command = "check"
+code = "H0330"
+requires = []
+position = "line 4, column 18"

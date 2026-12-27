@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: an evaluation of more than 100 million operations is H0317 by default, here that of a loop without an end."
+origin = "tests/rules.toml, program evaluation-without-an-end"
+section = "6.7"
+source = "endless.huros"
+command = "check"
+code = "H0317"
+requires = []

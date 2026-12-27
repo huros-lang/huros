@@ -1,0 +1,7 @@
+function optional of integer half(integer value)
+    if value % 2 != 0
+        return none
+    return value / 2
+
+function main()
+    print("{compiletime(must half(7))}")

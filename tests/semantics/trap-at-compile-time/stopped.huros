@@ -1,0 +1,6 @@
+function integer positive(integer value)
+    if value <= 0
+        trap("value is not positive")
+    return value
+
+constant integer start = positive(-1)

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.11: a container refers to its arena through a read loan, so it cannot outlive it, and a function cannot return a list whose arena is a local (H0407)."
+origin = "tests/rules.toml, program list-that-outlives-its-arena"
+section = "6.11"
+source = "growth.huros"
+command = "check"
+code = "H0407"
+requires = []

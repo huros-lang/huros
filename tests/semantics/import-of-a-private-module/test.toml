@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.9: a module that its package lists in package.private cannot be imported by another package (H0203)."
+origin = "tests/rules.toml, program import-of-a-private-module"
+section = "6.9"
+source = "package"
+command = "check"
+code = "H0203"
+requires = []
+file = "main.huros"

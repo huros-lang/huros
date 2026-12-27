@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.7: a configuration condition is built from literals, properties of target, the variants of their enumerations and the operators and, or, not, == and !=; the declarations and branches that it does not select may name what does not exist, here missing."
+origin = "tests/rules.toml, program configuration-conditions-with-every-operator"
+section = "6.7"
+source = "conditions.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

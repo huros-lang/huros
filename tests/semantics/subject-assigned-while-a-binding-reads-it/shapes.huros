@@ -1,0 +1,12 @@
+enumeration Shape
+    circle(integer radius)
+    empty
+
+function main()
+    variable shape = Shape.circle(4)
+    match shape
+        case circle(radius)
+            shape = Shape.empty
+            print("{radius}")
+        case empty
+            print("nothing")

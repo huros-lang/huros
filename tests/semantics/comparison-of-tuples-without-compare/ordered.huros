@@ -1,0 +1,7 @@
+structure Point
+    integer x
+
+function main()
+    constant first = (1, Point(x = 1))
+    constant second = (1, Point(x = 2))
+    print("{first < second}")

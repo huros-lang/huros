@@ -1,0 +1,5 @@
+function show(view of integer values)
+    constant integer latest
+    for value in values
+        latest = value
+        print("{latest}")

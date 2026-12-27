@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.9 and erratum E30: a declaration is visible only inside its module unless it is marked export, so its qualified name in another module is H0203, at the name."
+origin = "tests/rules.toml, program call-of-a-function-that-is-not-exported"
+section = "6.9"
+source = "package"
+command = "check"
+code = "H0203"
+requires = []
+file = "main.huros"
+position = "line 4, column 22"

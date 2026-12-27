@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.4: a match over a tuple of booleans without else must cover every pair, and (false, false) has no case (H0305)."
+origin = "tests/rules.toml, program tuple-without-a-case-for-one-value"
+section = "6.4"
+source = "pair.huros"
+command = "check"
+code = "H0305"
+requires = []

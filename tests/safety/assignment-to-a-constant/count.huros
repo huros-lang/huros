@@ -1,0 +1,4 @@
+function main()
+    constant count = 1
+    count = 2
+    print("{count}")

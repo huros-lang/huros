@@ -1,0 +1,5 @@
+function integer announced()
+    print("called")
+    return 2
+
+variable integer counter = announced()

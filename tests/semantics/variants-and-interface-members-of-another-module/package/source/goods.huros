@@ -1,0 +1,6 @@
+export enumeration Size
+    small
+    large(integer extra)
+
+export interface priced of T
+    function integer price(T item)

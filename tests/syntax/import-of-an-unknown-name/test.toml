@@ -1,0 +1,11 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 3.1 and erratum E30: a name that the imported module does not declare is an unknown name (H0201), at the name."
+origin = "tests/rules.toml, program import-of-an-unknown-name"
+section = "3.1"
+source = "package"
+command = "check"
+code = "H0201"
+requires = []
+file = "main.huros"
+position = "line 1, column 27"

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.11: with the heap a growth operation cannot fail and needs no handling, while with an arena over 256 bytes the caller handles memory.outofmemory, which a thousand bytes reach and eight do not."
+origin = "tests/rules.toml, program growth-with-each-allocator"
+section = "6.11"
+source = "growth.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

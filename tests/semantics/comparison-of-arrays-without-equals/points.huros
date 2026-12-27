@@ -1,0 +1,7 @@
+structure Point
+    integer x
+
+function main()
+    constant first = [Point(x = 1), Point(x = 2)]
+    constant second = [Point(x = 1), Point(x = 3)]
+    print("{first == second}")

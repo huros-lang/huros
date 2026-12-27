@@ -1,0 +1,4 @@
+from helper.library import answer
+
+function main()
+    print("{answer()}")

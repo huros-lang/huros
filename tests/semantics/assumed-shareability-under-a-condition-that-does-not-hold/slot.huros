@@ -1,0 +1,11 @@
+import memory
+
+pragma assume shareable when T sendable "the address is never dereferenced"
+structure Slot of T
+    optional of pointer of T address
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Slot of memory.shared of integer ()

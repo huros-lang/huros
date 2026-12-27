@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 6.13: every thread installs an alternate stack for the trap path when it starts, so the report of a stack overflow is written for a thread that the program creates as well."
+origin = "tests/rules.toml, program stack-exhausted-in-another-thread"
+section = "6.13"
+source = "worker.huros"
+code = "T0006"
+requires = ["hosted", "stackreports", "threads"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0006 "

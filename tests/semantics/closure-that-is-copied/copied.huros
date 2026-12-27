@@ -1,0 +1,9 @@
+function integer total(F first, F second) where F is function integer () and copyable
+    return first() + second()
+
+function main()
+    constant count = 5
+    function integer counted() take count
+        return count
+    constant again = counted
+    print("{counted()} {again()} {total(counted, again)}")

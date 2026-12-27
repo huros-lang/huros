@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: a string is not addable, and no declaration could make it so, so + on two strings is H0301."
+origin = "tests/rules.toml, program arithmetic-operator-on-strings"
+section = "6.6"
+source = "joined.huros"
+command = "check"
+code = "H0301"
+requires = []

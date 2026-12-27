@@ -1,0 +1,16 @@
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function integer spare(integer value)
+    print("spare {value}")
+    return value
+
+function main()
+    constant optional of integer given = 4
+    constant optional of integer absent = none
+    print("{given else spare(1)}")
+    print("{absent else spare(2)}")
+    print("{half(6) else spare(3)}")
+    print("{half(7) else spare(4)}")

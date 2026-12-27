@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 6.6 and 9.4 with erratum E51: the bitwise operators of a type parameter come from the bound integral, and ordered does not provide them (H0308)."
+origin = "tests/rules.toml, program bitwise-operator-that-no-bound-provides"
+section = "6.6"
+source = "joined.huros"
+command = "check"
+code = "H0308"
+requires = []

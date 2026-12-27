@@ -1,0 +1,1 @@
+foreign function sample(integer128 value)

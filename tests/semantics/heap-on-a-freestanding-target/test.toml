@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Section 6.11: freestanding programs have no heap, so memory.heap is not available there (H0207)."
+origin = "tests/rules.toml, program heap-on-a-freestanding-target"
+section = "6.11"
+source = "heap.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0207"
+requires = []

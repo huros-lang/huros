@@ -1,0 +1,14 @@
+structure Point
+    integer x
+    integer y
+    integer z
+
+function integer noted(integer value)
+    print("{value}")
+    return value
+
+function main()
+    constant pair = (noted(1), noted(2))
+    constant values = [noted(3), noted(4)]
+    constant corner = Point(noted(5), z = noted(6), y = noted(7))
+    print("{pair} {values} {corner.x} {corner.y} {corner.z}")

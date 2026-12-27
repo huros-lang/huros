@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: a function with pragma targetfeature may be called without a feature test where target.hasfeature holds at compile time, as for sse2, which every x86-64 processor has."
+origin = "tests/rules.toml, program call-where-the-target-has-the-feature"
+section = "6.12"
+source = "features.huros"
+target = "x86_64-unknown-linux-gnu"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

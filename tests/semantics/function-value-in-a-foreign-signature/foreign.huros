@@ -1,0 +1,1 @@
+foreign function register(function integer32 (integer32) action)

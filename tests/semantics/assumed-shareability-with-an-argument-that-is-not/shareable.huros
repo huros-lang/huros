@@ -1,0 +1,12 @@
+import memory
+
+pragma assume shareable "the addresses are never dereferenced"
+structure Pair of (First, Second)
+    optional of pointer of First first
+    optional of pointer of Second second
+
+function requireshareable() where T is shareable
+    pass
+
+function main()
+    requireshareable of Pair of (integer, memory.cell of integer) ()

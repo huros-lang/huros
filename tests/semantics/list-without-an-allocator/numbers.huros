@@ -1,0 +1,5 @@
+from collections import list
+
+function main()
+    constant numbers = list of integer ()
+    print("{numbers.length}")

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.6 with erratum E51: shifts apply only to integer and vector types, so one of a floating-point value is H0301."
+origin = "tests/rules.toml, program shift-of-a-floating-point-value"
+section = "6.6"
+source = "shifted.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,2 @@
+function integer raised(integer count)
+    return (count else 0) + 1

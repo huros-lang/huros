@@ -1,0 +1,12 @@
+import memory
+from collections import list
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    variable arena = memory.arena(edit storage)
+    if true
+        variable bytes = list of unsignedinteger8 (read arena)
+        must bytes.append(1)
+        print("{arena.remaining() < 64}")
+    arena.reset()
+    print("{arena.remaining()}")

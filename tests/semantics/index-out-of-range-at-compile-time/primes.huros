@@ -1,0 +1,6 @@
+constant array of (integer, 3) primes = [2, 3, 5]
+
+function integer prime(unsignedinteger position)
+    return primes[position]
+
+constant integer fourth = prime(3)

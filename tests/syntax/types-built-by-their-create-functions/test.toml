@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 3.4.2 and 6.6: a type call builds a type whose module declares an exported create function that returns it; a module may declare one for each of its types, here two with the same parameter, and the type that the call names selects among them."
+origin = "tests/rules.toml, program types-built-by-their-create-functions"
+section = "3.4.2"
+source = "levels.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

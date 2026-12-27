@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 4.20 and 6.6 with erratum E51: & applies to integers and vectors, so one on two booleans is H0301."
+origin = "tests/rules.toml, program bitwise-operator-on-booleans"
+section = "4.20"
+source = "flags.huros"
+command = "check"
+code = "H0301"
+requires = []

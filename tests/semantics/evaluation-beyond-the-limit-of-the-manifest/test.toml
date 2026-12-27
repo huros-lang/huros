@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Sections 6.7 and 8.9: build.compiletimelimit gives the number of operations that an evaluation may take, and the hundred thousand additions of this one exceed it (H0317)."
+origin = "tests/rules.toml, program evaluation-beyond-the-limit-of-the-manifest"
+section = "6.7"
+source = "package"
+command = "check"
+code = "H0317"
+requires = []
+file = "main.huros"

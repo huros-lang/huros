@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5 and rule R7: a closure that captures a local by a loan cannot outlive the local, so the function that declares the local cannot return it (H0407)."
+origin = "tests/rules.toml, program returned-closure-with-a-loan-of-a-local"
+section = "6.5"
+source = "adder.huros"
+command = "check"
+code = "H0407"
+requires = []

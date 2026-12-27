@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.12: the compiler escapes every character of a template that LLVM's template syntax treats specially, here the dollar sign of a symbol's name, so it reaches the assembler as written."
+origin = "tests/rules.toml, program dollar-sign-in-an-assembly-template"
+section = "6.12"
+source = "symbol.huros"
+requires = ["hosted", "x64"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

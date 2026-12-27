@@ -1,0 +1,3 @@
+function integer filled(unsignedinteger count)
+    constant slots = array of (integer, count) (0)
+    return slots[0]

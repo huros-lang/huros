@@ -1,0 +1,8 @@
+import threads
+
+function main()
+    print("before the thread")
+    function work()
+        print("in the thread")
+    threads.wait(threads.spawn(move work))
+    print("after the thread")

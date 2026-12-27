@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 6.9: the variants of an enumeration and the members of an interface are visible wherever their declaration is, without a mark of their own."
+origin = "tests/rules.toml, program variants-and-interface-members-of-another-module"
+section = "6.9"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

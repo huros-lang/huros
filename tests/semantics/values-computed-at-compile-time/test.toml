@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.7: the initializers of module-level constants and variables, the default values of parameters and fields, array lengths and other value arguments of generic types, explicit enumeration values, the arguments of staticassert and the operand of compiletime are evaluated at compile time, calls of functions included."
+origin = "tests/rules.toml, program values-computed-at-compile-time"
+section = "6.7"
+source = "computed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

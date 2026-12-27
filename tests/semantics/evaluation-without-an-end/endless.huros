@@ -1,0 +1,6 @@
+function integer endless()
+    variable count = 0
+    while true
+        count = 1 - count
+
+constant integer result = endless()

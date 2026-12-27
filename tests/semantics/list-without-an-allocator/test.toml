@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.11 and erratum E30: every type that allocates is constructed with an allocator value, so a list without one lacks an argument (H0301)."
+origin = "tests/rules.toml, program list-without-an-allocator"
+section = "6.11"
+source = "numbers.huros"
+command = "check"
+code = "H0301"
+requires = []

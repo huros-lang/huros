@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 6.9: the path of a module is the package name followed by its directory path within source and its file name, joined by dots, and exports are named by it."
+origin = "tests/rules.toml, program modules-in-folders"
+section = "6.9"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

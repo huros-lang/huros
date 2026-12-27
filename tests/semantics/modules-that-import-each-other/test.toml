@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 6.9: modules of one package may import each other in cycles."
+origin = "tests/rules.toml, program modules-that-import-each-other"
+section = "6.9"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

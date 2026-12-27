@@ -1,0 +1,4 @@
+function integer half(integer value)
+    if value % 2 != 0
+        fail "odd"
+    return value / 2

@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    variable slot = memory.uninitialized of integer ()
+    memory.write(edit slot, 5)
+    constant value = memory.assumeinitialized(move slot)
+    print("{value}")

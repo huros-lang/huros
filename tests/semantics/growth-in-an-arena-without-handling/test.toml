@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.11: with an arena a growth operation has the clause fails memory.outofmemory, and a failure that nothing handles is H0306 (Section 6.3)."
+origin = "tests/rules.toml, program growth-in-an-arena-without-handling"
+section = "6.11"
+source = "growth.huros"
+command = "check"
+code = "H0306"
+requires = []

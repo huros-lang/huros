@@ -1,0 +1,13 @@
+structure Room
+    string name
+
+function cleanup(edit Room room, integer times)
+    print("{room.name} cleaned {times} times")
+
+function unsignedinteger cleanup(string place)
+    return place.length
+
+function main()
+    variable hall = Room(name = "hall")
+    cleanup(edit hall, 2)
+    print("{cleanup("stairs")}")

@@ -1,0 +1,9 @@
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant Point point
+    point = Point(x = 1, y = 2)
+    point.x = 3
+    print("{point.x}")

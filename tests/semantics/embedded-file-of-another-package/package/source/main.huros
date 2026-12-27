@@ -1,0 +1,4 @@
+from helper.library import notelength
+
+function main()
+    print("{notelength()}")

@@ -1,0 +1,49 @@
+enumeration Shape
+    circle(integer radius)
+    square(integer side)
+
+structure Total
+    integer sum
+    integer count
+
+function integer area(Shape shape)
+    match shape
+        case circle(radius)
+            return 3 * radius * radius
+        case square(side)
+            return side * side
+
+function Total added(view of Shape shapes)
+    variable total = Total(sum = 0, count = 0)
+    for shape in shapes
+        total.sum += area(shape)
+        total.count += 1
+    return total
+
+function optional of integer half(integer value)
+    if value % 2 != 0
+        return none
+    return value / 2
+
+function integer twice(F change, integer value) where F is function integer (integer)
+    return change(change(value))
+
+function integer computed()
+    constant total = added([Shape.circle(2), Shape.square(3)])
+    constant factor = total.count
+    function integer scaled(integer value) take factor
+        return value * factor
+    variable numbers = [5, 3, 9, 1]
+    numbers.sortelements()
+    return twice(scaled, total.sum) + numbers[1]
+
+function string described(integer value)
+    return "{value} is {half(value) else 0} twice and {float64.nearest(value) / 4.0} four times"
+
+constant integer result = computed()
+constant string text = described(result + 1)
+constant boolean addresswidth = unsignedinteger.bits == target.pointerbits
+
+function main()
+    print("{result} {addresswidth}")
+    print(text)

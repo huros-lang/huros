@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.3 with erratum E50: in a function that declares fails E, try cannot be applied to an optional, because there is no error value to report (H0301)."
+origin = "tests/rules.toml, program try-on-an-optional-in-a-function-that-can-fail"
+section = "6.3"
+source = "first.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 7, column 22"

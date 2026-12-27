@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.4 and rule R2: without edit after match the binding of a place is a read loan, so it cannot be assigned (H0409)."
+origin = "tests/rules.toml, program assignment-through-the-binding-of-a-place"
+section = "6.4"
+source = "shapes.huros"
+command = "check"
+code = "H0409"
+requires = []

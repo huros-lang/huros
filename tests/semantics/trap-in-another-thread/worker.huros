@@ -1,0 +1,9 @@
+import threads
+
+function main()
+    print("before the worker")
+    function work()
+        trap("the worker cannot go on")
+    constant worker = threads.spawn(move work)
+    threads.wait(move worker)
+    print("after the worker")

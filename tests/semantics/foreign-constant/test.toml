@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.10: a foreign declaration also describes data outside Huros, here the constant in6addr_loopback of the C library, the address ::1 of sixteen bytes, of which only the last is not zero."
+origin = "tests/rules.toml, program foreign-constant"
+section = "6.10"
+source = "loopback.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

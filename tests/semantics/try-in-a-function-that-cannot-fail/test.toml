@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.3 with erratum E50: a function without a fails clause has no error type, so a try in it cannot pass a failure on (H0301)."
+origin = "tests/rules.toml, program try-in-a-function-that-cannot-fail"
+section = "6.3"
+source = "port.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 4, column 21"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5: the take clause moves a value that is not copyable into the closure, which leaves the variable empty (H0401)."
+origin = "tests/rules.toml, program variable-moved-into-a-closure"
+section = "6.5"
+source = "boxed.huros"
+command = "check"
+code = "H0401"
+requires = []

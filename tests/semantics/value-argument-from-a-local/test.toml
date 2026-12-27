@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.7: the value argument of a generic type is evaluated at compile time, which a local variable does not allow (H0316)."
+origin = "tests/rules.toml, program value-argument-from-a-local"
+section = "6.7"
+source = "rings.huros"
+command = "check"
+code = "H0316"
+requires = []

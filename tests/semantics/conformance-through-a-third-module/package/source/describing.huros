@@ -1,0 +1,5 @@
+export interface describable of T
+    function string describe(T value)
+
+export function show(T value) where T is describable
+    print(describe(value))

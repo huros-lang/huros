@@ -1,0 +1,22 @@
+export enumeration Level
+    low
+    high
+
+export enumeration Tank
+    drained
+    filled
+
+export function Level create(integer amount)
+    if amount > 10
+        return high
+    return low
+
+export function Tank create(integer amount)
+    if amount == 0
+        return drained
+    return filled
+
+function main()
+    constant level = Level(5)
+    constant tank = Tank(5)
+    print("{level is low} {tank is filled}")

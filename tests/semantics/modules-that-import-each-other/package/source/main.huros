@@ -1,0 +1,5 @@
+from parity.even import iseven
+from parity.odd import isodd
+
+function main()
+    print("{iseven(10)} {isodd(7)} {iseven(3)}")

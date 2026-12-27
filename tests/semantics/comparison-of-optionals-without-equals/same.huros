@@ -1,0 +1,5 @@
+structure Point
+    integer x
+
+function boolean same(optional of Point first, optional of Point second)
+    return first == second

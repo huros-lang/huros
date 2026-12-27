@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 10
+title = "Section 6.13: a new thread that cannot be obtained traps with T0012, here because its result region would take 4,611,686,018,427,387,904 bytes, more than the processor can address."
+origin = "tests/rules.toml, program thread-whose-region-cannot-be-reserved"
+section = "6.13"
+source = "package"
+target = "x86_64-unknown-linux-gnu"
+code = "T0012"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0012 "

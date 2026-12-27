@@ -1,0 +1,9 @@
+function T kept(take T value) where T is type
+    return move value
+
+function main()
+    variable numbers = [1, 2, 3]
+    constant front = kept(edit numbers[0 until 2])
+    front[0] = 5
+    front[1] += 10
+    print("{numbers}")

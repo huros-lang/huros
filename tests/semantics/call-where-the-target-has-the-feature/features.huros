@@ -1,0 +1,6 @@
+pragma targetfeature "sse2"
+function integer doubled(integer value)
+    return value * 2
+
+function main()
+    print("{doubled(21)} {target.hasfeature("sse2")}")

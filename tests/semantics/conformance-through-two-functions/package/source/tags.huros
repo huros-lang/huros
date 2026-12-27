@@ -1,0 +1,5 @@
+export structure Tag
+    export string label
+
+export function string describe(Tag tag)
+    return "tag {tag.label}"

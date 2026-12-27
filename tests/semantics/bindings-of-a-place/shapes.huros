@@ -1,0 +1,26 @@
+enumeration Shape
+    circle(integer radius)
+    box(integer width, integer height)
+
+function grow(edit Shape shape)
+    match edit shape
+        case circle(radius)
+            radius += 1
+        case box(width, height)
+            width += height
+            height = 0
+
+function show(Shape shape)
+    match shape
+        case circle(radius)
+            print("circle {radius}")
+        case box(width, height)
+            print("box {width} by {height}")
+
+function main()
+    variable first = Shape.circle(4)
+    variable second = Shape.box(2, 3)
+    grow(edit first)
+    grow(edit second)
+    show(first)
+    show(second)

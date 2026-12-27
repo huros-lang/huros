@@ -1,0 +1,13 @@
+function unsignedinteger position(unsignedinteger value)
+    print("position {value}")
+    return value
+
+function integer noted(integer value)
+    print("value {value}")
+    return value
+
+function main()
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    numbers[position(1)] = noted(20)
+    numbers[position(2)] += noted(30)
+    print("{numbers}")

@@ -1,0 +1,4 @@
+from helper.internal import secret
+
+export function integer answer()
+    return secret() * 2

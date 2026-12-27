@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.11: an arena hands out memory from the buffer that it was given and releases it all at once."
+origin = "tests/rules.toml, program arena-that-is-reset"
+section = "6.11"
+source = "reset.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

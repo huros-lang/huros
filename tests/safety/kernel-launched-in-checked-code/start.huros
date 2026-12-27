@@ -1,0 +1,4 @@
+import gpu
+
+function start(read gpu.kernelmodule code, view of pointer of unsignedinteger8 arguments)
+    must code.launch("scale", [1, 1, 1], [256, 1, 1], arguments)

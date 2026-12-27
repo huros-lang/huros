@@ -1,0 +1,8 @@
+function main()
+    variable count = 5
+    function advance() take count
+        count += 1
+        print("{count}")
+    advance()
+    advance()
+    print("{count}")

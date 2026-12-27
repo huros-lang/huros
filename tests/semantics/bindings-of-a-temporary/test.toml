@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.4: when the subject is a temporary value, its bindings receive the parts by ownership, so a part that is not copyable can be moved on."
+origin = "tests/rules.toml, program bindings-of-a-temporary"
+section = "6.4"
+source = "parcels.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

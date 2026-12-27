@@ -1,0 +1,6 @@
+from sizes.inner.main import depth
+
+export constant integer height = depth + 1
+
+function main()
+    print("{height}")

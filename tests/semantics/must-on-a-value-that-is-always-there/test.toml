@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.3 with erratum E50: must applies to optionals and outcomes, and an integer is neither (H0301)."
+origin = "tests/rules.toml, program must-on-a-value-that-is-always-there"
+section = "6.3"
+source = "certain.huros"
+command = "check"
+code = "H0301"
+requires = []
+position = "line 3, column 13"

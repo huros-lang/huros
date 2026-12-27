@@ -1,0 +1,23 @@
+import diagnostics
+
+pragma callingconvention aapcs
+foreign function float32 halved(float32 value)
+
+pragma callingconvention aapcsvfp
+foreign function float32 doubled(float32 value)
+
+function float32 restored(float32 value)
+    unchecked "both functions accept every number"
+        return doubled(halved(value))
+
+pragma entry
+function never start()
+    ignore(restored(1.0))
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

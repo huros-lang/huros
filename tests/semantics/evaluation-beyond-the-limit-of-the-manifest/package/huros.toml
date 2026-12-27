@@ -1,0 +1,6 @@
+[package]
+name = "counting"
+version = "1.0.0"
+
+[build]
+compiletimelimit = 1000

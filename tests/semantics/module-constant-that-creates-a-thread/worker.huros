@@ -1,0 +1,9 @@
+import threads
+
+function integer computed()
+    function integer compute()
+        return 6 * 7
+    constant worker = threads.spawn(move compute)
+    return threads.wait(move worker)
+
+constant integer answer = computed()

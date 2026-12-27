@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: only the sized integers of 8, 16, 32 and 64 bits are foreign-compatible, so a foreign signature with an integer24 is H0803."
+origin = "tests/rules.toml, program integer24-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

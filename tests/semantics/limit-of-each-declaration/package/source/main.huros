@@ -1,0 +1,36 @@
+function integer squares(integer count)
+    variable sum = 0
+    for number in 1 to count
+        sum += number * number
+    return sum
+
+constant integer first = squares(10001)
+constant integer second = squares(10002)
+constant integer third = squares(10003)
+constant integer fourth = squares(10004)
+constant integer fifth = squares(10005)
+constant integer sixth = squares(10006)
+constant integer seventh = squares(10007)
+constant integer eighth = squares(10008)
+constant integer ninth = squares(10009)
+constant integer tenth = squares(10010)
+constant integer eleventh = squares(10011)
+constant integer twelfth = squares(10012)
+constant integer thirteenth = squares(10013)
+constant integer fourteenth = squares(10014)
+constant integer fifteenth = squares(10015)
+constant integer sixteenth = squares(10016)
+constant integer seventeenth = squares(10017)
+constant integer eighteenth = squares(10018)
+constant integer nineteenth = squares(10019)
+constant integer twentieth = squares(10020)
+constant integer twentyfirst = squares(10021)
+constant integer twentysecond = squares(10022)
+constant integer twentythird = squares(10023)
+constant integer twentyfourth = squares(10024)
+
+function main()
+    print("{second - first} {fourth - third} {sixth - fifth} {eighth - seventh}")
+    print("{tenth - ninth} {twelfth - eleventh} {fourteenth - thirteenth} {sixteenth - fifteenth}")
+    print("{eighteenth - seventeenth} {twentieth - nineteenth}")
+    print("{twentysecond - twentyfirst} {twentyfourth - twentythird}")

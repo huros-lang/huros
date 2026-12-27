@@ -1,0 +1,13 @@
+import memory
+from collections import list
+
+function store(edit integer place, integer value)
+    place = value
+
+function main()
+    variable items = list of unsignedinteger (memory.heap)
+    items.append(items.length)
+    items.append(items.length)
+    variable count = 3
+    store(edit count, count * 2)
+    print("{items[0]} {items[1]} {count}")

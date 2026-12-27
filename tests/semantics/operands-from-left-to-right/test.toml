@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: the operands of binary operators are evaluated from left to right, also where the second operator binds tighter."
+origin = "tests/rules.toml, program operands-from-left-to-right"
+section = "6.1"
+source = "operands.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,12 @@
+pragma callingconvention stdcall
+foreign function integer32 first(integer32 value)
+
+pragma callingconvention fastcall
+foreign function integer32 second(integer32 value)
+
+pragma callingconvention vectorcall
+foreign function float32 third(float32 value)
+
+function main()
+    unchecked "the three functions accept every number"
+        print("{first(1)} {second(2)} {third(3.0)}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.2: a module may declare a cleanup function for an enumeration as well, which runs when a value of it is destroyed, whatever its variant."
+origin = "tests/rules.toml, program cleanup-function-of-an-enumeration"
+section = "6.2"
+source = "tasks.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

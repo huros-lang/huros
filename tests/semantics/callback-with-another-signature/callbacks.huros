@@ -1,0 +1,8 @@
+pragma callingconvention system
+function integer64 answer()
+    return 42
+
+function main()
+    unchecked "nothing calls the value"
+        constant foreignfunction of (function integer32 ()) entry = answer
+        ignore(entry)

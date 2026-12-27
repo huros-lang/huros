@@ -1,0 +1,2 @@
+export function integer size()
+    return 1500

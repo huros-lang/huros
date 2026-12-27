@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: a loan is not foreign-compatible, for which pointers exist, so a foreign signature with a parameter in edit mode is H0803."
+origin = "tests/rules.toml, program edit-loan-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

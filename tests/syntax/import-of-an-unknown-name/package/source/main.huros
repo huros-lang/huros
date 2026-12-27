@@ -1,0 +1,4 @@
+from bank.accounts import closed
+
+function main()
+    print("no function")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.5: when a function returns one of its nested closures as an erased value within a returned value, the closure's state is placed in the caller's result region."
+origin = "tests/rules.toml, program closures-in-returned-structures"
+section = "6.5"
+source = "scales.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

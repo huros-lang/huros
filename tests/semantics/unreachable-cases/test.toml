@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.4 with erratum E46: W0314 is reported at the word case of every case whose patterns match only values that the unguarded cases before it match already, one alone or several together, and not for a case that matches one more value, for a case after a guarded one, or for an else."
+origin = "tests/rules.toml, program unreachable-cases"
+section = "6.4"
+source = "cases.huros"
+requires = ["hosted"]
+compiler-warnings = ["W0314 in cases.huros at line 10, column 9", "W0314 in cases.huros at line 21, column 9", "W0314 in cases.huros at line 32, column 9", "W0314 in cases.huros at line 45, column 9"]
+stdout = "exact"
+stderr = "empty"

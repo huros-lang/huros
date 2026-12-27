@@ -1,0 +1,5 @@
+structure Guard
+    integer number
+
+function integer cleanup(edit Guard guard)
+    return guard.number

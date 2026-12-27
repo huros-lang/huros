@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Section 6.12: the rule of Section 3.2.6 applies to an interrupt handler unchanged, so it cannot assign a module-level variable in checked code (H0801)."
+origin = "tests/rules.toml, program module-variable-assigned-by-a-handler"
+section = "6.12"
+source = "ticks.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0801"
+requires = []

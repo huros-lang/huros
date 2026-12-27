@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: an optional is foreign-compatible only when it holds a pointer or a foreignfunction, so a foreign signature with an optional integer is H0803."
+origin = "tests/rules.toml, program optional-integer-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

@@ -1,0 +1,5 @@
+structure Guard
+    string name
+
+function cleanup(Guard guard)
+    print("cleanup {guard.name}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: and and or evaluate their right operand only when the left operand does not decide the result."
+origin = "tests/rules.toml, program conditions-that-are-not-evaluated"
+section = "6.1"
+source = "conditions.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

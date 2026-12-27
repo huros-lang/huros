@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.3: fail ends the function with an error of the type that fails declares, and 5 is no string (H0301)."
+origin = "tests/rules.toml, program fail-with-an-error-of-another-type"
+section = "6.3"
+source = "half.huros"
+command = "check"
+code = "H0301"
+requires = []

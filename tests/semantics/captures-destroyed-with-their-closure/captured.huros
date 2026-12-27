@@ -1,0 +1,16 @@
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function main()
+    constant outer = Guard(name = "outer")
+    if true
+        constant inner = Guard(name = "inner")
+        function describe() take inner
+            print("describe {inner.name}")
+        describe()
+        describe()
+        print("end of block")
+    print("end of main with {outer.name}")

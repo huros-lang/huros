@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.4: a guard is evaluated only when the patterns of its case match, and a case whose guard is false leaves the value to a later case."
+origin = "tests/rules.toml, program guards-where-the-patterns-match"
+section = "6.4"
+source = "guards.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

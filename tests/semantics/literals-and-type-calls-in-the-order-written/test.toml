@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: the elements of tuple and array literals, and the positional and named arguments of a type call, are evaluated in the order written."
+origin = "tests/rules.toml, program literals-and-type-calls-in-the-order-written"
+section = "6.1"
+source = "literals.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

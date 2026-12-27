@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.4: when the subject is a place, payload bindings are read loans of the matched parts, and match edit makes them edit loans."
+origin = "tests/rules.toml, program bindings-of-a-place"
+section = "6.4"
+source = "shapes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,20 @@
+function unsignedinteger64 swapped(unsignedinteger64 value)
+    variable result = value
+    unchecked "bswap reads and writes only its operand, so equal operands give equal results"
+        assembly("bswap \{0\}", inputoutput(result, "register"),
+            options("pure", "nomemory", "nostack", "preservesflags"))
+    return result
+
+function unsignedinteger8 firstbyte(string text)
+    variable unsignedinteger8 byte = 0
+    variable address = text.bytes.start.address
+    unchecked "lodsb loads the byte at rsi into al and moves rsi, and every caller passes a text that is not empty"
+        assembly("lodsb", output(byte, "al"), inputoutput(address, "rsi"),
+            options("readonly", "nostack", "preservesflags"))
+    return byte
+
+function main()
+    if swapped(1) != 72057594037927936 or firstbyte("Huros") != 72
+        return
+    unchecked "system call 231 ends the process with the status in rdi"
+        assembly("syscall", input(231, "rax"), input(7, "rdi"), options("nomemory", "nostack", "noreturn"))

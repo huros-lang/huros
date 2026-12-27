@@ -1,0 +1,20 @@
+function unsignedinteger filled(editview of unsignedinteger8 room, unsignedinteger8 byte)
+    variable address = room.start.address
+    variable count = room.length
+    unchecked "rep stosb writes al to the rcx bytes at rdi, which are those of room"
+        assembly("rep stosb", inputoutput(address, "rdi"), inputoutput(count, "rcx"), input(byte, "al"),
+            clobbers("memory"), options("nostack", "preservesflags"))
+    return address - room.start.address
+
+function unsignedinteger32 highestfunction()
+    variable unsignedinteger32 first = 0
+    variable unsignedinteger32 second = 0
+    unchecked "cpuid with 0 in eax writes four registers, of which two are operands and two are clobbers"
+        assembly("cpuid", inputoutput(first, "eax"), output(second, "ebx"), clobbers("ecx", "edx"),
+            options("nomemory", "nostack"))
+    return first
+
+function main()
+    variable array of (unsignedinteger8, 5) bytes = [1, 2, 3, 4, 5]
+    constant written = filled(edit bytes[1 until 4], 7)
+    print("{written} {bytes} {highestfunction() >= 1}")

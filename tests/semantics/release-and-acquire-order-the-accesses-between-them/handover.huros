@@ -1,0 +1,30 @@
+import atomics
+import threads
+
+pragma assume shareable "written and taken order every access through address"
+structure Shared
+    pointer of integer address
+
+function main()
+    variable value = 0
+    constant shared = Shared(address = addressof(value))
+    constant written = atomics.atomic of integer (0)
+    constant taken = atomics.atomic of integer (0)
+    variable missed = 0
+    function produce()
+        for round in 1 to 20000
+            unchecked "consume has read the value of the round before"
+                shared.address.store(round)
+            written.store(round, atomics.ordering.release)
+            while taken.load(atomics.ordering.acquire) < round
+                threads.yieldnow()
+    function consume()
+        for round in 1 to 20000
+            while written.load(atomics.ordering.acquire) < round
+                threads.yieldnow()
+            unchecked "produce stores the next value only after taken reaches round"
+                if shared.address.load() != round
+                    missed += 1
+            taken.store(round, atomics.ordering.release)
+    threads.join(move produce, move consume)
+    print("{missed}")

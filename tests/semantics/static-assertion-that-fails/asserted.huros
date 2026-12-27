@@ -1,0 +1,2 @@
+function main()
+    staticassert(unsignedinteger8.bits == 9, "a byte has nine bits")

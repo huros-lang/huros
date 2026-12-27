@@ -1,0 +1,4 @@
+function T larger(T first, T second) where T is copyable
+    if first < second
+        return second
+    return first

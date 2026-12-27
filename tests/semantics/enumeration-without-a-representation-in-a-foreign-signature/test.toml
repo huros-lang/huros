@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: an enumeration is foreign-compatible only with a representation, so a foreign signature with one without is H0803."
+origin = "tests/rules.toml, program enumeration-without-a-representation-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []

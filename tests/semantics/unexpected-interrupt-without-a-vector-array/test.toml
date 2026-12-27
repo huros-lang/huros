@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 10
+title = "Section 6.12: without a vector array every entry of the board's table after those of the start-up code is a default entry, which calls the trap handler with trap T0009 and the message unexpected interrupt."
+origin = "tests/rules.toml, program unexpected-interrupt-without-a-vector-array"
+section = "6.12"
+source = "unexpected.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

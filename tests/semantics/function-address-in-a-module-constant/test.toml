@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.7 with erratum E52: a foreignfunction value that holds the address of a module-level function may be the value of a module-level constant, which the linker fills in, here the comparison that qsort calls."
+origin = "tests/rules.toml, program function-address-in-a-module-constant"
+section = "6.7"
+source = "sorted.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

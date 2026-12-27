@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 6.12: a feature test joins simd.supports calls and target.hasfeature terms with and, and a function compiled with the features calls another that needs some of them without a test. Whether or not the processor has them, chosen gives one more than the double of its argument."
+origin = "tests/rules.toml, program feature-test-with-both-kinds-of-terms"
+section = "6.12"
+source = "features.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

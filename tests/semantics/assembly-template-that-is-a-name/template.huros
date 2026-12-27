@@ -1,0 +1,4 @@
+function main()
+    constant template = "nop"
+    unchecked "nop changes nothing"
+        assembly(template)

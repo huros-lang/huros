@@ -1,0 +1,11 @@
+function show(boolean known)
+    constant integer count
+    if known
+        count = 3
+        print("{count}")
+    else
+        print("unknown")
+
+function main()
+    show(true)
+    show(false)

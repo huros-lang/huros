@@ -1,0 +1,16 @@
+pragma linkname "qsort"
+foreign function sortwith(pointer of integer32 values, unsignedinteger count, unsignedinteger size, foreignfunction of (function integer32 (pointer of integer32, pointer of integer32)) comparison)
+
+pragma callingconvention system
+function integer32 compared(pointer of integer32 first, pointer of integer32 second)
+    if first.address != second.address
+        trap("the comparison cannot go on")
+    return 0
+
+function main()
+    variable array of (integer32, 4) values = [3, 1, 4, 2]
+    print("before")
+    unchecked "room has four elements of four bytes, and compared reads none of them"
+        constant editview of integer32 room = edit values
+        sortwith(room.start, room.length, integer32.size, compared)
+    print("after")

@@ -1,0 +1,4 @@
+function show(outcome of (integer, string) result)
+    match result
+        case success(value)
+            print("{value}")

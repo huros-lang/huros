@@ -1,0 +1,12 @@
+structure Pair of T
+    T first
+    T second
+
+function format(Pair of T pair, edit formatter output) where T is printable
+    output.writevalue(pair.first)
+    output.write(" and ")
+    output.writevalue(pair.second)
+
+function main()
+    print("{Pair of integer (first = 1, second = 2)}")
+    print("{Pair of string (first = "one", second = "two")}")

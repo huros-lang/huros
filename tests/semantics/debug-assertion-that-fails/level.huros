@@ -1,0 +1,7 @@
+function check(integer level)
+    debugassert(level >= 0, "the level is negative")
+    print("checked {level}")
+
+function main()
+    check(1)
+    check(-1)

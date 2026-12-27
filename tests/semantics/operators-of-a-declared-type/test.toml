@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.6: an operator on values of a declared type calls the function of the prelude interface: add, subtract, multiply, divide, remainder and negate, equals for == and !=, and compare for the four orderings. Here equals ignores the cents and compare places the larger amount first."
+origin = "tests/rules.toml, program operators-of-a-declared-type"
+section = "6.6"
+source = "money.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

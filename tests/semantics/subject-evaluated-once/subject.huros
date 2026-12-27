@@ -1,0 +1,14 @@
+function integer noted(integer value)
+    print("subject {value}")
+    return value
+
+function main()
+    match noted(3)
+        case 1
+            print("one")
+        case 2
+            print("two")
+        case 3 or 4
+            print("three or four")
+        else
+            print("more")

@@ -1,0 +1,7 @@
+function main()
+    pragma callingconvention system
+    function integer32 answer()
+        return 42
+    unchecked "nothing calls the value"
+        constant foreignfunction of (function integer32 ()) entry = answer
+        ignore(entry)

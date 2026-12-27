@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: in an index expression the indexed value is evaluated before the index."
+origin = "tests/rules.toml, program indexed-value-before-its-index"
+section = "6.1"
+source = "indexed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

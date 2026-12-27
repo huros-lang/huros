@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Sections 5.11 and 6.12: creating a hardware.register from an address is unchecked, since the compiler cannot know that a device register of that type stands there (H0801)."
+origin = "tests/rules.toml, program register-in-checked-code"
+section = "5.11"
+source = "registers.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0801"
+requires = []

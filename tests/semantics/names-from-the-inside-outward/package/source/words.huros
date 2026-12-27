@@ -1,0 +1,8 @@
+export function string greeting()
+    return "imported greeting"
+
+export function string farewell()
+    return "imported farewell"
+
+export function integer difference(integer first, integer second)
+    return first - second

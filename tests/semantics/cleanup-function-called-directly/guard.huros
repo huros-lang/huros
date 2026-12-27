@@ -1,0 +1,9 @@
+structure Guard
+    integer number
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.number}")
+
+function main()
+    variable guard = Guard(number = 1)
+    cleanup(edit guard)

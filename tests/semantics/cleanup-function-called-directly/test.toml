@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 6.2 with erratum E49: a cleanup function cannot be called directly, since the language calls it once for each value that is destroyed (H0330)."
+origin = "tests/rules.toml, program cleanup-function-called-directly"
+section = "6.2"
+source = "guard.huros"
+command = "check"
+code = "H0330"
+requires = []
+position = "line 9, column 5"

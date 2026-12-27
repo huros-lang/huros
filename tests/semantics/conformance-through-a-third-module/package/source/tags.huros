@@ -1,0 +1,2 @@
+export structure Tag
+    export string label

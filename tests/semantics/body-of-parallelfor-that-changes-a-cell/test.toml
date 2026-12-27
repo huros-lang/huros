@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.8 and rule R11: the body of threads.parallelfor must be shareable, and a closure that captures a memory.cell is not (H0602)."
+origin = "tests/rules.toml, program body-of-parallelfor-that-changes-a-cell"
+section = "6.8"
+source = "counter.huros"
+command = "check"
+code = "H0602"
+requires = ["hosted", "threads"]

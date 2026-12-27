@@ -1,0 +1,12 @@
+import process
+
+function leave(integer count)
+    if count == 0
+        print("nothing to do")
+        process.exit(7)
+    print("{count} left")
+
+function main()
+    leave(2)
+    leave(0)
+    print("never")

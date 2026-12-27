@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 5.11 and 6.8: launching a kernel is an unchecked call, since the compiler of the host cannot verify the signature of the kernel, so one in checked code is H0801."
+origin = "tests/rules.toml, program kernel-launched-in-checked-code"
+section = "5.11"
+source = "start.huros"
+command = "check"
+code = "H0801"
+requires = ["gpu-host"]

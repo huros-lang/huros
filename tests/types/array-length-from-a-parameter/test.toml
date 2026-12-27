@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 4.8 and 6.7: the length of an array is evaluated at compile time, which the parameter of a function does not allow (H0316)."
+origin = "tests/rules.toml, program array-length-from-a-parameter"
+section = "4.8"
+source = "filled.huros"
+command = "check"
+code = "H0316"
+requires = []

@@ -1,0 +1,5 @@
+structure Point
+    float32 x
+    float32 y
+
+foreign function draw(Point point)

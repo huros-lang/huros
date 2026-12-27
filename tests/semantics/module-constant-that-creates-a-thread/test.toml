@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.7: the evaluator rejects thread creation (H0316)."
+origin = "tests/rules.toml, program module-constant-that-creates-a-thread"
+section = "6.7"
+source = "worker.huros"
+command = "check"
+code = "H0316"
+requires = ["hosted", "threads"]

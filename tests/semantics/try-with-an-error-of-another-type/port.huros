@@ -1,0 +1,4 @@
+import strings
+
+function integer readport(string word) fails integer
+    return try strings.parseinteger(word)

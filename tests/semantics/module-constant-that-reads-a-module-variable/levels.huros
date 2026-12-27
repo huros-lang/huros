@@ -1,0 +1,3 @@
+variable integer level = 3
+
+constant integer copied = level

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.10: checked code may hold foreignfunction values and optionals of them, which are copyable, in structures, parameters and constants; only the conversion of a function's name and the calls stand in an unchecked block."
+origin = "tests/rules.toml, program foreign-function-values-in-checked-code"
+section = "6.10"
+source = "callbacks.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

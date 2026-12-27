@@ -1,0 +1,15 @@
+structure Pair of T
+    T first
+    T second
+
+function format(Pair of T pair, edit formatter output) where T is printable
+    output.writevalue(pair.first)
+    output.write(" and ")
+    output.writevalue(pair.second)
+
+structure Token
+    integer number
+
+function main()
+    constant pair = Pair of Token (first = Token(number = 1), second = Token(number = 2))
+    print("{pair}")

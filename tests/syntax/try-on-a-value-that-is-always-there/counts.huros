@@ -1,0 +1,2 @@
+function optional of integer raised(integer count)
+    return try count + 1

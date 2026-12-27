@@ -1,0 +1,10 @@
+function array of (integer, 3) values()
+    print("values")
+    return [5, 6, 7]
+
+function unsignedinteger position()
+    print("index")
+    return 2
+
+function main()
+    print("{values()[position()]}")

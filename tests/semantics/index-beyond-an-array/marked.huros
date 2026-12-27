@@ -1,0 +1,7 @@
+function array of (integer, 3) marked(unsignedinteger index)
+    variable array of (integer, 3) values = [1, 2, 3]
+    values[index] = 0
+    return values
+
+function main()
+    print("{marked(3)}")

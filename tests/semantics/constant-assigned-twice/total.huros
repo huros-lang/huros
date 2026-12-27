@@ -1,0 +1,6 @@
+function integer total(boolean extra)
+    constant integer count
+    count = 1
+    if extra
+        count = 2
+    return count

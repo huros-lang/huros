@@ -1,0 +1,1 @@
+foreign function tuple of (integer32, integer32) divided(integer32 dividend, integer32 divisor)

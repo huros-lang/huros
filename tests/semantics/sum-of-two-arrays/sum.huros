@@ -1,0 +1,4 @@
+function main()
+    constant first = [1, 2]
+    constant second = [3, 4]
+    print("{first + second}")

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5 and rule R2 with erratum E48: a constant declared with an initializer is not mutable, so its assignment is H0409."
+origin = "tests/rules.toml, program assignment-to-a-constant"
+section = "5.5"
+source = "count.huros"
+command = "check"
+code = "H0409"
+requires = []

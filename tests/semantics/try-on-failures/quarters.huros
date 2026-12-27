@@ -1,0 +1,40 @@
+enumeration Refusal
+    empty
+    odd(integer value)
+
+function integer half(integer value) fails Refusal
+    if value == 0
+        fail Refusal.empty
+    if value % 2 != 0
+        fail Refusal.odd(value)
+    return value / 2
+
+function integer quarter(integer value) fails Refusal
+    constant first = try half(value)
+    return try half(first)
+
+enumeration Problem
+    unknown
+    unlucky(integer value)
+    refused(Refusal cause)
+
+function integer namedquarter(string word) fails Problem
+    if word == "six"
+        return try quarter(6)
+    if word == "eight"
+        return try quarter(8)
+    fail Problem.unknown
+
+function show(string word)
+    match namedquarter(word)
+        case success(result)
+            print("{word}: {result}")
+        case failure(refused(odd(value)))
+            print("{word}: {value} is odd")
+        case failure(_)
+            print("{word}: another problem")
+
+function main()
+    show("six")
+    show("eight")
+    show("ten")

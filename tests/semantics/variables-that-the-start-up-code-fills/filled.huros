@@ -1,0 +1,47 @@
+import diagnostics
+import hardware
+
+function sendbyte(unsignedinteger8 byte)
+    unchecked "0x40004004 and 0x40004000 are the state and data registers of UART0"
+        constant stateaddress = pointer of unsignedinteger32.fromaddress(0x40004004)
+        constant dataaddress = pointer of unsignedinteger32.fromaddress(0x40004000)
+        constant state = hardware.register of unsignedinteger32 (stateaddress)
+        variable data = hardware.register of unsignedinteger32 (dataaddress)
+        while (state.load() & 1) != 0
+            pass
+        data.store(unsignedinteger32(byte))
+
+function report(string text)
+    for byte in text.bytes
+        sendbyte(byte)
+    sendbyte(10)
+
+variable unsignedinteger32 level = 305419896
+variable unsignedinteger32 count = 0
+
+function boolean filled()
+    unchecked "both variables live as long as the program, and nothing else uses them during the calls"
+        constant first = addressof(level).volatileload()
+        constant second = addressof(count).volatileload()
+        addressof(level).volatilestore(second)
+        addressof(count).volatilestore(first)
+        return first == 305419896 and second == 0
+
+pragma entry
+function never start()
+    unchecked "0x40004008 is the control register of UART0"
+        constant controladdress = pointer of unsignedinteger32.fromaddress(0x40004008)
+        variable control = hardware.register of unsignedinteger32 (controladdress)
+        control.store(1)
+    if filled()
+        report("filled")
+    else
+        report("not filled")
+    while true
+        hardware.waitforinterrupt()
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    report(information.message)
+    while true
+        hardware.waitforinterrupt()

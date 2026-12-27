@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 6.6: a function for one requirement in the module of the type and another in the module of the interface are two candidates, which is H0308."
+origin = "tests/rules.toml, program conformance-through-two-functions"
+section = "6.6"
+source = "package"
+command = "check"
+code = "H0308"
+requires = []
+file = "main.huros"

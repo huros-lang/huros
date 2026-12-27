@@ -1,0 +1,17 @@
+function integer half(integer value) fails string
+    if value % 2 != 0
+        fail "odd"
+    return value / 2
+
+function string described(outcome of (integer, string) result)
+    match result
+        case success(value)
+            return "half {value}"
+        case failure(reason)
+            return "no half: {reason}"
+
+function main()
+    print("{half(4) is success} {half(5) is success} {half(5) is failure}")
+    ignore(half(7))
+    print(described(half(8)))
+    print(described(half(9)))

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Sections 6.7 and 9.2: embedfile gives the bytes of a file of the package at compile time, whose path is relative to the file of the module."
+origin = "tests/rules.toml, program embedded-files"
+section = "6.7"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 6.13: an index outside the bounds of an array traps with T0001, when the element is assigned as well as when it is read."
+origin = "tests/rules.toml, program index-beyond-an-array"
+section = "6.13"
+source = "marked.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0001\\ in\\ marked\\.huros\\ at\\ line\\ 3,\\ column\\ [0-9]+,\\ in\\ function\\ marked$"

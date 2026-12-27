@@ -1,0 +1,27 @@
+import diagnostics
+import memory
+from collections import list
+
+function integer total()
+    variable storage = array of (unsignedinteger8, 256) (0)
+    constant arena = memory.arena(edit storage)
+    variable numbers = list of integer (read arena)
+    for number in 1 to 4
+        if numbers.append(number) is failure
+            return 0
+    variable sum = 0
+    for number in numbers
+        sum += number
+    return sum
+
+pragma entry
+function never start()
+    ignore(total())
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass

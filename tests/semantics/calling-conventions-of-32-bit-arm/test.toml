@@ -1,0 +1,9 @@
+kind = "check"
+milestone = 10
+title = "Section 6.10: pragma callingconvention gives the convention of a foreign function, here the two of the 32-bit Arm architecture, which pass floating-point values in general registers or in those of the floating-point unit."
+origin = "tests/rules.toml, program calling-conventions-of-32-bit-arm"
+section = "6.10"
+source = "arm.huros"
+target = "thumbv7em-none-eabihf"
+requires = []
+compiler-warnings = []

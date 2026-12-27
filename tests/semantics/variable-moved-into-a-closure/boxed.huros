@@ -1,0 +1,8 @@
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 5)
+    function integer reading() take box
+        return box.contents()
+    print("{reading()}")
+    print("{box.contents()}")

@@ -1,0 +1,8 @@
+import memory
+from collections import list
+
+function main()
+    variable storage = array of (unsignedinteger8, 256) (0)
+    constant arena = memory.arena(edit storage)
+    variable numbers = list of integer (read arena)
+    numbers.append(1)

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.5: a closure is copyable only when all its captures are, and a memory.box is not (H0413)."
+origin = "tests/rules.toml, program copy-of-a-closure-that-owns-a-box"
+section = "6.5"
+source = "copied.huros"
+command = "check"
+code = "H0413"
+requires = []

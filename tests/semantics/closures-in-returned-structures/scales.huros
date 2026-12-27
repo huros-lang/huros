@@ -1,0 +1,16 @@
+structure Scale
+    function integer (integer) change
+    string name
+
+function Scale makescale(integer factor)
+    function integer scaled(integer value) take factor
+        return value * factor
+    return Scale(change = scaled, name = "by {factor}")
+
+function main()
+    constant double = makescale(2)
+    constant triple = makescale(3)
+    constant change = double.change
+    constant other = triple.change
+    print("{double.name} {change(10)}")
+    print("{triple.name} {other(10)}")

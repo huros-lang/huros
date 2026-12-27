@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 6.1: a floating-point expression is evaluated in the order written and not reassociated, so the two groupings of three terms round differently."
+origin = "tests/rules.toml, program floating-point-sum-in-the-order-written"
+section = "6.1"
+source = "sums.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

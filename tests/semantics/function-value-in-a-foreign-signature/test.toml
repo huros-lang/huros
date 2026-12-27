@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 6.10: a function value of two addresses is not foreign-compatible, for which foreignfunction exists, so a foreign signature with one is H0803."
+origin = "tests/rules.toml, program function-value-in-a-foreign-signature"
+section = "6.10"
+source = "foreign.huros"
+command = "check"
+code = "H0803"
+requires = []
