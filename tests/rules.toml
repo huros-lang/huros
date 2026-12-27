@@ -1,13 +1,14 @@
-# Rules of the specification and its errata that name a diagnostic or trap code, each with the
-# cases of the suite that show it, and the programs of the rules that no other case shows
-# (decision 0008). tests/generate.py checks every entry.
+# The rules of the specification and its errata that name a diagnostic or trap code, and those
+# without one that a case shows, each with these cases, and the programs of the rules that no
+# other case shows (decision 0008). tests/generate.py checks every entry, and that every code
+# that the specification or an erratum names stands in the text of one.
 #
 # A rule quotes its text at its place: a section, an erratum, or an entry of the specification's
 # data, such as strings.split. Its tables map passages of that text to directories of cases:
-# "reported" to cases that expect one of the text's codes, "accepted" to cases of what the rule
-# allows, such as a passage that says that a code is not reported, and "untested" to the reason
-# that no case can show the passage. The programs of a section follow its rules; their fields
-# are those of a counterexample in curated.toml.
+# "reported" to cases that expect one of the text's codes, or any when it names none, "accepted"
+# to cases of what the rule allows, such as a passage that says that a code is not reported, and
+# "untested" to the reason that no case can show the passage. The programs of a section follow
+# its rules; their fields are those of a counterexample in curated.toml.
 
 [[rule]]
 place = "Section 1.5"

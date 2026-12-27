@@ -19,8 +19,9 @@ The cases come from six places (decision 0008):
   cases, overrides of generated cases, and a disposition for every finding of the
   specification's review log, whose programs the log describes only in prose; the
   generator reads the findings tables of the log and fails unless each has one;
-- tests/rules.toml: rules of the specification that name a code, each with the cases that
-  show it, and the programs of the rules that no other case shows.
+- tests/rules.toml: the rules of the specification and its errata that name a code, and those
+  without one that a case shows, each with these cases, and the programs of the rules that
+  no other case shows; the generator fails unless every code that they name stands in one.
 
 The generator owns the directories lexical, syntax, types, safety, semantics, library and
 toolchain of tests/, and rewrites them completely. tests/targets and the files directly in

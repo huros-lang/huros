@@ -1,7 +1,8 @@
 """
-The rules of the specification and its errata that name a diagnostic or trap code. For each,
-tests/rules.toml says which cases of the suite show it, and it gives the programs of the
-rules that no other case shows (decision 0008).
+The rules of the specification and its errata. For each that names a diagnostic or trap code,
+and for those without one that a case shows, tests/rules.toml says which cases of the suite
+show it or why none can, and it gives the programs of the rules that no other case shows
+(decision 0008).
 """
 
 from __future__ import annotations
@@ -34,6 +35,9 @@ that report one of its codes for what they say, those of the second to the cases
 what they allow, and those of the third to the reason that no case can show them.
 """
 REJECTED_KINDS = ("reject", "reject-code")
+CONTEXT_BEFORE_A_CODE = 80
+CONTEXT_AFTER_A_CODE = 20
+"""How many characters of its text a message shows before and after a code that no rule quotes."""
 PROCEDURE_CODES = {"manifest-reads": "H1006", "audit": "H0807"}
 """The code that every case of a procedure expects from huros, beside the one that a case may give."""
 VENDORED_FILE_CODE = "H1005"
@@ -143,11 +147,29 @@ def check_rule(rule: dict, places: dict[str, list[str]], cases: dict[str, TestCa
         raise GenerationError(f"{owner} has no case and no reason for {', '.join(sorted(codes - shown))}")
 
 
+def unquoted_codes(rules: list[dict], places: dict[str, list[str]]) -> Iterator[str]:
+    """Every code that the specification or an erratum names outside the texts that the rules quote, with the words around it."""
+    for place, texts in places.items():
+        quotations = [re.compile(re.escape(rule["text"])) for rule in rules if rule["place"] == place]
+        for text in texts:
+            quoted = [match.span() for quotation in quotations for match in quotation.finditer(text)]
+            for code in CODE.finditer(text):
+                if not any(start <= code.start() and code.end() <= end for start, end in quoted):
+                    context = text[max(code.start() - CONTEXT_BEFORE_A_CODE, 0):code.end() + CONTEXT_AFTER_A_CODE]
+                    yield f"{code.group()} of {place} in {context!r}"
+
+
 def check_rules(rules: list[dict], programs: list[dict], places: dict[str, list[str]], cases: list[TestCase]) -> None:
-    """Every rule of tests/rules.toml stands at its place and is shown by its cases, and every program there shows a rule."""
+    """
+    Every rule of tests/rules.toml stands at its place and is shown by its cases, none that
+    names a code is missing there, and every program there shows a rule.
+    """
     by_directory = {case.directory(): case for case in cases}
     for rule in rules:
         check_rule(rule, places, by_directory)
+    unquoted = list(unquoted_codes(rules, places))
+    if unquoted:
+        raise GenerationError("no rule of tests/rules.toml quotes\n" + "\n".join(unquoted))
     named = {name for rule in rules for table in ("reported", "accepted") for names in rule.get(table, {}).values() for name in names}
     unnamed = sorted({entry["id"] for entry in programs} - {Path(name).name for name in named})
     if unnamed:

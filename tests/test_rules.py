@@ -98,8 +98,9 @@ class RuleTests(unittest.TestCase):
         ]
 
     def check(self, programs: list[dict] | None = None, **fields) -> None:
-        rule = {"place": "Section 2.2", "text": self.TEXT, "reported": {"A tab": ["lexical/tab"]}, **fields}
-        rules.check_rules([rule], programs or [], self.PLACES, self.suite())
+        """Checks an entry beside the one that quotes the only code of the places."""
+        rule = {"place": "Section 2.2", "text": self.TEXT, "reported": {"A tab": ["lexical/tab"]}}
+        rules.check_rules([{**rule, **fields}, rule], programs or [], self.PLACES, self.suite())
 
     def test_a_rule_is_shown_by_cases_that_report_it_and_by_cases_of_what_it_allows(self):
         self.check()
@@ -141,6 +142,22 @@ class RuleTests(unittest.TestCase):
                 rules.check_rules([rule], [], {"Erratum E41": [text]}, self.suite())
         with self.assertRaisesRegex(cases.GenerationError, "gives 'A tab is error `H0002`' as accepted, which says that H0002 is reported$"):
             self.check(accepted={"A tab is error `H0002`": ["lexical/space"]})
+
+    def test_every_code_stands_in_the_text_of_a_rule_of_its_place(self):
+        rule = {"place": "Section 2.2", "text": self.TEXT, "reported": {"A tab": ["lexical/tab"]}}
+        rules.check_rules([rule], [], {"Section 2.2": [f"{self.TEXT} It says so twice: {self.TEXT}"]}, self.suite())
+        places = {
+            "Section 2.2": [f"{self.TEXT} {'<' * 90}H0011{'>' * 30}", "Tabs are `H0002`."],
+            "text.split": ["A tab is error `H0002`."],
+        }
+        with self.assertRaises(cases.GenerationError) as refusal:
+            rules.check_rules([rule], [], places, self.suite())
+        self.assertEqual(str(refusal.exception).splitlines(), [
+            "no rule of tests/rules.toml quotes",
+            f"H0011 of Section 2.2 in '{'<' * 80}H0011{'>' * 20}'",
+            "H0002 of Section 2.2 in 'Tabs are `H0002`.'",
+            "H0002 of text.split in 'A tab is error `H0002`.'",
+        ])
 
     def test_every_program_shows_a_rule(self):
         self.check(programs=[{"id": "tab"}])
