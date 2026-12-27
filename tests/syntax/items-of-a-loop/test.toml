@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 3.3.3: the loop variable is a read loan of each element of a list, the value itself for a range, a string for a splitter and a tuple for a map, and a parenthesized list of names splits a tuple."
+origin = "tests/rules.toml, program items-of-a-loop"
+section = "3.3.3"
+source = "items.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

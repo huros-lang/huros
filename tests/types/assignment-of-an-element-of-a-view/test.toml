@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.8 and rule R2: a view is a read-only window onto its elements, so an assignment of one through it is H0409."
+origin = "tests/rules.toml, program assignment-of-an-element-of-a-view"
+section = "4.8"
+source = "window.huros"
+command = "check"
+code = "H0409"
+requires = []

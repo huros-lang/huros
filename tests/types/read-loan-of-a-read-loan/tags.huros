@@ -1,0 +1,16 @@
+structure Tag
+    string label
+
+structure Holder
+    read Tag tag
+
+function A same(A source) from source where A is copyable
+    return source
+
+function main()
+    constant first = Tag(label = "first")
+    constant second = Tag(label = "second")
+    variable holder = Holder(tag = read first)
+    constant kept = same of (read Tag) (holder.tag)
+    holder = Holder(tag = read second)
+    print("{kept.label} {holder.tag.label}")

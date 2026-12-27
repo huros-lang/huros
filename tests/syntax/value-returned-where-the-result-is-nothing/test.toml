@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 3.3.5: return ends the function with a value unless its result type is nothing, so one with a value in a function that states nothing is H0301."
+origin = "tests/rules.toml, program value-returned-where-the-result-is-nothing"
+section = "3.3.5"
+source = "report.huros"
+command = "check"
+code = "H0301"
+requires = []

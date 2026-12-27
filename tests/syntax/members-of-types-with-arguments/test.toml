@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Appendix A.3 rule 11: the type argument after `of` ends at the longest part of its qualified name that is a type, so view of Point.fromparts is a member of view of Point, that of memory.layout one of view of memory.layout, and that of the type parameter T one of view of T."
+origin = "tests/rules.toml, program members-of-types-with-arguments"
+section = "A.3"
+source = "windows.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

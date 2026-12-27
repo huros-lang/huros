@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Appendix A.3 rule 3: a function type used as the single argument of `of` must be parenthesized, so one without parentheses is H0101."
+origin = "tests/rules.toml, program function-type-without-parentheses"
+section = "A.3"
+source = "task.huros"
+command = "check"
+code = "H0101"
+requires = []

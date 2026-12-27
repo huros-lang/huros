@@ -1,0 +1,10 @@
+function optional of T absent() where T is type
+    return none
+
+function T same(T value) where T is copyable
+    return value
+
+function main()
+    constant optional of unsignedinteger8 level = absent()
+    constant unsignedinteger8 small = same(200)
+    print("{level else 200} {wrapping(small + 100)}")

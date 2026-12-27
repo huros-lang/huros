@@ -163,6 +163,11 @@ accepted."may appear inside comment and documentation text" = ["lexical/comment-
 
 [[rule]]
 place = "Section 2.2"
+text = "The first logical line of a file has indentation zero."
+reported."The first logical line of a file has indentation zero." = ["lexical/first-line-indented-by-four", "lexical/first-line-indented-by-two"]
+
+[[rule]]
+place = "Section 2.2"
 text = "A **block** is the sequence of logical lines that follows a block header and is indented exactly four spaces more than the header. An increase of any other amount is error `H0003`."
 reported."An increase of any other amount" = ["lexical/indentation-of-two-spaces", "lexical/indentation-of-eight-spaces"]
 
@@ -301,6 +306,11 @@ accepted."(ignoring a trailing comment) is a binary operator symbol, an assignme
 
 [[rule]]
 place = "Section 2.2.1"
+text = "and the line has at least one token before it, the logical line continues"
+accepted."and the line has at least one token before it, the logical line continues" = ["syntax/conditional-chain"]
+
+[[rule]]
+place = "Section 2.2.1"
 text = "A file that ends inside an open bracket or after a continuation operator is error `H0023`."
 reported."ends inside an open bracket" = ["lexical/file-ends-in-a-bracket"]
 reported."after a continuation operator" = ["lexical/file-ends-after-an-operator"]
@@ -413,6 +423,46 @@ function main()
 
 [[rule]]
 place = "Section 2.3"
+text = "Comment text is not tokenized and may contain any character, including tabs, quotation marks and braces."
+accepted."Comment text is not tokenized and may contain any character, including tabs, quotation marks and braces." = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.3"
+text = "Comments are removed before indentation is computed and have no effect on the program."
+accepted."Comments are removed before indentation is computed and have no effect on the program." = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.3"
+text = "applied to each physical line outside string literals"
+accepted."applied to each physical line outside string literals" = ["lexical/text-in-any-script"]
+
+[[rule]]
+place = "Section 2.3"
+text = "an identifier that merely contains the letters, such as `commentcount`, is a different word"
+accepted."an identifier that merely contains the letters, such as `commentcount`, is a different word" = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.3"
+text = "The whole line is a comment."
+accepted."The whole line is a comment." = ["lexical/comment-forms", "lexical/comments-1"]
+
+[[rule]]
+place = "Section 2.3"
+text = "The tokens before it form the line; the text is a comment."
+accepted."The tokens before it form the line; the text is a comment." = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.3"
+text = "A signature line followed by a trailing comment is still a block header."
+accepted."A signature line followed by a trailing comment is still a block header." = ["lexical/comment-forms", "lexical/comments-1"]
+
+[[rule]]
+place = "Section 2.3"
+text = "The comment body is every following physical line that is blank or indented more than the `comment` line, up to the first non-blank line indented the same or less."
+accepted."The comment body is every following physical line that is blank or indented more than the `comment` line, up to the first non-blank line indented the same or less." = ["lexical/comment-forms", "lexical/comments-1"]
+
+[[rule]]
+place = "Section 2.3"
 text = "The body must contain at least one non-blank line; an empty body is error `H0004`."
 reported."an empty body" = ["lexical/comment-without-a-body"]
 
@@ -426,6 +476,12 @@ place = "Section 2.3"
 text = "Inside brackets only the single-line and trailing forms may appear. A multi-line comment that starts inside brackets is error `H0004`."
 reported."A multi-line comment that starts inside brackets" = ["safety/review-log/c12-f22a"]
 accepted."Inside brackets only the single-line and trailing forms may appear." = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.3"
+text = "Inside the text of a comment, including a multi-line body, neither `comment` nor `documentation` begins anything, and the same holds inside documentation text (Section 2.4)."
+accepted."neither `comment` nor `documentation` begins anything" = ["safety/review-log/c18-f04a", "lexical/comment-forms"]
+accepted."and the same holds inside documentation text" = ["safety/review-log/c18-f04b", "safety/review-log/c13-f12a"]
 
 [[program]]
 id = "comment-forms"
@@ -475,6 +531,33 @@ function main()
     pass
 '''
 
+[[program]]
+id = "text-in-any-script"
+disposition = "run"
+rule = "Sections 2.3 and 2.5: text in any script may stand in strings, comments and documentation, and the words comment and documentation begin nothing inside a string literal."
+source = "scripts.huros"
+program = '''
+documentation Grüßt auf Deutsch, Ελληνικά und 日本語.
+function string greeting()
+    return "Grüße, Χαίρετε, こんにちは" comment ein Gruß für 世界
+
+function main()
+    print(greeting())
+    print("a comment and documentation")
+    constant string words = "comment"
+    print("{words} {"documentation"}")
+'''
+stdout = '''
+Grüße, Χαίρετε, こんにちは
+a comment and documentation
+comment documentation
+'''
+
+[[rule]]
+place = "Section 2.4"
+text = "It has a single-line form, `documentation` followed by text on the same line, and a block form, `documentation` alone on its line followed by an indented body, with the same extent rule as a multi-line comment."
+accepted."It has a single-line form, `documentation` followed by text on the same line, and a block form" = ["lexical/documentation-attachments"]
+
 [[rule]]
 place = "Section 2.4"
 text = "Documentation attaches to the declaration that follows it: a module-level declaration, a nested function, a structure field, an enumeration variant or an interface member. Pragma lines may stand between the documentation and the declaration. Documentation that is not followed by a declaration at the same indentation is error `H0020`."
@@ -487,9 +570,55 @@ accepted."a module-level declaration, a nested function, a structure field, an e
 
 [[rule]]
 place = "Section 2.4"
+text = "The field continues on following lines until a blank line or another field word."
+accepted."The field continues on following lines until a blank line or another field word." = ["lexical/documentation-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "Field words are recognised only in lowercase, only as the first word of a line, and only at the body's own indentation, so a summary that begins with `Returns` is text, and so is a line of an example that begins with `output`."
+accepted."Field words are recognised only in lowercase, only as the first word of a line, and only at the body's own indentation, so a summary that begins with `Returns` is text, and so is a line of an example that begins with `output`." = ["safety/review-log/c07-f14", "toolchain/documentation-example-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "The `example` and `output` fields consist of the lines indented beyond the field word, blank lines included, and end at the first line back at the body's indentation."
+accepted."The `example` and `output` fields consist of the lines indented beyond the field word, blank lines included, and end at the first line back at the body's indentation." = ["safety/review-log/c12-f15a", "toolchain/documentation-example-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "A text line that must begin with a field word in lowercase starts with a backslash"
+accepted."A text line that must begin with a field word in lowercase starts with a backslash" = ["safety/review-log/c07-f14"]
+
+[[rule]]
+place = "Section 2.4"
 text = "The name must be a parameter of the declaration (`H0024`). |"
 reported."The name must be a parameter of the declaration" = ["lexical/documentation-of-no-parameter"]
 accepted."The name must be a parameter of the declaration" = ["lexical/documentation-attachments"]
+
+[[rule]]
+place = "Section 2.4"
+text = "| `returns` | `returns text` | Describes the result. |"
+accepted."| `returns` | `returns text` | Describes the result. |" = ["lexical/documentation-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "Allowed only on declarations with a `fails` clause."
+reported."Allowed only on declarations with a `fails` clause." = ["lexical/documentation-of-no-failure"]
+accepted."Allowed only on declarations with a `fails` clause." = ["lexical/documentation-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "| `complexity` | `complexity text` | Time and space complexity. |"
+accepted."| `complexity` | `complexity text` | Time and space complexity. |" = ["lexical/documentation-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "| `allocates` | `allocates text` | Which allocator is used and when. |"
+accepted."| `allocates` | `allocates text` | Which allocator is used and when. |" = ["lexical/documentation-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "| `safety` | `safety text` | The obligations a caller must meet."
+accepted."| `safety` | `safety text` | The obligations a caller must meet." = ["lexical/documentation-fields"]
 
 [[rule]]
 place = "Section 2.4"
@@ -498,6 +627,16 @@ reported."Required on every `unchecked` function" = [
     "lexical/unchecked-function-without-documentation",
     "lexical/unchecked-function-without-a-safety-field",
 ]
+
+[[rule]]
+place = "Section 2.4"
+text = "Compiled and run by `huros test`."
+accepted."Compiled and run by `huros test`." = ["toolchain/documentation-example-fields"]
+
+[[rule]]
+place = "Section 2.4"
+text = "The exact standard output of the preceding example; `huros test` compares it."
+accepted."The exact standard output of the preceding example; `huros test` compares it." = ["toolchain/documentation-example-fields"]
 
 [[rule]]
 place = "Section 2.4"
@@ -675,11 +814,64 @@ unchecked function integer first(pointer of integer start)
         return start.load()
 '''
 
+[[program]]
+id = "documentation-fields"
+disposition = "accepted"
+rule = "Section 2.4: a documentation body holds a summary, text with code between backquotes and list items, and the fields parameter, returns, fails on a declaration with a fails clause, complexity, allocates, safety, example, output and see, whose name may be qualified."
+source = "division.huros"
+program = '''
+import strings
+
+documentation
+    Returns the quotient of two numbers, as `first / second` computes it.
+
+    - the quotient is rounded toward zero
+    - the remainder is lost
+    parameter first the number that is divided,
+    which may have either sign
+    parameter second the number that divides it
+    returns the quotient
+    fails when second is zero, with a message
+    complexity constant
+    allocates nothing
+    example
+        print("{must quotient(7, 2)}")
+    output
+        3
+    see remainder
+    see strings.parseinteger
+export function integer quotient(integer first, integer second) fails string
+    if second == 0
+        fail "division by zero"
+    return first / second
+
+documentation
+    Returns what is left of a division.
+    safety second is not zero
+export unchecked function integer remainder(integer first, integer second)
+    return first % second
+'''
+
+[[rule]]
+place = "Section 2.5"
+text = "Identifiers are case-sensitive: `Count`, `count` and `COUNT` are three names."
+accepted."Identifiers are case-sensitive: `Count`, `count` and `COUNT` are three names." = ["lexical/names-by-letter-case"]
+
 [[rule]]
 place = "Section 2.5"
 text = "`x12`, `HHFH_DDHD`, `hhh_dsw`, `_cache`, `Point3`, `_` and `__1` are identifiers; `12x` is a malformed number (`H0010`)."
 reported."`12x` is a malformed number" = ["lexical/letter-after-a-number"]
 accepted."`x12`, `HHFH_DDHD`, `hhh_dsw`, `_cache`, `Point3`, `_` and `__1` are identifiers" = ["lexical/identifiers"]
+
+[[rule]]
+place = "Section 2.5"
+text = "Identifiers are limited to ASCII so that two names that look identical are identical, and no normalisation step is needed to compare them; Section 1.5 records this as a decision (G3)."
+reported."Identifiers are limited to ASCII" = ["safety/review-log/c02-f22b"]
+
+[[rule]]
+place = "Section 2.5"
+text = "Text in any script may appear in strings, comments and documentation."
+accepted."Text in any script may appear in strings, comments and documentation." = ["lexical/text-in-any-script"]
 
 [[rule]]
 place = "Section 2.5"
@@ -690,8 +882,18 @@ reported."the reserved type names" = ["lexical/type-name-as-a-name"]
 
 [[rule]]
 place = "Section 2.5"
+text = "Reservation is by exact spelling: `Match`, `Type` and `READ` are ordinary identifiers."
+accepted."Reservation is by exact spelling: `Match`, `Type` and `READ` are ordinary identifiers." = ["lexical/names-by-letter-case"]
+
+[[rule]]
+place = "Section 2.5"
 text = "Warning `W0101` reports an identifier that differs from a reserved word only by letter case, so code bases can avoid such names without the language forbidding them."
 reported."an identifier that differs from a reserved word only by letter case" = ["lexical/names-by-letter-case", "lexical/declarations-that-resemble-reserved-words"]
+
+[[rule]]
+place = "Section 2.5"
+text = "A declaration may reuse one."
+accepted."A declaration may reuse one." = ["safety/review-log/c20-f05a", "lexical/names-that-hide-the-prelude"]
 
 [[rule]]
 place = "Section 2.5"
@@ -901,6 +1103,12 @@ function writecharacter()
 
 [[rule]]
 place = "Section 2.7"
+text = "A width is decimal digits without a leading zero, from 2 to 128 for a signed type and from 1 to 128 for an unsigned type."
+accepted."without a leading zero" = ["safety/review-log/c01-f27"]
+accepted."from 2 to 128 for a signed type and from 1 to 128 for an unsigned type" = ["lexical/widths", "safety/review-log/c01-f27"]
+
+[[rule]]
+place = "Section 2.7"
 text = "Only the words with a valid width are reserved; any other word of the same form, such as `integer200`, `int1`, `uint256` or `int08`, is an ordinary identifier, for which warning `W0102` notes the resemblance to a type name."
 reported."any other word of the same form, such as `integer200`, `int1`, `uint256` or `int08`" = [
     "safety/review-log/c03-f23",
@@ -908,6 +1116,11 @@ reported."any other word of the same form, such as `integer200`, `int1`, `uint25
     "lexical/declarations-that-resemble-sized-types",
 ]
 accepted."Only the words with a valid width are reserved" = ["lexical/widths"]
+
+[[rule]]
+place = "Section 2.7"
+text = "are prelude names, not reserved words, so that common variable names such as `view` remain available"
+accepted."are prelude names, not reserved words, so that common variable names such as `view` remain available" = ["safety/review-log/c20-f05a"]
 
 [[program]]
 id = "widths"
@@ -982,6 +1195,17 @@ place = "Section 2.8"
 text = "The lexer replaces an alias by its canonical word before parsing, so an alias can appear wherever its canonical word can."
 accepted."The lexer replaces an alias by its canonical word before parsing, so an alias can appear wherever its canonical word can." = ["lexical/aliases"]
 
+[[rule]]
+place = "Section 2.8"
+text = "`float` maps to `float64`, and the families `int` followed by digits and `uint` followed by digits map digit-for-digit to `integer` and `unsignedinteger` followed by the same digits."
+accepted."`float` maps to `float64`" = ["safety/review-log/c01-f27"]
+accepted."map digit-for-digit to `integer` and `unsignedinteger` followed by the same digits" = ["lexical/aliases"]
+
+[[rule]]
+place = "Section 2.8"
+text = "Words are formed by the longest run of letters, digits and underscores, so `int`, `int32`, `interface` and `integer` are always four different words"
+accepted."Words are formed by the longest run of letters, digits and underscores, so `int`, `int32`, `interface` and `integer` are always four different words" = ["lexical/aliases"]
+
 [[program]]
 id = "aliases"
 disposition = "run"
@@ -1012,6 +1236,16 @@ function main()
     print("{initial} {ready} {balance} {count} {ratio} {reading.level} {reading.total} {sign is minus} {widened(7)}")
 '''
 stdout = "H true -3 4 0.5 -128 65535 true 7\n"
+
+[[rule]]
+place = "Section 2.9.1"
+text = "An **integer literal** is written in decimal, hexadecimal (`0x`), octal (`0o`) or binary (`0b`)."
+accepted."An **integer literal** is written in decimal, hexadecimal (`0x`), octal (`0o`) or binary (`0b`)." = ["safety/review-log/c01-f26e"]
+
+[[rule]]
+place = "Section 2.9.1"
+text = "An underscore may separate two digits for readability."
+accepted."An underscore may separate two digits for readability." = ["safety/review-log/c01-f26e"]
 
 [[rule]]
 place = "Section 2.9.1"
@@ -1080,6 +1314,16 @@ function main()
 
 [[rule]]
 place = "Section 2.9.2"
+text = "A **floating-point literal** has a decimal point with digits on both sides, an exponent, or both: `1.5`, `2.0e-3`, `6e23`."
+accepted."A **floating-point literal** has a decimal point with digits on both sides, an exponent, or both: `1.5`, `2.0e-3`, `6e23`." = ["safety/review-log/c01-f26e"]
+
+[[rule]]
+place = "Section 2.9.2"
+text = "A hexadecimal form with a binary exponent gives exact values: `0x1.8p3` is 12.0."
+accepted."A hexadecimal form with a binary exponent gives exact values: `0x1.8p3` is 12.0." = ["safety/review-log/c01-f26e"]
+
+[[rule]]
+place = "Section 2.9.2"
 text = "A floating-point literal denotes the value of its context type nearest to the written number, rounding to even on ties."
 accepted."A floating-point literal denotes the value of its context type nearest to the written number, rounding to even on ties." = ["lexical/float-literal-rounding"]
 
@@ -1088,6 +1332,11 @@ place = "Section 2.9.2"
 text = "A literal that would round to infinity, or to zero from a non-zero value, is error `H0309`."
 reported."A literal that would round to infinity" = ["lexical/float-literal-to-infinity"]
 reported."to zero from a non-zero value" = ["lexical/float-literal-to-zero"]
+
+[[rule]]
+place = "Section 2.9.2"
+text = "Without an expected type it has type `float64`."
+reported."Without an expected type it has type `float64`." = ["safety/review-log/c01-f09b"]
 
 [[program]]
 id = "float-literal-to-infinity"
@@ -1141,6 +1390,36 @@ program = '''
 function main()
     constant missing = none
 '''
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\\\` | backslash |"
+accepted."| `\\\\` | backslash |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\\"` | quotation mark |"
+accepted."| `\\\"` | quotation mark |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\n`, `\\r`, `\\t` | line feed, carriage return, tab |"
+accepted."| `\\n`, `\\r`, `\\t` | line feed, carriage return, tab |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\0` | the zero character |"
+accepted."| `\\0` | the zero character |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\{`, `\\}` | literal braces |"
+accepted."| `\\{`, `\\}` | literal braces |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "the ASCII character with that code, from `00` to `7F`"
+accepted."the ASCII character with that code, from `00` to `7F`" = ["lexical/string-escapes"]
 
 [[rule]]
 place = "Section 2.9.4"
@@ -1294,8 +1573,34 @@ function main()
 
 [[rule]]
 place = "Section 2.9.5"
+text = "The expression in a hole is an ordinary expression and may itself contain string literals."
+accepted."The expression in a hole is an ordinary expression and may itself contain string literals." = ["lexical/string-literals-in-a-hole"]
+
+[[rule]]
+place = "Section 2.9.5"
 text = "An empty hole is error `H0018`."
 reported."An empty hole is error `H0018`." = ["lexical/empty-hole"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "the expression in each hole is parsed and type-checked like any other expression, its type must satisfy the `printable` interface (Section 9.4), and every format word must apply to that type"
+reported."its type must satisfy the `printable` interface" = ["safety/review-log/c03-f10k", "safety/review-log/c03-f10zb", "safety/review-log/c03-f10zc"]
+reported."and every format word must apply to that type" = ["lexical/format-word-of-another-type"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "A literal with at least one hole produces a new `string` in the result region of the enclosing statement (Section 5.7)"
+accepted."A literal with at least one hole produces a new `string` in the result region of the enclosing statement (Section 5.7)" = ["safety/review-log/c13-f05c"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "when the string is passed straight to `print`, `printerror` or a writer and every hole has a type whose formatting the prelude provides, such as a number, a `string` or a character, the string is never built"
+accepted."when the string is passed straight to `print`, `printerror` or a writer and every hole has a type whose formatting the prelude provides, such as a number, a `string` or a character, the string is never built" = ["safety/review-log/c13-f05a", "safety/review-log/c13-f05b", "safety/review-log/c18-f10"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "When any hole's type has a `format` or `debugformat` written in Huros, the string is always built completely in the result region first, after every hole has been evaluated (Section 6.1)"
+accepted."When any hole's type has a `format` or `debugformat` written in Huros, the string is always built completely in the result region first, after every hole has been evaluated (Section 6.1)" = ["safety/review-log/c11-f04", "safety/review-log/c07-f03c"]
 
 [[rule]]
 place = "Section 2.9.5"
@@ -1311,6 +1616,36 @@ reported."A format word that does not apply to the hole's type" = [
 reported."two base words" = ["lexical/two-base-words"]
 reported."two alignment words in one hole" = ["lexical/two-alignment-words"]
 accepted."Exactly N digits after the decimal point." = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `width` N | all | Minimum width in Unicode scalar values, padded with spaces. |"
+accepted."| `width` N | all | Minimum width in Unicode scalar values, padded with spaces. |" = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `left`, `right`, `center` | all | Alignment within the width."
+accepted."| `left`, `right`, `center` | all | Alignment within the width." = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `zeropad` | integers, floating-point | Pads with zeros after the sign instead of spaces. |"
+accepted."| `zeropad` | integers, floating-point | Pads with zeros after the sign instead of spaces. |" = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `sign` | integers, floating-point | Always prints the sign. |"
+accepted."| `sign` | integers, floating-point | Always prints the sign. |" = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `debug` | all | The structural form produced by the type's `debugformat` function. |"
+accepted."| `debug` | all | The structural form produced by the type's `debugformat` function. |" = ["lexical/format-words"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "Without format words, integers print in decimal, and floating-point values print their shortest digits, in positional notation with at least one digit after the decimal point, as in `2500.0` and `0.1`, or with an exponent for very large and very small values, as in `1e17`"
+accepted."Without format words, integers print in decimal, and floating-point values print their shortest digits, in positional notation with at least one digit after the decimal point, as in `2500.0` and `0.1`, or with an exponent for very large and very small values, as in `1e17`" = ["safety/review-log/c18-f09"]
 
 [[program]]
 id = "hole-not-closed"
@@ -1639,6 +1974,17 @@ reported."an import after the first declaration" = ["safety/review-log/c07-f06b"
 
 [[rule]]
 place = "Section 3.1"
+text = "An import line may be preceded by `pragma when` and a configuration condition, which includes the import only when the condition holds"
+accepted."An import line may be preceded by `pragma when` and a configuration condition, which includes the import only when the condition holds" = ["safety/review-log/c11-f09"]
+
+[[rule]]
+place = "Section 3.1"
+text = "An import line names a module path whose first word is a standard library module, a dependency named in the manifest, or the name of the current package (Section 6.9)."
+accepted."a standard library module" = ["syntax/import-forms"]
+accepted."the name of the current package" = ["semantics/modules-in-folders"]
+
+[[rule]]
+place = "Section 3.1"
 text = "Makes the module available as `net`."
 accepted."Makes the module available as `net`." = ["syntax/import-forms"]
 
@@ -1760,6 +2106,28 @@ export function boolean opened()
 
 [[rule]]
 place = "Section 3.2.1"
+text = "When the word after `function` is an identifier immediately followed by `(`, it is the name and the result type is omitted; otherwise a type is read first."
+accepted."When the word after `function` is an identifier immediately followed by `(`, it is the name and the result type is omitted; otherwise a type is read first." = ["syntax/function-declarations-2", "syntax/spaces-between-tokens"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "An omitted result type is inferred, except in an exported function, an interface member and a foreign function, where it means `nothing` (Section 4.18)."
+reported."except in an exported function" = ["safety/review-log/c01-f11b"]
+reported."an interface member" = ["safety/review-log/c01-f11d"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "Writing `read` before a parameter's type only states the default mode: `read X name` and `X name` declare the same parameter, passed as Section 5.5 describes for its type, and the function types `function (read X)` and `function (X)` are the same type."
+reported."declare the same parameter" = ["safety/review-log/c11-f02a", "safety/review-log/c11-f02c", "safety/review-log/c11-f02d"]
+accepted."the function types `function (read X)` and `function (X)` are the same type" = ["safety/review-log/c11-f02b"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "A parameter whose type is a loan type, such as `A allocator` with `A` equal to `read memory.arena`, receives the loan (Section 4.13)."
+accepted."A parameter whose type is a loan type, such as `A allocator` with `A` equal to `read memory.arena`, receives the loan (Section 4.13)." = ["types/read-loan-of-a-read-loan"]
+
+[[rule]]
+place = "Section 3.2.1"
 text = "A default value must be a compile-time constant, and parameters with defaults follow all parameters without defaults (`H0324`)."
 reported."A default value must be a compile-time constant" = ["safety/review-log/c04-f12g"]
 reported."parameters with defaults follow all parameters without defaults" = ["safety/review-log/c04-f12a"]
@@ -1767,9 +2135,26 @@ accepted."A default value must be a compile-time constant" = ["syntax/default-ar
 
 [[rule]]
 place = "Section 3.2.1"
+text = "The clauses after the parameter list are optional and appear in this order"
+reported."appear in this order" = ["syntax/function-clauses-out-of-order"]
+
+[[rule]]
+place = "Section 3.2.1"
 text = "A parameter that holds a loan of a copyable value is captured as a copy of the value; naming one that holds a loan of a value that is not copyable is error `H0421`, because the function does not own that value."
 reported."naming one that holds a loan of a value that is not copyable" = ["safety/review-log/c11-f07a"]
 accepted."A parameter that holds a loan of a copyable value is captured as a copy of the value" = ["safety/review-log/c11-f07b"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "A function declared `unchecked function` may be called, or used as a function value, only inside an `unchecked` block, because its caller must meet preconditions the compiler cannot check (Section 5.11, Section 4.12)."
+reported."may be called" = ["safety/review-log/c02-f16a"]
+reported."or used as a function value" = ["safety/review-log/c08-f01a"]
+accepted."may be called, or used as a function value, only inside an `unchecked` block" = ["safety/review-log/c08-f01f", "safety/unchecked-operations"]
+
+[[rule]]
+place = "Section 3.2.1"
+text = "Its body is checked like any other body, so its own unchecked operations also need `unchecked` blocks."
+reported."Its body is checked like any other body, so its own unchecked operations also need `unchecked` blocks." = ["safety/review-log/c02-f16c"]
 
 [[rule]]
 place = "Section 3.2.1"
@@ -1806,6 +2191,22 @@ tea is cold
 tea was hot
 """
 
+[[program]]
+id = "function-clauses-out-of-order"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.2.1 and Appendix A.2: the clauses after the parameter list appear in the order take, from, fails and where, so a from clause after a fails clause is H0101."
+source = "tail.huros"
+program = '''
+function view of integer tail(view of integer values) fails string from values
+    if values.length == 0
+        fail "no values"
+    return values[1 until values.length]
+
+function main()
+    print("{must tail([1, 2])}")
+'''
+
 [[rule]]
 place = "Section 3.2.2"
 text = "A field has a type, a name and an optional default value that must be a compile-time constant."
@@ -1819,8 +2220,23 @@ accepted."unless marked `export`" = ["syntax/exported-fields"]
 
 [[rule]]
 place = "Section 3.2.2"
+text = "A structure with no fields contains the single statement `pass`."
+accepted."A structure with no fields contains the single statement `pass`." = ["syntax/structure-declarations-1"]
+
+[[rule]]
+place = "Section 3.2.2"
 text = "Fields with defaults may be omitted."
 accepted."Fields with defaults may be omitted." = ["syntax/field-defaults"]
+
+[[rule]]
+place = "Section 3.2.2"
+text = "A parameter may have a default, as in `of (T, A = memory.heapallocator)`; a type written with fewer arguments than parameters uses the defaults of the trailing parameters."
+accepted."A parameter may have a default, as in `of (T, A = memory.heapallocator)`; a type written with fewer arguments than parameters uses the defaults of the trailing parameters." = ["safety/review-log/c08-f06a", "safety/review-log/c08-f06b"]
+
+[[rule]]
+place = "Section 3.2.2"
+text = "In a type call, omitted trailing arguments are first inferred from the call's arguments and the expected type, and the defaults apply only to those that remain undetermined (Section 3.4.2)."
+accepted."In a type call, omitted trailing arguments are first inferred from the call's arguments and the expected type, and the defaults apply only to those that remain undetermined (Section 3.4.2)." = ["safety/review-log/c08-f06a"]
 
 [[program]]
 id = "field-default-that-writes-output"
@@ -1936,6 +2352,11 @@ function main()
     constant point = Point(x = 1)
     print("{point.x} {point.y}")
 '''
+
+[[rule]]
+place = "Section 3.2.3"
+text = "A variant may carry a payload of positional fields, each with a type and an optional name."
+accepted."A variant may carry a payload of positional fields, each with a type and an optional name." = ["syntax/pattern-forms", "syntax/enumeration-declarations-1"]
 
 [[rule]]
 place = "Section 3.2.3"
@@ -2162,8 +2583,19 @@ accepted."assigning to a place whose type is `edit T`, whether a local, a parame
 
 [[rule]]
 place = "Section 3.3.1"
+text = "A view, editview, `string`, `dynamic` or function value held in a `variable` is replaced by assignment, which changes what the variable refers to and not the storage it referred to."
+accepted."A view, editview" = ["safety/review-log/c08-f09b", "safety/review-log/c17-f07"]
+accepted."`string`, `dynamic` or function value" = ["safety/review-log/c08-f09c"]
+
+[[rule]]
+place = "Section 3.3.1"
 text = "Compound assignments `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=` and `>>=` apply the operator and store the result."
 accepted."Compound assignments `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=` and `>>=` apply the operator and store the result." = ["syntax/compound-assignments"]
+
+[[rule]]
+place = "Section 3.3.1"
+text = "Assignment is a statement and produces no value."
+reported."Assignment is a statement and produces no value." = ["syntax/assignment-as-a-value"]
 
 [[rule]]
 place = "Section 3.3.1"
@@ -2284,6 +2716,20 @@ stdout = """
 26
 """
 
+[[program]]
+id = "assignment-as-a-value"
+disposition = "program"
+code = "H0101"
+rule = "Section 3.3.1 and Appendix A.2: assignment is a statement and produces no value, so a second assignment operator in one statement is an unexpected token (H0101)."
+source = "chained.huros"
+program = '''
+function main()
+    variable first = 1
+    variable second = 2
+    first = second = 3
+    print("{first} {second}")
+'''
+
 [[rule]]
 place = "Section 3.3.2"
 text = "`if`, `elseif` and `else` select one block."
@@ -2294,6 +2740,12 @@ place = "Section 3.3.2"
 text = "A condition is a `boolean` expression or a **binding condition**: `constant` or `variable`, a name, `=` and an expression of optional or outcome type."
 reported."A condition is a `boolean` expression" = ["syntax/condition-that-is-no-boolean"]
 accepted."an expression of optional or outcome type" = ["syntax/binding-conditions-on-outcomes"]
+
+[[rule]]
+place = "Section 3.3.2"
+text = "The block runs when the value is present (or successful), with the name bound to the contained value."
+accepted."present" = ["safety/review-log/c05-f13a"]
+accepted."(or successful)" = ["syntax/binding-conditions-on-outcomes"]
 
 [[rule]]
 place = "Section 3.3.2"
@@ -2308,6 +2760,11 @@ accepted."when it is a temporary, the name receives the contained value by owner
 place = "Section 3.3.2"
 text = "The target may also be a parenthesized list of names when the contained value is a tuple"
 accepted."The target may also be a parenthesized list of names when the contained value is a tuple" = ["safety/review-log/c06-f08a", "safety/review-log/c06-f08b"]
+
+[[rule]]
+place = "Section 3.3.2"
+text = "A binding condition therefore never moves out of a place."
+reported."A binding condition therefore never moves out of a place." = ["safety/review-log/c05-f13d"]
 
 [[program]]
 id = "condition-that-is-no-boolean"
@@ -2389,9 +2846,42 @@ next 0
 
 [[rule]]
 place = "Section 3.3.3"
+text = "`while` repeats its block while a condition holds; it accepts binding conditions."
+accepted."it accepts binding conditions" = ["syntax/binding-conditions-on-outcomes", "safety/review-log/c06-f08a"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "`repeat` runs its block, then evaluates the condition after `until` and repeats while the condition is false."
+accepted."`repeat` runs its block, then evaluates the condition after `until` and repeats while the condition is false." = ["safety/review-log/c05-f16a", "safety/review-log/c18-f03b"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "Names declared in the body of a `repeat` are visible in its `until` condition."
+accepted."Names declared in the body of a `repeat` are visible in its `until` condition." = ["syntax/loops-1"]
+
+[[rule]]
+place = "Section 3.3.3"
 text = "Arrays, views, editviews and strings are iterated directly"
 accepted."strings" = ["syntax/loop-over-a-string"]
 accepted."Arrays, views, editviews" = ["safety/review-log/c10-f01f"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "a read loan of each element for a list, the value itself for a range, a `string` for a splitter and a tuple for a map"
+accepted."a read loan of each element for a list, the value itself for a range, a `string` for a splitter and a tuple for a map" = ["syntax/items-of-a-loop"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "`for edit` makes it an edit loan of each element, directly for arrays and editviews and through the `editable` conformance otherwise, and iterating over `move` of a value consumes the value and binds each element by ownership; a temporary subject whose type is consumable but not iterable, such as a directory listing, is consumed in the same way."
+accepted."directly for arrays and editviews" = ["syntax/loops-1", "safety/review-log/c10-f01f"]
+accepted."through the `editable` conformance otherwise" = ["safety/review-log/c10-f06b", "library/standard-interfaces-4"]
+accepted."iterating over `move` of a value consumes the value and binds each element by ownership" = ["safety/review-log/c08-f12b", "library/standard-interfaces-4"]
+accepted."a temporary subject whose type is consumable but not iterable, such as a directory listing, is consumed in the same way" = ["library/filesystem/listdirectory"]
+
+[[rule]]
+place = "Section 3.3.3"
+text = "A parenthesized list of names splits tuple elements."
+accepted."A parenthesized list of names splits tuple elements." = ["syntax/items-of-a-loop"]
 
 [[rule]]
 place = "Section 3.3.3"
@@ -2470,6 +2960,60 @@ function main()
         print("{index}")
 '''
 
+[[program]]
+id = "items-of-a-loop"
+disposition = "run"
+rule = "Section 3.3.3: the loop variable is a read loan of each element of a list, the value itself for a range, a string for a splitter and a tuple for a map, and a parenthesized list of names splits a tuple."
+source = "items.huros"
+program = '''
+import memory
+import strings
+from collections import list, map
+
+function main()
+    variable boxes = list of memory.box of integer (memory.heap)
+    boxes.append(memory.box of integer (memory.heap, 5))
+    boxes.append(memory.box of integer (memory.heap, 6))
+    for box in boxes
+        print("{box.contents()}")
+    for count in 3 until 5
+        print("{count}")
+    for part in strings.split("a,b", ",")
+        print(part)
+    variable totals = map of (string, integer) (memory.heap)
+    ignore(totals.insert("apples", 4))
+    for total in totals
+        print("{total.0} {total.1}")
+    for (name, total) in totals
+        print("{name} {total}")
+    for (number, word) in [(1, "one"), (2, "two")]
+        print("{number} {word}")
+    print("{boxes.length}")
+'''
+stdout = '''
+5
+6
+3
+4
+a
+b
+apples 4
+apples 4
+1 one
+2 two
+2
+'''
+
+[[rule]]
+place = "Section 3.3.4"
+text = "Alternatives in one case are separated by `or`."
+accepted."Alternatives in one case are separated by `or`." = ["syntax/pattern-forms", "safety/review-log/c18-f01c"]
+
+[[rule]]
+place = "Section 3.3.4"
+text = "An `else` block runs when no case matches."
+accepted."An `else` block runs when no case matches." = ["syntax/first-matching-case", "syntax/pattern-forms"]
+
 [[rule]]
 place = "Section 3.3.4"
 text = "A violation is error `H0305`, so some block always runs."
@@ -2512,6 +3056,32 @@ stdout = """
 
 [[rule]]
 place = "Section 3.3.5"
+text = "`return` ends the function, with a value unless the result type is `nothing`."
+reported."with a value" = ["syntax/return-without-a-value"]
+reported."unless the result type is `nothing`" = ["syntax/value-returned-where-the-result-is-nothing"]
+
+[[rule]]
+place = "Section 3.3.5"
+text = "A path through a body ends at `return`, at `fail`, at a call or other expression of type `never`, such as `trap(message)`, or at a loop that never completes, which is a `while` whose condition is the literal `true` and whose body has no `break` that leaves it."
+reported."whose condition is the literal `true`" = ["safety/review-log/c08-f04h", "safety/review-log/c08-f04i"]
+reported."whose body has no `break` that leaves it" = ["safety/review-log/c08-f04d", "safety/review-log/c08-f04g"]
+accepted."ends at `return`, at `fail`, at a call or other expression of type `never`, such as `trap(message)`, or at a loop that never completes" = ["safety/review-log/c08-f04c"]
+accepted."no `break` that leaves it" = ["safety/review-log/c08-f04f"]
+
+[[rule]]
+place = "Section 3.3.5"
+text = "An `if` with an `else`, or a `match`, which always runs one of its blocks, ends every path through it when each of its blocks does, and an `unchecked` block when its body does; an `if` without an `else` never does."
+reported."an `if` without an `else` never does" = ["safety/review-log/c08-f04e"]
+accepted."ends every path through it when each of its blocks does, and an `unchecked` block when its body does" = ["safety/review-log/c08-f04c", "safety/review-log/c18-f01c"]
+
+[[rule]]
+place = "Section 3.3.5"
+text = "In a function whose result type is not `nothing`, the end of the body must be unreachable, so every path ends in one of these ways; in a function whose result type is `never`, in addition, no `return` may appear."
+reported."In a function whose result type is not `nothing`, the end of the body must be unreachable" = ["safety/review-log/c08-f04a", "safety/review-log/c08-f04e"]
+reported."in a function whose result type is `never`, in addition, no `return` may appear" = ["safety/review-log/c08-f04b"]
+
+[[rule]]
+place = "Section 3.3.5"
 text = "A violation of either rule is error `H0328`."
 reported."A violation of either rule is error `H0328`." = [
     "safety/review-log/c08-f04a",
@@ -2522,6 +3092,42 @@ reported."A violation of either rule is error `H0328`." = [
     "safety/review-log/c08-f04h",
     "safety/review-log/c08-f04i",
 ]
+
+[[rule]]
+place = "Section 3.3.5"
+text = "A function whose result type is inferred and whose end is reachable has the result type `nothing`, so none of its `return` statements may carry a value (Section 4.18)."
+reported."A function whose result type is inferred and whose end is reachable has the result type `nothing`, so none of its `return` statements may carry a value (Section 4.18)." = ["safety/review-log/c08-f04j"]
+
+[[program]]
+id = "return-without-a-value"
+disposition = "program"
+code = "H0301"
+rule = "Section 3.3.5: return ends the function with a value unless its result type is nothing, so one without a value in a function that returns an integer is H0301."
+source = "nothing.huros"
+program = '''
+function integer half(integer value)
+    if value % 2 != 0
+        return
+    return value / 2
+
+function main()
+    print("{half(4)}")
+'''
+
+[[program]]
+id = "value-returned-where-the-result-is-nothing"
+disposition = "program"
+code = "H0301"
+rule = "Section 3.3.5: return ends the function with a value unless its result type is nothing, so one with a value in a function that states nothing is H0301."
+source = "report.huros"
+program = '''
+function nothing report(integer value)
+    print("{value}")
+    return value
+
+function main()
+    report(4)
+'''
 
 [[rule]]
 place = "Section 3.3.6"
@@ -2729,9 +3335,19 @@ accepted."Arguments are evaluated from left to right." = ["syntax/arguments-from
 
 [[rule]]
 place = "Section 3.4.2"
+text = "A function named `length` whose only parameter is a read loan of a collection is called as a property, `c.length`, without parentheses, the same way as the length of arrays, views and strings"
+accepted."A function named `length` whose only parameter is a read loan of a collection is called as a property, `c.length`, without parentheses, the same way as the length of arrays, views and strings" = ["safety/review-log/c17-f16b"]
+
+[[rule]]
+place = "Section 3.4.2"
 text = "A call of the form `x.f(arguments)` calls `f(x, arguments)`, and `x.f of T (arguments)`, with explicit type arguments, calls `f of T (x, arguments)`."
 accepted."`x.f(arguments)` calls `f(x, arguments)`" = ["syntax/method-calls"]
 accepted."`x.f of T (arguments)`, with explicit type arguments, calls `f of T (x, arguments)`" = ["syntax/method-call-with-type-arguments"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "The name `f` is looked up first among the functions of the module that declares the type of `x`."
+accepted."The name `f` is looked up first among the functions of the module that declares the type of `x`." = ["syntax/method-calls"]
 
 [[rule]]
 place = "Section 3.4.2"
@@ -2741,9 +3357,26 @@ accepted."only when it declares none is `f` looked up among the names in scope" 
 
 [[rule]]
 place = "Section 3.4.2"
+text = "The receiver `x` is passed in the mode of the first parameter of `f` without a marker."
+accepted."The receiver `x` is passed in the mode of the first parameter of `f` without a marker." = ["syntax/method-calls", "safety/review-log/c14-f05b"]
+
+[[rule]]
+place = "Section 3.4.2"
 text = "When that parameter is in `take` mode, `x` is a named place and its type is not copyable, the call would move `x` without a visible marker, so the method form is error `H0413` and the call is written `f(move x, arguments)`; a temporary receiver is moved as any temporary is."
 reported."When that parameter is in `take` mode, `x` is a named place and its type is not copyable, the call would move `x` without a visible marker, so the method form is error `H0413` and the call is written `f(move x, arguments)`; a temporary receiver is moved as any temporary is." = ["safety/review-log/c06-f07a"]
 accepted."a temporary receiver is moved as any temporary is" = ["safety/review-log/c06-f07b"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "`Point(x = 1.0, y = 2.0)` builds a structure, and a type whose module declares an exported function named `create` returning that type is constructed by that function, as in `list of integer (memory.heap)`"
+accepted."`Point(x = 1.0, y = 2.0)` builds a structure" = ["syntax/field-defaults"]
+accepted."a type whose module declares an exported function named `create` returning that type is constructed by that function" = ["syntax/types-built-by-their-create-functions"]
+
+[[rule]]
+place = "Section 3.4.2"
+text = "Trailing type arguments that are omitted are inferred from the arguments and the expected type; defaults apply only to those that remain undetermined, so `list of integer (read arena)` is a list whose allocator type is `read memory.arena`."
+accepted."Trailing type arguments that are omitted are inferred from the arguments and the expected type; defaults apply only to those that remain undetermined" = ["safety/review-log/c08-f06a", "safety/review-log/c08-f06b"]
+accepted."`list of integer (read arena)` is a list whose allocator type is `read memory.arena`" = ["semantics/growth-with-each-allocator"]
 
 [[program]]
 id = "type-call-with-an-unknown-field"
@@ -2979,6 +3612,11 @@ reported."It is required for every named place passed to an `edit` parameter" = 
 
 [[rule]]
 place = "Section 3.4.3"
+text = "and it binds a loan to a name, as in `constant slot = edit grid[row][column]`"
+accepted."and it binds a loan to a name, as in `constant slot = edit grid[row][column]`" = ["safety/review-log/c08-f09b"]
+
+[[rule]]
+place = "Section 3.4.3"
 text = "A temporary, such as the result of a call, may be passed to an `edit` parameter without a marker; it is destroyed at the end of the statement."
 accepted."A temporary, such as the result of a call, may be passed to an `edit` parameter without a marker; it is destroyed at the end of the statement." = ["syntax/temporary-lent-for-editing"]
 
@@ -3142,6 +3780,24 @@ accepted."without parentheses" = ["syntax/operators-with-parentheses"]
 place = "Section 3.4.5"
 text = "Comparisons do not chain (`H0103`)."
 reported."Comparisons do not chain (`H0103`)." = ["syntax/chained-comparison", "syntax/chained-equality"]
+
+[[rule]]
+place = "Section 3.4.5"
+text = "`x is name` tests whether an enumeration, optional or outcome value is the named variant, and `x is none` tests for absence."
+accepted."an enumeration" = ["lexical/aliases"]
+accepted."optional or outcome value" = ["semantics/uses-of-an-outcome"]
+accepted."`x is none` tests for absence" = ["types/conversions-that-may-fail", "library/collections/get"]
+
+[[rule]]
+place = "Section 3.4.5"
+text = "`a to b` and `a until b` form inclusive and half-open ranges of integers or characters."
+accepted."of integers" = ["syntax/labelled-loops", "syntax/items-of-a-loop"]
+accepted."or characters" = ["safety/review-log/c12-f20"]
+
+[[rule]]
+place = "Section 3.4.5"
+text = "A range used as an index selects a view."
+accepted."A range used as an index selects a view." = ["types/selections-up-to-the-length"]
 
 [[program]]
 id = "and-before-or"
@@ -3333,6 +3989,11 @@ accepted."a range of integer or single-character string literals with `to` or `u
 
 [[rule]]
 place = "Section 3.6"
+text = "`none`, which matches an absent optional, and `present(subpattern)`, which matches a present one"
+accepted."`none`, which matches an absent optional, and `present(subpattern)`, which matches a present one" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section 3.6"
 text = "a variant name, optionally followed by parenthesized subpatterns for its payload;"
 accepted."a variant name, optionally followed by parenthesized subpatterns for its payload;" = ["syntax/pattern-forms"]
 
@@ -3343,8 +4004,18 @@ accepted."a parenthesized list of at least two subpatterns, which matches a tupl
 
 [[rule]]
 place = "Section 3.6"
+text = "inside parentheses, the name `_`, which matches any value and binds nothing, and may appear any number of times"
+accepted."inside parentheses, the name `_`, which matches any value and binds nothing, and may appear any number of times" = ["syntax/pattern-forms", "safety/review-log/c09-f07b"]
+
+[[rule]]
+place = "Section 3.6"
 text = "At the top level of a case, a name always denotes a variant of the subject's type; a name that is not a variant is error `H0201`."
 reported."At the top level of a case, a name always denotes a variant of the subject's type; a name that is not a variant is error `H0201`." = ["syntax/name-that-is-no-variant"]
+
+[[rule]]
+place = "Section 3.6"
+text = "Inside parentheses, a name that denotes a variant of the expected payload type is a variant pattern, `_` matches anything, and any other name binds the corresponding value."
+accepted."Inside parentheses, a name that denotes a variant of the expected payload type is a variant pattern, `_` matches anything, and any other name binds the corresponding value." = ["syntax/pattern-forms"]
 
 [[rule]]
 place = "Section 3.6"
@@ -3462,6 +4133,17 @@ function main()
 
 [[rule]]
 place = "Section 3.7"
+text = "A pragma line immediately before a declaration, possibly among other pragma and documentation lines, applies to that declaration."
+accepted."A pragma line immediately before a declaration, possibly among other pragma and documentation lines, applies to that declaration." = ["lexical/documentation-attachments"]
+
+[[rule]]
+place = "Section 3.7"
+text = "A pragma line at the start of a block, not followed by a nested function, applies to the rest of the block."
+reported."A pragma line at the start of a block, not followed by a nested function, applies to the rest of the block." = ["syntax/inline-block", "safety/review-log/c08-f07b"]
+accepted."A pragma line at the start of a block, not followed by a nested function, applies to the rest of the block." = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
 text = "A pragma in a position its scope does not allow, an unknown pragma name, or an invalid argument is error `H0101`."
 reported."A pragma in a position its scope does not allow" = [
     "syntax/alignment-of-a-function",
@@ -3572,6 +4254,11 @@ reported."a string of comma-separated features" = ["syntax/invalid-targetfeature
 
 [[rule]]
 place = "Section 3.7"
+text = "Compiles the function for additional instruction set features."
+accepted."Compiles the function for additional instruction set features." = ["semantics/call-where-the-target-has-the-feature"]
+
+[[rule]]
+place = "Section 3.7"
 text = "Calls from code without those features are allowed only under a matching feature test (Section 6.12); otherwise error `H0704`. |"
 reported."Calls from code without those features are allowed only under a matching feature test (Section 6.12); otherwise error `H0704`. |" = ["safety/review-log/c13-f03g"]
 accepted."only under a matching feature test" = ["safety/review-log/c13-f03h", "safety/review-log/c04-f04j"]
@@ -3667,6 +4354,12 @@ reported."a positive integer literal, a number of bytes" = ["syntax/invalid-regi
 
 [[rule]]
 place = "Section 3.7"
+text = "It lets callbacks on threads without a region, and interrupt and signal handlers, create fresh values (Section 5.7)."
+accepted."callbacks on threads without a region" = ["safety/review-log/c16-f01b"]
+accepted."and interrupt and signal handlers" = ["safety/review-log/c16-f02g"]
+
+[[rule]]
+place = "Section 3.7"
 text = "| `test` | function | none | Registers a test for `huros test`; the function is omitted from other builds. |"
 reported."| function |" = ["syntax/test-structure"]
 
@@ -3731,6 +4424,16 @@ text = "| `vectorize` | block of a loop body | `on` or `off` | Loop vectorizatio
 reported."| block of a loop body |" = ["syntax/vectorized-function"]
 reported."`on` or `off`" = ["syntax/invalid-vectorize-argument"]
 accepted."`on` or `off`" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "`checks`, `inline`, `cold`, `optimize`, `deprecated`, `likely`, `unlikely`, `unroll` and `vectorize`, together with `linkage internal` or `external`, never change what a checked program computes"
+accepted."`checks`, `inline`, `cold`, `optimize`, `deprecated`, `likely`, `unlikely`, `unroll` and `vectorize`, together with `linkage internal` or `external`, never change what a checked program computes" = ["syntax/pragmas-that-change-nothing"]
+
+[[rule]]
+place = "Section 3.7"
+text = "The **assumption pragmas**, `assume`, `stackcheck off`, and `linkname`, `linkage weak` and `section` on a definition in Huros, are unchecked assertions that the audit report lists (Section 5.11)."
+accepted."are unchecked assertions that the audit report lists" = ["toolchain/unchecked-definitions", "toolchain/unchecked-items"]
 
 [[rule]]
 place = "Section 3.7"
@@ -4727,8 +5430,45 @@ odd: true
 
 [[rule]]
 place = "Section 4.2"
+text = "All widths are exact on every target."
+accepted."All widths are exact on every target." = ["types/scalar-sizes", "types/integer-ranges"]
+
+[[rule]]
+place = "Section 4.2"
 text = "| `boolean` | 8 | none | 1 | 0 is false, 1 is true; other bit patterns are invalid | `true`, `false` | two |"
 reported."other bit patterns are invalid" = ["safety/review-log/c01-f09d"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `character` | 32 | unsigned | 4 | a Unicode scalar value | a one-character string literal where a character is expected | U+0000 to U+D7FF and U+E000 to U+10FFFF |"
+accepted."32 | unsigned | 4" = ["types/scalar-sizes"]
+accepted."a one-character string literal where a character is expected" = ["syntax/pattern-forms"]
+accepted."U+0000 to U+D7FF and U+E000 to U+10FFFF" = ["types/conversions-that-may-fail"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer8` | 8 | signed | 1 | two's complement | integer literal | -128 to 127 |"
+accepted."| `integer8` | 8 | signed | 1 | two's complement | integer literal | -128 to 127 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer16` | 16 | signed | 2 | two's complement | integer literal | -32768 to 32767 |"
+accepted."| `integer16` | 16 | signed | 2 | two's complement | integer literal | -32768 to 32767 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer32` | 32 | signed | 4 | two's complement | integer literal | -2^31 to 2^31 - 1 |"
+accepted."| `integer32` | 32 | signed | 4 | two's complement | integer literal | -2^31 to 2^31 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer64` | 64 | signed | 8 | two's complement | integer literal | -2^63 to 2^63 - 1 |"
+accepted."| `integer64` | 64 | signed | 8 | two's complement | integer literal | -2^63 to 2^63 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `integer128` | 128 | signed | 16 | two's complement | integer literal | -2^127 to 2^127 - 1 |"
+accepted."| `integer128` | 128 | signed | 16 | two's complement | integer literal | -2^127 to 2^127 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
 
 [[rule]]
 place = "Section 4.2"
@@ -4737,13 +5477,63 @@ accepted."-2^(N-1) to 2^(N-1) - 1" = ["types/integer-ranges"]
 
 [[rule]]
 place = "Section 4.2"
+text = "| `unsignedinteger8` | 8 | unsigned | 1 | binary | integer literal | 0 to 255 |"
+accepted."| `unsignedinteger8` | 8 | unsigned | 1 | binary | integer literal | 0 to 255 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger16` | 16 | unsigned | 2 | binary | integer literal | 0 to 65535 |"
+accepted."| `unsignedinteger16` | 16 | unsigned | 2 | binary | integer literal | 0 to 65535 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger32` | 32 | unsigned | 4 | binary | integer literal | 0 to 2^32 - 1 |"
+accepted."| `unsignedinteger32` | 32 | unsigned | 4 | binary | integer literal | 0 to 2^32 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger64` | 64 | unsigned | 8 | binary | integer literal | 0 to 2^64 - 1 |"
+accepted."| `unsignedinteger64` | 64 | unsigned | 8 | binary | integer literal | 0 to 2^64 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger128` | 128 | unsigned | 16 | binary | integer literal | 0 to 2^128 - 1 |"
+accepted."| `unsignedinteger128` | 128 | unsigned | 16 | binary | integer literal | 0 to 2^128 - 1 |" = ["types/integer-ranges", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
 text = "| `unsignedinteger`N, 1 to 128 | N | unsigned | storage size | binary in N bits, zero-extended into its storage | integer literal | 0 to 2^N - 1 |"
 accepted."0 to 2^N - 1" = ["types/integer-ranges"]
 
 [[rule]]
 place = "Section 4.2"
+text = "| `integer` | address width | signed | address width in bytes | two's complement | integer literal | as `integer32` or `integer64` |"
+accepted."| `integer` | address width | signed | address width in bytes | two's complement | integer literal | as `integer32` or `integer64` |" = ["types/scalar-sizes", "types/address-width-of-arm64-32"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `unsignedinteger` | address width | unsigned | address width in bytes | binary | integer literal | as `unsignedinteger32` or `unsignedinteger64` |"
+accepted."| `unsignedinteger` | address width | unsigned | address width in bytes | binary | integer literal | as `unsignedinteger32` or `unsignedinteger64` |" = ["types/scalar-sizes", "types/address-width-of-arm64-32"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `float16` | 16 | sign bit | 2 | IEEE 754 binary16 | floating-point literal | finite values, infinities, NaN |"
+accepted."| `float16` | 16 | sign bit | 2 | IEEE 754 binary16 | floating-point literal | finite values, infinities, NaN |" = ["types/floating-point-widths", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
 text = "| `bfloat16` | 16 | sign bit | 2 | 1 sign, 8 exponent and 7 fraction bits | floating-point literal | as above |"
 accepted."1 sign, 8 exponent and 7 fraction bits" = ["types/floating-point-widths"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `float32` | 32 | sign bit | 4 | IEEE 754 binary32 | floating-point literal | as above |"
+accepted."| `float32` | 32 | sign bit | 4 | IEEE 754 binary32 | floating-point literal | as above |" = ["types/floating-point-widths", "types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "| `float64` | 64 | sign bit | 8 | IEEE 754 binary64 | floating-point literal | as above |"
+accepted."| `float64` | 64 | sign bit | 8 | IEEE 754 binary64 | floating-point literal | as above |" = ["types/floating-point-widths", "types/scalar-sizes", "types/floating-point-arithmetic"]
 
 [[rule]]
 place = "Section 4.2"
@@ -4754,6 +5544,21 @@ accepted."IEEE 754 binary128" = ["types/floating-point-widths"]
 place = "Section 4.2"
 text = "The **storage size** of an integer of width N is the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits."
 accepted."The **storage size** of an integer of width N is the smallest of 1, 2, 4, 8 and 16 bytes that holds N bits." = ["types/scalar-sizes"]
+
+[[rule]]
+place = "Section 4.2"
+text = "In a structure with `pragma layout bits` the integer occupies exactly N bits."
+accepted."In a structure with `pragma layout bits` the integer occupies exactly N bits." = ["types/layout-of-bits"]
+
+[[rule]]
+place = "Section 4.2"
+text = "A stored integer whose extension bits disagree with its value is invalid; checked code cannot create one."
+reported."A stored integer whose extension bits disagree with its value is invalid; checked code cannot create one." = ["safety/review-log/c03-f06a", "safety/review-log/c03-f06d"]
+
+[[rule]]
+place = "Section 4.2"
+text = "the operation is performed by routines in the runtime support library"
+accepted."the operation is performed by routines in the runtime support library" = ["types/floating-point-widths"]
 
 [[program]]
 id = "scalar-sizes"
@@ -4928,6 +5733,11 @@ reported."`integer` is distinct from `integer64` even where the widths agree" = 
 
 [[rule]]
 place = "Section 4.3"
+text = "`T(x)` is accepted only where it is exact for both widths (Section 4.19)"
+reported."`T(x)` is accepted only where it is exact for both widths (Section 4.19)" = ["safety/review-log/c14-f03a"]
+
+[[rule]]
+place = "Section 4.3"
 text = "The checks that do depend on the address width are those that use sizes, layouts or compile-time values, because compile-time evaluation uses the widths of the compilation target (Section 6.7): a literal that does not fit `integer` is error `H0309`, and a compile-time computation that overflows or fails a `staticassert` is error `H0318`; the sizes compared by a reinterpretation (`H0301`); whether a type has padding, and so whether it is plain, which decides overlay fields (`H0322`) and the element types of GPU buffers; and every type whose length or other value argument is computed from a size, such as `array of (unsignedinteger8, integer.size)`."
 reported."a literal that does not fit `integer` is error `H0309`" = ["safety/review-log/c14-f03b"]
 reported."a compile-time computation that overflows" = ["safety/review-log/c14-f03g"]
@@ -4942,6 +5752,16 @@ accepted."whether a type has padding, and so whether it is plain" = ["types/gpu-
 place = "Section 4.3"
 text = "Overflow traps on every target, so a computation that fits in 64 bits but not in 32 traps on the 32-bit target instead of producing a different value."
 reported."Overflow traps on every target, so a computation that fits in 64 bits but not in 32 traps on the 32-bit target instead of producing a different value." = ["types/product-beyond-32-bits"]
+
+[[rule]]
+place = "Section 4.3"
+text = "The alias `float` names `float64` on every target (Section 2.8)."
+accepted."The alias `float` names `float64` on every target (Section 2.8)." = ["lexical/aliases"]
+
+[[rule]]
+place = "Section 4.3"
+text = "Integer literals without an expected type have type `integer`, and floating-point literals have type `float64` (Section 4.18)."
+accepted."Integer literals without an expected type have type `integer`, and floating-point literals have type `float64` (Section 4.18)." = ["safety/review-log/c02-f05a", "safety/review-log/c02-f05c"]
 
 [[program]]
 id = "address-width-of-arm64-32"
@@ -5028,6 +5848,22 @@ function main()
 
 [[rule]]
 place = "Section 4.4"
+text = "A **`string`** is an immutable view of UTF-8 encoded text: an address and a length in bytes."
+reported."immutable" = ["safety/review-log/c09-f02a"]
+accepted."an address and a length in bytes" = ["types/representation-of-views-and-strings"]
+
+[[rule]]
+place = "Section 4.4"
+text = "literals are validated by the compiler and conversions from bytes are validated at run time (`strings.fromutf8`)"
+accepted."conversions from bytes are validated at run time (`strings.fromutf8`)" = ["library/strings/fromutf8"]
+
+[[rule]]
+place = "Section 4.4"
+text = "It is copyable and its validity is tracked by anchors (Section 5.6)."
+reported."its validity is tracked by anchors" = ["safety/review-log/c13-f01c", "safety/review-log/c01-f02g"]
+
+[[rule]]
+place = "Section 4.4"
 text = "`s.length` is the length in bytes."
 accepted."`s.length` is the length in bytes." = ["types/strings-by-bytes"]
 
@@ -5096,8 +5932,26 @@ accepted."occupies no storage" = ["types/nothing-occupies-no-storage"]
 
 [[rule]]
 place = "Section 4.5"
+text = "An exported function, an interface member or a foreign function declared without a result type returns `nothing`; in any other function an omitted result type is inferred, and it is `nothing` when no `return` carries a value (Section 4.18)."
+accepted."An exported function" = ["safety/review-log/c01-f11a"]
+accepted."an interface member or a foreign function declared without a result type returns `nothing`" = ["safety/review-log/c01-f11c"]
+accepted."in any other function an omitted result type is inferred, and it is `nothing` when no `return` carries a value" = ["types/inferred-result-types"]
+
+[[rule]]
+place = "Section 4.5"
+text = "a function whose result type is `never` does not return"
+reported."a function whose result type is `never` does not return" = ["safety/review-log/c08-f04b", "safety/review-log/c08-f04e"]
+
+[[rule]]
+place = "Section 4.5"
 text = "an expression of type `never` may be used where any type is expected"
 accepted."an expression of type `never` may be used where any type is expected" = ["types/never-where-a-value-is-expected"]
+
+[[rule]]
+place = "Section 4.5"
+text = "`trap` and `process.exit` have result type `never`."
+accepted."`trap`" = ["safety/review-log/c08-f04c"]
+accepted."and `process.exit` have result type `never`" = ["types/process-exit-ends-a-path"]
 
 [[program]]
 id = "nothing-occupies-no-storage"
@@ -5132,6 +5986,30 @@ function main()
 '''
 stdout = "8 4\n"
 
+[[program]]
+id = "process-exit-ends-a-path"
+disposition = "run"
+rule = "Section 4.5: process.exit has the result type never, so a path through a function that returns an integer may end with it, and the program ends with the given status."
+source = "leaving.huros"
+program = '''
+import process
+
+function integer positive(integer value)
+    if value > 0
+        return value
+    print("no positive value")
+    process.exit(3)
+
+function main()
+    print("{positive(2)}")
+    print("{positive(0)}")
+'''
+stdout = """
+2
+no positive value
+"""
+exit-status = 3
+
 [[rule]]
 place = "Section 4.6"
 text = "A structure is **copyable**, meaning that assignment and argument passing copy it bit for bit, when every field is copyable and its module declares no `cleanup` function for it (Section 6.2)."
@@ -5163,6 +6041,11 @@ reported."A type that contains any of these is not copyable." = [
     "safety/review-log/c05-f03q",
     "safety/review-log/c05-f03r",
 ]
+
+[[rule]]
+place = "Section 4.6"
+text = "Otherwise a structure is moved, and leaving a named place requires `move`."
+reported."Otherwise a structure is moved, and leaving a named place requires `move`." = ["types/copy-of-a-structure-with-a-cleanup-function", "safety/review-log/c05-f03d"]
 
 [[rule]]
 place = "Section 4.6"
@@ -5310,6 +6193,30 @@ function main()
 '''
 stdout = "5\n"
 
+[[program]]
+id = "returned-values-are-moved"
+disposition = "run"
+rule = "Section 4.6 and erratum E46: a return statement that names a local of the function, or a parameter in take mode, moves the value out, so 300 bytes leave both functions without a copy and without warning W0302."
+source = "pages.huros"
+program = '''
+structure Page
+    array of (unsignedinteger8, 300) bytes
+
+function Page filled(unsignedinteger8 value)
+    constant page = Page(bytes = array of (unsignedinteger8, 300) (value))
+    return page
+
+function Page handed(take Page page)
+    return page
+
+function main()
+    constant page = handed(filled(7))
+    print("{page.bytes[299]}")
+'''
+stdout = """
+7
+"""
+
 [[rule]]
 place = "Section 4.7"
 text = "a `match` over an enumeration without `else` must handle every variant"
@@ -5324,6 +6231,11 @@ accepted."which returns `none` for a number that is not a declared value" = ["sy
 place = "Section 4.7"
 text = "Reinterpreting memory as an enumeration requires `unchecked`."
 reported."Reinterpreting memory as an enumeration requires `unchecked`." = ["types/reinterpretation-as-an-enumeration"]
+
+[[rule]]
+place = "Section 4.7"
+text = "Invalid enumeration states are therefore unrepresentable in checked code."
+reported."Invalid enumeration states are therefore unrepresentable in checked code." = ["types/reinterpretation-as-an-enumeration"]
 
 [[program]]
 id = "variant-without-a-case"
@@ -5371,10 +6283,22 @@ function main()
 
 [[rule]]
 place = "Section 4.8"
+text = "`array of (T, N)` holds exactly N elements of T inline; N is a compile-time constant."
+reported."N is a compile-time constant" = ["semantics/value-argument-from-a-local"]
+accepted."holds exactly N elements of T inline" = ["types/sizes-in-addresses"]
+
+[[rule]]
+place = "Section 4.8"
 text = "An array is created by an array literal with exactly N elements, such as `[1, 2, 3]`, or by a type call with one argument, `array of (T, N) (value)`, which creates an array whose N elements are copies of `value`; T must then be copyable."
 reported."an array literal with exactly N elements" = ["types/array-literal-of-another-length"]
 reported."T must then be copyable" = ["safety/review-log/c01-f13b", "safety/review-log/c01-f13c"]
 accepted."which creates an array whose N elements are copies of `value`" = ["safety/review-log/c01-f13a"]
+
+[[rule]]
+place = "Section 4.8"
+text = "`view of T` is a read-only window onto a contiguous sequence of T stored elsewhere, and `editview of T` is a window through which the elements may be modified."
+reported."a read-only window" = ["types/assignment-of-an-element-of-a-view"]
+accepted."`editview of T` is a window through which the elements may be modified" = ["types/sequence-operations"]
 
 [[rule]]
 place = "Section 4.8"
@@ -5398,6 +6322,12 @@ accepted."the element place" = ["types/sequence-operations"]
 place = "Section 4.8"
 text = "| `s[a until b]`, `s[a to b]` | arrays, views, editviews, `string` | a view, editview or string of the range |"
 accepted."| `s[a until b]`, `s[a to b]` | arrays, views, editviews, `string` | a view, editview or string of the range |" = ["types/sequence-operations"]
+
+[[rule]]
+place = "Section 4.8"
+text = "| `array of (T, N) (value)` | arrays of a copyable T | an array of N copies of `value` |"
+reported."arrays of a copyable T" = ["safety/review-log/c01-f13b", "safety/review-log/c01-f13c"]
+accepted."an array of N copies of `value`" = ["safety/review-log/c01-f13a"]
 
 [[rule]]
 place = "Section 4.8"
@@ -5494,6 +6424,22 @@ function main()
 '''
 
 [[program]]
+id = "assignment-of-an-element-of-a-view"
+disposition = "program"
+code = "H0409"
+rule = "Section 4.8 and rule R2: a view is a read-only window onto its elements, so an assignment of one through it is H0409."
+source = "window.huros"
+program = '''
+function clear(view of integer values)
+    values[0] = 0
+
+function main()
+    constant numbers = [1, 2]
+    clear(numbers)
+    print("{numbers[0]}")
+'''
+
+[[program]]
 id = "array-length-from-a-parameter"
 disposition = "program"
 code = "H0316"
@@ -5507,6 +6453,12 @@ function integer filled(unsignedinteger count)
 
 [[rule]]
 place = "Section 4.9"
+text = "`range of T` is the type of `a until b` and `a to b` when T is an integer type or `character`"
+accepted."an integer type" = ["safety/review-log/c02-f15c"]
+accepted."or `character`" = ["safety/review-log/c12-f20"]
+
+[[rule]]
+place = "Section 4.9"
 text = "the two bounds have type T (Section 4.18)"
 accepted."the two bounds have type T (Section 4.18)" = ["safety/review-log/c12-f04"]
 
@@ -5514,6 +6466,11 @@ accepted."the two bounds have type T (Section 4.18)" = ["safety/review-log/c12-f
 place = "Section 4.9"
 text = "A range is copyable and holds its bounds and whether the upper bound is included."
 accepted."A range is copyable and holds its bounds and whether the upper bound is included." = ["safety/review-log/c02-f15c"]
+
+[[rule]]
+place = "Section 4.9"
+text = "It is iterable, yielding each value from the lower bound upward"
+accepted."It is iterable, yielding each value from the lower bound upward" = ["safety/review-log/c02-f15c", "syntax/items-of-a-loop"]
 
 [[rule]]
 place = "Section 4.9"
@@ -5629,6 +6586,16 @@ abc bc 0
 
 [[rule]]
 place = "Section 4.10"
+text = "`tuple of (A, B, ...)` holds two or more values."
+accepted."`tuple of (A, B, ...)` holds two or more values." = ["types/tuple-elements"]
+
+[[rule]]
+place = "Section 4.10"
+text = "A tuple literal is a parenthesized list of at least two expressions."
+accepted."A tuple literal is a parenthesized list of at least two expressions." = ["types/tuple-elements"]
+
+[[rule]]
+place = "Section 4.10"
 text = "Elements are selected with `.0`, `.1` and so on, or split by a declaration such as `constant (low, high) = bounds`."
 accepted."Elements are selected with `.0`, `.1` and so on, or split by a declaration such as `constant (low, high) = bounds`." = ["types/tuple-elements"]
 
@@ -5658,6 +6625,11 @@ stdout = "-2 9 -2 9 9 tuple false\n"
 
 [[rule]]
 place = "Section 4.11"
+text = "`optional of T` has two variants: `present(T)`, which holds a value of T, and `none`."
+accepted."`optional of T` has two variants: `present(T)`, which holds a value of T, and `none`." = ["safety/review-log/c02-f12"]
+
+[[rule]]
+place = "Section 4.11"
 text = "A value of T is coerced to `optional of T` where the optional is expected, and a `match` on an optional uses the patterns `present(name)` and `none`."
 accepted."A value of T is coerced to `optional of T` where the optional is expected" = ["types/implicit-coercions"]
 accepted."a `match` on an optional uses the patterns `present(name)` and `none`" = ["safety/review-log/c02-f12"]
@@ -5666,6 +6638,16 @@ accepted."a `match` on an optional uses the patterns `present(name)` and `none`"
 place = "Section 4.11"
 text = "The contained value is reached with a binding condition, `match`, `try`, `must` or `else` (Section 6.3); there is no other way to read it"
 reported."there is no other way to read it" = ["types/optional-is-not-its-value"]
+
+[[rule]]
+place = "Section 4.11"
+text = "is the result of calling a function declared with `fails E` without handling the failure at the call"
+accepted."is the result of calling a function declared with `fails E` without handling the failure at the call" = ["semantics/uses-of-an-outcome"]
+
+[[rule]]
+place = "Section 4.11"
+text = "It has the variants `success(T)` and `failure(E)`."
+accepted."It has the variants `success(T)` and `failure(E)`." = ["semantics/uses-of-an-outcome"]
 
 [[program]]
 id = "optional-is-not-its-value"
@@ -5683,6 +6665,11 @@ function main()
 
 [[rule]]
 place = "Section 4.12"
+text = "`function Result (First, Second)` is the type of a callable value that takes arguments of types First and Second and returns Result."
+accepted."`function Result (First, Second)` is the type of a callable value that takes arguments of types First and Second and returns Result." = ["types/function-values"]
+
+[[rule]]
+place = "Section 4.12"
 text = "Parameter types may carry modes, as in `function (edit Buffer)`, and the type may carry a `fails` clause."
 accepted."Parameter types may carry modes, as in `function (edit Buffer)`, and the type may carry a `fails` clause." = ["types/function-values"]
 
@@ -5696,6 +6683,11 @@ place = "Section 4.12"
 text = "A closure is also coerced to the erased form `function Result (First, Second)`, which is two addresses"
 accepted."A closure is also coerced to the erased form" = ["types/function-values"]
 accepted."which is two addresses" = ["types/sizes-in-addresses"]
+
+[[rule]]
+place = "Section 4.12"
+text = "An erased function value depends on the storage of the closure it came from, so it is tracked by anchors like any other loan."
+reported."An erased function value depends on the storage of the closure it came from, so it is tracked by anchors like any other loan." = ["safety/function-value-of-a-destroyed-closure", "safety/review-log/c08-f02d"]
 
 [[rule]]
 place = "Section 4.12"
@@ -5726,6 +6718,22 @@ accepted."whose obligation then covers every call made through the value" = ["sa
 place = "Section 4.12"
 text = "A function with a calling convention other than `huros` becomes a function value through an adapter that the compiler generates with the `huros` convention"
 accepted."A function with a calling convention other than `huros` becomes a function value through an adapter that the compiler generates with the `huros` convention" = ["safety/review-log/c08-f01c", "safety/review-log/c08-f01g"]
+
+[[rule]]
+place = "Section 4.12"
+text = "interrupt and kernel functions never become values (Section 6.12)"
+reported."interrupt" = ["safety/review-log/c05-f09a"]
+reported."and kernel functions never become values" = ["safety/review-log/c04-f04g"]
+
+[[rule]]
+place = "Section 4.12"
+text = "A function type has no `from` clause, so a call through a function value gives its result the conservative anchors of Section 5.6."
+reported."A function type has no `from` clause, so a call through a function value gives its result the conservative anchors of Section 5.6." = [
+    "safety/review-log/c08-f02a",
+    "safety/review-log/c08-f02d",
+    "safety/review-log/c08-f02e",
+    "safety/review-log/c08-f02f",
+]
 
 [[program]]
 id = "function-values"
@@ -5777,6 +6785,11 @@ stdout = """
 
 [[rule]]
 place = "Section 4.13"
+text = "A parameter written `edit Buffer target` has the loan type `edit Buffer`."
+accepted."A parameter written `edit Buffer target` has the loan type `edit Buffer`." = ["types/loan-types"]
+
+[[rule]]
+place = "Section 4.13"
 text = "Loan types may also appear as the result type of a function with a `from` clause, as the type of a local `constant`, as the type of a field, and as a type argument, as in `optional of read Entry`."
 accepted."Loan types may also appear as the result type of a function with a `from` clause, as the type of a local `constant`, as the type of a field, and as a type argument, as in `optional of read Entry`." = ["types/loan-types"]
 
@@ -5795,6 +6808,11 @@ accepted."An `edit` loan may be assigned to, which replaces the referent." = ["t
 place = "Section 4.13"
 text = "A read loan of a place that holds an edit loan gives read access only, as `read T` does (Section 5.5)."
 reported."gives read access only" = ["safety/review-log/c02-f01i", "safety/review-log/c02-f01j"]
+
+[[rule]]
+place = "Section 4.13"
+text = "A `read` loan of a `read` loan is the inner loan itself: `read read T` is `read T`, so a parameter of type A in the default `read` mode, with A a loan type `read T`, receives that loan."
+accepted."A `read` loan of a `read` loan is the inner loan itself: `read read T` is `read T`, so a parameter of type A in the default `read` mode, with A a loan type `read T`, receives that loan." = ["types/read-loan-of-a-read-loan"]
 
 [[rule]]
 place = "Section 4.13"
@@ -5841,10 +6859,52 @@ stdout = """
 32
 """
 
+[[program]]
+id = "read-loan-of-a-read-loan"
+disposition = "run"
+rule = "Section 4.13: a read loan of a read loan is the inner loan itself, so a parameter of type A in the default mode receives the loan when A is read Tag, and holder may change while the result is in use."
+source = "tags.huros"
+program = '''
+structure Tag
+    string label
+
+structure Holder
+    read Tag tag
+
+function A same(A source) from source where A is copyable
+    return source
+
+function main()
+    constant first = Tag(label = "first")
+    constant second = Tag(label = "second")
+    variable holder = Holder(tag = read first)
+    constant kept = same of (read Tag) (holder.tag)
+    holder = Holder(tag = read second)
+    print("{kept.label} {holder.tag.label}")
+'''
+stdout = """
+first second
+"""
+
 [[rule]]
 place = "Section 4.14"
 text = "Pointers may be created, copied, compared and converted to `unsignedinteger` in checked code with `addressof(place)` and `p.address`."
 accepted."Pointers may be created, copied, compared and converted to `unsignedinteger` in checked code with `addressof(place)` and `p.address`." = ["types/pointers-in-checked-code"]
+
+[[rule]]
+place = "Section 4.14"
+text = "Reading or writing through a pointer, offsetting it and creating one from an integer require `unchecked` (Section 5.11)."
+reported."Reading" = ["safety/review-log/c02-f16c", "safety/volatileload-in-checked-code"]
+reported."or writing through a pointer" = ["safety/store-in-checked-code", "safety/volatilestore-in-checked-code"]
+reported."offsetting it" = ["safety/offset-in-checked-code"]
+reported."creating one from an integer" = ["safety/pointer-from-an-address-in-checked-code"]
+accepted."Reading or writing through a pointer, offsetting it and creating one from an integer require `unchecked` (Section 5.11)." = ["safety/unchecked-operations"]
+
+[[rule]]
+place = "Section 4.14"
+text = "`optional of pointer of T` represents a nullable address with zero as `none`, which is the form used in foreign signatures."
+accepted."represents a nullable address with zero as `none`" = ["safety/review-log/c04-f19b"]
+accepted."which is the form used in foreign signatures" = ["safety/review-log/c16-f01b"]
 
 [[program]]
 id = "pointers-in-checked-code"
@@ -5864,6 +6924,16 @@ stdout = """
 true false true
 4 true
 """
+
+[[rule]]
+place = "Section 4.15"
+text = "N is a power of two from 2 to 64 and the total size is at most 64 bytes; T is an integer type of width 8, 16, 32 or 64, `float16`, `float32`, `float64` or `boolean`."
+accepted."N is a power of two from 2 to 64 and the total size is at most 64 bytes; T is an integer type of width 8, 16, 32 or 64, `float16`, `float32`, `float64` or `boolean`." = ["types/lane-types-of-vectors"]
+
+[[rule]]
+place = "Section 4.15"
+text = "Operators apply lane by lane."
+accepted."Operators apply lane by lane." = ["types/floating-point-vectors", "types/bit-operations-on-vectors"]
 
 [[rule]]
 place = "Section 4.15"
@@ -5895,6 +6965,14 @@ accepted."`<<` and `>>` shift every lane by one amount" = ["safety/review-log/c1
 place = "Section 4.15"
 text = "`&`, `|`, `^` and `~` apply to integer vectors lane by lane."
 accepted."`&`, `|`, `^` and `~` apply to integer vectors lane by lane." = ["types/bit-operations-on-vectors"]
+
+[[rule]]
+place = "Section 4.15"
+text = "Comparisons, selection, shuffles and reductions are functions of the `simd` module."
+accepted."Comparisons" = ["library/simd/lessthan"]
+accepted."selection" = ["library/simd/select"]
+accepted."shuffles" = ["library/simd/shuffle"]
+accepted."and reductions" = ["library/simd/sum", "library/simd/wrappingsum", "library/simd/alllanes"]
 
 [[program]]
 id = "difference-of-integer-vectors"
@@ -5989,6 +7067,54 @@ stdout = """
 243 0 243
 """
 
+[[program]]
+id = "lane-types-of-vectors"
+disposition = "run"
+rule = "Section 4.15: a vector has 2, 4, 8, 16, 32 or 64 lanes of an integer type of width 8, 16, 32 or 64, of float16, float32, float64 or boolean, and at most 64 bytes."
+source = "lanes.huros"
+program = '''
+import simd
+
+function show(T before, T after) where T is simd.vectorelement and printable, N is unsignedinteger
+    variable lanes = array of (T, N) (before)
+    simd.store(simd.splat of (T, N) (after), edit lanes, 0)
+    print("{T.name} {N} {lanes[0]} {lanes[N - 1]}")
+
+function main()
+    show of (integer8, 64) (1, -2)
+    show of (integer16, 32) (1, -3)
+    show of (integer32, 16) (1, -4)
+    show of (integer64, 8) (1, -5)
+    show of (unsignedinteger8, 2) (1, 6)
+    show of (unsignedinteger16, 4) (1, 7)
+    show of (unsignedinteger32, 16) (1, 8)
+    show of (unsignedinteger64, 2) (1, 9)
+    show of (float16, 32) (1.0, 0.5)
+    show of (float32, 16) (1.0, 1.5)
+    show of (float64, 8) (1.0, 2.5)
+    show of (boolean, 64) (false, true)
+'''
+stdout = """
+integer8 64 -2 -2
+integer16 32 -3 -3
+integer32 16 -4 -4
+integer64 8 -5 -5
+unsignedinteger8 2 6 6
+unsignedinteger16 4 7 7
+unsignedinteger32 16 8 8
+unsignedinteger64 2 9 9
+float16 32 0.5 0.5
+float32 16 1.5 1.5
+float64 8 2.5 2.5
+boolean 64 true true
+"""
+
+[[rule]]
+place = "Section 4.16"
+text = "`dynamic of I` is a read loan of a value of some type that satisfies the interface I, together with the address of that type's table of functions for I; `editdynamic of I` is the edit form."
+reported."`dynamic of I` is a read loan of a value of some type" = ["safety/dynamic-value-of-a-destroyed-local"]
+accepted."`dynamic of I` is a read loan of a value of some type that satisfies the interface I, together with the address of that type's table of functions for I; `editdynamic of I` is the edit form." = ["types/implicit-coercions", "safety/review-log/c17-f09"]
+
 [[rule]]
 place = "Section 4.16"
 text = "A value is coerced to `dynamic of I` where one is expected, and an edit loan of a value, written `edit place` for a named place, to `editdynamic of I`."
@@ -6006,6 +7132,11 @@ reported."its result included" = ["safety/review-log/c08-f03a"]
 reported."an associated type of the interface" = ["safety/review-log/c08-f03b", "safety/review-log/c08-f03i"]
 reported."has no type parameters of its own" = ["safety/review-log/c08-f03f"]
 accepted."An interface can be used dynamically" = ["safety/review-log/c13-f10f", "safety/review-log/c17-f09"]
+
+[[rule]]
+place = "Section 4.16"
+text = "Owning a value of unknown type uses `memory.box of (dynamic of I, A)`."
+accepted."Owning a value of unknown type uses `memory.box of (dynamic of I, A)`." = ["safety/review-log/c01-f31a"]
 
 [[rule]]
 place = "Section 4.16"
@@ -6110,8 +7241,18 @@ accepted."Types declare them with `of` after the name; functions declare them in
 
 [[rule]]
 place = "Section 4.17"
+text = "| `type` | Any type. |"
+accepted."| `type` | Any type. |" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
 text = "| an interface, possibly with arguments |"
 accepted."| an interface, possibly with arguments |" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "means `convertible` with T as its conforming type and `string` as its next argument"
+accepted."means `convertible` with T as its conforming type and `string` as its next argument" = ["types/bounds-of-type-parameters"]
 
 [[rule]]
 place = "Section 4.17"
@@ -6132,6 +7273,20 @@ accepted."Several bounds are joined with `and`." = ["types/bounds-of-type-parame
 place = "Section 4.17"
 text = "the associated types of a bound interface are written as properties of the parameter, as in `Collection.item`"
 accepted."the associated types of a bound interface are written as properties of the parameter, as in `Collection.item`" = ["types/bounds-of-type-parameters"]
+
+[[rule]]
+place = "Section 4.17"
+text = "which holds when no value of the type can depend on any storage except static storage (Section 5.6)"
+reported."which holds when no value of the type can depend on any storage except static storage (Section 5.6)" = ["safety/array-of-strings-as-an-unanchored-type", "safety/read-loan-as-an-unanchored-type"]
+accepted."which holds when no value of the type can depend on any storage except static storage (Section 5.6)" = ["safety/types-without-an-anchor"]
+
+[[rule]]
+place = "Section 4.17"
+text = "which holds for a type at a place in the program when every bit pattern of the type's size is a valid value, the type has no padding bytes, and every field of it, at every level, is visible at that place (Section 5.11)"
+reported."every bit pattern of the type's size is a valid value" = ["safety/review-log/c01-f09d", "safety/review-log/c03-f06d"]
+reported."the type has no padding bytes" = ["safety/review-log/c01-f09a"]
+reported."every field of it, at every level, is visible at that place" = ["safety/review-log/c02-f18a", "safety/review-log/c07-f02a"]
+accepted."which holds for a type at a place in the program when every bit pattern of the type's size is a valid value, the type has no padding bytes, and every field of it, at every level, is visible at that place (Section 5.11)" = ["library/memory/reinterpret", "safety/review-log/c07-f02d"]
 
 [[rule]]
 place = "Section 4.17"
@@ -6221,6 +7376,11 @@ warm 5
 
 [[rule]]
 place = "Section 4.18"
+text = "A `constant` or `variable` without a type has the type of its initializer."
+accepted."A `constant` or `variable` without a type has the type of its initializer." = ["safety/review-log/c01-f10a", "types/operands-of-one-type"]
+
+[[rule]]
+place = "Section 4.18"
 text = "When the initializer is a named place reached through a loan, such as an `edit` parameter, the binding has the type of the referent: a copyable referent is copied, and binding a loan of it is written `read place` or `edit place`."
 accepted."a copyable referent is copied" = ["safety/review-log/c03-f11b", "safety/review-log/c13-f02b"]
 
@@ -6229,6 +7389,11 @@ place = "Section 4.18"
 text = "When the initializer is a call, or any other expression that is not a named place, and its type is a loan type, the binding holds the loan itself"
 reported."the binding holds the loan itself" = ["safety/review-log/c13-f02c"]
 accepted."When the initializer is a call" = ["safety/review-log/c03-f11b", "safety/review-log/c13-f02a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the initializer of a binding with a declared type"
+accepted."the initializer of a binding with a declared type" = ["types/operands-of-one-type"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6243,6 +7408,12 @@ accepted."the value given to an enumeration variant, which expects the enumerati
 
 [[rule]]
 place = "Section 4.18"
+text = "an argument, which expects its parameter's type; the value of a `return`, which expects the declared result type"
+accepted."an argument, which expects its parameter's type" = ["safety/review-log/c17-f02a"]
+accepted."the value of a `return`, which expects the declared result type" = ["safety/review-log/c17-f02b"]
+
+[[rule]]
+place = "Section 4.18"
 text = "the operand of `fail`, which expects the error type that the function declares with `fails`"
 accepted."the operand of `fail`, which expects the error type that the function declares with `fails`" = ["safety/review-log/c17-f02a"]
 
@@ -6250,6 +7421,11 @@ accepted."the operand of `fail`, which expects the error type that the function 
 place = "Section 4.18"
 text = "the fallback of `else`, which expects the type of the value that the left operand gives when it has one, T for an `optional of T` or the result type of a failable call"
 accepted."the fallback of `else`, which expects the type of the value that the left operand gives when it has one, T for an `optional of T` or the result type of a failable call" = ["safety/review-log/c17-f02a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "the value of an assignment, which expects the type of the target"
+accepted."the value of an assignment, which expects the type of the target" = ["types/copy-of-256-bytes"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6265,6 +7441,16 @@ accepted."an element of a tuple literal, which expects the corresponding element
 place = "Section 4.18"
 text = "a pattern, which expects the type of the `match` subject"
 accepted."a pattern, which expects the type of the `match` subject" = ["safety/review-log/c01-f10a"]
+
+[[rule]]
+place = "Section 4.18"
+text = "The expected type decides the type of literals, `none`, array literals, unqualified variant names, the parameter types of anonymous functions and the omitted trailing type arguments of type calls"
+accepted."literals" = ["types/operands-of-one-type", "safety/review-log/c01-f10a"]
+accepted."`none`" = ["safety/review-log/c17-f02a"]
+accepted."array literals" = ["safety/review-log/c01-f10a"]
+accepted."unqualified variant names" = ["types/layout-of-an-enumeration-with-a-representation"]
+accepted."the parameter types of anonymous functions" = ["types/implicit-coercions"]
+accepted."the omitted trailing type arguments of type calls" = ["safety/review-log/c08-f06b"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6288,6 +7474,12 @@ accepted."When the type of one operand is determined without an expected type, t
 
 [[rule]]
 place = "Section 4.18"
+text = "in `values.length == 0` the literal is an `unsignedinteger`, in `index - 1` it has the type of `index`, and in `target.os != windows` the name `windows` is a variant of the type of `target.os`"
+accepted."in `values.length == 0` the literal is an `unsignedinteger`" = ["types/operands-of-one-type"]
+accepted."in `target.os != windows` the name `windows` is a variant of the type of `target.os`" = ["safety/review-log/c11-f09"]
+
+[[rule]]
+place = "Section 4.18"
 text = "When neither is determined, both expect the expected type of the whole expression if the operator is arithmetic or bitwise, and otherwise both take the defaults of rule 5."
 accepted."When neither is determined, both expect the expected type of the whole expression if the operator is arithmetic or bitwise, and otherwise both take the defaults of rule 5." = ["types/operands-of-one-type"]
 
@@ -6295,6 +7487,11 @@ accepted."When neither is determined, both expect the expected type of the whole
 place = "Section 4.18"
 text = "a literal amount is an `unsignedinteger`"
 accepted."a literal amount is an `unsignedinteger`" = ["safety/review-log/c01-f10b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "An index expects `unsignedinteger`, so `values[0]` is accepted"
+accepted."An index expects `unsignedinteger`, so `values[0]` is accepted" = ["safety/review-log/c01-f10a"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6309,9 +7506,19 @@ accepted."a range whose expected type is `range of T` gives both bounds the expe
 
 [[rule]]
 place = "Section 4.18"
+text = "a range used as an index expects `unsignedinteger` bounds"
+accepted."a range used as an index expects `unsignedinteger` bounds" = ["types/strings-by-bytes"]
+
+[[rule]]
+place = "Section 4.18"
 text = "An integer literal without an expected type is `integer`, a floating-point literal is `float64`, and a string literal is `string`."
 accepted."An integer literal without an expected type is `integer`" = ["safety/review-log/c02-f05a"]
 accepted."a floating-point literal is `float64`, and a string literal is `string`" = ["safety/review-log/c02-f05c"]
+
+[[rule]]
+place = "Section 4.18"
+text = "A function that is not exported, not an interface member and not foreign may omit its result type."
+accepted."A function that is not exported, not an interface member and not foreign may omit its result type." = ["types/inferred-result-types"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6340,14 +7547,32 @@ reported."A function that is part of a recursive cycle of calls within its modul
 
 [[rule]]
 place = "Section 4.18"
+text = "`fails` and `from` clauses are never inferred."
+reported."`fails`" = ["semantics/fail-in-a-function-that-cannot-fail"]
+reported."and `from` clauses are never inferred" = ["safety/result-from-a-parameter-without-a-clause"]
+
+[[rule]]
+place = "Section 4.18"
 text = "skipping the arguments whose types need an expected type, such as literals, `none` and anonymous functions"
 accepted."literals" = ["safety/review-log/c19-f01b"]
 accepted."anonymous functions" = ["safety/review-log/c03-f11a"]
 
 [[rule]]
 place = "Section 4.18"
+text = "those arguments are then typed with the parameter types found, and the expected result type is used last"
+accepted."those arguments are then typed with the parameter types found" = ["safety/review-log/c19-f01b"]
+accepted."the expected result type is used last" = ["types/expected-result-type-of-a-generic-call"]
+
+[[rule]]
+place = "Section 4.18"
 text = "As soon as a type parameter F bounded by a function type is determined, as the type of a closure, a function value or a named function, the parameter types, result type and `fails` type of its bound are matched against those of that callable, which determines the type parameters that occur in the bound before any skipped argument is typed."
 accepted."As soon as a type parameter F bounded by a function type is determined, as the type of a closure, a function value or a named function, the parameter types, result type and `fails` type of its bound are matched against those of that callable, which determines the type parameters that occur in the bound before any skipped argument is typed." = ["safety/review-log/c19-f01b"]
+
+[[rule]]
+place = "Section 4.18"
+text = "So in `threads.spawn(move compute)`, where `compute` is a closure that returns an `integer`, `F` is the closure's type and `R` is `integer`, and `testing.expectfailure` finds its `E` from the error type of the closure it receives."
+accepted."`F` is the closure's type and `R` is `integer`" = ["library/threads/spawn"]
+accepted."`testing.expectfailure` finds its `E` from the error type of the closure it receives" = ["library/testing/expectfailure"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6359,6 +7584,11 @@ place = "Section 4.18"
 text = "A type parameter that is still undetermined, and that occurs in the types of skipped arguments, takes the types that rule 5 gives those arguments, which must agree and satisfy its bounds"
 reported."satisfy its bounds" = ["safety/review-log/c02-f05b"]
 accepted."takes the types that rule 5 gives those arguments" = ["safety/review-log/c02-f05a", "safety/review-log/c02-f05c"]
+
+[[rule]]
+place = "Section 4.18"
+text = "so `print(\"comma\")` prints a `string` and `math.absolute(-5)` works on an `integer`"
+accepted."`math.absolute(-5)` works on an `integer`" = ["library/math/absolute"]
 
 [[rule]]
 place = "Section 4.18"
@@ -6569,10 +7799,36 @@ function main()
     countdown(3)
 '''
 
+[[program]]
+id = "expected-result-type-of-a-generic-call"
+disposition = "run"
+rule = "Section 4.18 rule 7: a type parameter that the arguments do not determine is found from the expected result type, so T is unsignedinteger8 in both calls."
+source = "absent.huros"
+program = '''
+function optional of T absent() where T is type
+    return none
+
+function T same(T value) where T is copyable
+    return value
+
+function main()
+    constant optional of unsignedinteger8 level = absent()
+    constant unsignedinteger8 small = same(200)
+    print("{level else 200} {wrapping(small + 100)}")
+'''
+stdout = """
+200 44
+"""
+
 [[rule]]
 place = "Section 4.19"
 text = "Huros performs no implicit numeric conversion."
 reported."Huros performs no implicit numeric conversion." = ["types/implicit-widening"]
+
+[[rule]]
+place = "Section 4.19"
+text = "| `T(x)` | conversions that preserve every value of the source type on every target | The value unchanged."
+accepted."| `T(x)` | conversions that preserve every value of the source type on every target | The value unchanged." = ["types/exact-conversions"]
 
 [[rule]]
 place = "Section 4.19"
@@ -6630,11 +7886,31 @@ accepted."`unsignedinteger8(flag)` converts a boolean to 0 or 1, and `unsignedin
 
 [[rule]]
 place = "Section 4.19"
+text = "A value of T to `optional of T`."
+accepted."A value of T to `optional of T`." = ["types/implicit-coercions"]
+
+[[rule]]
+place = "Section 4.19"
+text = "An expression of type `never` to any type."
+accepted."An expression of type `never` to any type." = ["types/never-where-a-value-is-expected"]
+
+[[rule]]
+place = "Section 4.19"
 text = "An array, list or fixed list place, or an array literal, to a view of its contents; a text place to a `string` of its contents; and an editable array, list or fixed list place, written `edit place`, to an editview (Section 3.4.3)."
 reported."a view of its contents" = ["safety/review-log/c01-f12b"]
 accepted."An array" = ["types/implicit-coercions"]
 accepted."an array literal, to a view of its contents" = ["types/implicit-coercions"]
 accepted."list or fixed list place, written `edit place`, to an editview" = ["safety/review-log/c09-f02b"]
+
+[[rule]]
+place = "Section 4.19"
+text = "A text place is never coerced to an editview."
+reported."A text place is never coerced to an editview." = ["safety/review-log/c09-f02a"]
+
+[[rule]]
+place = "Section 4.19"
+text = "A view of an array literal refers to a temporary that lives until the end of the statement."
+reported."A view of an array literal refers to a temporary that lives until the end of the statement." = ["types/view-of-an-array-literal-after-its-statement"]
 
 [[rule]]
 place = "Section 4.19"
@@ -6653,6 +7929,11 @@ place = "Section 4.19"
 text = "A loan of a copyable type to a copy of its referent where a value is needed, including an interpolation hole and an argument whose parameter type is a type parameter, where the copy is made before the bounds are checked"
 accepted."an interpolation hole" = ["safety/review-log/c10-f07a"]
 accepted."an argument whose parameter type is a type parameter, where the copy is made before the bounds are checked" = ["safety/review-log/c10-f07b"]
+
+[[rule]]
+place = "Section 4.19"
+text = "so `print(\"{value}\")` with `value` an `edit integer` prints the integer"
+accepted."so `print(\"{value}\")` with `value` an `edit integer` prints the integer" = ["safety/review-log/c10-f07a"]
 
 [[program]]
 id = "exact-conversions"
@@ -6868,6 +8149,20 @@ function main()
     print("{wide}")
 '''
 
+[[program]]
+id = "view-of-an-array-literal-after-its-statement"
+disposition = "program"
+code = "H0405"
+rule = "Section 4.19: a view of an array literal refers to a temporary that lives until the end of the statement, so the array is destroyed while window is still in use (H0405)."
+source = "literal.huros"
+program = '''
+function main()
+    variable count = 3
+    count += 1
+    constant view of integer window = [count, count + 1]
+    print("{window[0]}")
+'''
+
 [[rule]]
 place = "Section 4.20"
 text = "Arithmetic operators apply to two operands of the same numeric type and produce that type."
@@ -6929,6 +8224,11 @@ accepted."`&`, `|`, `^` and `~` apply to integers of the same type." = ["types/b
 
 [[rule]]
 place = "Section 4.20"
+text = "Three builtin forms change the overflow behaviour of every operator written directly inside them."
+accepted."Three builtin forms change the overflow behaviour of every operator written directly inside them." = ["types/overflow-forms"]
+
+[[rule]]
+place = "Section 4.20"
 text = "They do not affect functions called from inside them."
 reported."They do not affect functions called from inside them." = ["types/overflow-in-a-function-called-inside-wrapping"]
 
@@ -6957,8 +8257,23 @@ accepted."`checked(e)` has type `optional of T` where T is the type of e." = ["t
 
 [[rule]]
 place = "Section 4.20"
+text = "Floating-point operations follow IEEE 754 with rounding to nearest, ties to even."
+accepted."Floating-point operations follow IEEE 754 with rounding to nearest, ties to even." = ["types/floating-point-arithmetic", "types/floating-point-without-contraction"]
+
+[[rule]]
+place = "Section 4.20"
 text = "They never trap: division by zero gives an infinity or NaN, and NaN compares unequal to everything, including itself."
 accepted."They never trap: division by zero gives an infinity or NaN, and NaN compares unequal to everything, including itself." = ["types/floating-point-arithmetic"]
+
+[[rule]]
+place = "Section 4.20"
+text = "The comparison operators on floating-point values are the IEEE comparisons."
+accepted."The comparison operators on floating-point values are the IEEE comparisons." = ["types/floating-point-arithmetic", "safety/review-log/c03-f17a"]
+
+[[rule]]
+place = "Section 4.20"
+text = "The `compare` function that makes floating-point types `ordered`, which generic code and sorting use"
+accepted."The `compare` function that makes floating-point types `ordered`, which generic code and sorting use" = ["safety/review-log/c03-f17a", "safety/review-log/c03-f17b"]
 
 [[rule]]
 place = "Section 4.20"
@@ -6969,6 +8284,16 @@ accepted."is the IEEE total order instead: negative NaNs, negative infinity, the
 place = "Section 4.20"
 text = "It differs from the operators only for NaN and the zeros"
 accepted."It differs from the operators only for NaN and the zeros" = ["safety/review-log/c03-f17a", "safety/review-log/c04-f20"]
+
+[[rule]]
+place = "Section 4.20"
+text = "it gives every value a place, so sorting never depends on NaN handling"
+accepted."it gives every value a place, so sorting never depends on NaN handling" = ["safety/review-log/c03-f17b"]
+
+[[rule]]
+place = "Section 4.20"
+text = "generic code bounded by `equatable` and `ordered` may not assume that `compare` gives `equal` exactly when `equals` gives `true`"
+accepted."generic code bounded by `equatable` and `ordered` may not assume that `compare` gives `equal` exactly when `equals` gives `true`" = ["safety/review-log/c04-f20"]
 
 [[rule]]
 place = "Section 4.20"
@@ -7337,6 +8662,12 @@ accepted."The size of a scalar is its storage size, and its alignment in the Hur
 
 [[rule]]
 place = "Section 4.21.1"
+text = "A `string`, a view, an editview and an erased function value are two addresses with address alignment: for the first three, the address of the first element or byte, then the length; for an erased function value, the code, then the state."
+accepted."are two addresses with address alignment" = ["types/sizes-in-addresses"]
+accepted."for the first three, the address of the first element or byte, then the length" = ["types/representation-of-views-and-strings"]
+
+[[rule]]
+place = "Section 4.21.1"
 text = "A loan, a pointer and a `dynamic` value are one, one and two addresses."
 accepted."A loan, a pointer and a `dynamic` value are one, one and two addresses." = ["types/sizes-in-addresses"]
 
@@ -7349,6 +8680,12 @@ accepted."`nothing` has size 0." = ["types/sizes-in-addresses", "types/nothing-o
 place = "Section 4.21.1"
 text = "An array of N elements of T has size N times the stride of T, where the stride is the size of T rounded up to its alignment, and the alignment of T."
 accepted."An array of N elements of T has size N times the stride of T, where the stride is the size of T rounded up to its alignment, and the alignment of T." = ["types/sizes-in-addresses"]
+
+[[rule]]
+place = "Section 4.21.1"
+text = "`T.size`, `T.alignment` and `T.offset(field)` give these values as compile-time constants (Section 9.3)."
+accepted."`T.size`, `T.alignment` and `T.offset(field)` give these values" = ["library/type-properties-1"]
+accepted."as compile-time constants" = ["types/address-width-of-arm64-32"]
 
 [[program]]
 id = "sizes-in-addresses"
@@ -7400,6 +8737,38 @@ pointer 1 true
 8 8 24 4
 """
 
+[[program]]
+id = "representation-of-views-and-strings"
+disposition = "run"
+rule = "Section 4.21.1: a view, an editview and a string are the address of their first element or byte and then their length."
+source = "windows.huros"
+program = '''
+import memory
+
+function main()
+    variable array of (integer32, 3) numbers = [1, 2, 3]
+    constant word = "four"
+    unchecked "each of these values is two initialized addresses, and every bit pattern of two addresses is a valid array"
+        constant view of integer32 window = numbers[1 until 3]
+        constant first = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), view of integer32) (window)
+        print("{first[0] == addressof(numbers[1]).address} {first[1]}")
+        constant second = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), string) (word)
+        print("{second[0] == word.start.address} {second[1]}")
+        constant editview of integer32 room = edit numbers
+        constant third = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), editview of integer32) (move room)
+        print("{third[0] == addressof(numbers[0]).address} {third[1]}")
+'''
+stdout = """
+true 2
+true 4
+true 3
+"""
+
+[[rule]]
+place = "Section 4.21.2"
+text = "The Huros layout is the default."
+accepted."The Huros layout is the default." = ["types/layout-of-the-default"]
+
 [[rule]]
 place = "Section 4.21.2"
 text = "| `huros` | decreasing alignment, ties in declaration order | to each field's alignment; size rounded up to the structure's alignment | largest field alignment | allowed |"
@@ -7429,6 +8798,12 @@ place = "Section 4.21.2"
 text = "| `overlay` | every field at offset 0 | size is the largest field size rounded up to the largest alignment | largest field alignment | allowed; the fields overlap each other |"
 reported."the fields overlap each other" = ["safety/review-log/c02-f03c", "safety/review-log/c02-f03f", "safety/review-log/c02-f03g"]
 accepted."every field at offset 0 | size is the largest field size rounded up to the largest alignment | largest field alignment | allowed" = ["types/layout-of-overlapping-fields"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "The `system` layout matches the platform's foreign function ABI and is required for structures passed to foreign code."
+reported."is required for structures passed to foreign code" = ["semantics/structure-of-the-default-layout-in-a-foreign-signature"]
+accepted."matches the platform's foreign function ABI" = ["types/layout-of-the-platform"]
 
 [[rule]]
 place = "Section 4.21.2"
@@ -7462,6 +8837,11 @@ accepted."the bytes that field does not cover are set to zero" = ["safety/review
 place = "Section 4.21.2"
 text = "Reading, assigning and lending any field is then checked code"
 accepted."Reading, assigning and lending any field is then checked code" = ["types/layout-of-overlapping-fields"]
+
+[[rule]]
+place = "Section 4.21.2"
+text = "the fields of one value overlap each other for the loan rules"
+reported."the fields of one value overlap each other for the loan rules" = ["safety/review-log/c02-f03c", "safety/review-log/c02-f03f", "safety/review-log/c02-f03g"]
 
 [[program]]
 id = "layout-of-the-default"
@@ -7669,6 +9049,12 @@ accepted."With `pragma representation`, the discriminant has the given integer t
 place = "Section 4.21.3"
 text = "`optional of T` has the size and representation of T, with `none` as the all-zero address, when T is a `pointer`, a loan, a view, an editview, a `string`, an erased function value, a `dynamic` value, a `foreignfunction` or `memory.box`"
 accepted."`optional of T` has the size and representation of T, with `none` as the all-zero address, when T is a `pointer`, a loan, a view, an editview, a `string`, an erased function value, a `dynamic` value, a `foreignfunction` or `memory.box`" = ["safety/review-log/c04-f19b"]
+
+[[rule]]
+place = "Section 4.21.3"
+text = "These guarantees let foreign signatures use `optional of pointer of T` for nullable addresses and `optional of foreignfunction of S` for callbacks that may be absent."
+accepted."use `optional of pointer of T` for nullable addresses" = ["safety/review-log/c16-f01b"]
+accepted."`optional of foreignfunction of S` for callbacks that may be absent" = ["safety/review-log/c18-f11a"]
 
 [[program]]
 id = "layout-of-an-enumeration-with-a-representation"
@@ -18489,6 +19875,37 @@ function main()
 '''
 
 [[rule]]
+place = "Section A.1"
+text = "Spaces between tokens are not significant, except as indentation at the start of a line; \"followed by\" in the rules below means the next token, whatever spaces separate the two."
+accepted."Spaces between tokens are not significant, except as indentation at the start of a line; \"followed by\" in the rules below means the next token, whatever spaces separate the two." = ["syntax/spaces-between-tokens"]
+
+[[program]]
+id = "spaces-between-tokens"
+disposition = "run"
+rule = "Appendix A.1: spaces between tokens are not significant, so a call, an index, a member, a hole and a function header may have them, and a minus before a numeric literal forms a negative literal whatever spaces separate the two."
+source = "spaced.huros"
+program = '''
+structure   Point
+    integer   x
+
+function integer sum ( view   of integer values )
+    variable total=0
+    for index in 0   until values . length
+        total+=values [ index ]
+    return total
+
+function main ( )
+    constant pair = ( ( 1,2 ) , 3 )
+    print ( "{ pair . 0 . 1 } { sum ( [4,5] ) } { 6 & - 2 }" )
+    constant point = Point ( x=7 )
+    print("{point . x}")
+'''
+stdout = '''
+2 9 6
+7
+'''
+
+[[rule]]
 place = "Section A.2"
 text = "number-pattern = [ \"-\" ] integer-literal ;"
 reported."number-pattern = [ \"-\" ] integer-literal ;" = ["safety/review-log/c01-f26b"]
@@ -18497,6 +19914,22 @@ reported."number-pattern = [ \"-\" ] integer-literal ;" = ["safety/review-log/c0
 place = "Section A.2"
 text = "plain-string = string-literal ; (* without interpolation *)"
 reported."plain-string = string-literal ; (* without interpolation *)" = ["syntax/interpolation-in-a-pattern", "syntax/interpolation-in-a-reason"]
+
+[[rule]]
+place = "Section A.3"
+text = "In `constant` and `variable`, an identifier followed by `=` or by the end of the line is the name; otherwise a type is read first."
+accepted."In `constant` and `variable`, an identifier followed by `=` or by the end of the line is the name; otherwise a type is read first." = ["syntax/bindings"]
+
+[[rule]]
+place = "Section A.3"
+text = "Names are resolved afterwards, so `array of (T, capacity)` is accepted whether `capacity` is a type or a constant."
+accepted."Names are resolved afterwards, so `array of (T, capacity)` is accepted whether `capacity` is a type or a constant." = ["semantics/values-computed-at-compile-time"]
+
+[[rule]]
+place = "Section A.3"
+text = "A function type used as the single, unparenthesized argument of `of` must be parenthesized."
+reported."A function type used as the single, unparenthesized argument of `of` must be parenthesized." = ["syntax/function-type-without-parentheses"]
+accepted."A function type used as the single, unparenthesized argument of `of` must be parenthesized." = ["safety/review-log/c04-f19b"]
 
 [[rule]]
 place = "Section A.3"
@@ -18520,6 +19953,16 @@ reported."a second comparison operator" = ["syntax/chained-comparison", "syntax/
 
 [[rule]]
 place = "Section A.3"
+text = "anywhere else it is the fallback operator"
+accepted."anywhere else it is the fallback operator" = ["syntax/fallbacks"]
+
+[[rule]]
+place = "Section A.3"
+text = "inside parentheses, a name is a variant if the expected type has a variant of that name, and otherwise a binding (Section 3.6)"
+accepted."inside parentheses, a name is a variant if the expected type has a variant of that name, and otherwise a binding (Section 3.6)" = ["syntax/pattern-forms"]
+
+[[rule]]
+place = "Section A.3"
 text = "A pragma line immediately before a declaration, including a nested function, attaches to it"
 accepted."including a nested function" = ["syntax/pragma-before-a-nested-function"]
 
@@ -18535,6 +19978,16 @@ accepted."`pair.0.1` is the tokens `pair`, `.`, `0`, `.`, `1` and selects elemen
 
 [[rule]]
 place = "Section A.3"
+text = "when the qualified name, or a part of it that ends before its last component, does not resolve to a type, the type argument ends at the longest part that does, and the remaining components select members of the whole type"
+accepted."when the qualified name, or a part of it that ends before its last component, does not resolve to a type, the type argument ends at the longest part that does, and the remaining components select members of the whole type" = ["syntax/members-of-types-with-arguments"]
+
+[[rule]]
+place = "Section A.3"
+text = "So `view of T.fromparts(p, n)` calls the member `fromparts` of `view of T`"
+accepted."So `view of T.fromparts(p, n)` calls the member `fromparts` of `view of T`" = ["syntax/members-of-types-with-arguments"]
+
+[[rule]]
+place = "Section A.3"
 text = "`list of memory.layout (allocator)` constructs a list of the library type `memory.layout`"
 accepted."`list of memory.layout (allocator)` constructs a list of the library type `memory.layout`" = ["safety/review-log/c01-f26f"]
 
@@ -18547,6 +20000,50 @@ accepted."A statement whose first token is `function` is a `function-declaration
 place = "Section A.3"
 text = "A line such as `function f(x) x + 1` is therefore a function header followed by stray tokens, error `H0101`, and not an anonymous function whose result type is `f`; an anonymous function used as a statement on its own would have no effect anyway."
 reported."A line such as `function f(x) x + 1` is therefore a function header followed by stray tokens, error `H0101`, and not an anonymous function whose result type is `f`; an anonymous function used as a statement on its own would have no effect anyway." = ["safety/review-log/c08-f10b"]
+
+[[program]]
+id = "function-type-without-parentheses"
+disposition = "program"
+code = "H0101"
+rule = "Appendix A.3 rule 3: a function type used as the single argument of `of` must be parenthesized, so one without parentheses is H0101."
+source = "task.huros"
+program = '''
+function run(optional of function () task)
+    pass
+
+function main()
+    run(none)
+'''
+
+[[program]]
+id = "members-of-types-with-arguments"
+disposition = "run"
+rule = "Appendix A.3 rule 11: the type argument after `of` ends at the longest part of its qualified name that is a type, so view of Point.fromparts is a member of view of Point, that of memory.layout one of view of memory.layout, and that of the type parameter T one of view of T."
+source = "windows.huros"
+program = '''
+import memory
+
+structure Point
+    integer x
+
+function unsignedinteger again(view of T values) where T is type
+    unchecked "values holds values.length elements for as long as window is used"
+        constant window = view of T.fromparts(values.start, values.length)
+        return window.length
+
+function main()
+    constant points = [Point(x = 3), Point(x = 4)]
+    constant layouts = [memory.layout(size = 24, alignment = 8)]
+    unchecked "points and layouts outlive the views, and nothing changes them"
+        constant seen = view of Point.fromparts(addressof(points[0]), 2)
+        constant sizes = view of memory.layout.fromparts(addressof(layouts[0]), 1)
+        print("{seen[1].x} {sizes[0].size}")
+    print("{again of Point (points)}")
+'''
+stdout = '''
+4 24
+2
+'''
 
 [[rule]]
 place = "function staticassert(boolean condition, string message)"
@@ -18604,6 +20101,11 @@ place = "Erratum E19"
 text = "W0101 and W0102 are reported once for each declaration whose name is such an identifier, at that name: a module-level declaration, a nested function, a parameter, a binding, including the names that a pattern or a for loop binds, a field, a variant, an interface member, a type parameter and an import alias."
 reported."W0101" = ["lexical/declarations-that-resemble-reserved-words"]
 reported."W0102" = ["lexical/declarations-that-resemble-sized-types"]
+
+[[rule]]
+place = "Erratum E19"
+text = "Uses of the name produce no warning."
+accepted."Uses of the name produce no warning." = ["lexical/names-by-letter-case"]
 
 [[rule]]
 place = "Erratum E20"
@@ -18740,6 +20242,11 @@ reported."whatever the amount" = ["lexical/first-line-indented-by-four", "lexica
 
 [[rule]]
 place = "Erratum E37"
+text = "A closing bracket closes the innermost open bracket, which must be of its own kind."
+reported."which must be of its own kind" = ["lexical/bracket-of-the-other-kind"]
+
+[[rule]]
+place = "Erratum E37"
 text = "A closing bracket for which no bracket is open, or whose innermost open bracket is of the other kind, is error H0021, reported at the closing bracket."
 reported."for which no bracket is open" = ["toolchain/closing-bracket-alone"]
 reported."whose innermost open bracket is of the other kind" = ["lexical/bracket-of-the-other-kind"]
@@ -18820,7 +20327,7 @@ reported."for a capture, at the name in the `take` clause" = ["types/implicit-co
 [[rule]]
 place = "Erratum E46"
 text = "A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy."
-accepted."A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy." = ["types/copy-of-256-bytes"]
+accepted."A `return` statement that names a local of the function, or a parameter in `take` mode, moves the value out, since the place ends there, and makes no copy." = ["types/returned-values-are-moved"]
 
 [[rule]]
 place = "Erratum E46"
@@ -18864,6 +20371,12 @@ place = "Erratum E48"
 text = "After its assignment the constant is as immutable as every other, so an edit loan of it, and an assignment of a part of it, is H0409."
 reported."an edit loan of it" = ["semantics/edit-loan-of-a-constant-after-its-assignment"]
 reported."and an assignment of a part of it" = ["semantics/field-of-a-constant-assigned-after-the-constant"]
+
+[[rule]]
+place = "Erratum E49"
+text = "A function declared at module level with the name `cleanup` and exactly one parameter, whose type apart from its mode is a structure or enumeration that the module declares, is the cleanup function of that type."
+accepted."a structure" = ["safety/order-of-destruction"]
+accepted."or enumeration" = ["semantics/cleanup-function-of-an-enumeration"]
 
 [[rule]]
 place = "Erratum E49"
@@ -18948,6 +20461,11 @@ reported."An operator of either kind on a value of a type parameter whose bounds
 place = "Erratum E52"
 text = "The conversion of the name of a module-level function to `foreignfunction of S` is the one unchecked operation that the evaluator performs; its value is the relocation of Section 6.7."
 accepted."The conversion of the name of a module-level function to `foreignfunction of S` is the one unchecked operation that the evaluator performs; its value is the relocation of Section 6.7." = ["semantics/function-address-in-a-module-constant"]
+
+[[rule]]
+place = "Erratum E52"
+text = "The conversion still needs an unchecked context"
+reported."The conversion still needs an unchecked context" = ["safety/review-log/c12-f10b"]
 
 [[rule]]
 place = "Erratum E52"

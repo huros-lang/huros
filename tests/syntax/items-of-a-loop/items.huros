@@ -1,0 +1,23 @@
+import memory
+import strings
+from collections import list, map
+
+function main()
+    variable boxes = list of memory.box of integer (memory.heap)
+    boxes.append(memory.box of integer (memory.heap, 5))
+    boxes.append(memory.box of integer (memory.heap, 6))
+    for box in boxes
+        print("{box.contents()}")
+    for count in 3 until 5
+        print("{count}")
+    for part in strings.split("a,b", ",")
+        print(part)
+    variable totals = map of (string, integer) (memory.heap)
+    ignore(totals.insert("apples", 4))
+    for total in totals
+        print("{total.0} {total.1}")
+    for (name, total) in totals
+        print("{name} {total}")
+    for (number, word) in [(1, "one"), (2, "two")]
+        print("{number} {word}")
+    print("{boxes.length}")

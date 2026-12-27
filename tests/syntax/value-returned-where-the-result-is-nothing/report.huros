@@ -1,0 +1,6 @@
+function nothing report(integer value)
+    print("{value}")
+    return value
+
+function main()
+    report(4)

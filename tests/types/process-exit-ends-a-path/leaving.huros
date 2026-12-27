@@ -1,0 +1,11 @@
+import process
+
+function integer positive(integer value)
+    if value > 0
+        return value
+    print("no positive value")
+    process.exit(3)
+
+function main()
+    print("{positive(2)}")
+    print("{positive(0)}")

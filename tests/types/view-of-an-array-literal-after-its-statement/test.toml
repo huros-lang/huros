@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 4.19: a view of an array literal refers to a temporary that lives until the end of the statement, so the array is destroyed while window is still in use (H0405)."
+origin = "tests/rules.toml, program view-of-an-array-literal-after-its-statement"
+section = "4.19"
+source = "literal.huros"
+command = "check"
+code = "H0405"
+requires = []

@@ -1,0 +1,5 @@
+function main()
+    variable first = 1
+    variable second = 2
+    first = second = 3
+    print("{first} {second}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.21.1: a view, an editview and a string are the address of their first element or byte and then their length."
+origin = "tests/rules.toml, program representation-of-views-and-strings"
+section = "4.21.1"
+source = "windows.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

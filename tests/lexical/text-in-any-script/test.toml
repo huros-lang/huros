@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 2.3 and 2.5: text in any script may stand in strings, comments and documentation, and the words comment and documentation begin nothing inside a string literal."
+origin = "tests/rules.toml, program text-in-any-script"
+section = "2.3"
+source = "scripts.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

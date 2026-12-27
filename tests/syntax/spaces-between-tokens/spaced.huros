@@ -1,0 +1,14 @@
+structure   Point
+    integer   x
+
+function integer sum ( view   of integer values )
+    variable total=0
+    for index in 0   until values . length
+        total+=values [ index ]
+    return total
+
+function main ( )
+    constant pair = ( ( 1,2 ) , 3 )
+    print ( "{ pair . 0 . 1 } { sum ( [4,5] ) } { 6 & - 2 }" )
+    constant point = Point ( x=7 )
+    print("{point . x}")

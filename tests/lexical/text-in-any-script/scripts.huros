@@ -1,0 +1,9 @@
+documentation Grüßt auf Deutsch, Ελληνικά und 日本語.
+function string greeting()
+    return "Grüße, Χαίρετε, こんにちは" comment ein Gruß für 世界
+
+function main()
+    print(greeting())
+    print("a comment and documentation")
+    constant string words = "comment"
+    print("{words} {"documentation"}")

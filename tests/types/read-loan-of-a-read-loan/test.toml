@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.13: a read loan of a read loan is the inner loan itself, so a parameter of type A in the default mode receives the loan when A is read Tag, and holder may change while the result is in use."
+origin = "tests/rules.toml, program read-loan-of-a-read-loan"
+section = "4.13"
+source = "tags.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

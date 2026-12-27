@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Appendix A.1: spaces between tokens are not significant, so a call, an index, a member, a hole and a function header may have them, and a minus before a numeric literal forms a negative literal whatever spaces separate the two."
+origin = "tests/rules.toml, program spaces-between-tokens"
+section = "A.1"
+source = "spaced.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

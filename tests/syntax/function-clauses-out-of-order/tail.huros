@@ -1,0 +1,7 @@
+function view of integer tail(view of integer values) fails string from values
+    if values.length == 0
+        fail "no values"
+    return values[1 until values.length]
+
+function main()
+    print("{must tail([1, 2])}")

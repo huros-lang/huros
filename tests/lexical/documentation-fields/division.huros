@@ -1,0 +1,30 @@
+import strings
+
+documentation
+    Returns the quotient of two numbers, as `first / second` computes it.
+
+    - the quotient is rounded toward zero
+    - the remainder is lost
+    parameter first the number that is divided,
+    which may have either sign
+    parameter second the number that divides it
+    returns the quotient
+    fails when second is zero, with a message
+    complexity constant
+    allocates nothing
+    example
+        print("{must quotient(7, 2)}")
+    output
+        3
+    see remainder
+    see strings.parseinteger
+export function integer quotient(integer first, integer second) fails string
+    if second == 0
+        fail "division by zero"
+    return first / second
+
+documentation
+    Returns what is left of a division.
+    safety second is not zero
+export unchecked function integer remainder(integer first, integer second)
+    return first % second

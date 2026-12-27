@@ -1,0 +1,20 @@
+import simd
+
+function show(T before, T after) where T is simd.vectorelement and printable, N is unsignedinteger
+    variable lanes = array of (T, N) (before)
+    simd.store(simd.splat of (T, N) (after), edit lanes, 0)
+    print("{T.name} {N} {lanes[0]} {lanes[N - 1]}")
+
+function main()
+    show of (integer8, 64) (1, -2)
+    show of (integer16, 32) (1, -3)
+    show of (integer32, 16) (1, -4)
+    show of (integer64, 8) (1, -5)
+    show of (unsignedinteger8, 2) (1, 6)
+    show of (unsignedinteger16, 4) (1, 7)
+    show of (unsignedinteger32, 16) (1, 8)
+    show of (unsignedinteger64, 2) (1, 9)
+    show of (float16, 32) (1.0, 0.5)
+    show of (float32, 16) (1.0, 1.5)
+    show of (float64, 8) (1.0, 2.5)
+    show of (boolean, 64) (false, true)

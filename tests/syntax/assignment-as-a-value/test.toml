@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.3.1 and Appendix A.2: assignment is a statement and produces no value, so a second assignment operator in one statement is an unexpected token (H0101)."
+origin = "tests/rules.toml, program assignment-as-a-value"
+section = "3.3.1"
+source = "chained.huros"
+command = "check"
+code = "H0101"
+requires = []

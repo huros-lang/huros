@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 4.15: a vector has 2, 4, 8, 16, 32 or 64 lanes of an integer type of width 8, 16, 32 or 64, of float16, float32, float64 or boolean, and at most 64 bytes."
+origin = "tests/rules.toml, program lane-types-of-vectors"
+section = "4.15"
+source = "lanes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

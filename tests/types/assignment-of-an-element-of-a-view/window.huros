@@ -1,0 +1,7 @@
+function clear(view of integer values)
+    values[0] = 0
+
+function main()
+    constant numbers = [1, 2]
+    clear(numbers)
+    print("{numbers[0]}")

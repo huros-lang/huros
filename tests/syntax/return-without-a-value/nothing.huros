@@ -1,0 +1,7 @@
+function integer half(integer value)
+    if value % 2 != 0
+        return
+    return value / 2
+
+function main()
+    print("{half(4)}")

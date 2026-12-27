@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 3.2.1 and Appendix A.2: the clauses after the parameter list appear in the order take, from, fails and where, so a from clause after a fails clause is H0101."
+origin = "tests/rules.toml, program function-clauses-out-of-order"
+section = "3.2.1"
+source = "tail.huros"
+command = "check"
+code = "H0101"
+requires = []

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.18 rule 7: a type parameter that the arguments do not determine is found from the expected result type, so T is unsignedinteger8 in both calls."
+origin = "tests/rules.toml, program expected-result-type-of-a-generic-call"
+section = "4.18"
+source = "absent.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

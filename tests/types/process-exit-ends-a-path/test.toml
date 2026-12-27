@@ -1,0 +1,11 @@
+kind = "run"
+milestone = 7
+title = "Section 4.5: process.exit has the result type never, so a path through a function that returns an integer may end with it, and the program ends with the given status."
+origin = "tests/rules.toml, program process-exit-ends-a-path"
+section = "4.5"
+source = "leaving.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
+exit-status = 3

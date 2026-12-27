@@ -1,0 +1,13 @@
+structure Page
+    array of (unsignedinteger8, 300) bytes
+
+function Page filled(unsignedinteger8 value)
+    constant page = Page(bytes = array of (unsignedinteger8, 300) (value))
+    return page
+
+function Page handed(take Page page)
+    return page
+
+function main()
+    constant page = handed(filled(7))
+    print("{page.bytes[299]}")

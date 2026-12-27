@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 7
+title = "Section 2.4: a documentation body holds a summary, text with code between backquotes and list items, and the fields parameter, returns, fails on a declaration with a fails clause, complexity, allocates, safety, example, output and see, whose name may be qualified."
+origin = "tests/rules.toml, program documentation-fields"
+section = "2.4"
+source = "division.huros"
+requires = []
+compiler-warnings = []

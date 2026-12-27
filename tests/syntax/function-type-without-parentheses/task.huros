@@ -1,0 +1,5 @@
+function run(optional of function () task)
+    pass
+
+function main()
+    run(none)

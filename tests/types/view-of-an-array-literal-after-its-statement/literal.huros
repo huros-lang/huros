@@ -1,0 +1,5 @@
+function main()
+    variable count = 3
+    count += 1
+    constant view of integer window = [count, count + 1]
+    print("{window[0]}")

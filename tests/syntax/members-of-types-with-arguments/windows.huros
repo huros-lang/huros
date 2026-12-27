@@ -1,0 +1,18 @@
+import memory
+
+structure Point
+    integer x
+
+function unsignedinteger again(view of T values) where T is type
+    unchecked "values holds values.length elements for as long as window is used"
+        constant window = view of T.fromparts(values.start, values.length)
+        return window.length
+
+function main()
+    constant points = [Point(x = 3), Point(x = 4)]
+    constant layouts = [memory.layout(size = 24, alignment = 8)]
+    unchecked "points and layouts outlive the views, and nothing changes them"
+        constant seen = view of Point.fromparts(addressof(points[0]), 2)
+        constant sizes = view of memory.layout.fromparts(addressof(layouts[0]), 1)
+        print("{seen[1].x} {sizes[0].size}")
+    print("{again of Point (points)}")

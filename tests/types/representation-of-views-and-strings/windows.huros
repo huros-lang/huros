@@ -1,0 +1,14 @@
+import memory
+
+function main()
+    variable array of (integer32, 3) numbers = [1, 2, 3]
+    constant word = "four"
+    unchecked "each of these values is two initialized addresses, and every bit pattern of two addresses is a valid array"
+        constant view of integer32 window = numbers[1 until 3]
+        constant first = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), view of integer32) (window)
+        print("{first[0] == addressof(numbers[1]).address} {first[1]}")
+        constant second = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), string) (word)
+        print("{second[0] == word.start.address} {second[1]}")
+        constant editview of integer32 room = edit numbers
+        constant third = memory.uncheckedreinterpret of (array of (unsignedinteger, 2), editview of integer32) (move room)
+        print("{third[0] == addressof(numbers[0]).address} {third[1]}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 4.6 and erratum E46: a return statement that names a local of the function, or a parameter in take mode, moves the value out, so 300 bytes leave both functions without a copy and without warning W0302."
+origin = "tests/rules.toml, program returned-values-are-moved"
+section = "4.6"
+source = "pages.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"
