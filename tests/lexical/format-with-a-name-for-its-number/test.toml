@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.5 and Appendix A.1: the format word width takes a decimal literal, so a name in its place is malformed (H0019)."
+origin = "tests/rules.toml, program format-with-a-name-for-its-number"
+section = "2.9.5"
+source = "measured.huros"
+command = "check"
+code = "H0019"
+requires = []
+position = "line 3, column 28"

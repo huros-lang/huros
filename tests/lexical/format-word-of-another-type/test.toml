@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.5: hex applies to integers, so on a string it is H0311."
+origin = "tests/rules.toml, program format-word-of-another-type"
+section = "2.9.5"
+source = "digits.huros"
+command = "check"
+code = "H0311"
+requires = []

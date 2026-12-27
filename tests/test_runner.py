@@ -203,6 +203,13 @@ class ProgramTests(StandInCompilerCase):
             with self.subTest(header=header), self.assertRaisesRegex(commands.CaseFailure, "the first error is not H0302 in library.huros"):
                 run.run_case(self.rejecting("check", header), directory, HOST, None)
 
+    def test_the_error_of_a_case_with_a_position_is_reported_there(self):
+        fields = {"kind": "reject-code", "milestone": 2, "source": "main.huros", "code": "H0002", "position": "line 2, column 1"}
+        directory = self.case_directory(fields, {"main.huros": ""})
+        run.run_case(self.rejecting("check", "H0002 in main.huros at line 2, column 1"), directory, HOST, None)
+        with self.assertRaisesRegex(commands.CaseFailure, "the first error is not H0002 in main.huros at line 2, column 1$"):
+            run.run_case(self.rejecting("check", "H0002 in main.huros at line 2, column 5"), directory, HOST, None)
+
     def test_a_case_of_an_unknown_kind_fails(self):
         directory = self.case_directory({"kind": "unknown", "milestone": 1, "source": "main.huros"}, {"main.huros": ""})
         with self.assertRaisesRegex(commands.CaseFailure, "no procedure for cases of kind 'unknown'"):

@@ -2,7 +2,8 @@
 Unit tests of the generator of the conformance suite, tests/generate.py, and of the programs
 it takes from the specification, tests/specification.py, tests/sample_cases.py and
 tests/library_cases.py. tests/test_cases.py, tests/test_review_log.py,
-tests/test_counterexamples.py and tests/test_toolchain_cases.py test its other modules.
+tests/test_program_cases.py, tests/test_counterexamples.py, tests/test_rules.py and
+tests/test_toolchain_cases.py test its other modules.
 
 Run from the repository root:
     python3 -m unittest discover -s tests -p "test_*.py"
@@ -483,13 +484,22 @@ class CaseCheckTests(unittest.TestCase):
             with self.subTest(target=target, code=code, files=files), self.assertRaisesRegex(cases.GenerationError, message):
                 check(target, code, files)
 
-    def test_a_generation_checks_the_availability_lines_and_every_case(self):
+    def test_a_generation_checks_the_availability_lines_the_rules_and_every_case(self):
         with tempfile.TemporaryDirectory() as folder:
             counterexample = cases.TestCase(**self.FIELDS, target="wasm32-unknown")
             with (
                 mock.patch.object(generate, "library_cases", return_value=[]),
                 mock.patch.object(generate, "counterexample_cases", return_value=([counterexample], "")),
+                mock.patch.object(generate, "check_rules") as check_rules,
                 self.assertRaisesRegex(cases.GenerationError, "safety/example names the target wasm32-unknown"),
+            ):
+                generate.generate(Path(folder))
+            listed, programs, places, suite = check_rules.call_args.args
+            self.assertIn(listed[0]["text"], places[listed[0]["place"]][0])
+            self.assertLess({entry["id"] for entry in programs} | {counterexample.identifier}, {case.identifier for case in suite})
+            with (
+                mock.patch.object(generate, "rule_places", return_value={}),
+                self.assertRaisesRegex(cases.GenerationError, "^the rule .* does not stand there$"),
             ):
                 generate.generate(Path(folder))
             with (

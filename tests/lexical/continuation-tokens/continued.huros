@@ -1,0 +1,31 @@
+from math import absolute,
+    clamp
+
+function integer known(optional of integer value)
+    return value else
+        7
+
+function main()
+    constant total = 1 +
+        2 comment the line ended after its operator
+    variable count =
+        total
+    count *= comment a comment after the last token changes nothing
+        10
+    constant both = count == 30 and
+        total == 3
+    constant either = total == 0 or
+        both
+    constant closed = 1 to
+        3
+    constant open = 1 until
+        3
+    constant optional of integer missing = none
+    constant absent = missing is
+        none
+    print("{count} {both} {either} {absent} {known(missing)}")
+    for index in closed
+        print("{index}")
+    for index in open
+        print("{index}")
+    print("{absolute(-4)} {clamp(9, 0, 5)}")

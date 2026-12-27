@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4: an escape that its table does not list is H0017."
+origin = "tests/rules.toml, program unknown-escape"
+section = "2.9.4"
+source = "escape.huros"
+command = "check"
+code = "H0017"
+requires = []
+position = "line 2, column 12"

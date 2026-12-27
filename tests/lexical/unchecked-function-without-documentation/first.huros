@@ -1,0 +1,3 @@
+unchecked function integer first(pointer of integer start)
+    unchecked "the caller passes the address of an initialized integer"
+        return start.load()

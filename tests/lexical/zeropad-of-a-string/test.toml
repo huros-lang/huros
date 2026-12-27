@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.5: zeropad applies to integers and floating-point values, so on a string it is H0311."
+origin = "tests/rules.toml, program zeropad-of-a-string"
+section = "2.9.5"
+source = "padding.huros"
+command = "check"
+code = "H0311"
+requires = []

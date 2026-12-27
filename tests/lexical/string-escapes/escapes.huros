@@ -1,0 +1,5 @@
+function main()
+    print("a\\b \"quoted\" \{braces\} \x41 \u{42} tab\tend")
+    print("one\ntwo")
+    constant string control = "\r\0"
+    print("{control.length} {control.bytes[0]} {control.bytes[1]}")

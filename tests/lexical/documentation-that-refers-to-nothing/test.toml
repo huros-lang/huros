@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4: the name of a see field is resolved like an identifier, so an unknown one is H0201."
+origin = "tests/rules.toml, program documentation-that-refers-to-nothing"
+section = "2.4"
+source = "answer.huros"
+command = "check"
+code = "H0201"
+requires = []
+position = "line 3, column 9"

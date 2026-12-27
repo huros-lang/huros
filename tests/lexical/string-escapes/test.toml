@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.9.4: the escapes of a string literal are the backslash, the quotation mark, line feed, carriage return, tab, the zero character, the braces, and characters by their codes."
+origin = "tests/rules.toml, program string-escapes"
+section = "2.9.4"
+source = "escapes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,5 @@
+documentation
+    Halves a number.
+    fails when the number is odd
+function integer half(integer value)
+    return value / 2

@@ -1,0 +1,16 @@
+comment "quotes", {braces}, a	tab and ; are text
+function integer sum(integer first, integer second) comment a header with a comment
+    return first + second
+
+function main()
+  comment a comment at an indentation of its own
+    comment
+        The body ends at the first line that is not indented more, and holds " and { alone.
+
+            comment this word begins nothing
+    constant total = sum( comment the first number
+        comment and a line of its own
+        40,
+        2)
+    constant commentcount = 1
+    print("{total} {commentcount}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.1: a line may end with a carriage return and a line feed, and neither belongs to the text of the line."
+origin = "tests/rules.toml, program carriage-return-line-feed"
+section = "2.1"
+source = "lines.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

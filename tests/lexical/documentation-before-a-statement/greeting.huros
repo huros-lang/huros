@@ -1,0 +1,3 @@
+function main()
+    documentation Prints a greeting.
+    print("hello")

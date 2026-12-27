@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.2: a physical line that contains only spaces is blank and is ignored, whatever their number, so it neither ends a block nor begins one."
+origin = "tests/rules.toml, program blank-lines"
+section = "2.2"
+source = "blank.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

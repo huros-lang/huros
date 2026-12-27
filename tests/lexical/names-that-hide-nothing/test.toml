@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 2.5 and erratum E23: W0205 does not cover the members of pointers, foreign function values and formatter, the variants present, success and failure, or the compile-time target module."
+origin = "tests/rules.toml, program names-that-hide-nothing"
+section = "2.5"
+source = "beside.huros"
+requires = []
+compiler-warnings = []

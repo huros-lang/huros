@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.3 rule 4: the body of a multi-line comment must contain a line that is not blank (H0004)."
+origin = "tests/rules.toml, program comment-without-a-body"
+section = "2.3"
+source = "bare.huros"
+command = "check"
+code = "H0004"
+requires = []
+position = "line 1, column 1"

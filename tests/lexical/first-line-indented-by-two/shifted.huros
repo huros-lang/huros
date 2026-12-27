@@ -1,0 +1,4 @@
+comment The first logical line follows a comment.
+
+  function main()
+      pass

@@ -1,0 +1,26 @@
+import math as int1
+
+constant integer200 = 1
+
+structure integer129 of integer0
+    integer0 uint256
+
+enumeration unsignedinteger0
+    int08
+    uint129(integer amount)
+
+interface integer1 of int0
+    function uint0(int0 value)
+
+function unsignedinteger129(integer int129)
+    function integer01()
+        pass
+    integer01()
+    constant uint01 = int1.absolute(int129) + integer200
+    for integer300 in 1 to uint01
+        ignore(integer300)
+    match unsignedinteger0.uint129(uint01)
+        case uint129(int300)
+            ignore(int300)
+        case int08
+            pass

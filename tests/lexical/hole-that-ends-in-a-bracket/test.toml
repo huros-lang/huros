@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 2.9.5 and erratum E37: the first closing brace outside the string literals of its expression ends a hole, and where a bracket of the expression is open it is an unexpected token (H0101)."
+origin = "tests/rules.toml, program hole-that-ends-in-a-bracket"
+section = "2.9.5"
+source = "opened.huros"
+command = "check"
+code = "H0101"
+requires = []
+position = "line 3, column 19"

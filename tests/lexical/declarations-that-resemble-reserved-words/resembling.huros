@@ -1,0 +1,26 @@
+import math as Import
+
+constant Constant = 1
+
+structure Structure of Type
+    Type Integer
+
+enumeration Enumeration
+    Match
+    Case(integer amount)
+
+interface Interface of Of
+    function Read(Of value)
+
+function String(integer Take)
+    function Return()
+        pass
+    Return()
+    constant Move = Import.absolute(Take) + Constant
+    for While in 1 to Move
+        ignore(While)
+    match Enumeration.Case(Move)
+        case Case(Is)
+            ignore(Is)
+        case Match
+            pass

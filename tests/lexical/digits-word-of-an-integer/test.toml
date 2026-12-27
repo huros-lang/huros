@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.5: fixed applies to floating-point values, so on an integer it is H0311."
+origin = "tests/rules.toml, program digits-word-of-an-integer"
+section = "2.9.5"
+source = "price.huros"
+command = "check"
+code = "H0311"
+requires = []

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4: a closing brace without an opening brace is H0015."
+origin = "tests/rules.toml, program closing-brace-alone"
+section = "2.9.4"
+source = "brace.huros"
+command = "check"
+code = "H0015"
+requires = []
+position = "line 2, column 17"

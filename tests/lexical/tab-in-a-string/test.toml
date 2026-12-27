@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4 and erratum E18: a string literal may not contain a control character, which is written as an escape (H0016)."
+origin = "tests/rules.toml, program tab-in-a-string"
+section = "2.9.4"
+source = "column.huros"
+command = "check"
+code = "H0016"
+requires = []
+position = "line 2, column 15"

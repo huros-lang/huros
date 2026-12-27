@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4: the name of a parameter field must be a parameter of the declaration (H0024)."
+origin = "tests/rules.toml, program documentation-of-no-parameter"
+section = "2.4"
+source = "twice.huros"
+command = "check"
+code = "H0024"
+requires = []
+position = "line 3, column 15"

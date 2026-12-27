@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.5 and erratum E37: the brackets of the expression in a hole are matched within the hole, so a closing bracket that nothing there opens is H0021."
+origin = "tests/rules.toml, program bracket-that-its-hole-does-not-open"
+section = "2.9.5"
+source = "escaping.huros"
+command = "check"
+code = "H0021"
+requires = []
+position = "line 3, column 18"

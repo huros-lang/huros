@@ -1,0 +1,4 @@
+function main()
+    constant total = 1 +
+    2
+    print("done")

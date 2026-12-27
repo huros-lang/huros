@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.9.5 and 8.13: a format specification has at least one word after as, so an empty one is malformed (H0019)."
+origin = "tests/rules.toml, program format-without-a-word"
+section = "2.9.5"
+source = "missing.huros"
+command = "check"
+code = "H0019"
+requires = []
+position = "line 2, column 17"

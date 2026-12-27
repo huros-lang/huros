@@ -1,0 +1,5 @@
+documentation
+    Doubles a number.
+    parameter amount the number to double
+function integer twice(integer value)
+    return value * 2

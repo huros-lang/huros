@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.2.1 and 8.13 and erratum E37: a closing bracket closes the innermost open bracket, which must be of its own kind (H0021)."
+origin = "tests/rules.toml, program bracket-of-the-other-kind"
+section = "2.2.1"
+source = "crossed.huros"
+command = "check"
+code = "H0021"
+requires = []
+position = "line 2, column 29"

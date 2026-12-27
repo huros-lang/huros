@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.5: binary applies to integers, so on a floating-point value it is H0311."
+origin = "tests/rules.toml, program base-word-of-a-float"
+section = "2.9.5"
+source = "bits.huros"
+command = "check"
+code = "H0311"
+requires = []

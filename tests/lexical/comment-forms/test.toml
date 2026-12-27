@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.3: comment text may contain any character, a comment after a signature leaves the line a block header, comments may stand inside brackets, and they are removed before indentation is computed."
+origin = "tests/rules.toml, program comment-forms"
+section = "2.3"
+source = "remarks.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

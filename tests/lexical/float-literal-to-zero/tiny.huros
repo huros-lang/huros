@@ -1,0 +1,3 @@
+function main()
+    constant float32 tiny = 1e-60
+    print("{tiny}")

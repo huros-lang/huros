@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.8: an alias can appear wherever its canonical word can, and int and uint take the widths of the types that they name."
+origin = "tests/rules.toml, program aliases"
+section = "2.8"
+source = "aliases.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

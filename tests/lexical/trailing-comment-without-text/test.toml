@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.3 rule 5: a trailing comment with no text after it is H0004."
+origin = "tests/rules.toml, program trailing-comment-without-text"
+section = "2.3"
+source = "trailing.huros"
+command = "check"
+code = "H0004"
+requires = []
+position = "line 1, column 17"

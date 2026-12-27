@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.1: a minus sign applied to a literal forms a negative literal for the range check, and -129 is below the range of integer8 (H0309)."
+origin = "tests/rules.toml, program literal-below-its-type"
+section = "2.9.1"
+source = "low.huros"
+command = "check"
+code = "H0309"
+requires = []

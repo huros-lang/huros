@@ -1,0 +1,5 @@
+function string joined(string first, string second)
+    return "{first}{second}"
+
+function main()
+    print("total {joined("one", "two

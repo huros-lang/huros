@@ -1,0 +1,3 @@
+function main()
+    constant integer8 low = -129
+    print("{low}")

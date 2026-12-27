@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 2.4 and 5.11: an unchecked function must state its obligations in a safety field, which its other documentation does not replace (H0806)."
+origin = "tests/rules.toml, program unchecked-function-without-a-safety-field"
+section = "2.4"
+source = "described.huros"
+command = "check"
+code = "H0806"
+requires = []

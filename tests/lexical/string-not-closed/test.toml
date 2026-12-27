@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.9.4 and 8.13: a string literal stands on a single physical line, so one that its line does not close is H0014."
+origin = "tests/rules.toml, program string-not-closed"
+section = "2.9.4"
+source = "unclosed.huros"
+command = "check"
+code = "H0014"
+requires = []
+position = "line 2, column 11"

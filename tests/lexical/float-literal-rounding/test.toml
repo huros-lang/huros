@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.9.2: a floating-point literal denotes the value of its type nearest to the written number, rounding to even on ties, and 16777217 and 16777219 lie halfway between two values of float32."
+origin = "tests/rules.toml, program float-literal-rounding"
+section = "2.9.2"
+source = "ties.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

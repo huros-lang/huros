@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 2.9.5 and 9.4: every format word has its effect on the values of the types to which it applies."
+origin = "tests/rules.toml, program format-words"
+section = "2.9.5"
+source = "formats.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

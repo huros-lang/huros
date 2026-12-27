@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4 and erratum E25: a fails field on a declaration without a fails clause is H0024."
+origin = "tests/rules.toml, program documentation-of-no-failure"
+section = "2.4"
+source = "half.huros"
+command = "check"
+code = "H0024"
+requires = []
+position = "line 3, column 5"

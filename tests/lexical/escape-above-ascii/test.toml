@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4: the escape with two hexadecimal digits gives a code from 00 to 7F (H0017)."
+origin = "tests/rules.toml, program escape-above-ascii"
+section = "2.9.4"
+source = "byte.huros"
+command = "check"
+code = "H0017"
+requires = []
+position = "line 2, column 12"

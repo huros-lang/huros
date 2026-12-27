@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Sections 2.9.3 and 4.18: none takes its type from its context, and here nothing gives one (H0310)."
+origin = "tests/rules.toml, program none-without-a-type"
+section = "2.9.3"
+source = "absent.huros"
+command = "check"
+code = "H0310"
+requires = []

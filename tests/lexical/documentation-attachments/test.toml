@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 2.4: documentation attaches to a module-level declaration, a nested function, a structure field, an enumeration variant and an interface member, and pragma lines may stand between."
+origin = "tests/rules.toml, program documentation-attachments"
+section = "2.4"
+source = "documented.huros"
+requires = []
+compiler-warnings = []

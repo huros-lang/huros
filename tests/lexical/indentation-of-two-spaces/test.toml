@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.2 rule 3: a block is indented exactly four spaces more than its header, so two are H0003."
+origin = "tests/rules.toml, program indentation-of-two-spaces"
+section = "2.2"
+source = "narrow.huros"
+command = "check"
+code = "H0003"
+requires = []
+position = "line 2, column 3"

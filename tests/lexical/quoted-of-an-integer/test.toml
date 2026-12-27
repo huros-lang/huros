@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.5: quoted applies to a string or a character, so on an integer it is H0311."
+origin = "tests/rules.toml, program quoted-of-an-integer"
+section = "2.9.5"
+source = "marks.huros"
+command = "check"
+code = "H0311"
+requires = []

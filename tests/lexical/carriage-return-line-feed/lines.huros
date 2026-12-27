@@ -1,0 +1,5 @@
+function main()
+    comment the line ends after these words
+    print("first")
+
+    print("second")

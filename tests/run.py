@@ -141,7 +141,7 @@ def check_rejected(compiler: str, case: dict, directory: Path, work: Path) -> No
         if stderr != expected:
             raise CaseFailure("the diagnostic differs", text_diff(expected, stderr, "diagnostic"))
         return
-    expect_first_error(stderr, case["code"], case.get("file", Path(case["source"]).name))
+    expect_first_error(stderr, case["code"], case.get("file", Path(case["source"]).name), case.get("position"))
 
 
 def keep_work_directory(work: Path, destination: Path) -> None:

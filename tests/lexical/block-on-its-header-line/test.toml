@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 2.2: a block always starts on the line after its header, so a statement on the header's line is an unexpected token (H0101)."
+origin = "tests/rules.toml, program block-on-its-header-line"
+section = "2.2"
+source = "single.huros"
+command = "check"
+code = "H0101"
+requires = []

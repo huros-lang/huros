@@ -1,0 +1,8 @@
+function main()
+    constant count = 1
+    constant Count = 2
+    constant COUNT = 3
+    constant Match = 4
+    constant Type = 5
+    constant READ = 6
+    print("{count} {Count} {COUNT} {Match} {Type} {READ}")

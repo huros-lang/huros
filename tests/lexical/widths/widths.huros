@@ -1,0 +1,6 @@
+function main()
+    constant integer2 smallest = -2
+    constant integer128 widest = 170141183460469231731687303715884105727
+    constant unsignedinteger1 bit = 1
+    constant unsignedinteger128 most = 340282366920938463463374607431768211455
+    print("{smallest} {widest} {bit} {most}")

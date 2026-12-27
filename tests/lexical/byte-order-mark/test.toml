@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.1: a byte order mark at the start of a file is ignored."
+origin = "tests/rules.toml, program byte-order-mark"
+section = "2.1"
+source = "marked.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

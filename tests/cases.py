@@ -32,8 +32,12 @@ CODE_MILESTONES = {
     7: Milestone.SAFETY, 8: Milestone.SAFETY, 9: Milestone.TYPES, 10: Milestone.TOOLCHAIN,
 }
 """The milestone that reports the codes of each hundred, so 4 stands for H0400 to H0499 (Section 8.13)."""
-FLOW_CODE_OF_TYPES = "H0328"
-"""The one code of H0300 to H0399 that the first flow analysis reports (Section 7.4)."""
+LATER_CODES = {"H0020": Milestone.TYPES, "H0024": Milestone.TYPES, "H0328": Milestone.SAFETY}
+"""
+The codes that a later phase reports than the others of their hundred: the first two compare a
+documentation text with the declaration after it, and the first flow analysis finds the last
+(Section 7.4).
+"""
 FREESTANDING_TARGET = "thumbv7em-none-eabihf"
 """The target of the reference board, on which the freestanding programs of the specification run (Section 9.5)."""
 TRAP_REPORT = re.compile(r"^trap (T[0-9]{4}) in (\S+) at line ")
@@ -164,7 +168,7 @@ def reject_milestone(code: str, uses_library: bool) -> int:
     declarations of the standard library is never earlier than the safety rules, whose worked
     examples need them.
     """
-    milestone = Milestone.SAFETY if code == FLOW_CODE_OF_TYPES else CODE_MILESTONES[int(code[1:]) // 100]
+    milestone = LATER_CODES.get(code, CODE_MILESTONES[int(code[1:]) // 100])
     return max(milestone, Milestone.SAFETY) if uses_library else milestone
 
 
@@ -231,7 +235,7 @@ def write_case(case: TestCase, root: Path) -> None:
     for relative, content in case.files.items():
         path = directory / checked_relative_path(case.directory(), relative)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8", newline="\n")
+        path.write_text(content, encoding="utf-8", errors="surrogateescape", newline="\n")
     expected = {"expected.stdout": case.stdout, "expected.stderr": case.stderr, "expected.diagnostic": case.diagnostic}
     for name, content in expected.items():
         if content is not None and (name != "expected.stderr" or case.stderr_mode in ("exact", "prefix")):

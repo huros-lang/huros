@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 7
+title = "Section 2.7 and erratum E19: W0102 is reported once for each declaration whose name has the form of a sized type name with an invalid width, whatever it declares, and not where the name is used."
+origin = "tests/rules.toml, program declarations-that-resemble-sized-types"
+section = "2.7"
+source = "sized.huros"
+requires = []
+compiler-warnings = ["W0102 in sized.huros at line 1, column 16", "W0102 in sized.huros at line 3, column 10", "W0102 in sized.huros at line 5, column 11", "W0102 in sized.huros at line 5, column 25", "W0102 in sized.huros at line 6, column 14", "W0102 in sized.huros at line 8, column 13", "W0102 in sized.huros at line 9, column 5", "W0102 in sized.huros at line 10, column 5", "W0102 in sized.huros at line 12, column 11", "W0102 in sized.huros at line 12, column 23", "W0102 in sized.huros at line 13, column 14", "W0102 in sized.huros at line 15, column 10", "W0102 in sized.huros at line 15, column 37", "W0102 in sized.huros at line 16, column 14", "W0102 in sized.huros at line 19, column 14", "W0102 in sized.huros at line 20, column 9", "W0102 in sized.huros at line 23, column 22"]

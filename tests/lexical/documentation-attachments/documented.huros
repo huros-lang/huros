@@ -1,0 +1,44 @@
+documentation The largest number of steps.
+pragma linkage internal
+constant integer limit = 10
+
+documentation
+    A position on the board.
+
+    - the column comes first
+    see limit
+structure Position
+    documentation The column, from 0.
+    integer column
+    documentation The row, from 0.
+    integer row
+
+documentation What a step does.
+enumeration Step
+    documentation Stays where it is.
+    rest
+    documentation Moves by some columns.
+    advance(integer columns)
+
+documentation Something with a size.
+interface sized of T
+    documentation Returns the size.
+    function integer size(T value)
+
+documentation
+    Returns the column after a step.
+    parameter position where the step starts
+    parameter step what to do
+    returns the new column
+    complexity constant
+    allocates nothing
+pragma inline always
+function integer after(Position position, Step step)
+    documentation Adds within the limit.
+    function integer added(integer columns)
+        return columns + 1
+    match step
+        case rest
+            return position.column
+        case advance(columns)
+            return added(columns)

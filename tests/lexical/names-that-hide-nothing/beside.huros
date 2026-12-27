@@ -1,0 +1,16 @@
+constant target = 1
+
+constant present = 2
+
+constant success = 3
+
+constant failure = 4
+
+function store()
+    pass
+
+function fromaddress()
+    pass
+
+function writecharacter()
+    pass

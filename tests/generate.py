@@ -7,7 +7,7 @@ Usage:
     python3 tests/generate.py --check   exit with status 1 if the committed cases differ
                                         from a fresh generation
 
-The cases come from five places (decision 0008):
+The cases come from six places (decision 0008):
 
 - the code samples of the chapters, found with the fence pattern of tools/build.py after
   tools/build.py has expanded the generated sections, so that section numbers match the PDF;
@@ -18,7 +18,9 @@ The cases come from five places (decision 0008):
 - tests/curated.toml: the walking skeleton, the trap tests, the packages of the toolchain
   cases, overrides of generated cases, and a disposition for every finding of the
   specification's review log, whose programs the log describes only in prose; the
-  generator reads the findings tables of the log and fails unless each has one.
+  generator reads the findings tables of the log and fails unless each has one;
+- tests/rules.toml: rules of the specification that name a code, each with the cases that
+  show it, and the programs of the rules that no other case shows.
 
 The generator owns the directories lexical, syntax, types, safety, semantics, library and
 toolchain of tests/, and rewrites them completely. tests/targets and the files directly in
@@ -43,12 +45,14 @@ from counterexamples import counterexample_cases
 from declaration_warnings import check_declaration_warnings, hidden_prelude_names
 from library_cases import harness_case, library_cases
 from result_regions import check_result_region
+from rules import check_rules, rule_places, rule_program_case
 from sample_cases import chapter_cases
 from specification import Block, build, chapter_blocks, generators, parse_program
 from toolchain_cases import content_hash_case, curated_package_case, lockfile_case, manifest_case, report_checks_case, targets_list_case
 
 TESTS = Path(__file__).resolve().parent
 CURATED = TESTS / "curated.toml"
+RULES = TESTS / "rules.toml"
 GENERATED_CATEGORIES = ("lexical", "syntax", "types", "safety", "semantics", "library", "toolchain")
 COVERAGE_PAGE = "safety/review-log/coverage.md"
 MISSING_FILE_CODE = "H0316"
@@ -132,13 +136,15 @@ def generate(root: Path) -> dict[str, int]:
     check_availability(data)
     catalog = generators.library_catalog(data)
     blocks, sections = chapter_blocks(data)
-    curated = tomllib.loads(CURATED.read_text(encoding="utf-8"))
+    curated, rules = (tomllib.loads(path.read_text(encoding="utf-8")) for path in (CURATED, RULES))
     samples = chapter_cases(blocks, catalog)
     cases = [*samples, *library_cases(data, catalog, sections), harness_case(sections), lockfile_case(blocks)]
     cases += [curated_case(entry, data, blocks, catalog, samples) for entry in curated["case"]]
     counterexamples, coverage = counterexample_cases(curated, catalog, {case.directory() for case in cases})
     cases += counterexamples
+    cases += [rule_program_case(entry, catalog) for entry in rules["program"]]
     apply_overrides(curated, cases)
+    check_rules(rules["rule"], rules["program"], rule_places(data, sections), cases)
     targets, hidden = accepted_targets(data), hidden_prelude_names(data, blocks)
     for case in cases:
         check_case(case, targets, hidden)

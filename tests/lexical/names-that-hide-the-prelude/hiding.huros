@@ -1,0 +1,19 @@
+structure vector
+    integer lanes
+
+enumeration outcome
+    won
+    lost
+
+interface addable of T
+    function join(T first, T second)
+
+constant equal = 1
+
+variable greater = 2
+
+function print()
+    pass
+
+function wrapping()
+    pass

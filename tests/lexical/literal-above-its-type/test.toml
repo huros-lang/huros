@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.1: an integer literal must lie within the range of the type that its context requires (H0309)."
+origin = "tests/rules.toml, program literal-above-its-type"
+section = "2.9.1"
+source = "level.huros"
+command = "check"
+code = "H0309"
+requires = []

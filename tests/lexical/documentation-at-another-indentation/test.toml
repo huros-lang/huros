@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4: documentation attaches to a declaration at the same indentation, and main is declared at a smaller one (H0020)."
+origin = "tests/rules.toml, program documentation-at-another-indentation"
+section = "2.4"
+source = "point.huros"
+command = "check"
+code = "H0020"
+requires = []
+position = "line 3, column 5"

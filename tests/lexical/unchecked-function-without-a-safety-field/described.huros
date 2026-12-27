@@ -1,0 +1,6 @@
+documentation
+    Reads the integer at an address.
+    parameter start the address of an initialized integer
+unchecked function integer first(pointer of integer start)
+    unchecked "the caller passes the address of an initialized integer"
+        return start.load()

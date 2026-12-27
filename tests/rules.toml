@@ -1,0 +1,1901 @@
+# Rules of the specification and its errata that name a diagnostic or trap code, each with the
+# cases of the suite that show it, and the programs of the rules that no other case shows
+# (decision 0008). tests/generate.py checks every entry.
+#
+# A rule quotes its text at its place: a section, an erratum, or an entry of the specification's
+# data, such as strings.split. Its tables map passages of that text to directories of cases:
+# "reported" to cases that expect one of the text's codes, "accepted" to cases of what the rule
+# allows, and "untested" to the reason that no case can show the passage. The programs of a
+# section follow its rules; their fields are those of a counterexample in curated.toml.
+
+[[rule]]
+place = "Section 2.1"
+text = "A byte order mark at the start of the file is ignored."
+accepted."A byte order mark at the start of the file is ignored." = ["lexical/byte-order-mark"]
+
+[[rule]]
+place = "Section 2.1"
+text = "Lines end with a line feed (U+000A) or a carriage return followed by a line feed; a carriage return in any other position is error `H0001`."
+reported."a carriage return in any other position" = [
+    "lexical/carriage-return-alone",
+    "lexical/carriage-return-in-a-comment",
+    "lexical/carriage-return-in-a-string",
+]
+accepted."a carriage return followed by a line feed" = ["lexical/carriage-return-line-feed"]
+
+[[rule]]
+place = "Section 2.1"
+text = "Outside comments, documentation text and string literals, the only characters that may appear are ASCII letters, ASCII digits, the underscore, the space, and the operator characters listed in Section 2.10. Any other character is error `H0011`."
+reported."Any other character" = ["lexical/semicolon", "safety/review-log/c02-f22b", "lexical/tab-after-a-token"]
+accepted."Outside comments, documentation text and string literals" = ["lexical/comment-forms"]
+
+[[program]]
+id = "byte-order-mark"
+disposition = "run"
+rule = "Section 2.1: a byte order mark at the start of a file is ignored."
+source = "marked.huros"
+program = "\uFEFFfunction main()\n    print(\"marked\")\n"
+stdout = "marked\n"
+
+[[program]]
+id = "carriage-return-line-feed"
+disposition = "run"
+rule = "Section 2.1: a line may end with a carriage return and a line feed, and neither belongs to the text of the line."
+source = "lines.huros"
+program = "function main()\r\n    comment the line ends after these words\r\n    print(\"first\")\r\n\r\n    print(\"second\")\r\n"
+stdout = "first\nsecond\n"
+
+[[program]]
+id = "carriage-return-alone"
+disposition = "program"
+code = "H0001"
+position = "line 1, column 16"
+rule = "Section 2.1: a carriage return that no line feed follows does not end a line, and is H0001."
+source = "returns.huros"
+program = "function main()\r    pass\n"
+
+[[program]]
+id = "carriage-return-in-a-comment"
+disposition = "program"
+code = "H0001"
+position = "line 1, column 12"
+rule = "Section 2.1: a carriage return in any position other than before a line feed is H0001, inside the text of a comment as well."
+source = "remark.huros"
+program = "comment one\rtwo\nfunction main()\n    pass\n"
+
+[[program]]
+id = "carriage-return-in-a-string"
+disposition = "program"
+code = "H0001"
+position = "line 2, column 15"
+rule = "Section 2.1: a carriage return in any position other than before a line feed is H0001, inside a string literal as well, where another control character is H0016."
+source = "quoted.huros"
+program = "function main()\n    print(\"one\rtwo\")\n"
+
+[[program]]
+id = "semicolon"
+disposition = "program"
+code = "H0011"
+position = "line 2, column 19"
+rule = "Section 2.1: outside comments, documentation and string literals only letters, digits, the underscore, the space and the operator characters of Section 2.10 may appear, and a semicolon is none of them (H0011)."
+source = "ended.huros"
+program = '''
+function main()
+    print("ended");
+'''
+
+[[program]]
+id = "tab-after-a-token"
+disposition = "program"
+code = "H0011"
+position = "line 1, column 16"
+validator-code = "H0002"
+rule = "Sections 2.1 and 2.2: a tab may stand only in the text of a comment or documentation, and only one before the first token of its line is H0002, so a tab after a token is H0011."
+source = "after.huros"
+program = "function main()\t\n    pass\n"
+
+[[program]]
+id = "invalid-byte-in-a-string"
+disposition = "program"
+code = "H0011"
+position = "line 2, column 12"
+invalid-byte = true
+rule = "Section 2.1 and erratum E17: a source file is encoded in UTF-8, and a byte that is not is H0011, also in a string literal."
+source = "greeting.huros"
+program = '''
+function main()
+    print("Ana")
+'''
+
+[[program]]
+id = "invalid-byte-in-a-comment"
+disposition = "program"
+code = "H0011"
+position = "line 1, column 13"
+invalid-byte = true
+rule = "Section 2.1 and erratum E17: a source file is encoded in UTF-8, and a byte that is not is H0011, also in a comment."
+source = "remark.huros"
+program = '''
+comment café
+function main()
+    pass
+'''
+
+[[program]]
+id = "invalid-byte-in-documentation"
+disposition = "program"
+code = "H0011"
+position = "line 1, column 35"
+invalid-byte = true
+rule = "Section 2.1 and erratum E17: a source file is encoded in UTF-8, and a byte that is not is H0011, also in documentation."
+source = "menu.huros"
+program = '''
+documentation Prints what the café has today.
+function main()
+    print("tea")
+'''
+
+[[rule]]
+place = "Section 2.2"
+text = "A physical line that contains only spaces is blank and is ignored."
+accepted."A physical line that contains only spaces is blank and is ignored." = ["lexical/blank-lines"]
+
+[[rule]]
+place = "Section 2.2"
+text = "Indentation consists of spaces only. A tab character before the first token of a line is error `H0002`."
+reported."A tab character before the first token of a line" = ["lexical/tab-in-indentation", "lexical/tab-after-spaces-in-indentation"]
+
+[[rule]]
+place = "Section 2.2"
+text = "Tab characters may appear inside comment and documentation text, and nowhere else."
+accepted."may appear inside comment and documentation text" = ["lexical/comment-forms"]
+
+[[rule]]
+place = "Section 2.2"
+text = "A **block** is the sequence of logical lines that follows a block header and is indented exactly four spaces more than the header. An increase of any other amount is error `H0003`."
+reported."An increase of any other amount" = ["lexical/indentation-of-two-spaces", "lexical/indentation-of-eight-spaces"]
+
+[[rule]]
+place = "Section 2.2"
+text = "A block ends at the first logical line whose indentation is smaller than the block's indentation. That line must have the indentation of an enclosing block; otherwise it is error `H0005`."
+reported."That line must have the indentation of an enclosing block" = ["lexical/indentation-of-no-block"]
+
+[[rule]]
+place = "Section 2.2"
+text = "Every block contains at least one statement. An empty block is written with the statement `pass`."
+reported."Every block contains at least one statement." = ["lexical/empty-block"]
+
+[[rule]]
+place = "Section 2.2"
+text = "There is no single-line block form: a block always starts on the line after its header."
+reported."There is no single-line block form: a block always starts on the line after its header." = ["lexical/block-on-its-header-line"]
+
+[[program]]
+id = "tab-in-indentation"
+disposition = "program"
+code = "H0002"
+position = "line 2, column 1"
+rule = "Section 2.2 rule 1: a tab before the first token of a line is H0002."
+source = "tabs.huros"
+program = "function main()\n\tpass\n"
+
+[[program]]
+id = "tab-after-spaces-in-indentation"
+disposition = "program"
+code = "H0002"
+position = "line 3, column 5"
+rule = "Section 2.2 rule 1: indentation consists of spaces only, so a tab between spaces and the first token of a line is H0002."
+source = "mixed.huros"
+program = "function main()\n    if true\n    \tpass\n"
+
+[[program]]
+id = "indentation-of-two-spaces"
+disposition = "program"
+code = "H0003"
+position = "line 2, column 3"
+rule = "Section 2.2 rule 3: a block is indented exactly four spaces more than its header, so two are H0003."
+source = "narrow.huros"
+program = '''
+function main()
+  pass
+'''
+
+[[program]]
+id = "indentation-of-eight-spaces"
+disposition = "program"
+code = "H0003"
+position = "line 2, column 9"
+rule = "Section 2.2 rule 3: a block is indented exactly four spaces more than its header, so eight are H0003."
+source = "wide.huros"
+program = '''
+function main()
+        pass
+'''
+
+[[program]]
+id = "indentation-of-no-block"
+disposition = "program"
+code = "H0005"
+position = "line 4, column 7"
+rule = "Section 2.2 rule 4: the line that ends a block must have the indentation of an enclosing block (H0005)."
+source = "between.huros"
+program = '''
+function main()
+    if true
+        print("inner")
+      print("between")
+'''
+
+[[program]]
+id = "blank-lines"
+disposition = "run"
+rule = "Section 2.2: a physical line that contains only spaces is blank and is ignored, whatever their number, so it neither ends a block nor begins one."
+source = "blank.huros"
+program = "function main()\n    if true\n        print(\"first\")\n  \n\n          \n        print(\"second\")\n"
+stdout = "first\nsecond\n"
+
+[[program]]
+id = "empty-block"
+disposition = "program"
+code = "H0101"
+rule = "Section 2.2 rule 5: every block contains at least one statement, so the line after a block header must begin its block (H0101)."
+source = "empty.huros"
+program = '''
+function main()
+    if true
+    print("after")
+'''
+
+[[program]]
+id = "block-on-its-header-line"
+disposition = "program"
+code = "H0101"
+rule = "Section 2.2: a block always starts on the line after its header, so a statement on the header's line is an unexpected token (H0101)."
+source = "single.huros"
+program = '''
+function main()
+    if true print("inline")
+'''
+
+[[program]]
+id = "first-line-indented-by-four"
+disposition = "program"
+code = "H0005"
+position = "line 1, column 5"
+validator-code = "H0101"
+rule = "Section 2.2 rule 2 and erratum E36: the first logical line of a file has indentation zero, and one that has another matches no block (H0005)."
+source = "pasted.huros"
+program = "    function main()\n        pass\n"
+
+[[program]]
+id = "first-line-indented-by-two"
+disposition = "program"
+code = "H0005"
+position = "line 3, column 3"
+validator-code = "H0003"
+rule = "Section 2.2 rule 2 and erratum E36: the first logical line of a file has indentation zero, and one that has another matches no block (H0005), whatever the amount."
+source = "shifted.huros"
+program = "comment The first logical line follows a comment.\n\n  function main()\n      pass\n"
+
+[[rule]]
+place = "Section 2.2.1"
+text = "While a parenthesis or square bracket opened on the logical line is still open, line ends are ignored. Indentation inside brackets is not significant."
+accepted."While a parenthesis or square bracket opened on the logical line is still open, line ends are ignored. Indentation inside brackets is not significant." = ["lexical/continuation-in-brackets"]
+
+[[rule]]
+place = "Section 2.2.1"
+text = "When the last token of a physical line (ignoring a trailing comment) is a binary operator symbol, an assignment operator, a comma, or one of the words `and`, `or`, `to`, `until`, `else` and `is`, and the line has at least one token before it, the logical line continues. Each continuation line must be indented more than the first line of the logical line; otherwise it is error `H0022`."
+reported."Each continuation line must be indented more than the first line of the logical line" = ["lexical/continuation-not-indented"]
+accepted."(ignoring a trailing comment) is a binary operator symbol, an assignment operator, a comma, or one of the words `and`, `or`, `to`, `until`, `else` and `is`" = ["lexical/continuation-tokens"]
+
+[[rule]]
+place = "Section 2.2.1"
+text = "A file that ends inside an open bracket or after a continuation operator is error `H0023`."
+reported."ends inside an open bracket" = ["lexical/file-ends-in-a-bracket"]
+reported."after a continuation operator" = ["lexical/file-ends-after-an-operator"]
+
+[[program]]
+id = "continuation-tokens"
+disposition = "run"
+rule = "Section 2.2.1: a logical line continues after a binary operator, an assignment operator, a comma and the words and, or, to, until, else and is, a trailing comment after them ignored."
+source = "continued.huros"
+program = '''
+from math import absolute,
+    clamp
+
+function integer known(optional of integer value)
+    return value else
+        7
+
+function main()
+    constant total = 1 +
+        2 comment the line ended after its operator
+    variable count =
+        total
+    count *= comment a comment after the last token changes nothing
+        10
+    constant both = count == 30 and
+        total == 3
+    constant either = total == 0 or
+        both
+    constant closed = 1 to
+        3
+    constant open = 1 until
+        3
+    constant optional of integer missing = none
+    constant absent = missing is
+        none
+    print("{count} {both} {either} {absent} {known(missing)}")
+    for index in closed
+        print("{index}")
+    for index in open
+        print("{index}")
+    print("{absolute(-4)} {clamp(9, 0, 5)}")
+'''
+stdout = "30 true true true 7\n1\n2\n3\n1\n2\n4 5\n"
+
+[[program]]
+id = "continuation-in-brackets"
+disposition = "run"
+rule = "Section 2.2.1: while a bracket is open, line ends are ignored and indentation is not significant."
+source = "bracketed.huros"
+program = '''
+function integer sum(integer first, integer second)
+    return first + second
+
+function main()
+    constant numbers = [
+  1,
+            2
+]
+    constant total = sum(
+numbers[0], numbers[
+        1])
+    print("{total}")
+'''
+stdout = "3\n"
+
+[[program]]
+id = "continuation-not-indented"
+disposition = "program"
+code = "H0022"
+position = "line 3, column 5"
+rule = "Section 2.2.1: a continuation line must be indented more than the first line of its logical line (H0022)."
+source = "level.huros"
+program = '''
+function main()
+    constant total = 1 +
+    2
+    print("done")
+'''
+
+[[program]]
+id = "file-ends-in-a-bracket"
+disposition = "program"
+code = "H0023"
+position = "line 2, column 5"
+rule = "Section 2.2.1: a file that ends inside an open bracket is H0023."
+source = "opened.huros"
+program = "function main()\n    print(\"open\"\n"
+
+[[program]]
+id = "file-ends-after-an-operator"
+disposition = "program"
+code = "H0023"
+position = "line 2, column 5"
+rule = "Section 2.2.1: a file that ends after a continuation operator is H0023."
+source = "unfinished.huros"
+program = "function main()\n    constant total = 1 +\n"
+
+[[program]]
+id = "bracket-of-the-other-kind"
+disposition = "program"
+code = "H0021"
+position = "line 2, column 29"
+validator-code = "H0101"
+rule = "Sections 2.2.1 and 8.13 and erratum E37: a closing bracket closes the innermost open bracket, which must be of its own kind (H0021)."
+source = "crossed.huros"
+program = '''
+function main()
+    constant numbers = [1, 2)
+'''
+
+[[rule]]
+place = "Section 2.3"
+text = "The body must contain at least one non-blank line; an empty body is error `H0004`."
+reported."an empty body" = ["lexical/comment-without-a-body"]
+
+[[rule]]
+place = "Section 2.3"
+text = "A trailing `comment` with no text after it is error `H0004`."
+reported."A trailing `comment` with no text after it is error `H0004`." = ["lexical/trailing-comment-without-text"]
+
+[[rule]]
+place = "Section 2.3"
+text = "Inside brackets only the single-line and trailing forms may appear. A multi-line comment that starts inside brackets is error `H0004`."
+reported."A multi-line comment that starts inside brackets" = ["safety/review-log/c12-f22a"]
+accepted."Inside brackets only the single-line and trailing forms may appear." = ["lexical/comment-forms"]
+
+[[program]]
+id = "comment-forms"
+disposition = "run"
+rule = "Section 2.3: comment text may contain any character, a comment after a signature leaves the line a block header, comments may stand inside brackets, and they are removed before indentation is computed."
+source = "remarks.huros"
+program = "comment \"quotes\", {braces}, a\ttab and ; are text\nfunction integer sum(integer first, integer second) comment a header with a comment\n    return first + second\n\nfunction main()\n  comment a comment at an indentation of its own\n    comment\n        The body ends at the first line that is not indented more, and holds \" and { alone.\n\n            comment this word begins nothing\n    constant total = sum( comment the first number\n        comment and a line of its own\n        40,\n        2)\n    constant commentcount = 1\n    print(\"{total} {commentcount}\")\n"
+stdout = "42 1\n"
+
+[[program]]
+id = "comment-without-a-body"
+disposition = "program"
+code = "H0004"
+position = "line 1, column 1"
+rule = "Section 2.3 rule 4: the body of a multi-line comment must contain a line that is not blank (H0004)."
+source = "bare.huros"
+program = '''
+comment
+
+function main()
+    pass
+'''
+
+[[program]]
+id = "trailing-comment-without-text"
+disposition = "program"
+code = "H0004"
+position = "line 1, column 17"
+rule = "Section 2.3 rule 5: a trailing comment with no text after it is H0004."
+source = "trailing.huros"
+program = '''
+function main() comment
+    print("body")
+'''
+
+[[program]]
+id = "documentation-without-a-body"
+disposition = "program"
+code = "H0004"
+position = "line 1, column 1"
+validator-code = "H0020"
+rule = "Sections 2.3, 2.4 and 8.13: the block form of documentation has the extent rule of a multi-line comment, so an empty body is H0004."
+source = "undocumented.huros"
+program = '''
+documentation
+function main()
+    pass
+'''
+
+[[rule]]
+place = "Section 2.4"
+text = "Documentation attaches to the declaration that follows it: a module-level declaration, a nested function, a structure field, an enumeration variant or an interface member. Pragma lines may stand between the documentation and the declaration. Documentation that is not followed by a declaration at the same indentation is error `H0020`."
+reported."Documentation that is not followed by a declaration at the same indentation" = [
+    "lexical/documentation-before-a-statement",
+    "lexical/documentation-at-the-end",
+    "lexical/documentation-at-another-indentation",
+]
+accepted."a module-level declaration, a nested function, a structure field, an enumeration variant or an interface member. Pragma lines may stand between the documentation and the declaration." = ["lexical/documentation-attachments"]
+
+[[rule]]
+place = "Section 2.4"
+text = "The name must be a parameter of the declaration (`H0024`). |"
+reported."The name must be a parameter of the declaration" = ["lexical/documentation-of-no-parameter"]
+accepted."The name must be a parameter of the declaration" = ["lexical/documentation-attachments"]
+
+[[rule]]
+place = "Section 2.4"
+text = "Required on every `unchecked` function (`H0806`). |"
+reported."Required on every `unchecked` function" = [
+    "lexical/unchecked-function-without-documentation",
+    "lexical/unchecked-function-without-a-safety-field",
+]
+
+[[rule]]
+place = "Section 2.4"
+text = "A cross-reference, resolved like an identifier."
+reported."A cross-reference, resolved like an identifier." = ["lexical/documentation-that-refers-to-nothing"]
+accepted."A cross-reference, resolved like an identifier." = ["lexical/documentation-attachments"]
+
+[[program]]
+id = "documentation-before-a-statement"
+disposition = "program"
+code = "H0020"
+position = "line 2, column 5"
+validator-code = "H0101"
+rule = "Section 2.4: documentation attaches to the declaration that follows it, and a call is none (H0020)."
+source = "greeting.huros"
+program = '''
+function main()
+    documentation Prints a greeting.
+    print("hello")
+'''
+
+[[program]]
+id = "documentation-at-the-end"
+disposition = "program"
+code = "H0020"
+position = "line 4, column 1"
+validator-code = "H0101"
+rule = "Section 2.4: documentation that no declaration follows is H0020."
+source = "last.huros"
+program = '''
+function main()
+    pass
+
+documentation Describes nothing.
+'''
+
+[[program]]
+id = "documentation-at-another-indentation"
+disposition = "program"
+code = "H0020"
+position = "line 3, column 5"
+validator-code = "H0101"
+rule = "Section 2.4: documentation attaches to a declaration at the same indentation, and main is declared at a smaller one (H0020)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    documentation The place of nothing.
+
+function main()
+    pass
+'''
+
+[[program]]
+id = "documentation-attachments"
+disposition = "accepted"
+rule = "Section 2.4: documentation attaches to a module-level declaration, a nested function, a structure field, an enumeration variant and an interface member, and pragma lines may stand between."
+source = "documented.huros"
+program = '''
+documentation The largest number of steps.
+pragma linkage internal
+constant integer limit = 10
+
+documentation
+    A position on the board.
+
+    - the column comes first
+    see limit
+structure Position
+    documentation The column, from 0.
+    integer column
+    documentation The row, from 0.
+    integer row
+
+documentation What a step does.
+enumeration Step
+    documentation Stays where it is.
+    rest
+    documentation Moves by some columns.
+    advance(integer columns)
+
+documentation Something with a size.
+interface sized of T
+    documentation Returns the size.
+    function integer size(T value)
+
+documentation
+    Returns the column after a step.
+    parameter position where the step starts
+    parameter step what to do
+    returns the new column
+    complexity constant
+    allocates nothing
+pragma inline always
+function integer after(Position position, Step step)
+    documentation Adds within the limit.
+    function integer added(integer columns)
+        return columns + 1
+    match step
+        case rest
+            return position.column
+        case advance(columns)
+            return added(columns)
+'''
+
+[[program]]
+id = "documentation-of-no-parameter"
+disposition = "program"
+code = "H0024"
+position = "line 3, column 15"
+rule = "Section 2.4: the name of a parameter field must be a parameter of the declaration (H0024)."
+source = "twice.huros"
+program = '''
+documentation
+    Doubles a number.
+    parameter amount the number to double
+function integer twice(integer value)
+    return value * 2
+'''
+
+[[program]]
+id = "documentation-of-no-failure"
+disposition = "program"
+code = "H0024"
+position = "line 3, column 5"
+rule = "Section 2.4 and erratum E25: a fails field on a declaration without a fails clause is H0024."
+source = "half.huros"
+program = '''
+documentation
+    Halves a number.
+    fails when the number is odd
+function integer half(integer value)
+    return value / 2
+'''
+
+[[program]]
+id = "documentation-that-refers-to-nothing"
+disposition = "program"
+code = "H0201"
+position = "line 3, column 9"
+rule = "Section 2.4: the name of a see field is resolved like an identifier, so an unknown one is H0201."
+source = "answer.huros"
+program = '''
+documentation
+    Returns the answer.
+    see question
+function integer answer()
+    return 42
+'''
+
+[[program]]
+id = "unchecked-function-without-documentation"
+disposition = "program"
+code = "H0806"
+rule = "Sections 2.4 and 5.11: an unchecked function must state its obligations in a safety field, so one without documentation is H0806."
+source = "first.huros"
+program = '''
+unchecked function integer first(pointer of integer start)
+    unchecked "the caller passes the address of an initialized integer"
+        return start.load()
+'''
+
+[[program]]
+id = "unchecked-function-without-a-safety-field"
+disposition = "program"
+code = "H0806"
+rule = "Sections 2.4 and 5.11: an unchecked function must state its obligations in a safety field, which its other documentation does not replace (H0806)."
+source = "described.huros"
+program = '''
+documentation
+    Reads the integer at an address.
+    parameter start the address of an initialized integer
+unchecked function integer first(pointer of integer start)
+    unchecked "the caller passes the address of an initialized integer"
+        return start.load()
+'''
+
+[[rule]]
+place = "Section 2.5"
+text = "`x12`, `HHFH_DDHD`, `hhh_dsw`, `_cache`, `Point3`, `_` and `__1` are identifiers; `12x` is a malformed number (`H0010`)."
+reported."`12x` is a malformed number" = ["lexical/letter-after-a-number"]
+accepted."`x12`, `HHFH_DDHD`, `hhh_dsw`, `_cache`, `Point3`, `_` and `__1` are identifiers" = ["lexical/identifiers"]
+
+[[rule]]
+place = "Section 2.5"
+text = "The exact spellings of the keywords (Section 2.6), the aliases (Section 2.8) and the reserved type names (Section 2.7) are reserved and cannot be used as identifiers."
+reported."the keywords" = ["lexical/keyword-as-a-name"]
+reported."the aliases" = ["lexical/alias-as-a-name"]
+reported."the reserved type names" = ["lexical/type-name-as-a-name"]
+
+[[rule]]
+place = "Section 2.5"
+text = "Warning `W0101` reports an identifier that differs from a reserved word only by letter case, so code bases can avoid such names without the language forbidding them."
+reported."an identifier that differs from a reserved word only by letter case" = ["lexical/names-by-letter-case", "lexical/declarations-that-resemble-reserved-words"]
+
+[[rule]]
+place = "Section 2.5"
+text = "Warning `W0205` reports a module-level declaration that hides a prelude function, type or constant other than a member of an interface; parameters, locals and the functions that satisfy an interface's requirements, such as a `format` that makes a type `printable`, never produce it, because they hide nothing that the rest of the module would otherwise mean."
+reported."a module-level declaration that hides a prelude function, type or constant" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+accepted."parameters, locals and the functions that satisfy an interface's requirements, such as a `format` that makes a type `printable`" = ["safety/review-log/c20-f05a"]
+
+[[program]]
+id = "letter-after-a-number"
+disposition = "program"
+code = "H0010"
+position = "line 2, column 21"
+rule = "Sections 2.5 and 2.9.1: a literal followed directly by a letter is malformed, so 12x is neither a number nor an identifier (H0010)."
+source = "sized.huros"
+program = '''
+function main()
+    constant size = 12x
+'''
+
+[[program]]
+id = "keyword-as-a-name"
+disposition = "program"
+code = "H0101"
+rule = "Section 2.5: the exact spelling of a keyword cannot be used as an identifier (H0101)."
+source = "keyword.huros"
+program = '''
+function main()
+    constant match = 1
+'''
+
+[[program]]
+id = "type-name-as-a-name"
+disposition = "program"
+code = "H0101"
+rule = "Sections 2.5 and 2.7: a reserved type name cannot be used as an identifier (H0101)."
+source = "reserved.huros"
+program = '''
+function main()
+    constant integer8 = 1
+'''
+
+[[program]]
+id = "alias-as-a-name"
+disposition = "program"
+code = "H0101"
+rule = "Sections 2.5 and 2.8: an alias cannot be used as an identifier (H0101)."
+source = "alias.huros"
+program = '''
+function main()
+    variable int = 1
+'''
+
+[[program]]
+id = "names-by-letter-case"
+disposition = "run"
+rule = "Section 2.5: identifiers are case-sensitive and words are reserved by their exact spelling, so Match, Type and READ are ordinary identifiers, with warning W0101."
+source = "cases.huros"
+program = '''
+function main()
+    constant count = 1
+    constant Count = 2
+    constant COUNT = 3
+    constant Match = 4
+    constant Type = 5
+    constant READ = 6
+    print("{count} {Count} {COUNT} {Match} {Type} {READ}")
+'''
+compiler-warnings = [
+    "W0101 in cases.huros at line 5, column 14",
+    "W0101 in cases.huros at line 6, column 14",
+    "W0101 in cases.huros at line 7, column 14",
+]
+stdout = "1 2 3 4 5 6\n"
+
+[[program]]
+id = "identifiers"
+disposition = "run"
+rule = "Section 2.5: an identifier is made of ASCII letters, ASCII digits and underscores and does not start with a digit."
+source = "words.huros"
+program = '''
+structure Point3
+    integer x12
+
+function integer HHFH_DDHD(Point3 hhh_dsw)
+    return hhh_dsw.x12
+
+function main()
+    constant _cache = Point3(x12 = 40)
+    constant _ = 1
+    constant __1 = 1
+    print("{HHFH_DDHD(_cache) + _ + __1}")
+'''
+stdout = "42\n"
+
+[[program]]
+id = "declarations-that-resemble-reserved-words"
+disposition = "accepted"
+rule = "Section 2.5 and erratum E19: W0101 is reported once for each declaration whose name differs from a reserved word only by letter case, whatever it declares, and not where the name is used."
+source = "resembling.huros"
+program = '''
+import math as Import
+
+constant Constant = 1
+
+structure Structure of Type
+    Type Integer
+
+enumeration Enumeration
+    Match
+    Case(integer amount)
+
+interface Interface of Of
+    function Read(Of value)
+
+function String(integer Take)
+    function Return()
+        pass
+    Return()
+    constant Move = Import.absolute(Take) + Constant
+    for While in 1 to Move
+        ignore(While)
+    match Enumeration.Case(Move)
+        case Case(Is)
+            ignore(Is)
+        case Match
+            pass
+'''
+compiler-warnings = [
+    "W0101 in resembling.huros at line 1, column 16",
+    "W0101 in resembling.huros at line 3, column 10",
+    "W0101 in resembling.huros at line 5, column 11",
+    "W0101 in resembling.huros at line 5, column 24",
+    "W0101 in resembling.huros at line 6, column 10",
+    "W0101 in resembling.huros at line 8, column 13",
+    "W0101 in resembling.huros at line 9, column 5",
+    "W0101 in resembling.huros at line 10, column 5",
+    "W0101 in resembling.huros at line 12, column 11",
+    "W0101 in resembling.huros at line 12, column 24",
+    "W0101 in resembling.huros at line 13, column 14",
+    "W0101 in resembling.huros at line 15, column 10",
+    "W0101 in resembling.huros at line 15, column 25",
+    "W0101 in resembling.huros at line 16, column 14",
+    "W0101 in resembling.huros at line 19, column 14",
+    "W0101 in resembling.huros at line 20, column 9",
+    "W0101 in resembling.huros at line 23, column 19",
+]
+
+[[program]]
+id = "names-that-hide-the-prelude"
+disposition = "accepted"
+rule = "Section 2.5 and erratum E23: W0205 covers the prelude's composite type constructors, its interfaces, its builtin functions and forms, and the variants of order, which are its constants."
+source = "hiding.huros"
+program = '''
+structure vector
+    integer lanes
+
+enumeration outcome
+    won
+    lost
+
+interface addable of T
+    function join(T first, T second)
+
+constant equal = 1
+
+variable greater = 2
+
+function print()
+    pass
+
+function wrapping()
+    pass
+'''
+compiler-warnings = [
+    "W0205 in hiding.huros at line 1, column 11",
+    "W0205 in hiding.huros at line 4, column 13",
+    "W0205 in hiding.huros at line 8, column 11",
+    "W0205 in hiding.huros at line 11, column 10",
+    "W0205 in hiding.huros at line 13, column 10",
+    "W0205 in hiding.huros at line 15, column 10",
+    "W0205 in hiding.huros at line 18, column 10",
+]
+
+[[program]]
+id = "names-that-hide-nothing"
+disposition = "accepted"
+rule = "Section 2.5 and erratum E23: W0205 does not cover the members of pointers, foreign function values and formatter, the variants present, success and failure, or the compile-time target module."
+source = "beside.huros"
+program = '''
+constant target = 1
+
+constant present = 2
+
+constant success = 3
+
+constant failure = 4
+
+function store()
+    pass
+
+function fromaddress()
+    pass
+
+function writecharacter()
+    pass
+'''
+
+[[rule]]
+place = "Section 2.7"
+text = "Only the words with a valid width are reserved; any other word of the same form, such as `integer200`, `int1`, `uint256` or `int08`, is an ordinary identifier, for which warning `W0102` notes the resemblance to a type name."
+reported."any other word of the same form, such as `integer200`, `int1`, `uint256` or `int08`" = [
+    "safety/review-log/c03-f23",
+    "safety/review-log/c01-f27",
+    "lexical/declarations-that-resemble-sized-types",
+]
+accepted."Only the words with a valid width are reserved" = ["lexical/widths"]
+
+[[program]]
+id = "widths"
+disposition = "run"
+rule = "Section 2.7: the widths of the integer types run from 2 to 128 for a signed type and from 1 to 128 for an unsigned type."
+source = "widths.huros"
+program = '''
+function main()
+    constant integer2 smallest = -2
+    constant integer128 widest = 170141183460469231731687303715884105727
+    constant unsignedinteger1 bit = 1
+    constant unsignedinteger128 most = 340282366920938463463374607431768211455
+    print("{smallest} {widest} {bit} {most}")
+'''
+stdout = "-2 170141183460469231731687303715884105727 1 340282366920938463463374607431768211455\n"
+
+[[program]]
+id = "declarations-that-resemble-sized-types"
+disposition = "accepted"
+rule = "Section 2.7 and erratum E19: W0102 is reported once for each declaration whose name has the form of a sized type name with an invalid width, whatever it declares, and not where the name is used."
+source = "sized.huros"
+program = '''
+import math as int1
+
+constant integer200 = 1
+
+structure integer129 of integer0
+    integer0 uint256
+
+enumeration unsignedinteger0
+    int08
+    uint129(integer amount)
+
+interface integer1 of int0
+    function uint0(int0 value)
+
+function unsignedinteger129(integer int129)
+    function integer01()
+        pass
+    integer01()
+    constant uint01 = int1.absolute(int129) + integer200
+    for integer300 in 1 to uint01
+        ignore(integer300)
+    match unsignedinteger0.uint129(uint01)
+        case uint129(int300)
+            ignore(int300)
+        case int08
+            pass
+'''
+compiler-warnings = [
+    "W0102 in sized.huros at line 1, column 16",
+    "W0102 in sized.huros at line 3, column 10",
+    "W0102 in sized.huros at line 5, column 11",
+    "W0102 in sized.huros at line 5, column 25",
+    "W0102 in sized.huros at line 6, column 14",
+    "W0102 in sized.huros at line 8, column 13",
+    "W0102 in sized.huros at line 9, column 5",
+    "W0102 in sized.huros at line 10, column 5",
+    "W0102 in sized.huros at line 12, column 11",
+    "W0102 in sized.huros at line 12, column 23",
+    "W0102 in sized.huros at line 13, column 14",
+    "W0102 in sized.huros at line 15, column 10",
+    "W0102 in sized.huros at line 15, column 37",
+    "W0102 in sized.huros at line 16, column 14",
+    "W0102 in sized.huros at line 19, column 14",
+    "W0102 in sized.huros at line 20, column 9",
+    "W0102 in sized.huros at line 23, column 22",
+]
+
+[[rule]]
+place = "Section 2.8"
+text = "The lexer replaces an alias by its canonical word before parsing, so an alias can appear wherever its canonical word can."
+accepted."The lexer replaces an alias by its canonical word before parsing, so an alias can appear wherever its canonical word can." = ["lexical/aliases"]
+
+[[program]]
+id = "aliases"
+disposition = "run"
+rule = "Section 2.8: an alias can appear wherever its canonical word can, and int and uint take the widths of the types that they name."
+source = "aliases.huros"
+program = '''
+enum Sign
+    plus
+    minus
+
+struct Reading
+    int8 level
+    uint16 total
+
+function integer16 widened(int16 value)
+    return value
+
+function main()
+    const char initial = "H"
+    var bool ready = false
+    const int balance = -3
+    const uint count = 4
+    const float ratio = 0.5
+    const Reading reading = Reading(level = -128, total = 65535)
+    var sign = Sign.plus
+    ready = true
+    sign = Sign.minus
+    print("{initial} {ready} {balance} {count} {ratio} {reading.level} {reading.total} {sign is minus} {widened(7)}")
+'''
+stdout = "H true -3 4 0.5 -128 65535 true 7\n"
+
+[[rule]]
+place = "Section 2.9.1"
+text = "A decimal literal other than `0` does not start with `0`, which is error `H0010`, so a reader never has to guess whether a leading zero means octal."
+reported."A decimal literal other than `0` does not start with `0`, which is error `H0010`, so a reader never has to guess whether a leading zero means octal." = ["lexical/leading-zero"]
+
+[[rule]]
+place = "Section 2.9.1"
+text = "A literal followed directly by a letter or underscore is error `H0010`."
+reported."directly by a letter" = ["lexical/letter-after-a-number", "lexical/hexadecimal-without-digits"]
+reported."or underscore" = ["safety/review-log/c01-f26h"]
+
+[[rule]]
+place = "Section 2.9.1"
+text = "An integer literal has no type of its own; it takes the integer type its context requires and must lie within that type's range, otherwise it is error `H0309`. Section 4.18 lists the positions that give a literal its type; without one it has type `integer`. A minus sign applied to a literal forms a negative literal for this check, so `integer8 low = -128` is accepted."
+reported."must lie within that type's range" = ["lexical/literal-above-its-type", "lexical/literal-below-its-type"]
+accepted."so `integer8 low = -128` is accepted" = ["lexical/aliases"]
+
+[[program]]
+id = "leading-zero"
+disposition = "program"
+code = "H0010"
+position = "line 2, column 21"
+rule = "Section 2.9.1: a decimal literal other than 0 does not start with 0 (H0010)."
+source = "mode.huros"
+program = '''
+function main()
+    constant mode = 0755
+'''
+
+[[program]]
+id = "literal-above-its-type"
+disposition = "program"
+code = "H0309"
+rule = "Section 2.9.1: an integer literal must lie within the range of the type that its context requires (H0309)."
+source = "level.huros"
+program = '''
+function main()
+    constant unsignedinteger8 level = 256
+    print("{level}")
+'''
+
+[[program]]
+id = "literal-below-its-type"
+disposition = "program"
+code = "H0309"
+rule = "Section 2.9.1: a minus sign applied to a literal forms a negative literal for the range check, and -129 is below the range of integer8 (H0309)."
+source = "low.huros"
+program = '''
+function main()
+    constant integer8 low = -129
+    print("{low}")
+'''
+
+[[program]]
+id = "hexadecimal-without-digits"
+disposition = "program"
+code = "H0010"
+position = "line 2, column 21"
+rule = "Section 2.9.1 and Appendix A.1: a hexadecimal literal has at least one digit after 0x, so here the literal 0 is followed directly by a letter (H0010)."
+source = "mask.huros"
+program = '''
+function main()
+    constant mask = 0x
+'''
+
+[[rule]]
+place = "Section 2.9.2"
+text = "A floating-point literal denotes the value of its context type nearest to the written number, rounding to even on ties."
+accepted."A floating-point literal denotes the value of its context type nearest to the written number, rounding to even on ties." = ["lexical/float-literal-rounding"]
+
+[[rule]]
+place = "Section 2.9.2"
+text = "A literal that would round to infinity, or to zero from a non-zero value, is error `H0309`."
+reported."A literal that would round to infinity" = ["lexical/float-literal-to-infinity"]
+reported."to zero from a non-zero value" = ["lexical/float-literal-to-zero"]
+
+[[program]]
+id = "float-literal-to-infinity"
+disposition = "program"
+code = "H0309"
+rule = "Section 2.9.2: a floating-point literal that would round to infinity is H0309."
+source = "huge.huros"
+program = '''
+function main()
+    constant float32 huge = 1e39
+    print("{huge}")
+'''
+
+[[program]]
+id = "float-literal-to-zero"
+disposition = "program"
+code = "H0309"
+rule = "Section 2.9.2: a floating-point literal that would round to zero from a value that is not zero is H0309."
+source = "tiny.huros"
+program = '''
+function main()
+    constant float32 tiny = 1e-60
+    print("{tiny}")
+'''
+
+[[program]]
+id = "float-literal-rounding"
+disposition = "run"
+rule = "Section 2.9.2: a floating-point literal denotes the value of its type nearest to the written number, rounding to even on ties, and 16777217 and 16777219 lie halfway between two values of float32."
+source = "ties.huros"
+program = '''
+function main()
+    constant float32 lower = 16777217.0
+    constant float32 upper = 16777219.0
+    print("{lower == 16777216.0} {upper == 16777220.0}")
+'''
+stdout = "true true\n"
+
+[[rule]]
+place = "Section 2.9.3"
+text = "`none` is the absent value of every optional type and takes its type from context."
+reported."takes its type from context" = ["lexical/none-without-a-type"]
+
+[[program]]
+id = "none-without-a-type"
+disposition = "program"
+code = "H0310"
+rule = "Sections 2.9.3 and 4.18: none takes its type from its context, and here nothing gives one (H0310)."
+source = "absent.huros"
+program = '''
+function main()
+    constant missing = none
+'''
+
+[[rule]]
+place = "Section 2.9.4"
+text = "| `\\u{` hexadecimal digits `}` | the Unicode scalar value with that code, one to six digits | Any other escape is error `H0017`."
+reported."Any other escape" = [
+    "lexical/unknown-escape",
+    "lexical/escape-of-one-digit",
+    "lexical/escape-above-ascii",
+    "lexical/escape-of-a-surrogate",
+    "lexical/escape-above-unicode",
+    "safety/review-log/c12-f22b",
+    "safety/review-log/c12-f22c",
+]
+accepted."the Unicode scalar value with that code, one to six digits" = ["lexical/string-escapes", "safety/review-log/c01-f26e"]
+
+[[rule]]
+place = "Section 2.9.4"
+text = "A brace that is not escaped starts or ends interpolation; a closing brace without an opening brace is error `H0015`."
+reported."a closing brace without an opening brace" = ["lexical/closing-brace-alone"]
+
+[[program]]
+id = "string-escapes"
+disposition = "run"
+rule = "Section 2.9.4: the escapes of a string literal are the backslash, the quotation mark, line feed, carriage return, tab, the zero character, the braces, and characters by their codes."
+source = "escapes.huros"
+program = '''
+function main()
+    print("a\\b \"quoted\" \{braces\} \x41 \u{42} tab\tend")
+    print("one\ntwo")
+    constant string control = "\r\0"
+    print("{control.length} {control.bytes[0]} {control.bytes[1]}")
+'''
+stdout = "a\\b \"quoted\" {braces} A B tab\tend\none\ntwo\n2 13 0\n"
+
+[[program]]
+id = "unknown-escape"
+disposition = "program"
+code = "H0017"
+position = "line 2, column 12"
+rule = "Section 2.9.4: an escape that its table does not list is H0017."
+source = "escape.huros"
+program = '''
+function main()
+    print("\q")
+'''
+
+[[program]]
+id = "escape-of-one-digit"
+disposition = "program"
+code = "H0017"
+position = "line 2, column 12"
+rule = "Section 2.9.4: the escape for an ASCII character takes two hexadecimal digits, so one with a single digit is malformed (H0017)."
+source = "digit.huros"
+program = '''
+function main()
+    print("\x4")
+'''
+
+[[program]]
+id = "escape-above-ascii"
+disposition = "program"
+code = "H0017"
+position = "line 2, column 12"
+rule = "Section 2.9.4: the escape with two hexadecimal digits gives a code from 00 to 7F (H0017)."
+source = "byte.huros"
+program = '''
+function main()
+    print("\x80")
+'''
+
+[[program]]
+id = "escape-of-a-surrogate"
+disposition = "program"
+code = "H0017"
+position = "line 2, column 12"
+rule = "Section 2.9.4: the braces of a \\u escape hold the code of a Unicode scalar value, and a surrogate is none (H0017)."
+source = "surrogate.huros"
+program = '''
+function main()
+    print("\u{D800}")
+'''
+
+[[program]]
+id = "closing-brace-alone"
+disposition = "program"
+code = "H0015"
+position = "line 2, column 17"
+rule = "Section 2.9.4: a closing brace without an opening brace is H0015."
+source = "brace.huros"
+program = '''
+function main()
+    print("done }")
+'''
+
+[[program]]
+id = "string-not-closed"
+disposition = "program"
+code = "H0014"
+position = "line 2, column 11"
+rule = "Sections 2.9.4 and 8.13: a string literal stands on a single physical line, so one that its line does not close is H0014."
+source = "unclosed.huros"
+program = '''
+function main()
+    print("unclosed)
+'''
+
+[[program]]
+id = "tab-in-a-string"
+disposition = "program"
+code = "H0016"
+position = "line 2, column 15"
+rule = "Section 2.9.4 and erratum E18: a string literal may not contain a control character, which is written as an escape (H0016)."
+source = "column.huros"
+program = "function main()\n    print(\"one\ttwo\")\n"
+
+[[program]]
+id = "string-not-closed-in-a-hole"
+disposition = "program"
+code = "H0014"
+position = "line 5, column 33"
+rule = "Section 2.9.4 and erratum E29: a line that ends inside a string literal in the hole of another gives one error, about the innermost of them, the inner literal (H0014)."
+source = "inner.huros"
+program = '''
+function string joined(string first, string second)
+    return "{first}{second}"
+
+function main()
+    print("total {joined("one", "two
+'''
+
+[[program]]
+id = "next-line-character-in-a-string"
+disposition = "program"
+code = "H0016"
+position = "line 2, column 15"
+rule = "Section 2.9.4 and erratum E18: a control character is one of the general category Cc, which holds U+0085, so a string literal that contains it is H0016."
+source = "separated.huros"
+program = "function main()\n    print(\"one\u0085two\")\n"
+
+[[program]]
+id = "escape-above-unicode"
+disposition = "program"
+code = "H0017"
+position = "line 2, column 12"
+rule = "Section 2.9.4: the braces of a \\u escape hold the code of a Unicode scalar value, and the last of them is 10FFFF (H0017)."
+source = "beyond.huros"
+program = '''
+function main()
+    print("\u{110000}")
+'''
+
+[[rule]]
+place = "Section 2.9.5"
+text = "An empty hole is error `H0018`."
+reported."An empty hole is error `H0018`." = ["lexical/empty-hole"]
+
+[[rule]]
+place = "Section 2.9.5"
+text = "| `decimal`, `hex`, `upperhex`, `octal`, `binary` | integers | The base. `decimal` is the default. No base prefix is printed. | | `fixed` N | floating-point | Exactly N digits after the decimal point. | | `precision` N | floating-point | N significant digits. | | `scientific` | floating-point | One digit before the point and an exponent. | | `width` N | all | Minimum width in Unicode scalar values, padded with spaces. | | `left`, `right`, `center` | all | Alignment within the width. Numbers default to `right`, all other values to `left`. | | `zeropad` | integers, floating-point | Pads with zeros after the sign instead of spaces. | | `sign` | integers, floating-point | Always prints the sign. | | `debug` | all | The structural form produced by the type's `debugformat` function. | | `quoted` | `string`, `character` | Adds quotation marks and writes escapes for control characters. | A format word that does not apply to the hole's type, two base words, or two alignment words in one hole are error `H0311`."
+reported."A format word that does not apply to the hole's type" = [
+    "lexical/format-word-of-another-type",
+    "lexical/base-word-of-a-float",
+    "lexical/digits-word-of-an-integer",
+    "lexical/zeropad-of-a-string",
+    "lexical/sign-of-a-boolean",
+    "lexical/quoted-of-an-integer",
+]
+reported."two base words" = ["lexical/two-base-words"]
+reported."two alignment words in one hole" = ["lexical/two-alignment-words"]
+accepted."Exactly N digits after the decimal point." = ["lexical/format-words"]
+
+[[program]]
+id = "hole-not-closed"
+disposition = "program"
+code = "H0013"
+position = "line 3, column 24"
+rule = "Sections 2.9.5 and 8.13: an interpolation hole that is not closed on its line is H0013."
+source = "hole.huros"
+program = '''
+function main()
+    constant count = 1
+    print("total {count
+'''
+
+[[program]]
+id = "empty-hole"
+disposition = "program"
+code = "H0018"
+position = "line 2, column 18"
+rule = "Section 2.9.5: an empty hole is H0018."
+source = "nothing.huros"
+program = '''
+function main()
+    print("total {}")
+'''
+
+[[program]]
+id = "format-without-its-number"
+disposition = "program"
+code = "H0019"
+position = "line 2, column 23"
+rule = "Sections 2.9.5 and 8.13: the format word width takes a number, so a specification that ends before it is malformed (H0019)."
+source = "column.huros"
+program = '''
+function main()
+    print("{5 as width}")
+'''
+
+[[program]]
+id = "unknown-format-word"
+disposition = "program"
+code = "H0019"
+position = "line 2, column 18"
+rule = "Sections 2.9.5 and 8.13: a format word that the table does not list is H0019."
+source = "padded.huros"
+program = '''
+function main()
+    print("{5 as padded}")
+'''
+
+[[program]]
+id = "format-word-of-another-type"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: hex applies to integers, so on a string it is H0311."
+source = "digits.huros"
+program = '''
+function main()
+    constant name = "Ana"
+    print("{name as hex}")
+'''
+
+[[program]]
+id = "two-base-words"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: two base words in one hole are H0311."
+source = "bases.huros"
+program = '''
+function main()
+    print("{5 as hex octal}")
+'''
+
+[[program]]
+id = "two-alignment-words"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: two alignment words in one hole are H0311."
+source = "alignment.huros"
+program = '''
+function main()
+    print("{5 as width 8 left right}")
+'''
+
+[[program]]
+id = "string-literals-in-a-hole"
+disposition = "run"
+rule = "Section 2.9.5: the expression in a hole is an ordinary expression, which may itself contain string literals, with holes of their own."
+source = "nested.huros"
+program = '''
+function string joined(string first, string second)
+    return "{first}-{second}"
+
+function main()
+    print("{joined("a", "b{1 + 1}")} {"\}" == "\u{7D}"}")
+'''
+stdout = "a-b2 true\n"
+
+[[program]]
+id = "bracket-that-its-hole-does-not-open"
+disposition = "program"
+code = "H0021"
+position = "line 3, column 18"
+validator-code = "H0011"
+rule = "Section 2.9.5 and erratum E37: the brackets of the expression in a hole are matched within the hole, so a closing bracket that nothing there opens is H0021."
+source = "escaping.huros"
+program = '''
+function main()
+    constant count = 1
+    print("{count)}")
+'''
+
+[[program]]
+id = "hole-that-ends-in-a-bracket"
+disposition = "program"
+code = "H0101"
+position = "line 3, column 19"
+validator-code = "H0011"
+rule = "Section 2.9.5 and erratum E37: the first closing brace outside the string literals of its expression ends a hole, and where a bracket of the expression is open it is an unexpected token (H0101)."
+source = "opened.huros"
+program = '''
+function main()
+    constant count = 1
+    print("{(count}")
+'''
+
+[[program]]
+id = "hole-not-closed-in-a-hole"
+disposition = "program"
+code = "H0013"
+position = "line 5, column 44"
+rule = "Section 2.9.5 and erratum E29: a line that ends inside a hole of a string literal in the hole of another gives one error, about the innermost of them, the inner hole (H0013)."
+source = "inner.huros"
+program = '''
+function string joined(string first, string second)
+    return "{first}{second}"
+
+function main()
+    print("total {joined("one", "two {1 + 1
+'''
+
+[[program]]
+id = "format-without-a-word"
+disposition = "program"
+code = "H0019"
+position = "line 2, column 17"
+rule = "Sections 2.9.5 and 8.13: a format specification has at least one word after as, so an empty one is malformed (H0019)."
+source = "missing.huros"
+program = '''
+function main()
+    print("{5 as}")
+'''
+
+[[program]]
+id = "format-with-a-name-for-its-number"
+disposition = "program"
+code = "H0019"
+position = "line 3, column 28"
+rule = "Section 2.9.5 and Appendix A.1: the format word width takes a decimal literal, so a name in its place is malformed (H0019)."
+source = "measured.huros"
+program = '''
+function main()
+    constant columns = 8
+    print("{5 as hex width columns}")
+'''
+
+[[program]]
+id = "format-words"
+disposition = "run"
+rule = "Sections 2.9.5 and 9.4: every format word has its effect on the values of the types to which it applies."
+source = "formats.huros"
+program = '''
+function main()
+    constant count = 3054
+    constant character letter = "H"
+    constant optional of integer known = 5
+    constant optional of integer missing = none
+    print("{count as decimal} {count as hex} {count as upperhex} {count as octal} {count as binary}")
+    print("{0.125 as fixed 2} {0.375 as fixed 2}")
+    print("{1234.5 as precision 2} {0.0625 as precision 2}")
+    print("{1234.5 as scientific} {2.0 as scientific}")
+    print("[{7 as width 4}] [{"é" as width 3}] [{true as width 6}]")
+    print("[{7 as width 4 left}] [{"ab" as width 4 right}] [{"ab" as width 6 center}]")
+    print("{-42 as width 6 zeropad} {48879 as hex width 8 zeropad} {2.5 as width 6 zeropad}")
+    print("{5 as sign} {-5 as sign} {2.5 as sign}")
+    print("{"a\tb" as quoted} {letter as quoted}")
+    print("{"say \"hi\"\n" as debug} {letter as debug} {known as debug} {missing as debug} {count as debug}")
+'''
+stdout = """
+3054 bee BEE 5756 101111101110
+0.12 0.38
+1200.0 0.062
+1.2345e3 2e0
+[   7] [é  ] [true  ]
+[7   ] [  ab] [  ab  ]
+-00042 0000beef 0002.5
++5 -5 +2.5
+"a\\tb" "H"
+"say \\"hi\\"\\n" "H" present(5) none 3054
+"""
+
+[[program]]
+id = "base-word-of-a-float"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: binary applies to integers, so on a floating-point value it is H0311."
+source = "bits.huros"
+program = '''
+function main()
+    print("{1.5 as binary}")
+'''
+
+[[program]]
+id = "digits-word-of-an-integer"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: fixed applies to floating-point values, so on an integer it is H0311."
+source = "price.huros"
+program = '''
+function main()
+    print("{5 as fixed 2}")
+'''
+
+[[program]]
+id = "zeropad-of-a-string"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: zeropad applies to integers and floating-point values, so on a string it is H0311."
+source = "padding.huros"
+program = '''
+function main()
+    print("{"7" as width 3 zeropad}")
+'''
+
+[[program]]
+id = "sign-of-a-boolean"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: sign applies to integers and floating-point values, so on a boolean it is H0311."
+source = "signed.huros"
+program = '''
+function main()
+    print("{true as sign}")
+'''
+
+[[program]]
+id = "quoted-of-an-integer"
+disposition = "program"
+code = "H0311"
+rule = "Section 2.9.5: quoted applies to a string or a character, so on an integer it is H0311."
+source = "marks.huros"
+program = '''
+function main()
+    print("{5 as quoted}")
+'''
+
+[[rule]]
+place = "Section 2.9.6"
+text = "A string literal that contains exactly one Unicode scalar value has type `character` when its context requires a `character`. A string literal that contains exactly one ASCII character has type `unsignedinteger8` when its context requires an `unsignedinteger8`; its value is the character's code. Any other combination is error `H0301`."
+reported."Any other combination" = [
+    "lexical/two-characters-as-a-character",
+    "lexical/empty-string-as-a-character",
+    "lexical/two-characters-as-a-byte",
+    "lexical/accented-letter-as-a-byte",
+]
+
+[[program]]
+id = "two-characters-as-a-character"
+disposition = "program"
+code = "H0301"
+rule = "Section 2.9.6: only a string literal of exactly one Unicode scalar value has type character where one is expected (H0301)."
+source = "initials.huros"
+program = '''
+function main()
+    constant character initial = "Hu"
+    print("{initial}")
+'''
+
+[[program]]
+id = "accented-letter-as-a-byte"
+disposition = "program"
+code = "H0301"
+rule = "Section 2.9.6: only a string literal of exactly one ASCII character has type unsignedinteger8 where one is expected (H0301)."
+source = "accent.huros"
+program = '''
+function main()
+    constant unsignedinteger8 separator = "é"
+    print("{separator}")
+'''
+
+[[program]]
+id = "two-characters-as-a-byte"
+disposition = "program"
+code = "H0301"
+rule = "Section 2.9.6: only a string literal of exactly one ASCII character has type unsignedinteger8 where one is expected (H0301)."
+source = "pair.huros"
+program = '''
+function main()
+    constant unsignedinteger8 separator = ", "
+    print("{separator}")
+'''
+
+[[program]]
+id = "empty-string-as-a-character"
+disposition = "program"
+code = "H0301"
+rule = "Section 2.9.6: only a string literal of exactly one Unicode scalar value has type character where one is expected, and an empty one holds none (H0301)."
+source = "nobody.huros"
+program = '''
+function main()
+    constant character initial = ""
+    print("{initial}")
+'''
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0001` | A carriage return that is not followed by a line feed. |"
+reported."A carriage return that is not followed by a line feed." = [
+    "lexical/carriage-return-alone",
+    "lexical/carriage-return-in-a-comment",
+    "lexical/carriage-return-in-a-string",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0002` | A tab character in indentation. |"
+reported."A tab character in indentation." = ["lexical/tab-in-indentation", "lexical/tab-after-spaces-in-indentation"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0003` | A block indented by an amount other than four spaces. |"
+reported."A block indented by an amount other than four spaces." = ["lexical/indentation-of-two-spaces", "lexical/indentation-of-eight-spaces"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0004` | A comment or documentation block with an empty body, a trailing `comment` without text, or a multi-line comment that starts inside brackets. |"
+reported."A comment or documentation block with an empty body" = ["lexical/comment-without-a-body", "lexical/documentation-without-a-body"]
+reported."a trailing `comment` without text" = ["lexical/trailing-comment-without-text"]
+reported."a multi-line comment that starts inside brackets" = ["safety/review-log/c12-f22a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0005` | A line whose indentation matches no enclosing block. |"
+reported."A line whose indentation matches no enclosing block." = ["lexical/indentation-of-no-block", "lexical/first-line-indented-by-four"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0010` | A malformed numeric literal, including a decimal literal with a leading zero. |"
+reported."A malformed numeric literal" = ["lexical/letter-after-a-number", "safety/review-log/c01-f26g", "safety/review-log/c01-f26h"]
+reported."a decimal literal with a leading zero" = ["lexical/leading-zero"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0011` | A character that is not allowed outside string literals, comments and documentation. |"
+reported."A character that is not allowed outside string literals, comments and documentation." = ["lexical/semicolon", "safety/review-log/c02-f22b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0013` | An interpolation hole that is not closed on its line. |"
+reported."An interpolation hole that is not closed on its line." = ["lexical/hole-not-closed"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0014` | A string literal that is not closed on its line. |"
+reported."A string literal that is not closed on its line." = ["lexical/string-not-closed"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0015` | A closing brace in a string literal without an opening brace. |"
+reported."A closing brace in a string literal without an opening brace." = ["lexical/closing-brace-alone"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0016` | A control character in a string literal. |"
+reported."A control character in a string literal." = ["lexical/tab-in-a-string", "lexical/next-line-character-in-a-string"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0017` | An unknown or malformed escape sequence. |"
+reported."An unknown" = ["lexical/unknown-escape"]
+reported."malformed escape sequence" = ["lexical/escape-of-one-digit", "safety/review-log/c12-f22b", "safety/review-log/c12-f22c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0018` | An empty interpolation hole. |"
+reported."An empty interpolation hole." = ["lexical/empty-hole"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0019` | A malformed format specification or an unknown format word. |"
+reported."A malformed format specification" = [
+    "lexical/format-without-a-word",
+    "lexical/format-without-its-number",
+    "lexical/format-with-a-name-for-its-number",
+]
+reported."an unknown format word" = ["lexical/unknown-format-word"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0020` | Documentation that is not followed by a declaration it can attach to. |"
+reported."Documentation that is not followed by a declaration it can attach to." = [
+    "lexical/documentation-before-a-statement",
+    "lexical/documentation-at-the-end",
+    "lexical/documentation-at-another-indentation",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0021` | A closing bracket without an opening bracket. |"
+reported."A closing bracket without an opening bracket." = ["toolchain/closing-bracket-alone"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0022` | A continuation line that is not indented more than the first line of its logical line. |"
+reported."A continuation line that is not indented more than the first line of its logical line." = ["lexical/continuation-not-indented"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0023` | A file that ends inside a bracket or after a continuation operator. |"
+reported."A file that ends inside a bracket" = ["lexical/file-ends-in-a-bracket"]
+reported."after a continuation operator" = ["lexical/file-ends-after-an-operator"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0024` | A documentation `parameter` field that names no parameter of the declaration. |"
+reported."A documentation `parameter` field that names no parameter of the declaration." = ["lexical/documentation-of-no-parameter"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0309` | A literal outside the range of its type. |"
+reported."A literal outside the range of its type." = [
+    "lexical/literal-above-its-type",
+    "lexical/literal-below-its-type",
+    "lexical/float-literal-to-infinity",
+    "lexical/float-literal-to-zero",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0311` | A format word that does not apply to the type, or two conflicting format words. |"
+reported."A format word that does not apply to the type" = [
+    "lexical/format-word-of-another-type",
+    "lexical/base-word-of-a-float",
+    "lexical/digits-word-of-an-integer",
+    "lexical/zeropad-of-a-string",
+    "lexical/sign-of-a-boolean",
+    "lexical/quoted-of-an-integer",
+    "lexical/two-base-words",
+    "lexical/two-alignment-words",
+]
+reported."two conflicting format words" = ["lexical/two-base-words", "lexical/two-alignment-words"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0101` | An identifier that differs from a reserved word only in letter case. |"
+reported."An identifier that differs from a reserved word only in letter case." = ["lexical/names-by-letter-case", "lexical/declarations-that-resemble-reserved-words"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0102` | An identifier that has the form of a sized type name with an invalid width, such as `int1`. |"
+reported."An identifier that has the form of a sized type name with an invalid width, such as `int1`." = [
+    "safety/review-log/c03-f23",
+    "safety/review-log/c01-f27",
+    "lexical/declarations-that-resemble-sized-types",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `W0205` | A module-level declaration that hides a prelude function, type or constant other than an interface member. |"
+reported."A module-level declaration that hides a prelude function, type or constant other than an interface member." = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+accepted."other than an interface member" = ["safety/review-log/c20-f05a"]
+
+[[program]]
+id = "closing-bracket-alone"
+disposition = "program"
+code = "H0021"
+position = "line 2, column 20"
+rule = "Section 8.13 and erratum E37: a closing bracket for which no bracket is open is H0021."
+source = "closed.huros"
+program = '''
+function main()
+    print("closed"))
+'''
+
+[[rule]]
+place = "Erratum E17"
+text = "A source file whose bytes are not valid UTF-8 is error H0011, wherever the bytes stand, string literals, comments and documentation included; this extends the meaning that Section 8.13 gives H0011. It is reported at the first byte that does not begin or continue a valid UTF-8 sequence; its column counts the Unicode scalar values before that byte on its line (erratum E14), after the byte order mark that may begin the file, which is ignored (Section 2.1)."
+reported."string literals" = ["lexical/invalid-byte-in-a-string"]
+reported."comments" = ["lexical/invalid-byte-in-a-comment"]
+reported."documentation included" = ["lexical/invalid-byte-in-documentation"]
+
+[[rule]]
+place = "Erratum E18"
+text = "A control character is a Unicode scalar value of the general category Cc: U+0000 to U+001F and U+007F to U+009F. A string literal that contains one is error H0016; it is written as an escape, such as `\\u{85}`."
+reported."A string literal that contains one" = ["lexical/tab-in-a-string", "lexical/next-line-character-in-a-string"]
+
+[[rule]]
+place = "Erratum E19"
+text = "W0101 and W0102 are reported once for each declaration whose name is such an identifier, at that name: a module-level declaration, a nested function, a parameter, a binding, including the names that a pattern or a for loop binds, a field, a variant, an interface member, a type parameter and an import alias."
+reported."W0101" = ["lexical/declarations-that-resemble-reserved-words"]
+reported."W0102" = ["lexical/declarations-that-resemble-sized-types"]
+
+[[rule]]
+place = "Erratum E23"
+text = "W0205 covers the names of the prelude's types and interfaces (the composite type constructors, order, formatter and the prelude interfaces of Section 9.4), of its builtin functions and forms (Table 4), and of the variants less, equal and greater of order, which are the prelude's constants."
+reported."the composite type constructors" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+reported."order, formatter and the prelude interfaces" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+reported."its builtin functions and forms" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+reported."the variants less, equal and greater of order" = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+
+[[rule]]
+place = "Erratum E23"
+text = "It does not cover the members of sequences, pointers, foreign function values and formatter (Sections 9.2 and 9.4), properties included, which member syntax reaches through their types, the functions that satisfy the requirements of the prelude interfaces (equals, compare, format, debugformat, begin, next, beginedit, nextedit, consume, nextowned, add, subtract, multiply, divide, remainder and negate), which are interface members, the variants present, success and failure of optional and outcome, which are written in patterns, or the compile-time target module."
+accepted."It does not cover the members of sequences, pointers, foreign function values and formatter (Sections 9.2 and 9.4), properties included, which member syntax reaches through their types, the functions that satisfy the requirements of the prelude interfaces (equals, compare, format, debugformat, begin, next, beginedit, nextedit, consume, nextowned, add, subtract, multiply, divide, remainder and negate), which are interface members, the variants present, success and failure of optional and outcome, which are written in patterns, or the compile-time target module." = ["lexical/names-that-hide-nothing", "safety/review-log/c20-f05a", "safety/review-log/c20-f05c"]
+
+[[rule]]
+place = "Erratum E25"
+text = "A documentation fails field on a declaration without a fails clause is error H0024, reported at the field word; this extends H0024 from parameter fields to fails fields, which both name something that the declaration does not have."
+reported."A documentation fails field on a declaration without a fails clause" = ["lexical/documentation-of-no-failure"]
+
+[[rule]]
+place = "Erratum E29"
+text = "H0001 at the carriage return, H0002 at the tab, H0011 at the character, H0015 at the closing brace, H0016 at the control character and H0021 at the closing bracket."
+reported."H0001 at the carriage return" = ["lexical/carriage-return-alone"]
+reported."H0002 at the tab" = ["lexical/tab-after-spaces-in-indentation"]
+reported."H0011 at the character" = ["lexical/semicolon"]
+reported."H0015 at the closing brace" = ["lexical/closing-brace-alone"]
+reported."H0016 at the control character" = ["lexical/tab-in-a-string"]
+reported."H0021 at the closing bracket" = ["toolchain/closing-bracket-alone"]
+
+[[rule]]
+place = "Erratum E29"
+text = "H0004 and H0020 at the word comment or documentation, H0010 at the first character of the literal, H0014 at the opening quotation mark, H0017 at the backslash of the escape, H0018 at the opening brace of the hole, and H0019 at the first token that the grammar of a format specification (Appendix A.1) does not allow, which is the closing brace of the hole when the specification is empty or ends before the number that `width`, `fixed` or `precision` needs."
+reported."H0004" = ["lexical/trailing-comment-without-text", "lexical/documentation-without-a-body"]
+reported."H0020 at the word comment or documentation" = ["lexical/documentation-before-a-statement"]
+reported."H0010 at the first character of the literal" = ["lexical/leading-zero", "lexical/letter-after-a-number"]
+reported."H0014 at the opening quotation mark" = ["lexical/string-not-closed"]
+reported."H0017 at the backslash of the escape" = ["lexical/unknown-escape"]
+reported."H0018 at the opening brace of the hole" = ["lexical/empty-hole"]
+reported."H0019 at the first token that the grammar of a format specification (Appendix A.1) does not allow" = ["lexical/unknown-format-word", "lexical/format-with-a-name-for-its-number"]
+reported."the closing brace of the hole when the specification is empty" = ["lexical/format-without-a-word"]
+reported."ends before the number that `width`, `fixed` or `precision` needs" = ["lexical/format-without-its-number"]
+
+[[rule]]
+place = "Erratum E29"
+text = "H0003, H0005 and H0022 at the first token of their line, and H0023 at the first token of the logical line that the end of the file leaves open."
+reported."H0003" = ["lexical/indentation-of-two-spaces"]
+reported."H0005" = ["lexical/indentation-of-no-block"]
+reported."H0022 at the first token of their line" = ["lexical/continuation-not-indented"]
+reported."H0023 at the first token of the logical line that the end of the file leaves open" = ["lexical/file-ends-in-a-bracket", "lexical/file-ends-after-an-operator"]
+
+[[rule]]
+place = "Erratum E29"
+text = "H0013 at the end of the line, where the closing brace of the hole is missing."
+reported."H0013 at the end of the line, where the closing brace of the hole is missing." = ["lexical/hole-not-closed"]
+
+[[rule]]
+place = "Erratum E29"
+text = "A line that ends inside several string literals and holes gives one diagnostic, about the innermost of them: H0014 for a string literal, H0013 for a hole."
+reported."H0014 for a string literal" = ["lexical/string-not-closed-in-a-hole"]
+reported."H0013 for a hole" = ["lexical/hole-not-closed-in-a-hole"]
+
+[[rule]]
+place = "Erratum E29"
+text = "H0024 at the name that a parameter field gives, or at the word fails of a fails field (erratum E25)."
+reported."H0024 at the name that a parameter field gives" = ["lexical/documentation-of-no-parameter"]
+reported."at the word fails of a fails field" = ["lexical/documentation-of-no-failure"]
+
+[[rule]]
+place = "Erratum E30"
+text = "W0205 at the name of the declaration that hides a prelude name."
+reported."W0205 at the name of the declaration that hides a prelude name." = ["safety/review-log/c20-f05c", "lexical/names-that-hide-the-prelude"]
+
+[[rule]]
+place = "Erratum E36"
+text = "A first logical line whose indentation is not zero is error H0005, whatever the amount, reported at its first token: no block encloses the line, so its indentation matches none."
+reported."whatever the amount" = ["lexical/first-line-indented-by-four", "lexical/first-line-indented-by-two"]
+
+[[rule]]
+place = "Erratum E37"
+text = "A closing bracket for which no bracket is open, or whose innermost open bracket is of the other kind, is error H0021, reported at the closing bracket."
+reported."for which no bracket is open" = ["toolchain/closing-bracket-alone"]
+reported."whose innermost open bracket is of the other kind" = ["lexical/bracket-of-the-other-kind"]
+
+[[rule]]
+place = "Erratum E37"
+text = "The brackets of the expression in an interpolation hole are matched within the hole. The first closing brace outside the string literals of that expression ends the hole; when a bracket of the expression is open there, the brace is an unexpected token, error H0101, reported at the brace."
+reported."when a bracket of the expression is open there, the brace is an unexpected token, error H0101" = ["lexical/hole-that-ends-in-a-bracket"]
+
+[[rule]]
+place = "Erratum E37"
+text = "The brackets of the expression in an interpolation hole are matched within the hole."
+reported."The brackets of the expression in an interpolation hole are matched within the hole." = ["lexical/bracket-that-its-hole-does-not-open"]
+accepted."The brackets of the expression in an interpolation hole are matched within the hole." = ["lexical/string-literals-in-a-hole"]
+
+[[rule]]
+place = "Erratum E42"
+text = "A numeric literal followed directly by a digit is error H0010 as well, at the first character of the literal (erratum E29)."
+reported."A numeric literal followed directly by a digit is error H0010 as well, at the first character of the literal (erratum E29)." = ["safety/review-log/c01-f26g", "safety/review-log/c01-f26n"]

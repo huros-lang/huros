@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.6: only a string literal of exactly one ASCII character has type unsignedinteger8 where one is expected (H0301)."
+origin = "tests/rules.toml, program accented-letter-as-a-byte"
+section = "2.9.6"
+source = "accent.huros"
+command = "check"
+code = "H0301"
+requires = []

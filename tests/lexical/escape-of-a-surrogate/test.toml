@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4: the braces of a \\u escape hold the code of a Unicode scalar value, and a surrogate is none (H0017)."
+origin = "tests/rules.toml, program escape-of-a-surrogate"
+section = "2.9.4"
+source = "surrogate.huros"
+command = "check"
+code = "H0017"
+requires = []
+position = "line 2, column 12"

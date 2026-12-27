@@ -1,0 +1,4 @@
+function main()
+    constant float32 lower = 16777217.0
+    constant float32 upper = 16777219.0
+    print("{lower == 16777216.0} {upper == 16777220.0}")

@@ -1,0 +1,5 @@
+documentation
+    Returns the answer.
+    see question
+function integer answer()
+    return 42

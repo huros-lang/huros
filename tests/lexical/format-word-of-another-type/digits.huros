@@ -1,0 +1,3 @@
+function main()
+    constant name = "Ana"
+    print("{name as hex}")

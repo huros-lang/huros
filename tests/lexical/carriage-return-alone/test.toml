@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.1: a carriage return that no line feed follows does not end a line, and is H0001."
+origin = "tests/rules.toml, program carriage-return-alone"
+section = "2.1"
+source = "returns.huros"
+command = "check"
+code = "H0001"
+requires = []
+position = "line 1, column 16"

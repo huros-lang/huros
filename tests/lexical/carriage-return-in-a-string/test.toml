@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.1: a carriage return in any position other than before a line feed is H0001, inside a string literal as well, where another control character is H0016."
+origin = "tests/rules.toml, program carriage-return-in-a-string"
+section = "2.1"
+source = "quoted.huros"
+command = "check"
+code = "H0001"
+requires = []
+position = "line 2, column 15"

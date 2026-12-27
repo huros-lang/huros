@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.1 and Appendix A.1: a hexadecimal literal has at least one digit after 0x, so here the literal 0 is followed directly by a letter (H0010)."
+origin = "tests/rules.toml, program hexadecimal-without-digits"
+section = "2.9.1"
+source = "mask.huros"
+command = "check"
+code = "H0010"
+requires = []
+position = "line 2, column 21"

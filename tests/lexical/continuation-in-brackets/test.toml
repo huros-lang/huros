@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.2.1: while a bracket is open, line ends are ignored and indentation is not significant."
+origin = "tests/rules.toml, program continuation-in-brackets"
+section = "2.2.1"
+source = "bracketed.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

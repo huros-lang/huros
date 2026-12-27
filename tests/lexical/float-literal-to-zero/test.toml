@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.2: a floating-point literal that would round to zero from a value that is not zero is H0309."
+origin = "tests/rules.toml, program float-literal-to-zero"
+section = "2.9.2"
+source = "tiny.huros"
+command = "check"
+code = "H0309"
+requires = []

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.9.5 and 8.13: an interpolation hole that is not closed on its line is H0013."
+origin = "tests/rules.toml, program hole-not-closed"
+section = "2.9.5"
+source = "hole.huros"
+command = "check"
+code = "H0013"
+requires = []
+position = "line 3, column 24"

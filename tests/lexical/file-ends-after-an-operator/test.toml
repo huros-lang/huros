@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.2.1: a file that ends after a continuation operator is H0023."
+origin = "tests/rules.toml, program file-ends-after-an-operator"
+section = "2.2.1"
+source = "unfinished.huros"
+command = "check"
+code = "H0023"
+requires = []
+position = "line 2, column 5"

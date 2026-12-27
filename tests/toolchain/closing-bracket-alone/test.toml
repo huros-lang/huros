@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 8.13 and erratum E37: a closing bracket for which no bracket is open is H0021."
+origin = "tests/rules.toml, program closing-bracket-alone"
+section = "8.13"
+source = "closed.huros"
+command = "check"
+code = "H0021"
+requires = []
+position = "line 2, column 20"

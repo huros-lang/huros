@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.9.5 and 8.13: the format word width takes a number, so a specification that ends before it is malformed (H0019)."
+origin = "tests/rules.toml, program format-without-its-number"
+section = "2.9.5"
+source = "column.huros"
+command = "check"
+code = "H0019"
+requires = []
+position = "line 2, column 23"

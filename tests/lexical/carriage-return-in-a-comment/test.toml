@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.1: a carriage return in any position other than before a line feed is H0001, inside the text of a comment as well."
+origin = "tests/rules.toml, program carriage-return-in-a-comment"
+section = "2.1"
+source = "remark.huros"
+command = "check"
+code = "H0001"
+requires = []
+position = "line 1, column 12"

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 2.2.1: a logical line continues after a binary operator, an assignment operator, a comma and the words and, or, to, until, else and is, a trailing comment after them ignored."
+origin = "tests/rules.toml, program continuation-tokens"
+section = "2.2.1"
+source = "continued.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

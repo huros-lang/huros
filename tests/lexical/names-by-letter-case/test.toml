@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.5: identifiers are case-sensitive and words are reserved by their exact spelling, so Match, Type and READ are ordinary identifiers, with warning W0101."
+origin = "tests/rules.toml, program names-by-letter-case"
+section = "2.5"
+source = "cases.huros"
+requires = ["hosted"]
+compiler-warnings = ["W0101 in cases.huros at line 5, column 14", "W0101 in cases.huros at line 6, column 14", "W0101 in cases.huros at line 7, column 14"]
+stdout = "exact"
+stderr = "empty"

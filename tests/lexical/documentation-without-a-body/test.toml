@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.3, 2.4 and 8.13: the block form of documentation has the extent rule of a multi-line comment, so an empty body is H0004."
+origin = "tests/rules.toml, program documentation-without-a-body"
+section = "2.3"
+source = "undocumented.huros"
+command = "check"
+code = "H0004"
+requires = []
+position = "line 1, column 1"

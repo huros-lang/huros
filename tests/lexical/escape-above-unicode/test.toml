@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4: the braces of a \\u escape hold the code of a Unicode scalar value, and the last of them is 10FFFF (H0017)."
+origin = "tests/rules.toml, program escape-above-unicode"
+section = "2.9.4"
+source = "beyond.huros"
+command = "check"
+code = "H0017"
+requires = []
+position = "line 2, column 12"

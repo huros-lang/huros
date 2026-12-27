@@ -1,0 +1,22 @@
+enum Sign
+    plus
+    minus
+
+struct Reading
+    int8 level
+    uint16 total
+
+function integer16 widened(int16 value)
+    return value
+
+function main()
+    const char initial = "H"
+    var bool ready = false
+    const int balance = -3
+    const uint count = 4
+    const float ratio = 0.5
+    const Reading reading = Reading(level = -128, total = 65535)
+    var sign = Sign.plus
+    ready = true
+    sign = Sign.minus
+    print("{initial} {ready} {balance} {count} {ratio} {reading.level} {reading.total} {sign is minus} {widened(7)}")

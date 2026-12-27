@@ -1,0 +1,2 @@
+function main()
+    constant numbers = [1, 2)

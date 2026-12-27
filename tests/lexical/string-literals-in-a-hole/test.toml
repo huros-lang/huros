@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.9.5: the expression in a hole is an ordinary expression, which may itself contain string literals, with holes of their own."
+origin = "tests/rules.toml, program string-literals-in-a-hole"
+section = "2.9.5"
+source = "nested.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Sections 2.1 and 2.2: a tab may stand only in the text of a comment or documentation, and only one before the first token of its line is H0002, so a tab after a token is H0011."
+origin = "tests/rules.toml, program tab-after-a-token"
+section = "2.1"
+source = "after.huros"
+command = "check"
+code = "H0011"
+requires = []
+position = "line 1, column 16"

@@ -1,0 +1,3 @@
+function main()
+    constant columns = 8
+    print("{5 as hex width columns}")

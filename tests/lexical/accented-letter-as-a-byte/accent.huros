@@ -1,0 +1,3 @@
+function main()
+    constant unsignedinteger8 separator = "é"
+    print("{separator}")

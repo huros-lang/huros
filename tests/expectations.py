@@ -65,16 +65,19 @@ def expect_accepted(result: subprocess.CompletedProcess, what: str, case: dict) 
         raise CaseFailure(f"{what} printed the diagnostics {headers}, expected {expected}", stderr)
 
 
-def expect_first_error(stderr: str, code: str, file: str | None) -> None:
+def expect_first_error(stderr: str, code: str, file: str | None, position: str | None = None) -> None:
     """
-    The first error of standard error has the code, and is in the file when one is given. A
-    file in the cache, such as a dependency's manifest, has no name that the specification fixes.
+    The first error of standard error has the code, and is in the file and at the position when
+    they are given. A file in the cache, such as a dependency's manifest, has no name that the
+    specification fixes, and most rules fix no position.
     """
     where = ".+" if file is None else re.escape(file)
-    pattern = re.compile(rf"^error {code} in {where} at line [0-9]+, column [0-9]+$")
+    place = "line [0-9]+, column [0-9]+" if position is None else re.escape(position)
+    pattern = re.compile(rf"^error {code} in {where} at {place}$")
     first_error = next((line for line in stderr.split("\n") if line.startswith("error ")), "")
     if not pattern.match(first_error):
-        raise CaseFailure(f"the first error is not {code}" + ("" if file is None else f" in {file}"), stderr)
+        expected = code + ("" if file is None else f" in {file}") + ("" if position is None else f" at {position}")
+        raise CaseFailure(f"the first error is not {expected}", stderr)
 
 
 def compare_stdout(case: dict, directory: Path, stdout: str) -> None:

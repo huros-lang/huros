@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.9.6: only a string literal of exactly one Unicode scalar value has type character where one is expected (H0301)."
+origin = "tests/rules.toml, program two-characters-as-a-character"
+section = "2.9.6"
+source = "initials.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4: documentation that no declaration follows is H0020."
+origin = "tests/rules.toml, program documentation-at-the-end"
+section = "2.4"
+source = "last.huros"
+command = "check"
+code = "H0020"
+requires = []
+position = "line 4, column 1"

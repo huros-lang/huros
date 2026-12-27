@@ -1,0 +1,12 @@
+function integer sum(integer first, integer second)
+    return first + second
+
+function main()
+    constant numbers = [
+  1,
+            2
+]
+    constant total = sum(
+numbers[0], numbers[
+        1])
+    print("{total}")

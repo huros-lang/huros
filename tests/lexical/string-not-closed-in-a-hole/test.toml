@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.9.4 and erratum E29: a line that ends inside a string literal in the hole of another gives one error, about the innermost of them, the inner literal (H0014)."
+origin = "tests/rules.toml, program string-not-closed-in-a-hole"
+section = "2.9.4"
+source = "inner.huros"
+command = "check"
+code = "H0014"
+requires = []
+position = "line 5, column 33"

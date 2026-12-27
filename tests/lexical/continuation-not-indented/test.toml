@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.2.1: a continuation line must be indented more than the first line of its logical line (H0022)."
+origin = "tests/rules.toml, program continuation-not-indented"
+section = "2.2.1"
+source = "level.huros"
+command = "check"
+code = "H0022"
+requires = []
+position = "line 3, column 5"

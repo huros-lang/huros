@@ -1,0 +1,11 @@
+structure Point3
+    integer x12
+
+function integer HHFH_DDHD(Point3 hhh_dsw)
+    return hhh_dsw.x12
+
+function main()
+    constant _cache = Point3(x12 = 40)
+    constant _ = 1
+    constant __1 = 1
+    print("{HHFH_DDHD(_cache) + _ + __1}")

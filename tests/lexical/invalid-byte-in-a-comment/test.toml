@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.1 and erratum E17: a source file is encoded in UTF-8, and a byte that is not is H0011, also in a comment."
+origin = "tests/rules.toml, program invalid-byte-in-a-comment"
+section = "2.1"
+source = "remark.huros"
+command = "check"
+code = "H0011"
+requires = []
+position = "line 1, column 13"

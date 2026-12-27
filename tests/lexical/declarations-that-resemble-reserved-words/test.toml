@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 7
+title = "Section 2.5 and erratum E19: W0101 is reported once for each declaration whose name differs from a reserved word only by letter case, whatever it declares, and not where the name is used."
+origin = "tests/rules.toml, program declarations-that-resemble-reserved-words"
+section = "2.5"
+source = "resembling.huros"
+requires = []
+compiler-warnings = ["W0101 in resembling.huros at line 1, column 16", "W0101 in resembling.huros at line 3, column 10", "W0101 in resembling.huros at line 5, column 11", "W0101 in resembling.huros at line 5, column 24", "W0101 in resembling.huros at line 6, column 10", "W0101 in resembling.huros at line 8, column 13", "W0101 in resembling.huros at line 9, column 5", "W0101 in resembling.huros at line 10, column 5", "W0101 in resembling.huros at line 12, column 11", "W0101 in resembling.huros at line 12, column 24", "W0101 in resembling.huros at line 13, column 14", "W0101 in resembling.huros at line 15, column 10", "W0101 in resembling.huros at line 15, column 25", "W0101 in resembling.huros at line 16, column 14", "W0101 in resembling.huros at line 19, column 14", "W0101 in resembling.huros at line 20, column 9", "W0101 in resembling.huros at line 23, column 19"]

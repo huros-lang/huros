@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 2.5: the exact spelling of a keyword cannot be used as an identifier (H0101)."
+origin = "tests/rules.toml, program keyword-as-a-name"
+section = "2.5"
+source = "keyword.huros"
+command = "check"
+code = "H0101"
+requires = []

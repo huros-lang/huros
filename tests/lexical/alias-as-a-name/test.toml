@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Sections 2.5 and 2.8: an alias cannot be used as an identifier (H0101)."
+origin = "tests/rules.toml, program alias-as-a-name"
+section = "2.5"
+source = "alias.huros"
+command = "check"
+code = "H0101"
+requires = []

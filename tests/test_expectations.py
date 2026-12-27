@@ -92,6 +92,14 @@ class DiagnosticCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(commands.CaseFailure, "^the first error is not H0206 in main.huros$"):
             expectations.expect_first_error(stderr, "H0206", "main.huros")
 
+    def test_the_first_error_is_at_the_position_that_the_errata_give(self):
+        stderr = "error H0002 in a.huros at line 2, column 1\nerror H0002 in a.huros at line 2, column 11\n"
+        expectations.expect_first_error(stderr, "H0002", "a.huros", "line 2, column 1")
+        for position in ("line 2, column 11", "line 2, column 2", "line 3, column 1"):
+            message = f"^the first error is not H0002 in a.huros at {position}$"
+            with self.subTest(position=position), self.assertRaisesRegex(commands.CaseFailure, message):
+                expectations.expect_first_error(stderr, "H0002", "a.huros", position)
+
     def test_the_first_error_may_be_in_a_file_without_a_name_of_its_own(self):
         stderr = "error H1008 in /cache/3f/huros.toml at line 2, column 8\nerror H1005 in huros.toml at line 1, column 1\n"
         expectations.expect_first_error(stderr, "H1008", None)

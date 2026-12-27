@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 2.1: outside comments, documentation and string literals only letters, digits, the underscore, the space and the operator characters of Section 2.10 may appear, and a semicolon is none of them (H0011)."
+origin = "tests/rules.toml, program semicolon"
+section = "2.1"
+source = "ended.huros"
+command = "check"
+code = "H0011"
+requires = []
+position = "line 2, column 19"

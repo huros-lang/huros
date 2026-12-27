@@ -32,8 +32,8 @@ class MilestoneTests(unittest.TestCase):
 
     def test_a_rejected_program_belongs_to_the_milestone_whose_phase_reports_its_code(self):
         milestones = {
-            "H0001": 2, "H0101": 3, "H0201": 4, "H0301": 4, "H0328": 5, "H0401": 5, "H0501": 5, "H0601": 5, "H0701": 5, "H0801": 5, "H0901": 4,
-            "H1001": 8,
+            "H0001": 2, "H0019": 2, "H0020": 4, "H0021": 2, "H0024": 4, "H0101": 3, "H0201": 4, "H0301": 4, "H0328": 5, "H0401": 5, "H0501": 5,
+            "H0601": 5, "H0701": 5, "H0801": 5, "H0901": 4, "H1001": 8,
         }
         for code, milestone in milestones.items():
             with self.subTest(code=code):
@@ -167,7 +167,12 @@ class FileTests(unittest.TestCase):
             root = Path(folder)
             for fields in descriptions:
                 cases.write_case(cases.TestCase(**{**base, **fields}), root)
-            return {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8") for path in root.rglob("*") if path.is_file()}
+            return {path.relative_to(root).as_posix(): path.read_bytes().decode("utf-8", "surrogateescape") for path in root.rglob("*") if path.is_file()}
+
+    def test_a_file_keeps_its_line_ends_and_a_byte_that_is_not_valid_utf_8(self):
+        files = {"main.huros": "function main()\r\n    pass\n", "bytes.huros": "comment caf\u00e9\udcff\n"}
+        written = self.write({"files": files})
+        self.assertEqual({path: written[f"safety/example/{path}"] for path in files}, files)
 
     def test_a_directory_holds_the_files_of_its_case_and_what_the_case_expects(self):
         files = {"package/huros.toml": "[package]\n", "package/source/main.huros": "function main()\n    pass\n"}

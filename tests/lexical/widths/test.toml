@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.7: the widths of the integer types run from 2 to 128 for a signed type and from 1 to 128 for an unsigned type."
+origin = "tests/rules.toml, program widths"
+section = "2.7"
+source = "widths.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 2.5 and erratum E23: W0205 covers the prelude's composite type constructors, its interfaces, its builtin functions and forms, and the variants of order, which are its constants."
+origin = "tests/rules.toml, program names-that-hide-the-prelude"
+section = "2.5"
+source = "hiding.huros"
+requires = []
+compiler-warnings = ["W0205 in hiding.huros at line 1, column 11", "W0205 in hiding.huros at line 4, column 13", "W0205 in hiding.huros at line 8, column 11", "W0205 in hiding.huros at line 11, column 10", "W0205 in hiding.huros at line 13, column 10", "W0205 in hiding.huros at line 15, column 10", "W0205 in hiding.huros at line 18, column 10"]

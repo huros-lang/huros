@@ -1,0 +1,6 @@
+structure Point
+    integer x
+    documentation The place of nothing.
+
+function main()
+    pass

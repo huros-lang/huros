@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 3
+title = "Section 2.2 rule 5: every block contains at least one statement, so the line after a block header must begin its block (H0101)."
+origin = "tests/rules.toml, program empty-block"
+section = "2.2"
+source = "empty.huros"
+command = "check"
+code = "H0101"
+requires = []

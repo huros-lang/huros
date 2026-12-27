@@ -1,0 +1,15 @@
+function main()
+    constant count = 3054
+    constant character letter = "H"
+    constant optional of integer known = 5
+    constant optional of integer missing = none
+    print("{count as decimal} {count as hex} {count as upperhex} {count as octal} {count as binary}")
+    print("{0.125 as fixed 2} {0.375 as fixed 2}")
+    print("{1234.5 as precision 2} {0.0625 as precision 2}")
+    print("{1234.5 as scientific} {2.0 as scientific}")
+    print("[{7 as width 4}] [{"é" as width 3}] [{true as width 6}]")
+    print("[{7 as width 4 left}] [{"ab" as width 4 right}] [{"ab" as width 6 center}]")
+    print("{-42 as width 6 zeropad} {48879 as hex width 8 zeropad} {2.5 as width 6 zeropad}")
+    print("{5 as sign} {-5 as sign} {2.5 as sign}")
+    print("{"a\tb" as quoted} {letter as quoted}")
+    print("{"say \"hi\"\n" as debug} {letter as debug} {known as debug} {missing as debug} {count as debug}")

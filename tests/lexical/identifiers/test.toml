@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 2.5: an identifier is made of ASCII letters, ASCII digits and underscores and does not start with a digit."
+origin = "tests/rules.toml, program identifiers"
+section = "2.5"
+source = "words.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

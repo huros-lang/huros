@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 2.4: documentation attaches to the declaration that follows it, and a call is none (H0020)."
+origin = "tests/rules.toml, program documentation-before-a-statement"
+section = "2.4"
+source = "greeting.huros"
+command = "check"
+code = "H0020"
+requires = []
+position = "line 2, column 5"

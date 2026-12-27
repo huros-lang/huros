@@ -1,0 +1,3 @@
+function main()
+    constant float32 huge = 1e39
+    print("{huge}")
