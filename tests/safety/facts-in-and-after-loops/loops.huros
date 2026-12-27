@@ -1,0 +1,25 @@
+pragma module checks forbid bounds
+
+function integer lastof(view of integer values, integer wanted)
+    if values.length == 0
+        return -1
+    variable index = values.length - 1
+    while index > 0
+        if values[index] == wanted
+            break
+        index -= 1
+    return values[index]
+
+function integer positives(view of integer values)
+    variable unsignedinteger index = 0
+    variable digits = 0
+    while index < values.length
+        constant current = index
+        index += 1
+        if values[current] < 0
+            continue
+        digits = digits * 10 + values[current]
+    return digits
+
+function main()
+    print("{lastof([5, 6, 7], 6)} {lastof([5, 6, 7], 9)} {positives([1, -2, 3])}")

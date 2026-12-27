@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.11: every operation on pointers, views from parts, foreign functions and foreign variables is allowed inside an unchecked block, in an ordinary function and in an unchecked one."
+origin = "tests/rules.toml, program unchecked-operations"
+section = "5.11"
+source = "operations.huros"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

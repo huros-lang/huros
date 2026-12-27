@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, constants and copies: assigning a copy of another term replaces the facts about the variable, and other has none that bounds it, so nothing proves the access (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program copy-assigned-over-a-fact"
+section = "5.10.1"
+source = "other.huros"
+command = "check"
+code = "H0701"
+requires = []

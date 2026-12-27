@@ -1,0 +1,20 @@
+pragma module checks forbid bounds
+
+function integer constants(view of integer values)
+    variable unsignedinteger index = 2
+    if values.length < 3
+        return 0
+    constant last = values[index]
+    index = 0
+    return last * 100 + values[index] * 10 + values[index + 1]
+
+function integer copies(view of integer values, unsignedinteger index)
+    if index == 0 or index >= values.length
+        return 0
+    constant same = index
+    constant previous = index - 1
+    constant next = previous + 1
+    return values[same] * 100 + values[previous] * 10 + values[next]
+
+function main()
+    print("{constants([1, 2, 3])} {copies([1, 2, 3], 2)} {copies([1, 2, 3], 3)}")

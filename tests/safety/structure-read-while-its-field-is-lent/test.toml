@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5 and rule R4: a place overlaps the places that it is a prefix of, so point cannot be lent for reading while the edit loan of its field x is live (H0403)."
+origin = "tests/rules.toml, program structure-read-while-its-field-is-lent"
+section = "5.5"
+source = "point.huros"
+command = "check"
+code = "H0403"
+requires = []

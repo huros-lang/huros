@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 5.11 with erratum E15: the element type of a gpu buffer must be fully visible where the buffer is uploaded, and main cannot see the field of Token (H0301)."
+origin = "tests/rules.toml, program gpu-upload-of-a-type-with-private-fields"
+section = "5.11"
+source = "package"
+command = "check"
+code = "H0301"
+requires = ["gpu-host"]
+file = "main.huros"

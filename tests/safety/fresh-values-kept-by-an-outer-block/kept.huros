@@ -1,0 +1,15 @@
+import collections
+import memory
+
+structure Holder
+    string label
+
+function main()
+    variable words = collections.list of string (memory.heap)
+    variable holder = Holder(label = "none")
+    if true
+        words.append("value {7}")
+        constant slot = edit holder
+        slot.label = "label {8}"
+    constant filler = "filler {1234567890}"
+    print("{words.elements()[0]} {holder.label} {filler}")

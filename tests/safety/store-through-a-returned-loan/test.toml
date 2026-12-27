@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5, roots: a loan that a function with a from clause returns is rooted in the place it was taken from, so holder gains the loan of owned, which is destroyed first (H0405)."
+origin = "tests/rules.toml, program store-through-a-returned-loan"
+section = "5.5"
+source = "labels.huros"
+command = "check"
+code = "H0405"
+requires = []

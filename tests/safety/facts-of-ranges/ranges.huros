@@ -1,0 +1,28 @@
+pragma module checks forbid bounds
+
+function integer upto(view of integer values, unsignedinteger last)
+    if last >= values.length
+        return 0
+    variable digits = 0
+    for index in 0 to last
+        digits = digits * 10 + values[index]
+    return digits
+
+function integer change(view of integer values)
+    variable total = 0
+    for index in 1 until values.length
+        total += values[index] - values[index - 1]
+    return total
+
+function integer afterfirst(view of integer values)
+    if values.length == 0
+        return 0
+    constant last = values.length - 1
+    variable digits = 0
+    for index in 0 until last
+        digits = digits * 10 + values[index + 1]
+    return digits
+
+function main()
+    constant values = [3, 5, 9]
+    print("{upto(values, 1)} {upto(values, 2)} {upto(values, 3)} {change(values)} {afterfirst(values)}")

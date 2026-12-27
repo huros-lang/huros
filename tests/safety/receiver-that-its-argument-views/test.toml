@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5: a receiver in edit mode is lent for editing without a marker, and the argument is a string that views the same text, so the two overlap (H0404)."
+origin = "tests/rules.toml, program receiver-that-its-argument-views"
+section = "5.5"
+source = "message.huros"
+command = "check"
+code = "H0404"
+requires = []

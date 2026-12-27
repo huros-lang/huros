@@ -1,0 +1,12 @@
+import threads
+
+structure Writer
+    edit integer target
+
+function main()
+    variable count = 1
+    constant writer = Writer(target = edit count)
+    function clear() take writer
+        writer.target = 0
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)

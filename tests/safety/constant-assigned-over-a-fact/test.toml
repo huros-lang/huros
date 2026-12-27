@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, constants and copies: assigning a constant replaces the facts about the variable, so index is 3 and no longer at most 2, and nothing proves the access (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program constant-assigned-over-a-fact"
+section = "5.10.1"
+source = "fourth.huros"
+command = "check"
+code = "H0701"
+requires = []

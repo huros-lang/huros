@@ -1,0 +1,6 @@
+structure Holder
+    editview of integer part
+
+function keep(edit Holder holder, editview of integer items)
+    holder.part = edit items[0 until 2]
+    items[0] = 5

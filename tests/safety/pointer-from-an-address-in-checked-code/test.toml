@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: making a pointer from an address is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program pointer-from-an-address-in-checked-code"
+section = "5.11"
+source = "device.huros"
+command = "check"
+code = "H0801"
+requires = []

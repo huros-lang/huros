@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: an optional has the anchor set of its value, so inner cannot be destroyed while kept, which came out of maybe, is in use (H0405)."
+origin = "tests/rules.toml, program anchors-of-an-optional"
+section = "5.6"
+source = "maybe.huros"
+command = "check"
+code = "H0405"
+requires = []

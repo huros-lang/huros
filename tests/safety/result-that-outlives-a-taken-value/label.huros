@@ -1,0 +1,16 @@
+import memory
+from strings import text
+
+structure Label
+    string content
+
+function Label labelled(take string content) from content
+    return Label(content = content)
+
+function main()
+    variable kept = Label(content = "none")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        kept = labelled(owned)
+    print(kept.content)

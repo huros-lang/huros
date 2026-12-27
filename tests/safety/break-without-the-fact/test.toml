@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, loop heads: the facts after a loop are the join of the facts at its exits, and at the break index is only known to be at most the length (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program break-without-the-fact"
+section = "5.10.1"
+source = "loops.huros"
+command = "check"
+code = "H0701"
+requires = []

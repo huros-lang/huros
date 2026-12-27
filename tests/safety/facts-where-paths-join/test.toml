@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1, joins: a fact holds where paths join if it holds on every incoming path, each bound being the larger one, and both paths leave index below the length, one through a constant and one through a copy."
+origin = "tests/rules.toml, program facts-where-paths-join"
+section = "5.10.1"
+source = "joined.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

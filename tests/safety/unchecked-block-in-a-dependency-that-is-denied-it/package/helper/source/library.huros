@@ -1,0 +1,5 @@
+export function integer second(view of integer values)
+    if values.length < 2
+        return 0
+    unchecked "values has at least two elements"
+        return uncheckedelement(values, 1)

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5, mutability: a field is mutable when its structure is, and a local declared with constant is not (H0409)."
+origin = "tests/rules.toml, program assignment-to-a-field-of-a-constant"
+section = "5.5"
+source = "point.huros"
+command = "check"
+code = "H0409"
+requires = []

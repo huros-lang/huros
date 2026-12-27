@@ -1,0 +1,5 @@
+pragma checks forbid overflow
+function unsignedinteger8 added(unsignedinteger8 first, unsignedinteger8 second)
+    if first < 10 and second < 10
+        return first + second
+    return 0

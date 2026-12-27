@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer following(view of integer values, unsignedinteger first)
+    variable index = first
+    if index >= values.length
+        return 0
+    index += 1
+    return values[index]

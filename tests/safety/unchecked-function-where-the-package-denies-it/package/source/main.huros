@@ -1,0 +1,8 @@
+documentation
+    Gives the first of several numbers.
+    safety values has at least one element.
+unchecked function integer first(view of integer values)
+    return values[0]
+
+function main()
+    print("no call")

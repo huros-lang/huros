@@ -1,0 +1,2 @@
+function integer first(view of integer values)
+    return uncheckedelement(values, 0)

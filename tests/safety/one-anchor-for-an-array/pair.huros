@@ -1,0 +1,8 @@
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant array of (view of integer, 2) pair = [outer, inner]
+        kept = pair[0]
+    print("{kept[0]}")

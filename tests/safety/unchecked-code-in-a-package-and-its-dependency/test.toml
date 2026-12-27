@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 5.11: unchecked code is accepted in a package and in its dependency when neither the manifest nor the dependency entry denies it."
+origin = "tests/rules.toml, program unchecked-code-in-a-package-and-its-dependency"
+section = "5.11"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,5 @@
+pragma checks forbid bounds
+function integer translated(view of integer table, unsignedinteger8 code)
+    if table.length < 255
+        return 0
+    return table[code]

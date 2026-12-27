@@ -1,0 +1,6 @@
+pragma checks forbid slice
+function string middle()
+    return "hello"[1 until 3]
+
+function main()
+    print(middle())

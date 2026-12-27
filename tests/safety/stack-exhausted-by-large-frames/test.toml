@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 5.2: the compiler emits stack probes for frames larger than a page, so a recursion whose frames are larger than the guard page is a trap T0006 as well."
+origin = "tests/rules.toml, program stack-exhausted-by-large-frames"
+section = "5.2"
+source = "descend.huros"
+code = "T0006"
+requires = ["hosted", "stackreports"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0006 "

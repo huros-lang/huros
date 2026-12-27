@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.7: a region value that nothing keeps belongs to the statement that created it, and one that a local keeps to the block that declares the local, so the storage of each statement, block and iteration is released before the next one allocates, and 3,000,000 bytes at a time fit in a region of 8 MiB."
+origin = "tests/rules.toml, program storage-released-with-its-owner"
+section = "5.7"
+source = "owners.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

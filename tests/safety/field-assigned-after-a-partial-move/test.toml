@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.4: a structure can be used as a whole again once the field that a value was moved out of is assigned, and of a structure that stays partially empty only the remaining fields are destroyed."
+origin = "tests/rules.toml, program field-assigned-after-a-partial-move"
+section = "5.4"
+source = "crates.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

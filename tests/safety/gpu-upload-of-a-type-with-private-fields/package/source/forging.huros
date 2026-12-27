@@ -1,0 +1,10 @@
+import gpu
+
+export structure Token
+    unsignedinteger64 number
+
+export function array of (Token, 2) samples()
+    return [Token(number = 1), Token(number = 2)]
+
+export function gpu.devicebuffer of Token prepare(gpu.device card) from card fails gpu.error
+    return try card.allocatebuffer of Token (2)

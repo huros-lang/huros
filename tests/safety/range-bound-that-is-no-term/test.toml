@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, loops over ranges: a bound contributes only if it is a constant or a term, and values.length - 1 is neither, so nothing bounds index and no conforming compiler proves the access, although it is always in range (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program range-bound-that-is-no-term"
+section = "5.10.1"
+source = "ranges.huros"
+command = "check"
+code = "H0701"
+requires = []

@@ -1,0 +1,10 @@
+import collections
+import memory
+
+function main()
+    variable words = collections.list of string (memory.heap)
+    words.append("first")
+    words.append("second")
+    constant popped = words.pop() else "none"
+    words.append("third")
+    print("{popped} {words.elements()[1]}")

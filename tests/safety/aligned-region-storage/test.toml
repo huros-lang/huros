@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.7: an allocation rounds the top up to the alignment of its type and starts at the rounded address, so storage of a larger alignment is aligned after an allocation of odd size, and an allocation of zero bytes is aligned as well."
+origin = "tests/rules.toml, program aligned-region-storage"
+section = "5.7"
+source = "aligned.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

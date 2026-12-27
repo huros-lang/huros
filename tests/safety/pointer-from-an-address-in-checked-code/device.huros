@@ -1,0 +1,2 @@
+function pointer of unsignedinteger32 device()
+    return pointer of unsignedinteger32.fromaddress(4096)

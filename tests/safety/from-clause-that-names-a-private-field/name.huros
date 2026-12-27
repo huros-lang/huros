@@ -1,0 +1,6 @@
+export structure Person
+    string name
+    export integer age
+
+export function string nameof(Person person) from person.name
+    return person.name

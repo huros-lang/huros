@@ -1,0 +1,11 @@
+function view of integer longer(view of integer first, view of integer second) from first, second
+    if first.length >= second.length
+        return first
+    return second
+
+function main()
+    constant first = [1, 2]
+    variable second = [3]
+    constant chosen = longer(first, second)
+    second[0] = 4
+    print("{chosen[0]}")

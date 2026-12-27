@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1, loops over ranges: a until b gives a <= i and i <= b - 1, and a to b gives a <= i and i <= b, for bounds that are constants or terms that the body does not change, and these facts prove every access of the module."
+origin = "tests/rules.toml, program facts-of-ranges"
+section = "5.10.1"
+source = "ranges.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

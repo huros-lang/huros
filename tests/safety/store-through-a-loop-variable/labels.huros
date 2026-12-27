@@ -1,0 +1,14 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function main()
+    variable holders = [Holder(label = "static"), Holder(label = "static")]
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        for edit holder in holders
+            holder.label = owned
+    print(holders[0].label)

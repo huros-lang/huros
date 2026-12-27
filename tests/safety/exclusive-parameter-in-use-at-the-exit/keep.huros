@@ -1,0 +1,5 @@
+from strings import text
+
+function keep(editview of string labels, editview of text names)
+    labels[0] = names[0]
+    names[0].append("more")

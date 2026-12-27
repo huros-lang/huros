@@ -1,0 +1,24 @@
+foreign variable integer32 optind
+
+foreign function integer32 abs(integer32 value)
+
+documentation
+    Adds one to the integer behind a pointer.
+    safety place refers to a live integer that nothing else uses during the call.
+unchecked function increment(pointer of integer place)
+    unchecked "the caller guarantees that place refers to a live integer"
+        place.store(place.load() + 1)
+
+function main()
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    unchecked "first stays inside the live array, which nothing else uses, optind is an int that main alone reads, and abs accepts every int but the least"
+        constant first = addressof(numbers[0])
+        increment(first)
+        first.offset(1).volatilestore(5)
+        constant again = pointer of integer.fromaddress(first.address)
+        print("{again.load()} {first.offset(1).volatileload()}")
+        constant window = editview of integer.fromparts(first, 3)
+        window[2] = 7
+        print("{view of integer.fromparts(first, 3)} {uncheckedelement(numbers, 1)}")
+        print("{optind} {abs(-4)}")
+    print("{numbers}")

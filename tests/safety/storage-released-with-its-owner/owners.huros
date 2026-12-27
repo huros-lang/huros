@@ -1,0 +1,14 @@
+function main()
+    print("{regionview(3000000, true).length}")
+    print("{regionview(3000000, true).length}")
+    print("{regionview(3000000, true).length}")
+    if true
+        constant first = regionview(3000000, true)
+        print("block {first.length}")
+    if true
+        constant second = regionview(3000000, true)
+        print("block {second.length}")
+    for index in 0 until 4
+        constant numbers = regionview(3000000, true)
+        print("{index} {numbers.length}")
+    print("end")

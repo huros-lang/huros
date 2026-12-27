@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.5, mutability: a local declared with variable, a parameter in edit or take mode, a parameter that received an exclusive value and a variable captured for editing are mutable, and so are the referent of an edit loan and the elements of an editview that a constant holds."
+origin = "tests/rules.toml, program mutable-places"
+section = "5.5"
+source = "places.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

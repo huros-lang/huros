@@ -1,0 +1,6 @@
+function main()
+    variable count = 1
+    function show()
+        print("{count}")
+    count = 2
+    show()

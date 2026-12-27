@@ -1,0 +1,7 @@
+import memory
+
+function integer opened(boolean give)
+    constant box = memory.box of integer (memory.heap, 1)
+    if give
+        ignore(move box)
+    return box.contents()

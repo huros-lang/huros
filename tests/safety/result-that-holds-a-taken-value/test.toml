@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.6: from p for a take parameter means that the result may contain the value of p, and the result depends on what that value refers to, so the variable that held it may be assigned while the result is in use."
+origin = "tests/rules.toml, program result-that-holds-a-taken-value"
+section = "5.6"
+source = "label.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

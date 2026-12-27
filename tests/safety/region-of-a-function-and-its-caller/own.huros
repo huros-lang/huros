@@ -1,0 +1,14 @@
+pragma region 256
+function unsignedinteger measured(integer number)
+    constant text = "number {number}"
+    if number > 5
+        return text.length
+    constant longer = "{text} and {text}"
+    return longer.length
+
+function main()
+    constant before = "before {1}"
+    constant short = measured(10)
+    constant long = measured(5)
+    constant after = "after {2}"
+    print("{before} {short} {long} {after}")

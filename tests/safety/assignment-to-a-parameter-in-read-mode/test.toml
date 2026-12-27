@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5, mutability: a parameter in read mode is no mutable place, so assigning it is H0409."
+origin = "tests/rules.toml, program assignment-to-a-parameter-in-read-mode"
+section = "5.5"
+source = "next.huros"
+command = "check"
+code = "H0409"
+requires = []

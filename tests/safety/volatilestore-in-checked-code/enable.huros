@@ -1,0 +1,2 @@
+function enable(pointer of unsignedinteger32 register)
+    register.volatilestore(1)

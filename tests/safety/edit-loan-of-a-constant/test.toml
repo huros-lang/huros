@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5, mutability: an edit loan needs a mutable place, and a local declared with constant is none (H0409)."
+origin = "tests/rules.toml, program edit-loan-of-a-constant"
+section = "5.5"
+source = "count.huros"
+command = "check"
+code = "H0409"
+requires = []

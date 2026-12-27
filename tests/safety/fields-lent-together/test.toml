@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.5: two different fields of one place do not overlap, and neither do two elements of a tuple, since none is a prefix of the other, so they may be lent for editing together."
+origin = "tests/rules.toml, program fields-lent-together"
+section = "5.5"
+source = "fields.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,15 @@
+pragma checks forbid bounds
+function integer walked(view of integer values)
+    if values.length == 0
+        return 0
+    variable unsignedinteger index = 0
+    variable unsignedinteger rounds = 0
+    variable sum = 0
+    while rounds < 10
+        sum += values[index]
+        rounds += 1
+        if sum < 100
+            index += 1
+            continue
+        index = 0
+    return sum

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: a structure value has the union of the anchor sets of its fields, so what is read from one field depends on what every field refers to, and inner is destroyed while kept is in use (H0405)."
+origin = "tests/rules.toml, program one-anchor-for-a-structure"
+section = "5.6"
+source = "pair.huros"
+command = "check"
+code = "H0405"
+requires = []

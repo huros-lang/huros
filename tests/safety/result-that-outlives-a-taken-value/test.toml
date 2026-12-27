@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: with from p for a take parameter the result has the anchor set of the value of p, so owned cannot be destroyed while kept is in use (H0405)."
+origin = "tests/rules.toml, program result-that-outlives-a-taken-value"
+section = "5.6"
+source = "label.huros"
+command = "check"
+code = "H0405"
+requires = []

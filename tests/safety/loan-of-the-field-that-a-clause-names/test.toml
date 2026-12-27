@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6 and rule R7: from person.name covers what the field refers to and not the parameter itself, so a loan of the field, which is part of the loan of the parameter, is not covered (H0415)."
+origin = "tests/rules.toml, program loan-of-the-field-that-a-clause-names"
+section = "5.6"
+source = "name.huros"
+command = "check"
+code = "H0415"
+requires = []

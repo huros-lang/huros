@@ -1,0 +1,22 @@
+pragma alignment 8192
+structure Page
+    unsignedinteger8 first
+
+pragma linkname "pthread_create"
+foreign function integer32 createthread(pointer of unsignedinteger thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+
+pragma linkname "pthread_join"
+foreign function integer32 jointhread(unsignedinteger thread, optional of pointer of unsignedinteger8 result)
+
+pragma callingconvention system
+function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
+    constant pages = regionview(0, Page(first = 0))
+    print("{pages.length}")
+    return argument
+
+function main()
+    variable unsignedinteger thread = 0
+    unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
+        if createthread(addressof(thread), none, run, none) == 0
+            ignore(jointhread(thread, none))
+    print("joined")

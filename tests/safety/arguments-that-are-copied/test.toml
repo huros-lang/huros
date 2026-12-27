@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.5: in read mode an argument of a copyable view, read loan, dynamic or erased function type is copied, and the call makes no loan of the place that held it, so the place may be assigned while the result is in use."
+origin = "tests/rules.toml, program arguments-that-are-copied"
+section = "5.5"
+source = "copied.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

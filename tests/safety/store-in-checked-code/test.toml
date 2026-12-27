@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: storing through a pointer is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program store-in-checked-code"
+section = "5.11"
+source = "clear.huros"
+command = "check"
+code = "H0801"
+requires = []

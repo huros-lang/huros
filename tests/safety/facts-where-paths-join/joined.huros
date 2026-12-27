@@ -1,0 +1,13 @@
+pragma checks forbid bounds
+function integer chosen(view of integer values, boolean last)
+    if values.length < 3
+        return 0
+    variable unsignedinteger index = 0
+    if last
+        index = values.length - 1
+    else
+        index = 2
+    return values[index]
+
+function main()
+    print("{chosen([1, 2, 3, 4], true)} {chosen([1, 2, 3, 4], false)} {chosen([1], true)}")

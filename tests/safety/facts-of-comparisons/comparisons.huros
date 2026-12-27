@@ -1,0 +1,36 @@
+pragma module checks forbid bounds
+
+function integer under(view of integer values, unsignedinteger index)
+    if index < values.length
+        return values[index]
+    if values.length < 2
+        return 0
+    return values[1]
+
+function integer atmost(view of integer values, unsignedinteger index)
+    if index + 2 <= values.length
+        return values[index + 1]
+    if values.length <= 1
+        return 0
+    return values[1]
+
+function integer over(view of integer values, unsignedinteger index)
+    if values.length > index + 1
+        return values[index + 1]
+    if 2 > values.length
+        return 0
+    return values[1]
+
+function integer atleast(view of integer values, unsignedinteger index)
+    if values.length >= index + 1
+        return values[index]
+    if 1 >= values.length
+        return 0
+    return values[1]
+
+function main()
+    constant values = [4, 5, 6]
+    print("{under(values, 2)} {under(values, 3)} {under([4], 1)}")
+    print("{atmost(values, 1)} {atmost(values, 2)} {atmost([4], 1)}")
+    print("{over(values, 1)} {over(values, 2)} {over([4], 1)}")
+    print("{atleast(values, 2)} {atleast(values, 3)} {atleast([4], 1)}")

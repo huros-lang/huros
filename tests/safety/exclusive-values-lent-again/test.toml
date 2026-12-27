@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.5: an exclusive value is lent again with edit place for the duration of a call, a receiver of an exclusive type is lent again without a marker, and move place gives it away."
+origin = "tests/rules.toml, program exclusive-values-lent-again"
+section = "5.5"
+source = "relent.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

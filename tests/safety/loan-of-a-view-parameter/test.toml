@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: a parameter that received its argument by a copy, such as a view, is a local of the callee, so returning a loan of it under from values is H0407."
+origin = "tests/rules.toml, program loan-of-a-view-parameter"
+section = "5.6"
+source = "pin.huros"
+command = "check"
+code = "H0407"
+requires = []

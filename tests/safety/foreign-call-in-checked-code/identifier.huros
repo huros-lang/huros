@@ -1,0 +1,5 @@
+pragma linkname "getpid"
+foreign function integer32 processidentifier()
+
+function main()
+    print("{processidentifier()}")

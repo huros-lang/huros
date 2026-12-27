@@ -1,0 +1,15 @@
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable box = memory.box of integer (memory.heap, 1)
+    for index in 2 to 3
+        show(move box)
+        box = memory.box of integer (memory.heap, index)
+    show(move box)
+    constant last = memory.box of integer (memory.heap, 4)
+    while true
+        show(move last)
+        break

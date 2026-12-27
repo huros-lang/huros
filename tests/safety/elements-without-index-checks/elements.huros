@@ -1,0 +1,16 @@
+pragma module checks forbid bounds
+
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        sum += value
+    return sum
+
+function double(editview of integer values)
+    for edit value in values
+        value *= 2
+
+function main()
+    variable values = [1, 2, 3]
+    double(edit values)
+    print("{values} {total(values)}")

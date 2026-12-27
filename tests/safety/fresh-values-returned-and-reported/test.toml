@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.7: a fresh value that a function returns, or reports in an error, belongs to the calling statement in the caller, and to the block of the local that the caller stores it in."
+origin = "tests/rules.toml, program fresh-values-returned-and-reported"
+section = "5.7"
+source = "fresh.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

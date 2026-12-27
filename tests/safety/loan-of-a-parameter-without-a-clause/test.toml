@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6 and rule R7: the loan of a parameter that no from clause names is not covered, and the function has no clause (H0415)."
+origin = "tests/rules.toml, program loan-of-a-parameter-without-a-clause"
+section = "5.6"
+source = "point.huros"
+command = "check"
+code = "H0415"
+requires = []

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Rule R3 of Section 5.8: no live loan overlaps a place that is moved from, and slot is an edit loan of a field of the place (H0406)."
+origin = "tests/rules.toml, program structure-moved-while-its-field-is-lent"
+section = "5.8"
+source = "pair.huros"
+command = "check"
+code = "H0406"
+requires = []

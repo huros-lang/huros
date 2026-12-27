@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: making an editview from a pointer and a length is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program editview-from-parts-in-checked-code"
+section = "5.11"
+source = "parts.huros"
+command = "check"
+code = "H0801"
+requires = []

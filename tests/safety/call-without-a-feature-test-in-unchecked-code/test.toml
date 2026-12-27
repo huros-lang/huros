@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 5.11: calling a function with pragma targetfeature without a matching feature test is an unchecked operation, so an unchecked block may contain such a call."
+origin = "tests/rules.toml, program call-without-a-feature-test-in-unchecked-code"
+section = "5.11"
+source = "wide.huros"
+requires = ["x64"]
+compiler-warnings = []

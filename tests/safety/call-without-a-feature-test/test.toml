@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Sections 5.11 and 6.12: checked code calls a function with pragma targetfeature only under a matching feature test (H0704)."
+origin = "tests/rules.toml, program call-without-a-feature-test"
+section = "5.11"
+source = "wide.huros"
+command = "check"
+code = "H0704"
+requires = ["x64"]

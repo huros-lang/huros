@@ -1,0 +1,6 @@
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger index)
+    constant inside = index < values.length
+    if inside
+        return values[index]
+    return 0

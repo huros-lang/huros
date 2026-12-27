@@ -1,0 +1,3 @@
+function unsignedinteger measured(pointer of integer place)
+    constant window = view of integer.fromparts(place, 2)
+    return window.length

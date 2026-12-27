@@ -7579,6 +7579,3983 @@ stdout = """
 """
 
 [[rule]]
+place = "Section 5.2"
+text = "On hosted targets with memory protection the stack ends in a guard page and the compiler emits stack probes for frames larger than a page, so exhaustion is a trap (`T0006`) at no cost to functions with small frames."
+reported."the compiler emits stack probes for frames larger than a page" = ["safety/stack-exhausted-by-large-frames"]
+reported."so exhaustion is a trap (`T0006`)" = ["semantics/trap-T0006-stack"]
+
+[[rule]]
+place = "Section 5.2"
+text = "every function with a frame compares the stack pointer with the thread's stack limit on entry and traps if the frame does not fit"
+reported."every function with a frame compares the stack pointer with the thread's stack limit on entry and traps if the frame does not fit" = ["safety/review-log/c03-f08b"]
+
+[[rule]]
+place = "Section 5.2"
+text = "`pragma stackcheck off` removes the comparison for one function; it is an unchecked assertion that the stack is large enough and is listed in the audit report."
+accepted."listed in the audit report" = ["toolchain/unchecked-definitions"]
+
+[[program]]
+id = "stack-exhausted-by-large-frames"
+disposition = "trap"
+code = "T0006"
+rule = "Section 5.2: the compiler emits stack probes for frames larger than a page, so a recursion whose frames are larger than the guard page is a trap T0006 as well."
+source = "descend.huros"
+program = '''
+function unsignedinteger descend(unsignedinteger level)
+    variable block = array of (unsignedinteger8, 262144) (0)
+    block[level % 262144] = 1
+    return descend(level + 1) + unsignedinteger(block[level % 262144])
+
+function main()
+    print("{descend(0)}")
+'''
+
+[[rule]]
+place = "Section 5.4"
+text = "The element of an editview, and the referent of a loan, that a temporary holds is a place as well"
+accepted."The element of an editview, and the referent of a loan, that a temporary holds is a place as well" = ["safety/elements-of-temporaries", "safety/review-log/c10-f08"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Moving out of a named place is written `move place`; a `return` statement and a temporary need no marker."
+accepted."a `return` statement and a temporary need no marker" = ["safety/moves-without-a-marker"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Omitting a required marker is error `H0413`."
+reported."Omitting a required marker is error `H0413`." = ["safety/review-log/c02-f01d", "safety/review-log/c06-f03", "safety/assignment-without-move"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Reading an empty place is error `H0401`."
+reported."Reading an empty place is error `H0401`." = ["safety/example-moved-1", "safety/value-read-after-a-move-on-one-path"]
+
+[[rule]]
+place = "Section 5.4"
+text = "A value can be moved only out of a place the function owns: a local, a `take` parameter, a variable a closure captured by ownership, or a field or tuple element of one of these."
+accepted."A value can be moved only out of a place the function owns: a local, a `take` parameter, a variable a closure captured by ownership, or a field or tuple element of one of these." = ["safety/review-log/c05-f01h"]
+
+[[rule]]
+place = "Section 5.4"
+text = "A place reached through a loan, which includes every `read` and `edit` parameter and every variable captured by a loan, or through a view or an editview, belongs to someone else, so moving out of it is error `H0421`."
+reported."A place reached through a loan" = ["safety/review-log/c05-f01j"]
+reported."every `read`" = ["safety/example-borrowed-move-1"]
+reported."`edit` parameter" = ["safety/review-log/c05-f01g"]
+reported."every variable captured by a loan" = ["safety/review-log/c05-f01b"]
+reported."through a view" = ["safety/review-log/c05-f01d"]
+reported."an editview" = ["safety/review-log/c05-f01e"]
+
+[[rule]]
+place = "Section 5.4"
+text = "A value may also not be moved out of an element of an array or view, or out of anything inside an element, since that would leave a hole the type cannot describe, nor out of a field of a value whose type has a cleanup function, since the cleanup function would see an incomplete value (`H0411`)."
+reported."out of an element of an array" = ["safety/review-log/c05-f01f"]
+reported."out of anything inside an element" = ["safety/review-log/c05-f01k"]
+reported."out of a field of a value whose type has a cleanup function" = ["safety/review-log/c05-f01i"]
+
+[[rule]]
+place = "Section 5.4"
+text = "`swap`, `replace` and `optional.takevalue` exchange values in these places instead."
+accepted."`swap`, `replace` and `optional.takevalue` exchange values in these places instead." = ["safety/review-log/c05-f01c"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Moving out of a field of any other structure leaves the structure partially empty: it cannot be used as a whole until the field is assigned again, and only its remaining fields are destroyed."
+reported."it cannot be used as a whole until the field is assigned again" = ["safety/structure-used-after-a-partial-move"]
+accepted."only its remaining fields are destroyed" = ["safety/field-assigned-after-a-partial-move"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Destroying a value runs the `cleanup` function of its type, if any, and then destroys its fields in reverse declaration order."
+accepted."Destroying a value runs the `cleanup` function of its type, if any, and then destroys its fields in reverse declaration order." = ["safety/order-of-destruction"]
+
+[[rule]]
+place = "Section 5.4"
+text = "Local variables are destroyed in reverse order of declaration at the end of their block."
+accepted."Local variables are destroyed in reverse order of declaration at the end of their block." = ["safety/order-of-destruction"]
+
+[[rule]]
+place = "Section 5.4"
+text = "When a value is moved on some paths into a join point and not on others, the compiler destroys it at the end of each path on which it was not moved, immediately before the paths join, so no run-time flag is needed."
+accepted."immediately before the paths join" = ["safety/value-moved-on-one-path"]
+
+[[rule]]
+place = "Section 5.4"
+text = "A variable moved inside a loop body must be assigned again before the next iteration (`H0410`)."
+reported."A variable moved inside a loop body must be assigned again before the next iteration (`H0410`)." = ["safety/value-moved-in-a-for-loop", "safety/value-moved-in-a-while-loop"]
+accepted."must be assigned again before the next iteration" = ["safety/value-assigned-again-in-a-loop"]
+
+[[program]]
+id = "assignment-without-move"
+disposition = "program"
+code = "H0413"
+rule = "Section 5.4: an assignment moves a value that is not copyable out of a named place only with move (H0413)."
+source = "boxes.huros"
+program = '''
+import memory
+
+function main()
+    constant first = memory.box of integer (memory.heap, 1)
+    variable second = memory.box of integer (memory.heap, 2)
+    second = first
+    print("{second.contents()}")
+'''
+
+[[program]]
+id = "moves-without-a-marker"
+disposition = "run"
+rule = "Section 5.4: a return statement and a temporary move a value without the marker move."
+source = "boxes.huros"
+program = '''
+import memory
+
+function memory.box of integer boxed(integer content)
+    constant box = memory.box of integer (memory.heap, content)
+    return box
+
+function integer opened(take memory.box of integer box)
+    return box.contents()
+
+function main()
+    constant box = boxed(1)
+    print("{opened(boxed(2))}")
+    print("{opened(move box)}")
+'''
+stdout = "2\n1\n"
+
+[[program]]
+id = "structure-used-after-a-partial-move"
+disposition = "program"
+code = "H0401"
+rule = "Section 5.4: moving out of a field leaves the structure partially empty, so it cannot be used as a whole until the field is assigned again (H0401)."
+source = "pair.huros"
+program = '''
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function show(Pair pair)
+    print("{pair.right.contents()}")
+
+function main()
+    constant pair = Pair(left = memory.box of integer (memory.heap, 1), right = memory.box of integer (memory.heap, 2))
+    ignore(move pair.left)
+    show(pair)
+'''
+
+[[program]]
+id = "field-assigned-after-a-partial-move"
+disposition = "run"
+rule = "Section 5.4: a structure can be used as a whole again once the field that a value was moved out of is assigned, and of a structure that stays partially empty only the remaining fields are destroyed."
+source = "crates.huros"
+program = '''
+structure Crate
+    string label
+
+function cleanup(edit Crate crate)
+    print("cleanup {crate.label}")
+
+structure Pair
+    Crate left
+    Crate right
+
+function show(Pair pair)
+    print("{pair.left.label} {pair.right.label}")
+
+function main()
+    variable pair = Pair(left = Crate(label = "one"), right = Crate(label = "two"))
+    ignore(move pair.left)
+    print("moved")
+    pair.left = Crate(label = "three")
+    show(pair)
+    if true
+        constant half = Pair(left = Crate(label = "four"), right = Crate(label = "five"))
+        ignore(move half.left)
+        print("end of block")
+    print("end of main")
+'''
+stdout = """
+cleanup one
+moved
+three two
+cleanup four
+end of block
+cleanup five
+end of main
+cleanup two
+cleanup three
+"""
+
+[[program]]
+id = "value-moved-on-one-path"
+disposition = "run"
+rule = "Section 5.4: a value that is moved on some paths into a join point and not on others is destroyed at the end of each path on which it was not moved, immediately before the paths join."
+source = "paths.huros"
+program = '''
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function choose(boolean give)
+    constant guard = Guard(name = "first")
+    if give
+        ignore(move guard)
+        print("given")
+    else
+        print("kept")
+    print("joined")
+
+function release(boolean give)
+    constant guard = Guard(name = "second")
+    if give
+        ignore(move guard)
+    print("joined")
+
+function main()
+    choose(true)
+    choose(false)
+    release(true)
+    release(false)
+'''
+stdout = """
+cleanup first
+given
+joined
+kept
+cleanup first
+joined
+cleanup second
+joined
+cleanup second
+joined
+"""
+
+[[program]]
+id = "value-read-after-a-move-on-one-path"
+disposition = "program"
+code = "H0401"
+rule = "Section 5.4 and rule R1: a place that is read is full on every path to the point, and box is empty on the path that moved it (H0401)."
+source = "opened.huros"
+program = '''
+import memory
+
+function integer opened(boolean give)
+    constant box = memory.box of integer (memory.heap, 1)
+    if give
+        ignore(move box)
+    return box.contents()
+'''
+
+[[program]]
+id = "value-moved-in-a-for-loop"
+disposition = "program"
+code = "H0410"
+rule = "Section 5.4: a variable moved inside a loop body must be assigned again before the next iteration (H0410)."
+source = "opened.huros"
+program = '''
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    for index in 0 until 2
+        show(move box)
+'''
+
+[[program]]
+id = "value-moved-in-a-while-loop"
+disposition = "program"
+code = "H0410"
+rule = "Section 5.4: a variable moved inside a loop body must be assigned again on every path to the next iteration, and the path through continue does not assign box (H0410)."
+source = "opened.huros"
+program = '''
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable box = memory.box of integer (memory.heap, 1)
+    variable count = 0
+    while count < 3
+        count += 1
+        show(move box)
+        if count == 1
+            continue
+        box = memory.box of integer (memory.heap, count)
+'''
+
+[[program]]
+id = "value-assigned-again-in-a-loop"
+disposition = "run"
+rule = "Section 5.4: a variable moved inside a loop body may be assigned again before the next iteration, and needs no value when no iteration follows."
+source = "opened.huros"
+program = '''
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable box = memory.box of integer (memory.heap, 1)
+    for index in 2 to 3
+        show(move box)
+        box = memory.box of integer (memory.heap, index)
+    show(move box)
+    constant last = memory.box of integer (memory.heap, 4)
+    while true
+        show(move last)
+        break
+'''
+stdout = "1\n2\n3\n4\n"
+
+[[program]]
+id = "order-of-destruction"
+disposition = "run"
+rule = "Sections 5.4 and 6.2: an assignment destroys the old value after the new one is computed, temporaries are destroyed at the end of their statement in reverse order of creation, locals in reverse order of declaration at the end of their block, a value's cleanup function runs before its fields are destroyed in reverse declaration order, and array elements are destroyed from the last to the first."
+source = "guards.huros"
+program = '''
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function Guard made(string name) from name
+    print("made {name}")
+    return Guard(name = name)
+
+structure Pair
+    Guard left
+    Guard right
+
+function cleanup(edit Pair pair)
+    print("cleanup {pair.left.name} and {pair.right.name}")
+
+function introduce(Guard first, Guard second)
+    print("{first.name} and {second.name}")
+
+function main()
+    constant first = made("first")
+    constant second = made("second")
+    constant pair = Pair(left = made("left"), right = made("right"))
+    constant several = [made("one"), made("two")]
+    variable slot = made("old")
+    slot = made("new")
+    introduce(made("this"), made("that"))
+    print("end of main")
+'''
+stdout = """
+made first
+made second
+made left
+made right
+made one
+made two
+made old
+made new
+cleanup old
+made this
+made that
+this and that
+cleanup that
+cleanup this
+end of main
+cleanup new
+cleanup two
+cleanup one
+cleanup left and right
+cleanup right
+cleanup left
+cleanup second
+cleanup first
+"""
+
+[[program]]
+id = "elements-of-temporaries"
+disposition = "run"
+rule = "Section 5.4: the element of an editview, and the referent of a loan, that a temporary holds is a place, so an assignment writes through it."
+source = "readings.huros"
+program = '''
+import collections
+import memory
+
+structure Counter
+    integer count
+
+function edit integer countof(edit Counter counter) from counter
+    return edit counter.count
+
+function main()
+    variable readings = collections.list of integer (memory.heap)
+    readings.append(7)
+    readings.append(9)
+    readings.editelements()[0] = 8
+    print("{readings.elements()}")
+    variable counter = Counter(count = 1)
+    countof(edit counter) = 5
+    print("{counter.count}")
+'''
+stdout = "[8, 9]\n5\n"
+
+# Section 5.5: loans, exclusivity and mutability.
+
+[[rule]]
+place = "Section 5.5"
+text = "Loans are created by passing an argument to a `read` or `edit` parameter, by `read place` and `edit place`, by `for` loops over their subject, by method receivers, and by closures that capture variables."
+reported."`read place`" = ["safety/value-moved-while-it-is-lent"]
+reported."`edit place`" = ["safety/place-lent-twice-for-editing"]
+reported."by `for` loops over their subject" = ["safety/example-iterator-1"]
+reported."by method receivers" = ["safety/receiver-that-its-argument-views"]
+reported."by closures that capture variables" = ["safety/place-assigned-while-a-closure-reads-it", "safety/example-race-1"]
+
+[[rule]]
+place = "Section 5.5"
+text = "At every program point, for every place, either any number of read loans of overlapping places are live, or exactly one edit loan is live and the place is accessed only through it."
+reported."exactly one edit loan is live" = ["safety/place-lent-twice-for-editing"]
+reported."the place is accessed only through it" = ["safety/field-read-while-its-structure-is-lent", "safety/structure-read-while-its-field-is-lent"]
+accepted."any number of read loans of overlapping places are live" = ["safety/loans-that-end-at-their-last-use"]
+
+[[rule]]
+place = "Section 5.5"
+text = "A loan is **live** from its creation to the last use of any value that depends on it (Section 5.6)"
+accepted."A loan is **live** from its creation to the last use of any value that depends on it (Section 5.6)" = ["safety/loans-that-end-at-their-last-use"]
+
+[[rule]]
+place = "Section 5.5"
+text = "Two places overlap when one is a prefix of the other."
+reported."Two places overlap when one is a prefix of the other." = [
+    "safety/structure-read-while-its-field-is-lent",
+    "safety/field-read-while-its-structure-is-lent",
+    "safety/field-and-its-structure-in-one-call",
+]
+
+[[rule]]
+place = "Section 5.5"
+text = "Two different fields of one place do not overlap, except in a structure with the `overlay` layout, whose fields all overlap each other"
+reported."whose fields all overlap each other" = ["safety/review-log/c02-f03c", "safety/review-log/c02-f03f", "safety/review-log/c02-f03g"]
+accepted."Two different fields of one place do not overlap" = ["safety/fields-lent-together"]
+
+[[rule]]
+place = "Section 5.5"
+text = "slicing an editview re-lends it for them"
+reported."slicing an editview re-lends it for them" = ["safety/review-log/c12-f02c"]
+
+[[rule]]
+place = "Section 5.5"
+text = "Two indexed places of one place, each an element or a range, overlap unless both index sets are compile-time constants and disjoint, so `edit values[0]` and `edit values[1]` may be passed together, and so may `edit values[0 until 2]` and `edit values[2 until 4]`, while `edit values[i]` and `edit values[j]`, or `edit values[0 until 3]` and `edit values[2 until 4]`, may not"
+reported."unless both index sets are compile-time constants" = ["safety/review-log/c12-f02g"]
+reported."each an element or a range" = ["safety/review-log/c12-f02f"]
+reported."or `edit values[0 until 3]` and `edit values[2 until 4]`, may not" = ["safety/example-ranges-1"]
+accepted."`edit values[0]` and `edit values[1]` may be passed together" = ["safety/review-log/c12-f02b"]
+accepted."so may `edit values[0 until 2]` and `edit values[2 until 4]`" = ["safety/review-log/c12-f02e"]
+
+[[rule]]
+place = "Section 5.5"
+text = "They are **exclusive values**: none of them is copyable, and neither is any type that contains one (Section 4.6)."
+reported."none of them is copyable" = ["safety/review-log/c02-f01g", "safety/review-log/c02-f01h"]
+reported."neither is any type that contains one" = ["safety/review-log/c02-f01d"]
+
+[[rule]]
+place = "Section 5.5"
+text = "All arguments of a call are evaluated first, from left to right."
+accepted."All arguments of a call are evaluated first, from left to right." = ["syntax/arguments-from-left-to-right"]
+
+[[rule]]
+place = "Section 5.5"
+text = "In `read` mode, an argument of a copyable view, `string`, read loan, `dynamic` or erased function type is copied: the callee receives its addresses, and the call makes no loan of the place that held it."
+accepted."In `read` mode, an argument of a copyable view, `string`, read loan, `dynamic` or erased function type is copied: the callee receives its addresses, and the call makes no loan of the place that held it." = ["safety/arguments-that-are-copied", "safety/review-log/c01-f02b"]
+
+[[rule]]
+place = "Section 5.5"
+text = "An exclusive value is not copied: it is moved, written `move place`, or **re-lent**, written `edit place`, which gives the callee an editview or edit loan of the same elements or referent for the duration of the call; a receiver of an exclusive type is re-lent without a marker."
+reported."An exclusive value is not copied" = ["safety/review-log/c02-f01g", "safety/review-log/c02-f01h"]
+accepted."it is moved, written `move place`, or **re-lent**, written `edit place`" = ["safety/exclusive-values-lent-again"]
+accepted."a receiver of an exclusive type is re-lent without a marker" = ["safety/exclusive-values-lent-again"]
+
+[[rule]]
+place = "Section 5.5"
+text = "A copyable value read from a field of a `bits` structure, or from a field of a `packed` structure that could not be lent (`H0412`), is passed as a copy."
+reported."could not be lent (`H0412`)" = ["safety/review-log/c15-f11a", "safety/review-log/c15-f11c"]
+accepted."is passed as a copy" = ["safety/review-log/c15-f11b", "safety/review-log/c15-f11d"]
+
+[[rule]]
+place = "Section 5.5"
+text = "Any other argument in `read` mode is passed by a read loan of its place."
+reported."Any other argument in `read` mode is passed by a read loan of its place." = ["safety/review-log/c01-f02c"]
+
+[[rule]]
+place = "Section 5.5"
+text = "Two arguments of one call may not overlap if either is passed in `edit` mode or re-lent; this includes a view coerced from the same value (`H0404`)."
+reported."if either is passed in `edit` mode" = ["safety/example-aliasing-1", "safety/field-and-its-structure-in-one-call"]
+reported."or re-lent" = ["safety/example-exclusive-1", "safety/review-log/c02-f01e"]
+reported."this includes a view coerced from the same value" = ["safety/view-of-a-value-lent-for-editing", "safety/receiver-that-its-argument-views"]
+
+[[rule]]
+place = "Section 5.5"
+text = "Assigning a place and taking an edit loan of it need a **mutable** place (`H0409`)."
+reported."Assigning a place" = ["safety/assignment-to-a-field-of-a-constant"]
+reported."taking an edit loan of it" = ["safety/edit-loan-of-a-constant"]
+
+[[rule]]
+place = "Section 5.5"
+text = "A local declared with `variable`, an `edit` or `take` parameter, a parameter that received an exclusive value, and a variable captured for editing are mutable, and so are the fields and elements of a mutable place."
+reported."A local declared with `variable`" = ["safety/assignment-to-a-loop-variable", "safety/assignment-to-a-field-of-a-constant"]
+reported."an `edit` or `take` parameter" = ["safety/assignment-to-a-parameter-in-read-mode"]
+accepted."A local declared with `variable`, an `edit` or `take` parameter, a parameter that received an exclusive value, and a variable captured for editing are mutable, and so are the fields and elements of a mutable place." = ["safety/mutable-places"]
+
+[[rule]]
+place = "Section 5.5"
+text = "The referent of an edit loan and the elements of an editview are mutable when the path that reaches the loan or editview starts at a local of the function, whatever its binding, at a temporary, or at one of the mutable parameters and captures above, and goes only through fields, elements, edit loans and editviews."
+accepted."starts at a local of the function, whatever its binding" = ["safety/mutable-places"]
+accepted."at a temporary" = ["safety/elements-of-temporaries"]
+
+[[rule]]
+place = "Section 5.5"
+text = "A path through a read loan, a view, a `read`-mode parameter passed by a loan, or a variable captured for reading never gives a mutable place, even when it reaches an edit loan or editview"
+reported."A path through a read loan" = ["safety/review-log/c02-f01i"]
+reported."a view" = ["safety/review-log/c02-f01j"]
+reported."a `read`-mode parameter passed by a loan" = ["safety/review-log/c02-f01b"]
+untested."or a variable captured for reading" = "a closure that assigns or edits through a variable captures it for editing (Section 6.5), so no program reaches this item"
+
+[[rule]]
+place = "Section 5.5"
+text = "A place that goes through a loan or an editview v also has as roots the roots of the place of every loan in the anchor set of v"
+reported."A place that goes through a loan or an editview v also has as roots the roots of the place of every loan in the anchor set of v" = ["safety/example-store-through-loan-1"]
+
+[[rule]]
+place = "Section 5.5"
+text = "in the same way, a `for edit` loop variable, an editview and a loan returned by a function with a `from` clause are rooted in the places they were taken from"
+reported."a `for edit` loop variable" = ["safety/store-through-a-loop-variable"]
+reported."an editview" = ["safety/review-log/c02-f01f"]
+reported."a loan returned by a function with a `from` clause" = ["safety/store-through-a-returned-loan"]
+
+[[rule]]
+place = "Section 5.5"
+text = "A place that goes through an edit loan, an editview or an `editdynamic` value whose anchor set contains such a symbolic anchor therefore also has the **outer root**"
+reported."an edit loan" = ["safety/example-moved-writer-1", "safety/review-log/c20-f01d"]
+reported."an editview" = ["safety/review-log/c20-f01b"]
+reported."an `editdynamic` value" = ["safety/review-log/c20-f01c"]
+
+[[program]]
+id = "loans-that-end-at-their-last-use"
+disposition = "run"
+rule = "Section 5.5: any number of read loans of overlapping places may be live together, and a loan is live only to the last use of a value that depends on it, so the place can be edited afterwards."
+source = "values.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    constant first = read values[0]
+    constant view of integer all = values
+    print("{first} {all[1]} {values[2]}")
+    values[0] = 4
+    constant last = edit values[2]
+    last = 5
+    print("{values}")
+'''
+stdout = "1 2 3\n[4, 2, 5]\n"
+
+[[program]]
+id = "structure-read-while-its-field-is-lent"
+disposition = "program"
+code = "H0403"
+rule = "Section 5.5 and rule R4: a place overlaps the places that it is a prefix of, so point cannot be lent for reading while the edit loan of its field x is live (H0403)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function show(Point point)
+    print("{point.x} {point.y}")
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant slot = edit point.x
+    show(point)
+    slot = 3
+'''
+
+[[program]]
+id = "field-read-while-its-structure-is-lent"
+disposition = "program"
+code = "H0403"
+rule = "Section 5.5 and rule R1: a place overlaps its prefixes, so the field y cannot be read while the edit loan of point is live (H0403)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant slot = edit point
+    print("{point.y}")
+    slot.x = 3
+'''
+
+[[program]]
+id = "place-lent-twice-for-editing"
+disposition = "program"
+code = "H0403"
+rule = "Section 5.5 and rule R5: at most one edit loan of a place is live, so point cannot be lent for editing again while first is in use (H0403)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant first = edit point
+    constant second = edit point
+    second.x = 3
+    first.y = 4
+'''
+
+[[program]]
+id = "fields-lent-together"
+disposition = "run"
+rule = "Section 5.5: two different fields of one place do not overlap, and neither do two elements of a tuple, since none is a prefix of the other, so they may be lent for editing together."
+source = "fields.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function exchange(edit integer first, edit integer second)
+    constant saved = first
+    first = second
+    second = saved
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    exchange(edit point.x, edit point.y)
+    print("{point.x} {point.y}")
+    variable pair = (3, 4)
+    exchange(edit pair.0, edit pair.1)
+    print("{pair}")
+    constant slot = edit point.x
+    point.y = 5
+    slot = 6
+    print("{point.x} {point.y}")
+'''
+stdout = "2 1\n(4, 3)\n6 5\n"
+
+[[program]]
+id = "arguments-that-are-copied"
+disposition = "run"
+rule = "Section 5.5: in read mode an argument of a copyable view, read loan, dynamic or erased function type is copied, and the call makes no loan of the place that held it, so the place may be assigned while the result is in use."
+source = "copied.huros"
+program = '''
+interface named of T
+    function string name(T value) from value
+
+structure Tag
+    string label
+
+function string name(Tag tag) from tag
+    return tag.label
+
+structure Holder
+    read Tag tag
+
+function view of integer tail(view of integer values) from values
+    return values[1 until values.length]
+
+function string labelof(Tag tag) from tag
+    return tag.label
+
+function dynamic of named same(dynamic of named item) from item
+    return item
+
+function function integer (integer) chosen(function integer (integer) change) from change
+    return change
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer negated(integer value)
+    return -value
+
+function main()
+    constant small = [1, 2]
+    constant large = [3, 4, 5]
+    variable view of integer window = small
+    constant rest = tail(window)
+    window = large
+    print("{rest[0]} {window[0]}")
+    constant first = Tag(label = "first")
+    constant second = Tag(label = "second")
+    variable holder = Holder(tag = read first)
+    constant label = labelof(holder.tag)
+    holder = Holder(tag = read second)
+    print("{label} {holder.tag.label}")
+    variable dynamic of named item = first
+    constant kept = same(item)
+    item = second
+    print("{kept.name()} {item.name()}")
+    variable function integer (integer) change = doubled
+    constant earlier = chosen(change)
+    change = negated
+    print("{earlier(4)} {change(4)}")
+'''
+stdout = "2 3\nfirst second\nfirst second\n8 -4\n"
+
+[[program]]
+id = "exclusive-values-lent-again"
+disposition = "run"
+rule = "Section 5.5: an exclusive value is lent again with edit place for the duration of a call, a receiver of an exclusive type is lent again without a marker, and move place gives it away."
+source = "relent.huros"
+program = '''
+structure Plant
+    integer height
+
+interface growable of T
+    function grow(edit T item)
+
+function grow(edit Plant plant)
+    plant.height += 1
+
+function raise(editdynamic of growable item)
+    item.grow()
+
+function clear(editview of integer values)
+    values[0] = 0
+
+function main()
+    variable values = [3, 1, 2]
+    constant window = edit values[0 until 3]
+    clear(edit window)
+    window.swapelements(1, 2)
+    window[1] += 5
+    clear(move window)
+    print("{values}")
+    variable plant = Plant(height = 1)
+    constant slot = edit plant
+    grow(edit slot)
+    slot.grow()
+    raise(edit slot)
+    slot.height += 1
+    print("{plant.height}")
+'''
+stdout = "[0, 7, 1]\n5\n"
+
+[[program]]
+id = "view-of-a-value-lent-for-editing"
+disposition = "program"
+code = "H0404"
+rule = "Section 5.5: two arguments of one call may not overlap if either is passed in edit mode, which includes a view coerced from the same value (H0404)."
+source = "add.huros"
+program = '''
+function add(edit array of (integer, 3) target, view of integer source)
+    target[0] += source[1]
+
+function main()
+    variable values = [1, 2, 3]
+    add(edit values, values)
+    print("{values}")
+'''
+
+[[program]]
+id = "field-and-its-structure-in-one-call"
+disposition = "program"
+code = "H0404"
+rule = "Section 5.5: a field overlaps its structure, so they cannot be arguments of one call when the field is passed in edit mode (H0404)."
+source = "scale.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function scale(edit integer value, Point point)
+    value *= point.y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    scale(edit point.x, point)
+    print("{point.x}")
+'''
+
+[[program]]
+id = "receiver-that-its-argument-views"
+disposition = "program"
+code = "H0404"
+rule = "Section 5.5: a receiver in edit mode is lent for editing without a marker, and the argument is a string that views the same text, so the two overlap (H0404)."
+source = "message.huros"
+program = '''
+import memory
+from strings import text
+
+function main()
+    variable message = text(memory.heap)
+    message.append("twice")
+    message.append(message)
+    print(message)
+'''
+
+[[program]]
+id = "place-assigned-while-a-closure-reads-it"
+disposition = "program"
+code = "H0402"
+rule = "Section 5.5 and rule R2: a closure takes a read loan of a variable that it captures for reading, so count cannot be assigned while show is still to be called (H0402)."
+source = "count.huros"
+program = '''
+function main()
+    variable count = 1
+    function show()
+        print("{count}")
+    count = 2
+    show()
+'''
+
+[[program]]
+id = "assignment-to-a-parameter-in-read-mode"
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: a parameter in read mode is no mutable place, so assigning it is H0409."
+source = "next.huros"
+program = '''
+function integer next(integer value)
+    value += 1
+    return value
+'''
+
+[[program]]
+id = "assignment-to-a-field-of-a-constant"
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: a field is mutable when its structure is, and a local declared with constant is not (H0409)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function main()
+    constant point = Point(x = 1, y = 2)
+    point.x = 3
+    print("{point.x}")
+'''
+
+[[program]]
+id = "assignment-to-a-loop-variable"
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: a loop variable is not declared with variable, so assigning it is H0409."
+source = "count.huros"
+program = '''
+function main()
+    for index in 0 until 3
+        index += 1
+        print("{index}")
+'''
+
+[[program]]
+id = "edit-loan-of-a-constant"
+disposition = "program"
+code = "H0409"
+rule = "Section 5.5, mutability: an edit loan needs a mutable place, and a local declared with constant is none (H0409)."
+source = "count.huros"
+program = '''
+function increase(edit integer value)
+    value += 1
+
+function main()
+    constant count = 1
+    increase(edit count)
+    print("{count}")
+'''
+
+[[program]]
+id = "mutable-places"
+disposition = "run"
+rule = "Section 5.5, mutability: a local declared with variable, a parameter in edit or take mode, a parameter that received an exclusive value and a variable captured for editing are mutable, and so are the referent of an edit loan and the elements of an editview that a constant holds."
+source = "places.huros"
+program = '''
+structure Counter
+    integer count
+
+function increase(edit integer value)
+    value += 1
+
+function integer advanced(take integer start)
+    start += 1
+    increase(edit start)
+    return start
+
+function integer raised(take Counter counter)
+    counter.count += 1
+    increase(edit counter.count)
+    return counter.count
+
+function clear(editview of integer values)
+    values[0] = 0
+
+function restart(editview of integer values)
+    clear(edit values)
+    values[1] += 1
+
+function main()
+    print("{advanced(1)} {raised(Counter(count = 5))}")
+    variable values = [7, 8]
+    restart(edit values)
+    print("{values}")
+    variable total = 0
+    function record()
+        total += 2
+        increase(edit total)
+    record()
+    record()
+    print("{total}")
+    constant slot = edit values[0]
+    slot = 4
+    increase(edit slot)
+    constant window = edit values[0 until 2]
+    window[1] = 6
+    increase(edit window[1])
+    print("{values}")
+'''
+stdout = "3 7\n[0, 9]\n6\n[5, 7]\n"
+
+[[program]]
+id = "store-through-a-loop-variable"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.5, roots: a for edit loop variable is rooted in the place that the loop edits, so holders gains the loan of owned, which is destroyed first (H0405)."
+source = "labels.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function main()
+    variable holders = [Holder(label = "static"), Holder(label = "static")]
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        for edit holder in holders
+            holder.label = owned
+    print(holders[0].label)
+'''
+
+[[program]]
+id = "store-through-a-returned-loan"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.5, roots: a loan that a function with a from clause returns is rooted in the place it was taken from, so holder gains the loan of owned, which is destroyed first (H0405)."
+source = "labels.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function edit Holder same(edit Holder holder) from holder
+    return edit holder
+
+function main()
+    variable holder = Holder(label = "static")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        constant slot = same(edit holder)
+        slot.label = owned
+    print(holder.label)
+'''
+
+[[rule]]
+place = "Section 5.6"
+text = "a view, `string`, `dynamic` value or erased function value has the anchors of the storage it refers to"
+reported."a view" = ["safety/example-dangling-1"]
+reported."`string`" = ["safety/review-log/c01-f02i"]
+reported."`dynamic` value" = ["safety/dynamic-value-of-a-destroyed-local"]
+reported."erased function value" = ["safety/function-value-of-a-destroyed-closure"]
+
+[[rule]]
+place = "Section 5.6"
+text = "a structure, tuple, array, optional or enumeration value has the union of the anchor sets of its components, which gives **one anchor per structure value**"
+reported."a structure" = ["safety/one-anchor-for-a-structure"]
+reported."tuple" = ["safety/one-anchor-for-a-tuple"]
+reported."array" = ["safety/one-anchor-for-an-array"]
+reported."optional" = ["safety/anchors-of-an-optional"]
+reported."enumeration value" = ["safety/one-anchor-for-an-enumeration"]
+
+[[rule]]
+place = "Section 5.6"
+text = "a string literal, a module-level constant and a function declared at module level have only the **static** anchor, which is always valid"
+accepted."a string literal, a module-level constant and a function declared at module level have only the **static** anchor, which is always valid" = ["safety/static-anchors"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A type whose values can have anchors other than static is an **anchored** type: loans, views, editviews, `string`, `dynamic` values, function values, a `pointer of T` whose T is anchored, and every type with an anchored component."
+reported."loans" = ["safety/read-loan-as-an-unanchored-type", "safety/edit-loan-given-to-a-thread"]
+reported."views" = ["safety/view-as-an-unanchored-type"]
+reported."editviews" = ["safety/editview-given-to-a-thread"]
+reported."`string`" = ["safety/optional-string-as-an-unanchored-type"]
+reported."`dynamic` values" = ["safety/dynamic-value-as-an-unanchored-type", "safety/editdynamic-value-given-to-a-thread"]
+reported."function values" = ["safety/function-value-as-an-unanchored-type"]
+reported."a `pointer of T` whose T is anchored" = ["safety/review-log/c03-f05b"]
+reported."every type with an anchored component" = [
+    "safety/tuple-with-a-string-as-an-unanchored-type",
+    "safety/array-of-strings-as-an-unanchored-type",
+    "safety/optional-string-as-an-unanchored-type",
+    "safety/enumeration-with-a-string-as-an-unanchored-type",
+    "safety/structure-with-a-string-as-an-unanchored-type",
+]
+
+[[rule]]
+place = "Section 5.6"
+text = "Every library type that stores values of a type argument, directly or behind pointers or system handles, is anchored exactly when one of its type arguments is anchored"
+reported."is anchored" = ["safety/review-log/c03-f05a"]
+accepted."exactly when one of its type arguments is anchored" = ["safety/review-log/c03-f05ze"]
+
+[[rule]]
+place = "Section 5.6"
+text = "`threads.group` stores tasks of any type and is always anchored: `start` passes the group in `edit` mode, so the group gains the anchors of each task it keeps (rule R6), and a task that holds a loan of a local cannot be started in a group that outlives that local (`H0416`)."
+reported."`threads.group` stores tasks of any type and is always anchored: `start` passes the group in `edit` mode, so the group gains the anchors of each task it keeps (rule R6), and a task that holds a loan of a local cannot be started in a group that outlives that local (`H0416`)." = ["safety/example-group-local-1"]
+
+[[rule]]
+place = "Section 5.6"
+text = "All other types are **unanchored**."
+accepted."All other types are **unanchored**." = ["safety/types-without-an-anchor"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A value that would be used after one of its anchors ends is rejected at the point of the conflicting action, such as destroying the place (`H0405`) or editing it (`H0402`)."
+reported."destroying the place (`H0405`)" = ["safety/review-log/c01-f07f", "safety/one-anchor-for-a-structure"]
+reported."editing it (`H0402`)" = ["safety/review-log/c01-f02c"]
+
+[[rule]]
+place = "Section 5.6"
+text = "`from p` means the result may refer into the argument for parameter p, or to anything the argument refers to. At a call, the result's anchor set is the argument's own anchor set, together with the call's loan of the argument when the argument is passed by a loan (Section 5.5)."
+reported."together with the call's loan of the argument when the argument is passed by a loan" = ["safety/review-log/c01-f02c"]
+accepted."the result's anchor set is the argument's own anchor set" = ["safety/arguments-that-are-copied", "safety/review-log/c01-f02b"]
+
+[[rule]]
+place = "Section 5.6"
+text = "It never covers a loan of the callee's own storage for p: a parameter that received its argument by a copy, such as a `string`, a view or a read loan, or that received an exclusive value, is a local of the callee, so `function read string pin(string s) from s` returning `read s` is error `H0407`. - `from p.f` names a field of a parameter that holds a view or a read loan."
+reported."such as a `string`, a view or a read loan" = ["safety/review-log/c10-f03a", "safety/loan-of-a-view-parameter"]
+reported."that received an exclusive value" = ["safety/review-log/c10-f03c"]
+reported."`function read string pin(string s) from s` returning `read s` is error `H0407`" = ["safety/review-log/c10-f03a"]
+
+[[rule]]
+place = "Section 5.6"
+text = "The result may refer to what that field refers to, but not into the parameter itself."
+reported."not into the parameter itself" = ["safety/loan-of-the-field-that-a-clause-names"]
+
+[[rule]]
+place = "Section 5.6"
+text = "Because the call's loan is dropped, the field must give no mutable access: its type is a `string`, a view, a read loan, a `dynamic` value, an erased function value, or a structure, tuple or optional of these."
+reported."or a structure, tuple or optional of these" = ["safety/review-log/c04-f02d", "safety/review-log/c04-f02e", "safety/review-log/c04-f02f"]
+accepted."its type is a `string`, a view, a read loan, a `dynamic` value, an erased function value, or a structure, tuple or optional of these" = ["safety/review-log/c04-f02g"]
+
+[[rule]]
+place = "Section 5.6"
+text = "For a field that holds an editview, an edit loan or any other exclusive value, `from p` is written instead, so the result keeps the call's loan of the argument (`H0420`). - Several sources are separated by commas, and the result's anchor set is their union. - When p is a `take` parameter, `from p` means that the result may contain the value of p or parts of it, as a constructor that stores its argument does, and the result's anchor set is the anchor set of that value."
+reported."an editview" = ["safety/review-log/c04-f02a"]
+reported."an edit loan" = ["safety/review-log/c04-f02b"]
+reported."any other exclusive value" = ["safety/review-log/c04-f02c"]
+
+[[rule]]
+place = "Section 5.6"
+text = "Several sources are separated by commas, and the result's anchor set is their union."
+reported."the result's anchor set is their union" = ["safety/first-of-two-sources-edited", "safety/second-of-two-sources-edited"]
+accepted."Several sources are separated by commas" = ["safety/results-from-several-parameters"]
+
+[[rule]]
+place = "Section 5.6"
+text = "When p is a `take` parameter, `from p` means that the result may contain the value of p or parts of it, as a constructor that stores its argument does, and the result's anchor set is the anchor set of that value."
+reported."the result's anchor set is the anchor set of that value" = ["safety/result-that-outlives-a-taken-value"]
+accepted."the result may contain the value of p or parts of it" = ["safety/result-that-holds-a-taken-value"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A view into p's own storage is still a loan of a local of the function and is rejected (`H0407`). - Without a `from` clause, the result's anchor set contains the static anchor; the region of the calling statement, when the result is **fresh**, that is, created in the result region during the call; and, for each type parameter that occurs in the result type, the anchor sets of the arguments whose parameter types contain that type parameter, where a parameter whose type is a type parameter bounded by a function type counts as containing every type parameter that its bound's result type mentions."
+reported."A view into p's own storage is still a loan of a local of the function and is rejected (`H0407`). - Without a `from` clause, the result's anchor set contains the static anchor; the region of the calling statement, when the result is **fresh**, that is, created in the result region during the call; and, for each type parameter that occurs in the result type, the anchor sets of the arguments whose parameter types contain that type parameter, where a parameter whose type is a type parameter bounded by a function type counts as containing every type parameter that its bound's result type mentions." = ["safety/review-log/c10-f03b"]
+
+[[rule]]
+place = "Section 5.6"
+text = "for each type parameter that occurs in the result type, the anchor sets of the arguments whose parameter types contain that type parameter, where a parameter whose type is a type parameter bounded by a function type counts as containing every type parameter that its bound's result type mentions"
+reported."the anchor sets of the arguments whose parameter types contain that type parameter" = ["safety/review-log/c01-f07f"]
+reported."a parameter whose type is a type parameter bounded by a function type counts as containing every type parameter that its bound's result type mentions" = ["safety/review-log/c15-f01c"]
+
+[[rule]]
+place = "Section 5.6"
+text = "The last part lets a generic function such as `collections.list.pop` return an element that carries the anchors of the elements the container held, without depending on the loan of the container, and lets a function such as `hardware.criticalsection` return the result of calling its parameter, which carries that callable's anchors and may be fresh."
+reported."return the result of calling its parameter, which carries that callable's anchors and may be fresh" = ["safety/review-log/c15-f01a", "safety/review-log/c15-f01b"]
+accepted."without depending on the loan of the container" = ["safety/popped-value-and-its-list"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A function with a `from` clause cannot return a fresh value"
+reported."A function with a `from` clause cannot return a fresh value" = ["safety/fresh-result-with-a-clause"]
+
+[[rule]]
+place = "Section 5.6"
+text = "The body of the function is checked against its header: returning a value whose anchors are not covered by the clause or by the rule for functions without one, including a fresh value from a function that has a clause, is error `H0415`, and returning a value that depends on a local of the function is error `H0407`."
+reported."returning a value whose anchors are not covered by the clause" = ["safety/result-from-another-parameter"]
+reported."by the rule for functions without one" = ["safety/result-from-a-parameter-without-a-clause", "safety/loan-of-a-parameter-without-a-clause"]
+reported."including a fresh value from a function that has a clause" = ["safety/fresh-result-with-a-clause"]
+reported."returning a value that depends on a local of the function is error `H0407`" = ["safety/example-dangling-1"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A `from` clause in an exported function may name only exported fields."
+reported."A `from` clause in an exported function may name only exported fields." = ["safety/from-clause-that-names-a-private-field"]
+
+[[rule]]
+place = "Section 5.6"
+text = "When the result type is anchored, the result therefore has the anchor sets of all argument values, the loans that the call makes of its arguments, the anchors of the called value and the region of the calling statement."
+reported."the anchor sets of all argument values" = ["safety/review-log/c08-f02a", "safety/review-log/c08-f02b"]
+reported."the loans that the call makes of its arguments" = ["safety/review-log/c08-f02e", "safety/review-log/c08-f02g"]
+reported."the anchors of the called value" = ["safety/review-log/c08-f02d", "safety/review-log/c08-f02h"]
+reported."the region of the calling statement" = ["safety/review-log/c08-f02f", "safety/review-log/c08-f02i"]
+
+[[rule]]
+place = "Section 5.6"
+text = "the places passed in `edit` mode or re-lent, and every place that an argument value of any mode, or the callee, can edit through an edit loan it holds, directly or inside a structure, tuple, optional, editview, `editdynamic` value or closure"
+reported."the places passed in `edit` mode" = ["safety/example-group-local-1"]
+reported."or re-lent" = ["safety/review-log/c02-f01f"]
+reported."or the callee" = ["safety/review-log/c01-f02g"]
+reported."directly" = ["safety/review-log/c07-f01f"]
+reported."a structure" = ["safety/review-log/c07-f01b"]
+reported."tuple" = ["safety/review-log/c07-f01g"]
+reported."optional" = ["safety/review-log/c07-f01h"]
+reported."editview" = ["safety/review-log/c07-f01i"]
+reported."`editdynamic` value" = ["safety/review-log/c07-f01j"]
+reported."closure" = ["safety/example-moved-edit-1"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A root does not gain an edit loan of itself, or of a part of itself, that is the call's only edit access to the root"
+accepted."A root does not gain an edit loan of itself, or of a part of itself, that is the call's only edit access to the root" = ["safety/review-log/c07-f01c"]
+
+[[rule]]
+place = "Section 5.6"
+text = "When a call has several edit paths into one root, such as two disjoint editviews made by `editsplitat`, the root gains them all."
+reported."When a call has several edit paths into one root, such as two disjoint editviews made by `editsplitat`, the root gains them all." = ["safety/review-log/c07-f01e"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A root whose type is unanchored gains nothing, because no value of its type can depend on a loan."
+accepted."A root whose type is unanchored gains nothing, because no value of its type can depend on a loan." = ["safety/review-log/c07-f01d"]
+
+[[rule]]
+place = "Section 5.6"
+text = "This is the one definition that the rest of the specification uses, for copyability (Section 4.6), module-level constants (`H0314`) and the marking of read-loan parameters (Section 7.5)."
+reported."This is the one definition that the rest of the specification uses, for copyability (Section 4.6), module-level constants (`H0314`) and the marking of read-loan parameters (Section 7.5)." = ["safety/review-log/c09-f05a", "safety/review-log/c09-f05d"]
+
+[[rule]]
+place = "Section 5.6"
+text = "A value that depends on a loan of a local or on the loan of a parameter therefore cannot be stored there (`H0416`), and neither can a fresh value (`H0408`)."
+reported."A value that depends on a loan of a local" = ["safety/review-log/c01-f02d", "safety/review-log/c01-f02i"]
+reported."on the loan of a parameter" = ["safety/review-log/c01-f02j", "safety/example-parameter-loan-1"]
+reported."neither can a fresh value (`H0408`)" = ["safety/review-log/c01-f03a", "safety/review-log/c01-f03c"]
+
+[[rule]]
+place = "Section 5.6"
+text = "it never receives a loan of a call's locals or parameters, or a fresh value"
+reported."a loan of a call's locals or parameters" = ["safety/example-owned-capture-store-1"]
+reported."or a fresh value" = ["safety/review-log/c20-f02d"]
+
+[[rule]]
+place = "Section 5.6"
+text = "a loan of it, or of a part of it, is never returned (R7) or stored into a place that outlives the closure (R8)"
+reported."is never returned (R7)" = ["safety/review-log/c09-f01b"]
+reported."or stored into a place that outlives the closure (R8)" = ["safety/example-owned-capture-1"]
+
+[[program]]
+id = "dynamic-value-of-a-destroyed-local"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a dynamic value has the anchors of the storage it refers to, so inner cannot be destroyed while item is in use (H0405)."
+source = "item.huros"
+program = '''
+interface named of T
+    function string name(T value) from value
+
+structure Tag
+    string label
+
+function string name(Tag tag) from tag
+    return tag.label
+
+function main()
+    constant tag = Tag(label = "outer")
+    variable dynamic of named item = tag
+    if true
+        constant inner = Tag(label = "inner")
+        item = inner
+    print(item.name())
+'''
+
+[[program]]
+id = "function-value-of-a-destroyed-closure"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: an erased function value has the anchors of the storage it refers to, so count cannot be destroyed while current is in use (H0405)."
+source = "current.huros"
+program = '''
+function integer zero()
+    return 0
+
+function main()
+    variable function integer () current = zero
+    if true
+        constant count = 2
+        function integer counted()
+            return count
+        current = counted
+    print("{current()}")
+'''
+
+[[program]]
+id = "one-anchor-for-a-structure"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a structure value has the union of the anchor sets of its fields, so what is read from one field depends on what every field refers to, and inner is destroyed while kept is in use (H0405)."
+source = "pair.huros"
+program = '''
+structure Pair
+    view of integer first
+    view of integer second
+
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant pair = Pair(first = outer, second = inner)
+        kept = pair.first
+    print("{kept[0]}")
+'''
+
+[[program]]
+id = "one-anchor-for-a-tuple"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: a tuple has the union of the anchor sets of its elements, so what is read from one element depends on what every element refers to, and inner is destroyed while kept is in use (H0405)."
+source = "pair.huros"
+program = '''
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant tuple of (view of integer, view of integer) pair = (outer, inner)
+        kept = pair.0
+    print("{kept[0]}")
+'''
+
+[[program]]
+id = "one-anchor-for-an-array"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: an array has the union of the anchor sets of its elements, so what is read from one element depends on what every element refers to, and inner is destroyed while kept is in use (H0405)."
+source = "pair.huros"
+program = '''
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant array of (view of integer, 2) pair = [outer, inner]
+        kept = pair[0]
+    print("{kept[0]}")
+'''
+
+[[program]]
+id = "anchors-of-an-optional"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: an optional has the anchor set of its value, so inner cannot be destroyed while kept, which came out of maybe, is in use (H0405)."
+source = "maybe.huros"
+program = '''
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant view of integer window = inner
+        constant optional of view of integer maybe = window
+        kept = maybe else outer
+    print("{kept[0]}")
+'''
+
+[[program]]
+id = "one-anchor-for-an-enumeration"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: an enumeration value has the union of the anchor sets of its payload fields, so what a pattern binds depends on what every field refers to, and inner is destroyed while kept is in use (H0405)."
+source = "window.huros"
+program = '''
+enumeration Window
+    single(view of integer values)
+    double(view of integer first, view of integer second)
+
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant window = Window.double(first = outer, second = inner)
+        match window
+            case double(first, second)
+                kept = first
+            case single(values)
+                pass
+    print("{kept[0]}")
+'''
+
+[[program]]
+id = "static-anchors"
+disposition = "run"
+rule = "Section 5.6: a string literal, a module-level constant and a function declared at module level have only the static anchor, so a function returns them with and without a from clause, and they may be stored in places that outlive every local."
+source = "static.huros"
+program = '''
+structure Settings
+    string title
+    integer limit
+
+constant defaults = Settings(title = "defaults", limit = 8)
+
+constant table = [2, 3, 5]
+
+structure Holder
+    string label
+    read Settings settings
+    function integer (integer) change
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer negated(integer value)
+    return -value
+
+function string greeting()
+    return "hello"
+
+function view of integer primes()
+    return table
+
+function function integer (integer) chosen()
+    return doubled
+
+function string heading(string given) from given
+    if given.length == 0
+        return "untitled"
+    return given
+
+function reset(edit Holder holder)
+    holder = Holder(label = "reset", settings = read defaults, change = negated)
+
+function main()
+    constant change = chosen()
+    print("{greeting()} {primes()[2]} {change(4)} {heading("")} {heading("given")}")
+    constant settings = Settings(title = "own", limit = 1)
+    variable holder = Holder(label = "new", settings = read settings, change = doubled)
+    print("{holder.label} {holder.settings.title}")
+    reset(edit holder)
+    constant latest = holder.change
+    print("{holder.label} {holder.settings.title} {latest(5)}")
+'''
+stdout = """
+hello 5 8 untitled given
+new own
+reset defaults -5
+"""
+
+[[program]]
+id = "read-loan-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: a loan type is an anchored type, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (read integer) ()
+'''
+
+[[program]]
+id = "view-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: a view type is an anchored type, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (view of integer) ()
+'''
+
+[[program]]
+id = "dynamic-value-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: a dynamic type is an anchored type, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+interface counted of T
+    function integer count(T value)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (dynamic of counted) ()
+'''
+
+[[program]]
+id = "function-value-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: a function type is an anchored type, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (function integer (integer)) ()
+'''
+
+[[program]]
+id = "tuple-with-a-string-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here a tuple with a string, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (tuple of (integer, string)) ()
+'''
+
+[[program]]
+id = "array-of-strings-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here an array of strings, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (array of (string, 2)) ()
+'''
+
+[[program]]
+id = "optional-string-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here an optional string, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (optional of string) ()
+'''
+
+[[program]]
+id = "enumeration-with-a-string-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here an enumeration with a string in a payload, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+enumeration Answer
+    missing
+    found(string content)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of Answer ()
+'''
+
+[[program]]
+id = "structure-with-a-string-as-an-unanchored-type"
+disposition = "program"
+code = "H0308"
+rule = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here a structure whose field is a structure with a string, so the bound of requireunanchored is not satisfied (H0308)."
+source = "unanchored.huros"
+program = '''
+structure Name
+    string content
+
+structure Person
+    integer number
+    Name name
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of Person ()
+'''
+
+[[program]]
+id = "types-without-an-anchor"
+disposition = "accepted"
+rule = "Section 5.6: a type that is no loan, view, editview, string, dynamic value or function value, and has no anchored component, is unanchored."
+source = "unanchored.huros"
+program = '''
+structure Point
+    integer x
+    optional of integer y
+
+enumeration Shape
+    empty
+    dots(array of (Point, 2) points)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of integer ()
+    requireunanchored of character ()
+    requireunanchored of boolean ()
+    requireunanchored of (tuple of (float64, Shape)) ()
+    requireunanchored of (pointer of Point) ()
+'''
+
+[[program]]
+id = "editview-given-to-a-thread"
+disposition = "program"
+code = "H0603"
+rule = "Section 5.6 and rule R11: an editview type is an anchored type, so a closure that owns one is anchored, and threads.spawn requires an unanchored task (H0603)."
+source = "worker.huros"
+program = '''
+import threads
+
+function main()
+    variable values = [1, 2]
+    constant window = edit values[0 until 2]
+    function clear() take window
+        window[0] = 0
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)
+'''
+
+[[program]]
+id = "edit-loan-given-to-a-thread"
+disposition = "program"
+code = "H0603"
+rule = "Section 5.6 and rule R11: an edit loan type is an anchored type, and so is a structure with a field of one, so a closure that owns such a structure is anchored, and threads.spawn requires an unanchored task (H0603)."
+source = "worker.huros"
+program = '''
+import threads
+
+structure Writer
+    edit integer target
+
+function main()
+    variable count = 1
+    constant writer = Writer(target = edit count)
+    function clear() take writer
+        writer.target = 0
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)
+'''
+
+[[program]]
+id = "editdynamic-value-given-to-a-thread"
+disposition = "program"
+code = "H0603"
+rule = "Section 5.6 and rule R11: an editdynamic type is an anchored type, so a closure that owns such a value is anchored, although this one is sendable, and threads.spawn requires an unanchored task (H0603)."
+source = "worker.huros"
+program = '''
+import threads
+
+interface resettable of T where T is sendable
+    function reset(edit T value)
+
+structure Counter
+    integer count
+
+function reset(edit Counter counter)
+    counter.count = 0
+
+function main()
+    variable counter = Counter(count = 1)
+    constant editdynamic of resettable item = edit counter
+    function clear() take item
+        item.reset()
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)
+'''
+
+[[program]]
+id = "results-from-several-parameters"
+disposition = "run"
+rule = "Section 5.6: a from clause names several sources separated by commas, and the result may refer to any of them."
+source = "longer.huros"
+program = '''
+function view of integer longer(view of integer first, view of integer second) from first, second
+    if first.length >= second.length
+        return first
+    return second
+
+function main()
+    constant short = [1]
+    constant long = [2, 3]
+    print("{longer(short, long)} {longer(long, short)}")
+'''
+stdout = "[2, 3] [2, 3]\n"
+
+[[program]]
+id = "first-of-two-sources-edited"
+disposition = "program"
+code = "H0402"
+rule = "Section 5.6: the anchor set of a result from several sources is the union of theirs, so first cannot be edited while chosen is in use (H0402)."
+source = "longer.huros"
+program = '''
+function view of integer longer(view of integer first, view of integer second) from first, second
+    if first.length >= second.length
+        return first
+    return second
+
+function main()
+    variable first = [1]
+    constant second = [2, 3]
+    constant chosen = longer(first, second)
+    first[0] = 4
+    print("{chosen[0]}")
+'''
+
+[[program]]
+id = "second-of-two-sources-edited"
+disposition = "program"
+code = "H0402"
+rule = "Section 5.6: the anchor set of a result from several sources is the union of theirs, so second cannot be edited while chosen is in use (H0402)."
+source = "longer.huros"
+program = '''
+function view of integer longer(view of integer first, view of integer second) from first, second
+    if first.length >= second.length
+        return first
+    return second
+
+function main()
+    constant first = [1, 2]
+    variable second = [3]
+    constant chosen = longer(first, second)
+    second[0] = 4
+    print("{chosen[0]}")
+'''
+
+[[program]]
+id = "result-that-holds-a-taken-value"
+disposition = "run"
+rule = "Section 5.6: from p for a take parameter means that the result may contain the value of p, and the result depends on what that value refers to, so the variable that held it may be assigned while the result is in use."
+source = "label.huros"
+program = '''
+structure Label
+    string content
+
+function Label labelled(take string content) from content
+    return Label(content = content)
+
+function main()
+    variable word = "first"
+    constant label = labelled(word)
+    word = "second"
+    print("{label.content} {word}")
+'''
+stdout = "first second\n"
+
+[[program]]
+id = "result-that-outlives-a-taken-value"
+disposition = "program"
+code = "H0405"
+rule = "Section 5.6: with from p for a take parameter the result has the anchor set of the value of p, so owned cannot be destroyed while kept is in use (H0405)."
+source = "label.huros"
+program = '''
+import memory
+from strings import text
+
+structure Label
+    string content
+
+function Label labelled(take string content) from content
+    return Label(content = content)
+
+function main()
+    variable kept = Label(content = "none")
+    if true
+        variable owned = text(memory.heap)
+        owned.append("temporary")
+        kept = labelled(owned)
+    print(kept.content)
+'''
+
+[[program]]
+id = "loan-of-a-view-parameter"
+disposition = "program"
+code = "H0407"
+rule = "Section 5.6: a parameter that received its argument by a copy, such as a view, is a local of the callee, so returning a loan of it under from values is H0407."
+source = "pin.huros"
+program = '''
+function read view of integer pin(view of integer values) from values
+    return read values
+'''
+
+[[program]]
+id = "result-from-another-parameter"
+disposition = "program"
+code = "H0415"
+rule = "Section 5.6 and rule R7: a returned value whose anchors the from clause does not cover is H0415, and the clause does not name second."
+source = "longer.huros"
+program = '''
+function view of integer longer(view of integer first, view of integer second) from first
+    if first.length >= second.length
+        return first
+    return second
+'''
+
+[[program]]
+id = "result-from-a-parameter-without-a-clause"
+disposition = "program"
+code = "H0415"
+rule = "Section 5.6 and rule R7: without a from clause a result may not depend on what a parameter refers to, unless the parameter's type contains a type parameter of the result type (H0415)."
+source = "name.huros"
+program = '''
+structure Person
+    string name
+
+function string nameof(Person person)
+    return person.name
+'''
+
+[[program]]
+id = "loan-of-a-parameter-without-a-clause"
+disposition = "program"
+code = "H0415"
+rule = "Section 5.6 and rule R7: the loan of a parameter that no from clause names is not covered, and the function has no clause (H0415)."
+source = "point.huros"
+program = '''
+structure Point
+    integer x
+    integer y
+
+function read integer horizontal(Point point)
+    return read point.x
+'''
+
+[[program]]
+id = "fresh-result-with-a-clause"
+disposition = "program"
+code = "H0415"
+rule = "Section 5.6: a function with a from clause cannot return a fresh value (H0415)."
+source = "greeting.huros"
+program = '''
+function string greeting(string name) from name
+    return "hello {name}"
+'''
+
+[[program]]
+id = "loan-of-the-field-that-a-clause-names"
+disposition = "program"
+code = "H0415"
+rule = "Section 5.6 and rule R7: from person.name covers what the field refers to and not the parameter itself, so a loan of the field, which is part of the loan of the parameter, is not covered (H0415)."
+source = "name.huros"
+program = '''
+structure Person
+    string name
+
+function read string nameof(Person person) from person.name
+    return read person.name
+'''
+
+[[program]]
+id = "from-clause-that-names-a-private-field"
+disposition = "program"
+code = "H0203"
+position = "line 5, column 58"
+rule = "Section 5.6 and erratum E47: a from clause in an exported function that names a field which is not exported is H0203, at the field."
+source = "name.huros"
+program = '''
+export structure Person
+    string name
+    export integer age
+
+export function string nameof(Person person) from person.name
+    return person.name
+'''
+
+[[program]]
+id = "popped-value-and-its-list"
+disposition = "run"
+rule = "Section 5.6: without a from clause the result of a generic function carries the anchors of the elements that its container held and not the loan of the container, so the list can be edited while popped is in use."
+source = "words.huros"
+program = '''
+import collections
+import memory
+
+function main()
+    variable words = collections.list of string (memory.heap)
+    words.append("first")
+    words.append("second")
+    constant popped = words.pop() else "none"
+    words.append("third")
+    print("{popped} {words.elements()[1]}")
+'''
+stdout = "second third\n"
+
+# Section 5.8: the rules of the flow checker.
+
+[[rule]]
+place = "Section 5.7"
+text = "It traps with `T0005` when p is greater than the limit minus the top, or when n is greater than the limit minus the top minus p; otherwise it advances the top by p plus n and hands out the n bytes that start p bytes above the old top."
+reported."when p is greater than the limit minus the top" = ["safety/padding-beyond-the-region"]
+reported."when n is greater than the limit minus the top minus p" = ["safety/review-log/c16-f03", "safety/review-log/c16-f01f", "semantics/trap-T0005-region"]
+accepted."otherwise it advances the top by p plus n and hands out the n bytes that start p bytes above the old top" = ["safety/review-log/c16-f01e", "safety/aligned-region-storage"]
+
+[[rule]]
+place = "Section 5.7"
+text = "An allocation of zero bytes hands out the rounded top without advancing it, which is never zero, since no region starts at address zero."
+accepted."An allocation of zero bytes hands out the rounded top without advancing it, which is never zero, since no region starts at address zero." = ["safety/review-log/c20-f03b", "safety/aligned-region-storage"]
+
+[[rule]]
+place = "Section 5.7"
+text = "If the value is stored, directly or through a call (rule R6), into places whose roots are locals, it belongs to the outermost block that declares one of those roots."
+accepted."If the value is stored, directly or through a call (rule R6), into places whose roots are locals, it belongs to the outermost block that declares one of those roots." = ["safety/review-log/c01-f03b", "safety/fresh-values-kept-by-an-outer-block"]
+
+[[rule]]
+place = "Section 5.7"
+text = "If the value is returned from the function, or is part of an error reported with `fail`, it belongs to the calling statement in the caller, and rule 1 or 3 applies there."
+accepted."If the value is returned from the function, or is part of an error reported with `fail`, it belongs to the calling statement in the caller, and rule 1 or 3 applies there." = ["safety/fresh-values-returned-and-reported"]
+
+[[rule]]
+place = "Section 5.7"
+text = "Otherwise it belongs to the statement that created it."
+accepted."Otherwise it belongs to the statement that created it." = ["safety/storage-released-with-its-owner"]
+
+[[rule]]
+place = "Section 5.7"
+text = "A value created in the condition of a `while` or the `until` condition of a `repeat`, including the value that a binding condition binds, counts as created in the loop body: under rule 3 it belongs to the current iteration, not to the whole loop statement, so its storage is released before the condition is evaluated again, and the loop rule below applies to it."
+reported."the loop rule below applies to it" = ["safety/review-log/c05-f16b"]
+accepted."its storage is released before the condition is evaluated again" = ["safety/review-log/c05-f16a"]
+
+[[rule]]
+place = "Section 5.7"
+text = "A region value may not reach a place that has among its roots a parameter, a captured variable, or a local declared outside the innermost loop body in which the value was created (`H0408`)."
+reported."a parameter" = ["safety/review-log/c01-f03c"]
+reported."a captured variable" = ["safety/review-log/c01-f03a", "safety/review-log/c20-f02d"]
+reported."a local declared outside the innermost loop body in which the value was created" = ["safety/example-region-1"]
+
+[[rule]]
+place = "Section 5.7"
+text = "When a block is left, its deferred statements run first, its locals are destroyed next, and only then is its region storage released, so a deferred statement or a cleanup function may use fresh values that the block owns; in the same way a statement's temporaries are destroyed before its storage is released; storage that a deferred statement allocates belongs to that statement and is released when it ends."
+accepted."a deferred statement or a cleanup function may use fresh values that the block owns" = ["safety/review-log/c09-f08", "safety/review-log/c19-f03"]
+accepted."a statement's temporaries are destroyed before its storage is released" = ["safety/review-log/c19-f03"]
+accepted."storage that a deferred statement allocates belongs to that statement and is released when it ends" = ["safety/review-log/c09-f08"]
+
+[[rule]]
+place = "Section 5.7"
+text = "Along a path that returns a fresh value from the function, nothing is released, and the caller releases the storage."
+reported."Along a path that returns a fresh value from the function, nothing is released, and the caller releases the storage." = ["safety/review-log/c10-f09"]
+
+[[rule]]
+place = "Section 5.7"
+text = "Because the loop rule allows no loop between such an allocation and its owner, the storage kept this way is bounded by the code between them in each activation of a function; a recursive function that returns fresh values keeps them for every active call, so its kept storage grows with the depth of recursion, which the region's limit bounds with trap `T0005`."
+reported."Because the loop rule allows no loop between such an allocation and its owner, the storage kept this way is bounded by the code between them in each activation of a function; a recursive function that returns fresh values keeps them for every active call, so its kept storage grows with the depth of recursion, which the region's limit bounds with trap `T0005`." = ["safety/review-log/c10-f09"]
+
+[[rule]]
+place = "Section 5.7"
+text = "On hosted targets the main thread's region reserves 8 MiB of address space by default"
+reported."On hosted targets the main thread's region reserves 8 MiB of address space by default" = ["safety/allocation-beyond-the-region-of-the-main-thread"]
+accepted."On hosted targets the main thread's region reserves 8 MiB of address space by default" = ["safety/region-of-the-main-thread"]
+
+[[rule]]
+place = "Section 5.7"
+text = "Threads created by the `threads` module have regions of 1 MiB by default, which the manifest field `build.threadregion` changes."
+reported."have regions of 1 MiB by default" = ["safety/allocation-beyond-the-region-of-a-new-thread"]
+accepted."have regions of 1 MiB by default" = ["safety/region-of-a-new-thread"]
+accepted."the manifest field `build.threadregion` changes" = ["safety/review-log/c03-f12c"]
+
+[[rule]]
+place = "Section 5.7"
+text = "A thread that the program did not create, such as a system thread that calls a Huros function through a foreign callback, has no region: its top and limit both hold the address 4096, which the initial values of thread-local storage give every thread, so outside a call of a function with `pragma region`, described below, such as the callback that foreign code called, an allocation of one byte or more on it traps with `T0005`, and one of zero bytes with an alignment of at most 4096 receives that address, which is not zero, and uses no storage."
+reported."an allocation of one byte or more on it traps with `T0005`" = ["safety/review-log/c16-f01a"]
+reported."with an alignment of at most 4096" = ["safety/padding-beyond-the-region"]
+accepted."one of zero bytes with an alignment of at most 4096 receives that address, which is not zero, and uses no storage" = ["safety/review-log/c20-f03a"]
+
+[[rule]]
+place = "Section 5.7"
+text = "On freestanding targets the default size is zero, which disables the region: every operation in the program that would allocate in it, including one in a function with `pragma region`, is error `H0408` until the manifest gives a size, and the storage is then a static array."
+reported."every operation in the program that would allocate in it" = ["safety/review-log/c16-f01g"]
+reported."including one in a function with `pragma region`" = ["safety/review-log/c16-f01h"]
+
+[[rule]]
+place = "Section 5.7"
+text = "GPU kernel modules and BPF programs have no region whatever the manifest or `pragma region` says"
+reported."GPU kernel modules" = ["safety/review-log/c07-f04e", "safety/review-log/c07-f04f"]
+reported."BPF programs" = ["safety/review-log/c05-f10u", "safety/review-log/c05-f10v"]
+
+[[rule]]
+place = "Section 5.7"
+text = "On entry it saves its thread's top and limit and makes a block of n bytes in its own stack frame the region; on every exit it restores the saved top and limit."
+reported."makes a block of n bytes in its own stack frame the region" = ["safety/review-log/c16-f01f"]
+accepted."on every exit it restores the saved top and limit" = ["safety/region-of-a-function-and-its-caller", "safety/review-log/c16-f02g"]
+
+[[rule]]
+place = "Section 5.7"
+text = "It may not return a fresh value or report one with `fail`, since its region ends when it returns (`H0408`)."
+reported."It may not return a fresh value" = ["safety/review-log/c16-f01c"]
+reported."or report one with `fail`" = ["safety/review-log/c16-f01d"]
+
+[[rule]]
+place = "Section 5.7"
+text = "A callback that foreign code calls on a thread without a region obtains one in the same way"
+accepted."A callback that foreign code calls on a thread without a region obtains one in the same way" = ["safety/review-log/c16-f01b"]
+
+[[program]]
+id = "padding-beyond-the-region"
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7: an allocation traps with T0005 when its padding is greater than the limit minus the top, whatever its size, and on a thread that the program did not create both are 4096, so an alignment of 8192 needs 4096 bytes of padding."
+source = "padding.huros"
+requires = ["posix"]
+program = '''
+pragma alignment 8192
+structure Page
+    unsignedinteger8 first
+
+pragma linkname "pthread_create"
+foreign function integer32 createthread(pointer of unsignedinteger thread, optional of pointer of unsignedinteger8 attributes, foreignfunction of (function optional of pointer of unsignedinteger8 (optional of pointer of unsignedinteger8)) start, optional of pointer of unsignedinteger8 argument)
+
+pragma linkname "pthread_join"
+foreign function integer32 jointhread(unsignedinteger thread, optional of pointer of unsignedinteger8 result)
+
+pragma callingconvention system
+function optional of pointer of unsignedinteger8 run(optional of pointer of unsignedinteger8 argument)
+    constant pages = regionview(0, Page(first = 0))
+    print("{pages.length}")
+    return argument
+
+function main()
+    variable unsignedinteger thread = 0
+    unchecked "pthread_create stores the thread's identifier through the pointer and calls run with a null argument, and the thread is joined before main returns"
+        if createthread(addressof(thread), none, run, none) == 0
+            ignore(jointhread(thread, none))
+    print("joined")
+'''
+trap-report = "trap T0005 in padding.huros at line 13, column {column}, in function run"
+
+[[program]]
+id = "aligned-region-storage"
+disposition = "run"
+rule = "Section 5.7: an allocation rounds the top up to the alignment of its type and starts at the rounded address, so storage of a larger alignment is aligned after an allocation of odd size, and an allocation of zero bytes is aligned as well."
+source = "aligned.huros"
+program = '''
+pragma alignment 64
+structure Block
+    unsignedinteger8 first
+
+function main()
+    constant odd = regionview(3, true)
+    constant blocks = regionview(2, Block(first = 7))
+    constant again = regionview(1, true)
+    constant numbers = regionview(2, 5)
+    constant empty = regionview(0, Block(first = 0))
+    print("{blocks.start.address % 64} {numbers.start.address % integer.alignment} {empty.start.address % 64}")
+    print("{odd.length} {blocks[1].first} {again.length} {numbers[1]}")
+'''
+stdout = "0 0 0\n3 7 1 5\n"
+
+[[program]]
+id = "storage-released-with-its-owner"
+disposition = "run"
+rule = "Section 5.7: a region value that nothing keeps belongs to the statement that created it, and one that a local keeps to the block that declares the local, so the storage of each statement, block and iteration is released before the next one allocates, and 3,000,000 bytes at a time fit in a region of 8 MiB."
+source = "owners.huros"
+program = '''
+function main()
+    print("{regionview(3000000, true).length}")
+    print("{regionview(3000000, true).length}")
+    print("{regionview(3000000, true).length}")
+    if true
+        constant first = regionview(3000000, true)
+        print("block {first.length}")
+    if true
+        constant second = regionview(3000000, true)
+        print("block {second.length}")
+    for index in 0 until 4
+        constant numbers = regionview(3000000, true)
+        print("{index} {numbers.length}")
+    print("end")
+'''
+stdout = """
+3000000
+3000000
+3000000
+block 3000000
+block 3000000
+0 3000000
+1 3000000
+2 3000000
+3 3000000
+end
+"""
+
+[[program]]
+id = "fresh-values-kept-by-an-outer-block"
+disposition = "run"
+rule = "Section 5.7: a fresh value that is stored, directly or through a call, into places whose roots are locals belongs to the outermost block that declares one of those roots, so what is allocated after the inner block ends does not overwrite it."
+source = "kept.huros"
+program = '''
+import collections
+import memory
+
+structure Holder
+    string label
+
+function main()
+    variable words = collections.list of string (memory.heap)
+    variable holder = Holder(label = "none")
+    if true
+        words.append("value {7}")
+        constant slot = edit holder
+        slot.label = "label {8}"
+    constant filler = "filler {1234567890}"
+    print("{words.elements()[0]} {holder.label} {filler}")
+'''
+stdout = "value 7 label 8 filler 1234567890\n"
+
+[[program]]
+id = "fresh-values-returned-and-reported"
+disposition = "run"
+rule = "Section 5.7: a fresh value that a function returns, or reports in an error, belongs to the calling statement in the caller, and to the block of the local that the caller stores it in."
+source = "fresh.huros"
+program = '''
+enumeration Problem
+    missing(string name)
+
+function string numbered(integer number)
+    return "number {number}"
+
+function integer find(integer number) fails Problem
+    if number > 2
+        fail Problem.missing("entry {number}")
+    return number
+
+function main()
+    variable kept = "none"
+    if true
+        kept = numbered(5)
+    constant filler = "filler {1234567890}"
+    match find(3)
+        case success(value)
+            print("{value}")
+        case failure(missing(name))
+            constant more = "more {1234567890}"
+            print("{name} {more}")
+    print("{kept} {filler} {numbered(6)}")
+'''
+stdout = "entry 3 more 1234567890\nnumber 5 filler 1234567890 number 6\n"
+
+[[program]]
+id = "region-of-the-main-thread"
+disposition = "run"
+rule = "Section 5.7: on hosted targets the region of the main thread has 8 MiB by default, so an allocation of 8,388,608 bytes fits."
+source = "whole.huros"
+program = '''
+function main()
+    print("{regionview(8388608, true).length}")
+'''
+stdout = "8388608\n"
+
+[[program]]
+id = "allocation-beyond-the-region-of-the-main-thread"
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7: on hosted targets the region of the main thread has 8 MiB by default, so an allocation of 8,388,609 bytes traps with T0005."
+source = "beyond.huros"
+program = '''
+function main()
+    print("{regionview(8388609, true).length}")
+'''
+
+[[program]]
+id = "region-of-a-new-thread"
+disposition = "run"
+rule = "Section 5.7: threads created by the threads module have regions of 1 MiB by default, so an allocation of 1,048,576 bytes fits."
+source = "whole.huros"
+program = '''
+import threads
+
+function main()
+    function measure()
+        return regionview(1048576, true).length
+    constant worker = threads.spawn(move measure)
+    print("{threads.wait(move worker)}")
+'''
+stdout = "1048576\n"
+
+[[program]]
+id = "allocation-beyond-the-region-of-a-new-thread"
+disposition = "trap"
+code = "T0005"
+rule = "Section 5.7: threads created by the threads module have regions of 1 MiB by default, so an allocation of 1,048,577 bytes traps with T0005."
+source = "beyond.huros"
+program = '''
+import threads
+
+function main()
+    function measure()
+        return regionview(1048577, true).length
+    constant worker = threads.spawn(move measure)
+    print("{threads.wait(move worker)}")
+'''
+
+[[program]]
+id = "region-of-a-function-and-its-caller"
+disposition = "run"
+rule = "Section 5.7: a function with pragma region runs with a region of its own and restores the saved top and limit on every exit, so its caller's storage stays untouched and the caller can go on allocating."
+source = "own.huros"
+program = '''
+pragma region 256
+function unsignedinteger measured(integer number)
+    constant text = "number {number}"
+    if number > 5
+        return text.length
+    constant longer = "{text} and {text}"
+    return longer.length
+
+function main()
+    constant before = "before {1}"
+    constant short = measured(10)
+    constant long = measured(5)
+    constant after = "after {2}"
+    print("{before} {short} {long} {after}")
+'''
+stdout = "before 1 9 21 after 2\n"
+
+[[rule]]
+place = "Section 5.8"
+text = "Destroying a value whose type, or the type of one of its components, has a cleanup function calls that function with the value in `edit` mode, wherever the value is destroyed: at the end of its scope, when it is assigned over, at the end of the statement for a temporary, and when the remaining fields of a partly moved value are destroyed."
+reported."or the type of one of its components" = ["safety/review-log/c13-f01e"]
+reported."at the end of its scope" = ["safety/example-cleanup-store-1", "safety/review-log/c01-f02f"]
+reported."when it is assigned over" = ["safety/review-log/c13-f01b"]
+reported."at the end of the statement for a temporary" = ["safety/review-log/c13-f01c"]
+reported."when the remaining fields of a partly moved value are destroyed" = ["safety/review-log/c13-f01d"]
+
+[[rule]]
+place = "Section 5.8"
+text = "Every `edit` parameter, every parameter that received an exclusive value, every variable captured for editing and every variable captured by ownership is used at every exit of the function"
+reported."Every `edit` parameter" = ["safety/edit-parameter-in-use-at-the-exit"]
+reported."every parameter that received an exclusive value" = ["safety/exclusive-parameter-in-use-at-the-exit"]
+reported."every variable captured for editing" = ["safety/review-log/c01-f02e"]
+reported."every variable captured by ownership" = ["safety/review-log/c20-f02c"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R1 Read | A place that is read is full on every path to the point, and no live edit loan overlaps it except one through which the read is made. | `H0401`, `H0501`, `H0403` |"
+reported."A place that is read is full on every path to the point" = ["safety/value-read-after-a-move-on-one-path", "safety/example-uninitialized-1"]
+reported."no live edit loan overlaps it" = ["safety/field-read-while-its-structure-is-lent"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R2 Write | A place that is assigned is mutable, and no live loan overlaps it except one through which the write is made. The old value is destroyed after the new value is computed. | `H0409`, `H0402`, `H0403` |"
+reported."A place that is assigned is mutable" = ["safety/assignment-to-a-field-of-a-constant"]
+reported."no live loan overlaps it" = [
+    "safety/review-log/c01-f02c",
+    "safety/place-assigned-while-a-closure-reads-it",
+    "safety/review-log/c12-f02c",
+]
+accepted."The old value is destroyed after the new value is computed." = ["safety/order-of-destruction"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R3 Move | A place moved from is full and owned by the function: its path starts at a local, a `take` parameter or a variable captured by ownership, and goes only through fields and tuple elements, never through a loan, a view, an editview, an element or a field of a value with a cleanup function. No live loan overlaps it. Afterwards it is empty. | `H0401`, `H0406`, `H0411`, `H0421` |"
+reported."never through a loan" = ["safety/review-log/c05-f01j"]
+reported."a view" = ["safety/review-log/c05-f01d"]
+reported."an editview" = ["safety/review-log/c05-f01e"]
+reported."an element" = ["safety/review-log/c05-f01f"]
+reported."a field of a value with a cleanup function" = ["safety/review-log/c05-f01i"]
+reported."No live loan overlaps it." = ["safety/value-moved-while-it-is-lent", "safety/structure-moved-while-its-field-is-lent"]
+reported."Afterwards it is empty." = ["safety/example-moved-1"]
+accepted."its path starts at a local, a `take` parameter or a variable captured by ownership, and goes only through fields and tuple elements" = ["safety/review-log/c05-f01h"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R4 Lend for reading | The place is full and no live edit loan overlaps it. | `H0403` |"
+reported."| R4 Lend for reading | The place is full and no live edit loan overlaps it. | `H0403` |" = ["safety/structure-read-while-its-field-is-lent"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R5 Lend for editing | The place is full and mutable, and no live loan overlaps it, where a range of elements overlaps every element and range that shares an element with it. | `H0402`, `H0403`, `H0409` |"
+reported."mutable" = ["safety/edit-loan-of-a-constant"]
+reported."no live loan overlaps it" = ["safety/example-iterator-1", "safety/place-lent-twice-for-editing"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R6 Call | Arguments satisfy R3, R4 or R5 for their modes; no two arguments overlap if either is in `edit` mode, and no edit loan of the call overlaps a loan held by another argument's value. The result's anchors are those given in Section 5.6. The edited places of the call are the places passed in `edit` mode or re-lent and every place that an argument value of any mode, or the callee, can edit through an edit loan it holds, directly or inside another value, which includes every variable that a closure among them captures for editing. Every root of each edited place gains the anchors of every argument value and of the callee, except an edit loan of the root, or of a part of it, that is the call's only edit access to the root, and except when the root's type is unanchored. Nothing needs to be recorded for places with interior mutability, whose contents are unanchored (Section 5.6). | `H0404` |"
+reported."no two arguments overlap if either is in `edit` mode" = ["safety/example-aliasing-1"]
+reported."no edit loan of the call overlaps a loan held by another argument's value" = ["safety/view-held-by-another-argument"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R7 Return | With a `from` clause, the returned value's anchors are static or covered by the clause; without one, they are static, the caller's region, or the contents of parameters whose types contain a type parameter that occurs in the result type, counting a parameter of a type parameter bounded by a function type whose result type mentions it. They never include a loan of a local, including the storage of any parameter, whatever its mode and however it received its argument, a variable that a closure captured by ownership, and a thread-local variable, nor the loan of a parameter that the clause does not name, which is the loan the caller made of its argument. | `H0407`, `H0415` |"
+reported."the returned value's anchors are static or covered by the clause" = ["safety/result-from-another-parameter"]
+reported."without one, they are static, the caller's region, or the contents of parameters whose types contain a type parameter that occurs in the result type" = ["safety/result-from-a-parameter-without-a-clause"]
+reported."They never include a loan of a local" = ["safety/example-dangling-1"]
+reported."including the storage of any parameter, whatever its mode and however it received its argument" = [
+    "safety/review-log/c10-f03a",
+    "safety/review-log/c10-f03b",
+    "safety/review-log/c10-f03c",
+    "safety/loan-of-a-view-parameter",
+]
+reported."a variable that a closure captured by ownership" = ["safety/review-log/c09-f01b"]
+reported."a thread-local variable" = ["safety/review-log/c11-f01a"]
+reported."the loan of a parameter that the clause does not name" = ["safety/loan-of-the-field-that-a-clause-names", "safety/loan-of-a-parameter-without-a-clause"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R8 Store | Storing a value into a place, and adding anchors to it by R6, adds the anchors to the anchor set of every root of the place. When a root is a parameter, a captured variable, whether captured by a loan or by ownership, or the outer root, the anchors may not include a loan of a local or the loan of a parameter, because the place outlives both; a loan of the storage of a parameter, of a variable that the closure captured by ownership or of a thread-local variable counts as a loan of a local. | `H0416` |"
+reported."adding anchors to it by R6" = ["safety/review-log/c20-f01c", "safety/example-group-local-1"]
+reported."When a root is a parameter" = ["safety/review-log/c01-f02i", "safety/store-in-a-taken-parameter"]
+reported."a captured variable, whether captured by a loan or by ownership" = ["safety/review-log/c01-f02d", "safety/example-owned-capture-store-1"]
+reported."or the outer root" = ["safety/example-moved-writer-1"]
+reported."the loan of a parameter" = ["safety/review-log/c01-f02j"]
+reported."of a variable that the closure captured by ownership" = ["safety/example-owned-capture-1"]
+reported."of a thread-local variable" = ["safety/review-log/c11-f01b", "safety/review-log/c11-f01c"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R9 Destroy | When a place is destroyed, no live loan overlaps it. | `H0405` |"
+reported."| R9 Destroy | When a place is destroyed, no live loan overlaps it. | `H0405` |" = ["safety/review-log/c01-f07f", "safety/dynamic-value-of-a-destroyed-local"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R10 Region | Every root of a place whose anchor set contains a region anchor is a local declared inside the owner of that region value, and the owner lies within the innermost loop body around the allocation; a parameter, a captured variable of either kind and the outer root never are. | `H0408` |"
+reported."the owner lies within the innermost loop body around the allocation" = ["safety/example-region-1"]
+reported."a parameter" = ["safety/review-log/c01-f03c"]
+reported."a captured variable of either kind" = ["safety/review-log/c01-f03a", "safety/review-log/c20-f02d"]
+reported."the outer root" = ["safety/review-log/c20-f01e"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R11 Thread boundary | A value passed to a parameter bounded by `sendable`, `shareable` or `unanchored` satisfies the bound (Section 6.8). | `H0601`, `H0602`, `H0603` |"
+reported."`sendable`" = ["safety/review-log/c05-f02a", "safety/review-log/c10-f04b"]
+reported."`shareable`" = ["safety/review-log/c02-f04x", "safety/review-log/c02-f04y"]
+reported."`unanchored`" = ["safety/review-log/c03-f05a", "safety/editview-given-to-a-thread"]
+
+[[rule]]
+place = "Section 5.8"
+text = "| R12 Unchecked | An operation listed in Section 5.11 occurs in an unchecked context. | `H0801` |"
+reported."| R12 Unchecked | An operation listed in Section 5.11 occurs in an unchecked context. | `H0801` |" = ["safety/store-in-checked-code", "safety/example-module-variable-1"]
+
+[[program]]
+id = "view-held-by-another-argument"
+disposition = "program"
+code = "H0404"
+rule = "Rule R6 of Section 5.8: no edit loan of a call overlaps a loan that the value of another argument holds, and all views values (H0404)."
+source = "add.huros"
+program = '''
+function add(edit array of (integer, 3) target, view of integer source)
+    target[0] += source[1]
+
+function main()
+    variable values = [1, 2, 3]
+    constant view of integer all = values
+    add(edit values, all)
+    print("{values}")
+'''
+
+[[program]]
+id = "value-moved-while-it-is-lent"
+disposition = "program"
+code = "H0406"
+rule = "Rule R3 of Section 5.8: no live loan overlaps a place that is moved from, and lent is used after the move (H0406)."
+source = "box.huros"
+program = '''
+import memory
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    constant lent = read box
+    ignore(move box)
+    print("{lent.contents()}")
+'''
+
+[[program]]
+id = "structure-moved-while-its-field-is-lent"
+disposition = "program"
+code = "H0406"
+rule = "Rule R3 of Section 5.8: no live loan overlaps a place that is moved from, and slot is an edit loan of a field of the place (H0406)."
+source = "pair.huros"
+program = '''
+import memory
+
+structure Pair
+    memory.box of integer content
+    integer count
+
+function main()
+    variable pair = Pair(content = memory.box of integer (memory.heap, 1), count = 2)
+    constant slot = edit pair.count
+    ignore(move pair)
+    slot = 3
+'''
+
+[[program]]
+id = "edit-parameter-in-use-at-the-exit"
+disposition = "program"
+code = "H0403"
+rule = "Section 5.8, implicit uses: an edit parameter is used at every exit of the function, so the edit loan that holder keeps is live when items is assigned; rule R2 (H0403)."
+source = "keep.huros"
+program = '''
+structure Holder
+    editview of integer part
+
+function keep(edit Holder holder, editview of integer items)
+    holder.part = edit items[0 until 2]
+    items[0] = 5
+'''
+
+[[program]]
+id = "exclusive-parameter-in-use-at-the-exit"
+disposition = "program"
+code = "H0402"
+rule = "Section 5.8, implicit uses: a parameter that received an exclusive value is used at every exit of the function, so the string that labels keeps is live when append edits the text it views; rule R5 (H0402)."
+source = "keep.huros"
+program = '''
+from strings import text
+
+function keep(editview of string labels, editview of text names)
+    labels[0] = names[0]
+    names[0].append("more")
+'''
+
+[[program]]
+id = "store-in-a-taken-parameter"
+disposition = "program"
+code = "H0416"
+rule = "Rule R8 of Section 5.8: when a root is a parameter, whatever its mode, the anchors stored in it may not include a loan of a local (H0416)."
+source = "relabel.huros"
+program = '''
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function relabel(take Holder holder)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    holder.label = owned
+    print(holder.label)
+'''
+
+[[rule]]
+place = "Section 5.9"
+text = "| Out-of-bounds access | Indices are proved in range by flow facts or checked; views carry their length; iteration needs no index | Compile time, or a run-time check (`T0001`) |"
+reported."| Out-of-bounds access | Indices are proved in range by flow facts or checked; views carry their length; iteration needs no index | Compile time, or a run-time check (`T0001`) |" = ["types/selection-beyond-an-array", "semantics/trap-T0001-index"]
+
+[[rule]]
+place = "Section 5.9"
+text = "| Integer overflow | Overflow traps unless proved impossible; `wrapping`, `saturating` and `checked` state other intentions | Compile time, or a run-time check (`T0002`) |"
+reported."| Integer overflow | Overflow traps unless proved impossible; `wrapping`, `saturating` and `checked` state other intentions | Compile time, or a run-time check (`T0002`) |" = ["types/product-out-of-range"]
+
+[[rule]]
+place = "Section 5.9"
+text = "| Division by zero, shift range | Proved or checked | Compile time, or a run-time check (`T0003`, `T0010`) |"
+reported."Division by zero" = ["types/remainder-by-zero"]
+reported."shift range" = ["types/shift-beyond-the-width"]
+
+[[rule]]
+place = "Section 5.9"
+text = "| Stack and region exhaustion | Guard pages or entry checks; region limit check | Run-time check (`T0006`, `T0005`) |"
+reported."Guard pages or entry checks" = ["semantics/trap-T0006-stack"]
+reported."region limit check" = ["semantics/trap-T0005-region"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "constraints of the form `a - b <= c`, where c is an integer constant and a and b are **terms**: zero, an integer local variable or parameter, or the length of an array, view or string that is a local variable or parameter."
+reported."an integer local variable or parameter" = ["safety/field-as-an-index"]
+reported."the length of an array, view or string that is a local variable or parameter" = ["safety/length-of-a-field"]
+accepted."zero, an integer local variable or parameter, or the length of an array, view or string that is a local variable or parameter" = ["safety/fields-copied-into-locals", "safety/facts-of-comparisons"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "A term of an integer type lies within the range of its type; every length is at least zero and at most the maximum of `unsignedinteger`."
+reported."A term of an integer type lies within the range of its type" = ["safety/range-of-the-index-type-and-255-elements"]
+accepted."A term of an integer type lies within the range of its type" = ["safety/range-of-the-index-type"]
+accepted."at most the maximum of `unsignedinteger`" = ["safety/sums-that-facts-prove"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "A condition `a < b`, `a <= b`, `a > b` or `a >= b`, where each side is a term plus an optional integer constant, adds its constraint where it holds and the negated constraint where it does not"
+reported."where each side is a term plus an optional integer constant" = ["safety/comparison-of-a-sum"]
+accepted."A condition `a < b`, `a <= b`, `a > b` or `a >= b`, where each side is a term plus an optional integer constant, adds its constraint where it holds and the negated constraint where it does not" = ["safety/facts-of-comparisons"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "`a == b` adds the two constraints `a - b <= 0` and `b - a <= 0` where it holds and nothing where it does not"
+reported."nothing where it does not" = ["safety/review-log/c12-f21e"]
+accepted."the two constraints `a - b <= 0` and `b - a <= 0` where it holds" = ["safety/review-log/c12-f21c"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "`a != b` adds nothing where it holds and those two constraints where it does not, since an inequality is not a difference constraint"
+reported."adds nothing where it holds" = ["safety/review-log/c12-f21f", "safety/review-log/c01-f06b"]
+accepted."those two constraints where it does not" = ["safety/review-log/c12-f21d"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "the one exception is that where `a == 0` does not hold, or `a != 0` holds, for an unsigned a, `a >= 1` holds"
+reported."for an unsigned a" = ["safety/review-log/c12-f21h"]
+accepted."where `a == 0` does not hold" = ["safety/review-log/c12-f21a"]
+accepted."or `a != 0` holds" = ["safety/review-log/c12-f21g"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "in `p and q`, q is analysed from the facts where p holds, every action in q that removes facts about a term, such as an assignment, an edit loan or a move, removes them from what p contributed as well, and where `p and q` holds the facts are what remains after q together with the facts of q"
+reported."removes them from what p contributed as well" = ["safety/example-condition-order-1"]
+accepted."q is analysed from the facts where p holds" = ["safety/example-condition-order-3", "safety/facts-of-and-or-not"]
+accepted."where `p and q` holds the facts are what remains after q together with the facts of q" = ["safety/facts-of-and-or-not"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "`p or q` is analysed the same way from the negation of p, and where it does not hold the facts are what remains of that negation after q together with the negation of q."
+reported."the facts are what remains of that negation after q" = ["safety/review-log/c15-f02b"]
+accepted."`p or q` is analysed the same way from the negation of p, and where it does not hold the facts are what remains of that negation after q together with the negation of q." = ["safety/facts-of-and-or-not"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "`not p` exchanges the two."
+accepted."`not p` exchanges the two." = ["safety/facts-of-and-or-not"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Conditions of other forms, and the cases of a `match`, add no facts."
+reported."Conditions of other forms" = ["safety/condition-in-a-constant"]
+reported."the cases of a `match`" = ["safety/review-log/c12-f21b"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Initializing or assigning x with a compile-time constant k replaces the facts about x with `x - zero <= k` and `zero - x <= -k`."
+reported."replaces the facts about x" = ["safety/constant-assigned-over-a-fact"]
+accepted."Initializing or assigning x with a compile-time constant k replaces the facts about x with `x - zero <= k` and `zero - x <= -k`." = ["safety/facts-of-constants-and-copies"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Assigning `x = y + c` or `x = y - c`, where y is a term other than x and c is a constant, replaces the facts about x with the two facts that fix `x - y` at c or at minus c."
+reported."replaces the facts about x" = ["safety/copy-assigned-over-a-fact"]
+accepted."Assigning `x = y + c` or `x = y - c`, where y is a term other than x and c is a constant, replaces the facts about x with the two facts that fix `x - y` at c or at minus c." = ["safety/facts-of-constants-and-copies"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Assigning `x = x + c` or `x = x - c`, including `x += c` and `x -= c`, shifts every fact about x by c."
+reported."Assigning `x = x + c` or `x = x - c`, including `x += c` and `x -= c`, shifts every fact about x by c." = ["safety/increment-beyond-a-fact"]
+accepted."Assigning `x = x + c` or `x = x - c`, including `x += c` and `x -= c`, shifts every fact about x by c." = ["safety/facts-of-increments"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Any other assignment to x removes the facts about x, and so does naming x in an `output` or `inputoutput` operand of `assembly`, which writes it."
+reported."Any other assignment to x removes the facts about x" = ["safety/review-log/c01-f05d"]
+reported."naming x in an `output` or `inputoutput` operand of `assembly`" = ["safety/review-log/c12-f12a", "safety/review-log/c12-f12c"]
+accepted."naming x in an `output` or `inputoutput` operand of `assembly`" = ["safety/review-log/c12-f12b"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "So do creating an edit loan of x, which includes passing it in `edit` mode, `for edit` over it and capturing it in a closure for editing, and moving out of x."
+reported."creating an edit loan of x" = ["safety/edit-loan-of-an-index"]
+reported."passing it in `edit` mode" = ["safety/review-log/c01-f05a"]
+reported."capturing it in a closure for editing" = ["safety/review-log/c01-f05c"]
+untested."`for edit` over it" = "only an array and an editview can be iterated so, and what their lengths contribute to the facts is a question for the errata of milestone 5"
+untested."moving out of x" = "nothing can read x again before an assignment, which replaces or removes the facts about it itself"
+
+[[rule]]
+place = "Section 5.10.1"
+text = "For an array, view or string local, the same actions remove the facts about its length."
+reported."For an array, view or string local, the same actions remove the facts about its length." = ["safety/review-log/c01-f05f"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "A local variable or parameter whose address is taken with `addressof`, of itself or of any part of it, anywhere in the function that declares it or in a closure nested in that function, is not a term anywhere in that function, and neither is its length"
+reported."A local variable" = ["safety/review-log/c06-f01a"]
+reported."or parameter" = ["safety/review-log/c06-f01f"]
+reported."of itself or of any part of it" = ["safety/review-log/c06-f01g"]
+reported."or in a closure nested in that function" = ["safety/review-log/c06-f01c"]
+reported."neither is its length" = ["safety/review-log/c06-f01d"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "`for i in a until b` adds `a <= i` and `i <= b - 1` at the start of the body, and `for i in a to b` adds `a <= i` and `i <= b`."
+accepted."`for i in a until b` adds `a <= i` and `i <= b - 1` at the start of the body, and `for i in a to b` adds `a <= i` and `i <= b`." = ["safety/facts-of-ranges"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Each bound contributes only if it is a constant, or a term that the loop body does not change by any of the actions above"
+reported."it is a constant, or a term" = ["safety/range-bound-that-is-no-term"]
+reported."that the loop body does not change by any of the actions above" = ["safety/review-log/c01-f05b", "safety/review-log/c01-f05g", "safety/review-log/c01-f05h"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "Where paths join, a fact holds if it holds on every incoming path: each bound is the larger of the incoming bounds."
+reported."a fact holds if it holds on every incoming path" = ["safety/fact-that-one-path-lacks"]
+accepted."each bound is the larger of the incoming bounds" = ["safety/facts-where-paths-join"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "N is the join of E with the facts at the end of the body and at each `continue` of the loop; for a `repeat` loop, the `until` condition is analysed from the join of the facts at the end of the body and at each `continue`, and N joins E with the facts where the condition does not hold"
+reported."at each `continue` of the loop" = ["safety/continue-without-the-fact"]
+reported."the `until` condition is analysed from the join of the facts at the end of the body and at each `continue`" = ["safety/review-log/c18-f03d"]
+accepted."at each `continue` of the loop" = ["safety/facts-in-and-after-loops"]
+accepted."N joins E with the facts where the condition does not hold" = ["safety/review-log/c18-f03c"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "The next H keeps each bound of H that is at least as large as the corresponding bound of N and removes every other bound, without closing the result again."
+reported."removes every other bound" = ["safety/review-log/c01-f06b", "safety/review-log/c01-f06c"]
+accepted."keeps each bound of H that is at least as large as the corresponding bound of N" = ["safety/review-log/c01-f06a", "safety/facts-in-and-after-loops"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "A loop nested in the body is analysed completely, by the same procedure, each time the body is analysed."
+accepted."A loop nested in the body is analysed completely, by the same procedure, each time the body is analysed." = ["safety/review-log/c01-f06d"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "The facts after the loop are the join of the facts at its exits, computed from the final H."
+reported."The facts after the loop are the join of the facts at its exits, computed from the final H." = ["safety/break-without-the-fact", "safety/review-log/c01-f06c"]
+accepted."The facts after the loop are the join of the facts at its exits, computed from the final H." = ["safety/facts-in-and-after-loops"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "An access `v[i + c]` is proved in range when the facts imply `i + c >= 0` and `i + c <= v.length - 1`."
+accepted."An access `v[i + c]` is proved in range when the facts imply `i + c >= 0` and `i + c <= v.length - 1`." = ["safety/facts-of-ranges", "safety/facts-of-comparisons"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "An addition or subtraction of a constant on an integer term is proved not to overflow when the facts imply that the result lies within the range of the type."
+reported."An addition or subtraction of a constant on an integer term" = ["safety/sum-of-two-terms"]
+accepted."An addition or subtraction of a constant on an integer term is proved not to overflow when the facts imply that the result lies within the range of the type." = ["safety/sums-that-facts-prove"]
+
+[[rule]]
+place = "Section 5.10.1"
+text = "A conforming compiler applies these rules exactly, neither proving less nor more."
+reported."nor more" = ["safety/review-log/c01-f06c", "safety/range-bound-that-is-no-term"]
+accepted."neither proving less" = ["safety/facts-in-and-after-loops"]
+
+[[program]]
+id = "facts-of-comparisons"
+disposition = "run"
+rule = "Section 5.10.1, conditions: each of <, <=, > and >= gives a constraint where it holds and the negated constraint where it does not, with a constant on either side, and these facts prove every access of the module."
+source = "comparisons.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer under(view of integer values, unsignedinteger index)
+    if index < values.length
+        return values[index]
+    if values.length < 2
+        return 0
+    return values[1]
+
+function integer atmost(view of integer values, unsignedinteger index)
+    if index + 2 <= values.length
+        return values[index + 1]
+    if values.length <= 1
+        return 0
+    return values[1]
+
+function integer over(view of integer values, unsignedinteger index)
+    if values.length > index + 1
+        return values[index + 1]
+    if 2 > values.length
+        return 0
+    return values[1]
+
+function integer atleast(view of integer values, unsignedinteger index)
+    if values.length >= index + 1
+        return values[index]
+    if 1 >= values.length
+        return 0
+    return values[1]
+
+function main()
+    constant values = [4, 5, 6]
+    print("{under(values, 2)} {under(values, 3)} {under([4], 1)}")
+    print("{atmost(values, 1)} {atmost(values, 2)} {atmost([4], 1)}")
+    print("{over(values, 1)} {over(values, 2)} {over([4], 1)}")
+    print("{atleast(values, 2)} {atleast(values, 3)} {atleast([4], 1)}")
+'''
+stdout = """
+6 5 0
+6 5 0
+6 5 0
+6 5 0
+"""
+
+[[program]]
+id = "facts-of-and-or-not"
+disposition = "run"
+rule = "Section 5.10.1, conditions: the facts of and and or follow the order in which their operands decide, and not exchanges what holds with what does not, and these facts prove every access of the module."
+source = "logic.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer either(view of integer values, unsignedinteger index)
+    if index >= values.length or values[index] < 0
+        return -1
+    return values[index]
+
+function integer both(view of integer values, unsignedinteger index)
+    if index < values.length and index >= 1 and values[index - 1] > 0
+        return values[index]
+    return -1
+
+function integer notboth(view of integer values, unsignedinteger index)
+    if not (index < values.length and values[index] >= 0)
+        return -1
+    return values[index]
+
+function integer noteither(view of integer values, unsignedinteger index)
+    if not (index >= values.length or index == 0)
+        return values[index - 1]
+    return -1
+
+function main()
+    constant values = [3, -4, 7]
+    print("{either(values, 0)} {either(values, 1)} {either(values, 3)}")
+    print("{both(values, 1)} {both(values, 2)} {both(values, 0)} {both(values, 3)}")
+    print("{notboth(values, 2)} {notboth(values, 1)} {notboth(values, 3)}")
+    print("{noteither(values, 1)} {noteither(values, 0)} {noteither(values, 4)}")
+'''
+stdout = """
+3 -1 -1
+-4 -1 -1 -1
+7 -1 -1
+3 -1 -1
+"""
+
+[[program]]
+id = "facts-of-constants-and-copies"
+disposition = "run"
+rule = "Section 5.10.1, constants and copies: assigning a constant, another term, or a term plus or minus a constant gives the facts that fix the new value, and these facts prove every access of the module."
+source = "copies.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer constants(view of integer values)
+    variable unsignedinteger index = 2
+    if values.length < 3
+        return 0
+    constant last = values[index]
+    index = 0
+    return last * 100 + values[index] * 10 + values[index + 1]
+
+function integer copies(view of integer values, unsignedinteger index)
+    if index == 0 or index >= values.length
+        return 0
+    constant same = index
+    constant previous = index - 1
+    constant next = previous + 1
+    return values[same] * 100 + values[previous] * 10 + values[next]
+
+function main()
+    print("{constants([1, 2, 3])} {copies([1, 2, 3], 2)} {copies([1, 2, 3], 3)}")
+'''
+stdout = "312 323 0\n"
+
+[[program]]
+id = "facts-of-increments"
+disposition = "run"
+rule = "Section 5.10.1, increments: x = x + c, x = x - c, x += c and x -= c shift every fact about x by c, and the shifted facts prove every access."
+source = "increments.huros"
+program = '''
+pragma checks forbid bounds
+function integer walked(view of integer values, unsignedinteger start)
+    variable index = start
+    if index + 2 >= values.length
+        return 0
+    variable digits = values[index]
+    index = index + 1
+    digits = digits * 10 + values[index]
+    index += 1
+    digits = digits * 10 + values[index]
+    index -= 1
+    digits = digits * 10 + values[index]
+    index = index - 1
+    return digits * 10 + values[index]
+
+function main()
+    print("{walked([1, 2, 3, 4, 5], 1)} {walked([1, 2, 3, 4, 5], 3)}")
+'''
+stdout = "23432 0\n"
+
+[[program]]
+id = "constant-assigned-over-a-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, constants and copies: assigning a constant replaces the facts about the variable, so index is 3 and no longer at most 2, and nothing proves the access (H0701 under pragma checks forbid)."
+source = "fourth.huros"
+program = '''
+pragma checks forbid bounds
+function integer fourth(view of integer values)
+    variable unsignedinteger index = 2
+    if values.length < 3
+        return 0
+    index = 3
+    return values[index]
+'''
+
+[[program]]
+id = "copy-assigned-over-a-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, constants and copies: assigning a copy of another term replaces the facts about the variable, and other has none that bounds it, so nothing proves the access (H0701 under pragma checks forbid)."
+source = "other.huros"
+program = '''
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger first, unsignedinteger other)
+    variable index = first
+    if index >= values.length
+        return 0
+    index = other
+    return values[index]
+'''
+
+[[program]]
+id = "increment-beyond-a-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, increments: adding 1 to index shifts the fact index <= values.length - 1 to index <= values.length, which does not prove the access (H0701 under pragma checks forbid)."
+source = "next.huros"
+program = '''
+pragma checks forbid bounds
+function integer following(view of integer values, unsignedinteger first)
+    variable index = first
+    if index >= values.length
+        return 0
+    index += 1
+    return values[index]
+'''
+
+[[program]]
+id = "edit-loan-of-an-index"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, other changes: creating an edit loan of x removes the facts about x, so nothing bounds index after slot has changed it (H0701 under pragma checks forbid)."
+source = "slot.huros"
+program = '''
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger first)
+    variable index = first
+    if index >= values.length
+        return 0
+    constant slot = edit index
+    slot += 1
+    return values[index]
+'''
+
+[[program]]
+id = "condition-in-a-constant"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, conditions: a condition that is no comparison of two terms and no and, or or not of such, here the name of a boolean, adds no facts, so nothing proves the access (H0701 under pragma checks forbid)."
+source = "inside.huros"
+program = '''
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger index)
+    constant inside = index < values.length
+    if inside
+        return values[index]
+    return 0
+'''
+
+[[program]]
+id = "comparison-of-a-sum"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, conditions: a comparison adds a constraint only when each side is a term plus an optional integer constant, and the sum of two terms is none, so nothing proves the access (H0701 under pragma checks forbid)."
+source = "sum.huros"
+program = '''
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger index, unsignedinteger distance)
+    if index + distance < values.length
+        return values[index]
+    return 0
+'''
+
+[[program]]
+id = "field-as-an-index"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1: the terms are zero, integer locals and parameters, and the lengths of arrays, views and strings that are locals or parameters, so a field is no term and the condition proves nothing about it (H0701 under pragma checks forbid)."
+source = "cursor.huros"
+program = '''
+structure Cursor
+    unsignedinteger position
+
+pragma checks forbid bounds
+function integer current(view of integer values, Cursor cursor)
+    if cursor.position < values.length
+        return values[cursor.position]
+    return 0
+'''
+
+[[program]]
+id = "length-of-a-field"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1: the length of a view is a term only when the view is a local or a parameter, so the condition proves nothing about the length of a field (H0701 under pragma checks forbid)."
+source = "window.huros"
+program = '''
+structure Window
+    view of integer values
+
+pragma checks forbid bounds
+function integer element(Window window, unsignedinteger index)
+    if index < window.values.length
+        return window.values[index]
+    return 0
+'''
+
+[[program]]
+id = "fields-copied-into-locals"
+disposition = "run"
+rule = "Section 5.10.1: an integer and the length of a view are terms once they are held in locals, so the condition proves the access."
+source = "cursor.huros"
+program = '''
+structure Cursor
+    view of integer values
+    unsignedinteger position
+
+pragma checks forbid bounds
+function integer current(Cursor cursor)
+    constant values = cursor.values
+    constant position = cursor.position
+    if position < values.length
+        return values[position]
+    return 0
+
+function main()
+    constant values = [4, 5]
+    print("{current(Cursor(values = values, position = 1))} {current(Cursor(values = values, position = 2))}")
+'''
+stdout = "5 0\n"
+
+[[program]]
+id = "facts-of-ranges"
+disposition = "run"
+rule = "Section 5.10.1, loops over ranges: a until b gives a <= i and i <= b - 1, and a to b gives a <= i and i <= b, for bounds that are constants or terms that the body does not change, and these facts prove every access of the module."
+source = "ranges.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer upto(view of integer values, unsignedinteger last)
+    if last >= values.length
+        return 0
+    variable digits = 0
+    for index in 0 to last
+        digits = digits * 10 + values[index]
+    return digits
+
+function integer change(view of integer values)
+    variable total = 0
+    for index in 1 until values.length
+        total += values[index] - values[index - 1]
+    return total
+
+function integer afterfirst(view of integer values)
+    if values.length == 0
+        return 0
+    constant last = values.length - 1
+    variable digits = 0
+    for index in 0 until last
+        digits = digits * 10 + values[index + 1]
+    return digits
+
+function main()
+    constant values = [3, 5, 9]
+    print("{upto(values, 1)} {upto(values, 2)} {upto(values, 3)} {change(values)} {afterfirst(values)}")
+'''
+stdout = "35 359 0 6 59\n"
+
+[[program]]
+id = "range-bound-that-is-no-term"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loops over ranges: a bound contributes only if it is a constant or a term, and values.length - 1 is neither, so nothing bounds index and no conforming compiler proves the access, although it is always in range (H0701 under pragma checks forbid)."
+source = "ranges.huros"
+program = '''
+pragma checks forbid bounds
+function integer afterfirst(view of integer values)
+    if values.length == 0
+        return 0
+    variable digits = 0
+    for index in 0 until values.length - 1
+        digits = digits * 10 + values[index + 1]
+    return digits
+'''
+
+[[program]]
+id = "range-of-the-index-type"
+disposition = "run"
+rule = "Section 5.10.1, ranges: a term of an integer type lies within the range of its type, so an unsignedinteger8 is in range of 256 elements."
+source = "table.huros"
+program = '''
+pragma checks forbid bounds
+function integer translated(view of integer table, unsignedinteger8 code)
+    if table.length < 256
+        return 0
+    return table[code]
+
+function main()
+    constant table = array of (integer, 256) (7)
+    print("{translated(table, 255)} {translated([1], 0)}")
+'''
+stdout = "7 0\n"
+
+[[program]]
+id = "range-of-the-index-type-and-255-elements"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, ranges: a term of an integer type lies within the range of its type, so an unsignedinteger8 may be 255, which 255 elements do not have (H0701 under pragma checks forbid)."
+source = "table.huros"
+program = '''
+pragma checks forbid bounds
+function integer translated(view of integer table, unsignedinteger8 code)
+    if table.length < 255
+        return 0
+    return table[code]
+'''
+
+[[program]]
+id = "facts-where-paths-join"
+disposition = "run"
+rule = "Section 5.10.1, joins: a fact holds where paths join if it holds on every incoming path, each bound being the larger one, and both paths leave index below the length, one through a constant and one through a copy."
+source = "joined.huros"
+program = '''
+pragma checks forbid bounds
+function integer chosen(view of integer values, boolean last)
+    if values.length < 3
+        return 0
+    variable unsignedinteger index = 0
+    if last
+        index = values.length - 1
+    else
+        index = 2
+    return values[index]
+
+function main()
+    print("{chosen([1, 2, 3, 4], true)} {chosen([1, 2, 3, 4], false)} {chosen([1], true)}")
+'''
+stdout = "4 3 0\n"
+
+[[program]]
+id = "fact-that-one-path-lacks"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, joins: a fact holds where paths join only if it holds on every incoming path, and the path on which first is false has no fact about index (H0701 under pragma checks forbid)."
+source = "joined.huros"
+program = '''
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger index, boolean first)
+    if first
+        if index >= values.length
+            return 0
+    return values[index]
+'''
+
+[[program]]
+id = "facts-in-and-after-loops"
+disposition = "run"
+rule = "Section 5.10.1, loop heads: the facts at a loop's head join those on entry with those at the end of the body and at each continue, and the facts after the loop are the join of those at its exits, a break included; they prove every access of the module."
+source = "loops.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer lastof(view of integer values, integer wanted)
+    if values.length == 0
+        return -1
+    variable index = values.length - 1
+    while index > 0
+        if values[index] == wanted
+            break
+        index -= 1
+    return values[index]
+
+function integer positives(view of integer values)
+    variable unsignedinteger index = 0
+    variable digits = 0
+    while index < values.length
+        constant current = index
+        index += 1
+        if values[current] < 0
+            continue
+        digits = digits * 10 + values[current]
+    return digits
+
+function main()
+    print("{lastof([5, 6, 7], 6)} {lastof([5, 6, 7], 9)} {positives([1, -2, 3])}")
+'''
+stdout = "6 5 13\n"
+
+[[program]]
+id = "break-without-the-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loop heads: the facts after a loop are the join of the facts at its exits, and at the break index is only known to be at most the length (H0701 under pragma checks forbid)."
+source = "loops.huros"
+program = '''
+pragma checks forbid bounds
+function integer following(view of integer values, integer wanted)
+    if values.length == 0
+        return -1
+    variable index = values.length - 1
+    while index > 0
+        if values[index] == wanted
+            index += 1
+            break
+        index -= 1
+    return values[index]
+'''
+
+[[program]]
+id = "continue-without-the-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1, loop heads: the facts at a loop's head join those at each continue, which here comes after index has grown, so nothing bounds index at the access (H0701 under pragma checks forbid)."
+source = "loops.huros"
+program = '''
+pragma checks forbid bounds
+function integer walked(view of integer values)
+    if values.length == 0
+        return 0
+    variable unsignedinteger index = 0
+    variable unsignedinteger rounds = 0
+    variable sum = 0
+    while rounds < 10
+        sum += values[index]
+        rounds += 1
+        if sum < 100
+            index += 1
+            continue
+        index = 0
+    return sum
+'''
+
+[[program]]
+id = "sums-that-facts-prove"
+disposition = "run"
+rule = "Sections 5.10.1 and 5.10.2: a sum or difference of a term and a constant is proved not to overflow when the facts keep it within the range of the type, constant values prove their own arithmetic, and wrapping, saturating and checked need no trap check."
+source = "sums.huros"
+program = '''
+pragma module checks forbid overflow
+
+function unsignedinteger following(view of integer values, unsignedinteger index)
+    if index < values.length
+        return index + 1
+    return 0
+
+function unsignedinteger preceding(unsignedinteger index)
+    if index > 0
+        return index - 1
+    return 0
+
+function integer8 upwards(integer8 value)
+    if value <= 100
+        return value + 27
+    return value - 100
+
+function integer8 downwards(integer8 value)
+    if value >= -100
+        return value - 28
+    return value + 100
+
+function integer day()
+    return 24 * 60 * 60
+
+function integer8 wrapped(integer8 first, integer8 second)
+    return wrapping(first * second)
+
+function integer8 clamped(integer8 first, integer8 second)
+    return saturating(first + second)
+
+function optional of integer8 tested(integer8 first, integer8 second)
+    return checked(first - second)
+
+function main()
+    print("{following([1, 2, 3], 2)} {preceding(5)} {day()}")
+    print("{upwards(100)} {upwards(101)} {downwards(-100)} {downwards(-101)}")
+    print("{wrapped(100, 2)} {clamped(100, 100)} {tested(-100, 100)} {tested(5, 3)}")
+'''
+stdout = """
+3 4 86400
+127 1 -128 -1
+-56 127 none 2
+"""
+
+[[program]]
+id = "sum-of-two-terms"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.1: only an addition or subtraction of a constant is proved not to overflow, so the sum of two terms keeps its check, although both are below 10 (H0701 under pragma checks forbid)."
+source = "added.huros"
+program = '''
+pragma checks forbid overflow
+function unsignedinteger8 added(unsignedinteger8 first, unsignedinteger8 second)
+    if first < 10 and second < 10
+        return first + second
+    return 0
+'''
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Index in range | the flow facts prove it, or the loop iterates elements directly | compare index with length, branch to trap | one comparison and one predicted branch |"
+reported."the flow facts prove it" = ["safety/example-forbid-1"]
+accepted."or the loop iterates elements directly" = ["safety/elements-without-index-checks"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Integer overflow | the flow facts or constant values prove it | test of the overflow condition | one predicted branch; it can prevent a loop from being vectorized |"
+reported."the flow facts or constant values prove it" = ["safety/sum-of-two-terms"]
+accepted."the flow facts or constant values prove it" = ["safety/sums-that-facts-prove"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Zero divisor | the divisor is a non-zero constant or the facts prove `d >= 1` | compare divisor with zero | one comparison and branch |"
+reported."the facts prove `d >= 1`" = ["safety/negative-divisor", "syntax/forbidden-division-check"]
+accepted."the divisor is a non-zero constant or the facts prove `d >= 1`" = ["safety/divisors-that-facts-prove"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Shift amount | the amount is a constant below the width | compare amount with width | one comparison and branch |"
+reported."the amount is a constant below the width" = ["safety/shift-amount-bounded-by-a-fact", "syntax/forbidden-shift-check"]
+accepted."the amount is a constant below the width" = ["safety/constant-shift-amounts"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| String slice boundary | the offsets are constants within ASCII literals | test that the byte at the offset is not a continuation byte | one load, mask and comparison |"
+reported."the offsets are constants" = ["safety/review-log/c01-f22e"]
+reported."within ASCII literals" = ["safety/slice-of-a-literal-outside-ascii"]
+accepted."the offsets are constants within ASCII literals" = ["safety/slices-of-ascii-literals"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| `must` | never; the programmer wrote it | test of the variant | one comparison and branch |"
+reported."| `must` | never; the programmer wrote it | test of the variant | one comparison and branch |" = ["safety/review-log/c06-f04"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Region limit | never | compare the size with the limit minus the top, after any padding | one subtraction, comparison and branch per allocation |"
+reported."| Region limit | never | compare the size with the limit minus the top, after any padding | one subtraction, comparison and branch per allocation |" = ["syntax/forbidden-region-check"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "| Stack limit on freestanding and WebAssembly targets | never | compare stack pointer with limit | one comparison and branch per function with a frame |"
+reported."| Stack limit on freestanding and WebAssembly targets | never | compare stack pointer with limit | one comparison and branch per function with a frame |" = ["safety/review-log/c03-f14b"]
+
+[[rule]]
+place = "Section 5.10.2"
+text = "The checks are visible in three ways: - `huros check --report checks` lists every residual check with its location, kind, and the fact that was missing (Section 8.5); - `pragma checks forbid` turns every residual check of the listed kinds in a function, block or module into error `H0701`, so code that must contain none is verified to contain none; - `wrapping`, `saturating` and `checked` state a different arithmetic intention explicitly and need no trap check; `saturating` costs a comparison or conditional move and `checked` a branch per operation."
+reported."in a function" = ["safety/example-forbid-1"]
+reported."block" = ["safety/review-log/c06-f01g"]
+reported."or module" = ["syntax/module-pragmas"]
+accepted."`wrapping`, `saturating` and `checked` state a different arithmetic intention explicitly and need no trap check" = ["safety/sums-that-facts-prove"]
+
+[[program]]
+id = "divisors-that-facts-prove"
+disposition = "run"
+rule = "Section 5.10.2: the test of a divisor is discharged when the divisor is a non-zero constant or the facts prove that it is at least 1."
+source = "divisors.huros"
+program = '''
+pragma module checks forbid division
+
+function integer digits(integer value)
+    return value / 10 + value % 10
+
+function integer negated(integer value)
+    return value / -3
+
+function integer share(integer total, integer count)
+    if count >= 1
+        return total / count
+    return 0
+
+function unsignedinteger rest(unsignedinteger total, unsignedinteger count)
+    if count == 0
+        return 0
+    return total % count
+
+function main()
+    print("{digits(47)} {negated(10)} {share(9, 2)} {share(9, -2)} {rest(9, 4)} {rest(9, 0)}")
+'''
+stdout = "11 -3 4 0 1 0\n"
+
+[[program]]
+id = "negative-divisor"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.2: the facts discharge the test of a divisor only when they prove d >= 1, so a divisor that is known to be negative keeps its test (H0701 under pragma checks forbid)."
+source = "divisors.huros"
+program = '''
+pragma checks forbid division
+function integer share(integer total, integer count)
+    if count < 0
+        return total / count
+    return 0
+'''
+
+[[program]]
+id = "constant-shift-amounts"
+disposition = "run"
+rule = "Section 5.10.2: the test of a shift amount is discharged when the amount is a constant below the width, here 0 and 31."
+source = "shifts.huros"
+program = '''
+pragma checks forbid shift
+function unsignedinteger32 exchanged(unsignedinteger32 value)
+    return (value << 31) | (value >> 31) | (value << 0)
+
+function main()
+    print("{exchanged(1)} {exchanged(2147483648)}")
+'''
+stdout = "2147483649 2147483649\n"
+
+[[program]]
+id = "shift-amount-bounded-by-a-fact"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.2: the test of a shift amount is discharged only for a constant below the width, so one that the facts bound keeps its test (H0701 under pragma checks forbid)."
+source = "shifts.huros"
+program = '''
+pragma checks forbid shift
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger amount)
+    if amount < 32
+        return value << amount
+    return 0
+'''
+
+[[program]]
+id = "slices-of-ascii-literals"
+disposition = "run"
+rule = "Section 5.10.2: the test of a string slice's boundaries is discharged when the offsets are constants within an ASCII literal."
+source = "slices.huros"
+program = '''
+pragma checks forbid slice
+function string middle()
+    return "hello"[1 until 3]
+
+function main()
+    print(middle())
+'''
+stdout = "el\n"
+
+[[program]]
+id = "slice-of-a-literal-outside-ascii"
+disposition = "program"
+code = "H0701"
+rule = "Section 5.10.2: the test of a string slice's boundaries is discharged only for constant offsets within an ASCII literal, and é is not in ASCII, so the slice keeps its test, although both offsets lie between characters (H0701 under pragma checks forbid)."
+source = "slices.huros"
+program = '''
+pragma checks forbid slice
+function string first()
+    return "né"[0 until 1]
+'''
+
+[[program]]
+id = "elements-without-index-checks"
+disposition = "run"
+rule = "Section 5.10.2: a loop that iterates elements directly has no index check, for reading and for editing."
+source = "elements.huros"
+program = '''
+pragma module checks forbid bounds
+
+function integer total(view of integer values)
+    variable sum = 0
+    for value in values
+        sum += value
+    return sum
+
+function double(editview of integer values)
+    for edit value in values
+        value *= 2
+
+function main()
+    variable values = [1, 2, 3]
+    double(edit values)
+    print("{values} {total(values)}")
+'''
+stdout = "[2, 4, 6] 12\n"
+
+# Section 5.11: unchecked code.
+
+[[rule]]
+place = "Section 5.11"
+text = "The following operations are allowed only in an **unchecked** context, which is the inside of an `unchecked` block, in any function, including a function declared `unchecked function`."
+reported."including a function declared `unchecked function`" = ["safety/review-log/c02-f16c"]
+accepted."in any function, including a function declared `unchecked function`" = ["safety/unchecked-operations"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`p.load()`, `p.store(value)`, `p.volatileload()`, `p.volatilestore(value)` on a `pointer of T`"
+reported."`p.load()`" = ["safety/review-log/c02-f16c"]
+reported."`p.store(value)`" = ["safety/store-in-checked-code"]
+reported."`p.volatileload()`" = ["safety/volatileload-in-checked-code"]
+reported."`p.volatilestore(value)`" = ["safety/volatilestore-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`p.offset(n)`, `pointer of T.fromaddress(n)`"
+reported."`p.offset(n)`" = ["safety/offset-in-checked-code"]
+reported."`pointer of T.fromaddress(n)`" = ["safety/pointer-from-an-address-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`view of T.fromparts(p, n)`, `editview of T.fromparts(p, n)`"
+reported."`view of T.fromparts(p, n)`" = ["safety/view-from-parts-in-checked-code"]
+reported."`editview of T.fromparts(p, n)`" = ["safety/editview-from-parts-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`uncheckedelement(v, i)`"
+reported."`uncheckedelement(v, i)`" = ["safety/uncheckedelement-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Calling a `foreign` function or using a `foreign` variable"
+reported."Calling a `foreign` function" = ["safety/foreign-call-in-checked-code"]
+reported."using a `foreign` variable" = ["safety/foreign-variable-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Using an `unchecked function`, an unchecked interface member or a `foreign` function as a function value (Section 4.12)"
+reported."Using an `unchecked function`" = ["safety/review-log/c08-f01a", "safety/review-log/c08-f01e"]
+reported."an unchecked interface member" = ["safety/review-log/c08-f01d"]
+reported."a `foreign` function as a function value" = ["safety/review-log/c08-f01b"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Converting a function to `foreignfunction of S` (Section 6.10)"
+reported."Converting a function to `foreignfunction of S` (Section 6.10)" = ["safety/review-log/c12-f10b"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`foreignfunction of S.fromaddress(n)` (Section 6.10)"
+reported."`foreignfunction of S.fromaddress(n)`" = ["safety/review-log/c17-f04c"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Calling a `foreignfunction of S` value"
+reported."Calling a `foreignfunction of S` value" = ["safety/review-log/c12-f10d", "safety/review-log/c17-f04b"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Calling an `unchecked function`"
+reported."Calling an `unchecked function`" = ["safety/review-log/c02-f16a"]
+
+[[rule]]
+place = "Section 5.11"
+text = "`assembly(...)`"
+reported."`assembly(...)`" = ["safety/assembly-in-checked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Assigning a module-level variable, lending it for editing, moving out of it, or using one whose type is not shareable"
+reported."Assigning a module-level variable" = [
+    "safety/review-log/c01-f04a",
+    "safety/review-log/c01-f04b",
+    "safety/review-log/c01-f04g",
+    "safety/example-module-variable-1",
+]
+reported."lending it for editing" = ["safety/review-log/c01-f04h"]
+reported."moving out of it" = ["safety/review-log/c01-f04i"]
+reported."using one whose type is not shareable" = ["safety/review-log/c01-f04e", "safety/review-log/c01-f04j"]
+accepted."Assigning a module-level variable, lending it for editing, moving out of it, or using one whose type is not shareable" = ["safety/review-log/c01-f04k"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Calling a `targetfeature` function without a matching feature test"
+reported."Calling a `targetfeature` function without a matching feature test" = ["safety/call-without-a-feature-test"]
+accepted."Calling a `targetfeature` function without a matching feature test" = ["safety/call-without-a-feature-test-in-unchecked-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Some declaration pragmas are **unchecked assertions** rather than operations: `pragma assume`, `pragma stackcheck off`, and, on a function, variable or constant defined in Huros, `pragma linkname`, `pragma linkage weak` and `pragma section`."
+reported."`pragma assume`" = ["safety/review-log/c02-f16b"]
+reported."`pragma stackcheck off`" = ["safety/review-log/c02-f16e"]
+reported."`pragma linkname`" = ["safety/review-log/c04-f04c"]
+reported."`pragma linkage weak`" = ["safety/review-log/c04-f04e"]
+reported."`pragma section`" = ["safety/review-log/c04-f04f", "safety/review-log/c05-f09e"]
+
+[[rule]]
+place = "Section 5.11"
+text = "The plain types are the integer types of 8, 16, 32, 64 and 128 bits, `integer` and `unsignedinteger`; the floating-point types; vectors and arrays of plain types; structures with the `bits` layout whose fields are integers and booleans; and other structures whose fields are plain and whose layout has no padding bytes."
+reported."The plain types are" = [
+    "safety/review-log/c01-f09d",
+    "safety/reinterpretation-as-a-character",
+    "safety/reinterpretation-of-a-pointer",
+    "safety/reinterpretation-of-a-tuple",
+    "types/reinterpretation-as-an-enumeration",
+]
+reported."structures with the `bits` layout whose fields are integers and booleans" = ["safety/review-log/c03-f06e"]
+reported."whose layout has no padding bytes" = ["safety/review-log/c01-f09a"]
+accepted."the integer types of 8, 16, 32, 64 and 128 bits, `integer` and `unsignedinteger`" = ["safety/review-log/c03-f06c"]
+accepted."the floating-point types; vectors and arrays of plain types" = ["safety/plain-types"]
+accepted."structures with the `bits` layout whose fields are integers and booleans" = ["safety/review-log/c03-f06b"]
+accepted."other structures whose fields are plain and whose layout has no padding bytes" = ["safety/plain-types"]
+
+[[rule]]
+place = "Section 5.11"
+text = "An integer of any other width is not plain, because the bits of its storage beyond its width must agree with its value"
+reported."An integer of any other width is not plain, because the bits of its storage beyond its width must agree with its value" = ["safety/review-log/c03-f06a", "safety/review-log/c03-f06d"]
+
+[[rule]]
+place = "Section 5.11"
+text = "It applies wherever checked code turns bytes into values of a plain type: the field types of an `overlay` structure must be fully visible in the module that declares it (`H0322`), and the element type of a `gpu` buffer must be fully visible where the buffer is allocated, uploaded or downloaded (`H0301`)."
+reported."the field types of an `overlay` structure must be fully visible in the module that declares it (`H0322`)" = ["safety/review-log/c05-f04a", "safety/review-log/c07-f02b"]
+reported."where the buffer is allocated" = ["safety/gpu-buffer-of-a-type-with-private-fields"]
+reported."uploaded" = ["safety/gpu-upload-of-a-type-with-private-fields"]
+reported."or downloaded (`H0301`)" = ["safety/gpu-download-of-a-type-with-private-fields"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Generic code meets the condition only through the bound `T is plain`, which every instantiation checks at its own site, and the sizes of the two types of a reinterpretation are compared at each instantiation (`H0301`), so a generic function cannot forge a value that its caller could not."
+reported."which every instantiation checks at its own site" = ["safety/review-log/c07-f02a", "safety/review-log/c07-f02e"]
+reported."the sizes of the two types of a reinterpretation are compared at each instantiation (`H0301`)" = ["safety/review-log/c07-f02c"]
+accepted."Generic code meets the condition only through the bound `T is plain`" = ["safety/review-log/c07-f02d"]
+
+[[rule]]
+place = "Section 5.11"
+text = "Every unchecked construct is visible to tools: - each `unchecked` block states its reason as a string literal, and an `unchecked function` must document its preconditions with a `safety` field (`H0806`); - `huros check --report unchecked` lists every unchecked block, unchecked function, foreign declaration and assumption pragma in the package and its dependencies, and every linker script or start-up code that replaces the support package's (`build.linkerscript`, `build.startup = \"none\"`), since the memory map and start-up code are part of what the guarantee rests on."
+reported."an `unchecked function` must document its preconditions with a `safety` field (`H0806`)" = [
+    "lexical/unchecked-function-without-documentation",
+    "lexical/unchecked-function-without-a-safety-field",
+]
+accepted."lists every unchecked block, unchecked function, foreign declaration and assumption pragma in the package and its dependencies" = ["toolchain/unchecked-items", "toolchain/unchecked-definitions"]
+accepted."every linker script or start-up code that replaces the support package's (`build.linkerscript`, `build.startup = \"none\"`)" = ["toolchain/unchecked-linker-script", "toolchain/unchecked-startup-code"]
+
+[[rule]]
+place = "Section 5.11"
+text = "The hash covers the whole package, because a reason may depend on any of its code, such as a comparison just before the block, the functions that maintain an invariant of private fields, or an imported function that guarantees an index bound; - the manifest field `build.unchecked = \"deny\"` makes every unchecked construct in the package an error (`H0802`); - a dependency entry may set `unchecked = \"deny\"`, which fails the build if the dependency contains unchecked code, or `audit = \"sha256:...\"`, which fails the build with `H0807` if the dependency's unchecked report no longer matches the recorded hash, so a changed unchecked block in a dependency is never accepted without review."
+reported."every unchecked construct in the package an error (`H0802`)" = [
+    "safety/unchecked-block-where-the-package-denies-it",
+    "safety/unchecked-function-where-the-package-denies-it",
+    "safety/review-log/c02-f16b",
+    "safety/review-log/c13-f04a",
+]
+reported."a dependency entry may set `unchecked = \"deny\"`, which fails the build if the dependency contains unchecked code" = ["safety/unchecked-block-in-a-dependency-that-is-denied-it"]
+reported."fails the build with `H0807` if the dependency's unchecked report no longer matches the recorded hash" = ["toolchain/audit-covers-the-whole-package"]
+accepted."a dependency entry may set `unchecked = \"deny\"`" = ["safety/unchecked-code-in-a-package-and-its-dependency"]
+
+[[program]]
+id = "store-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: storing through a pointer is an unchecked operation (H0801)."
+source = "clear.huros"
+program = '''
+function clear(pointer of integer place)
+    place.store(0)
+'''
+
+[[program]]
+id = "volatileload-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: a volatile load through a pointer is an unchecked operation (H0801)."
+source = "status.huros"
+program = '''
+function unsignedinteger32 status(pointer of unsignedinteger32 register)
+    return register.volatileload()
+'''
+
+[[program]]
+id = "volatilestore-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: a volatile store through a pointer is an unchecked operation (H0801)."
+source = "enable.huros"
+program = '''
+function enable(pointer of unsignedinteger32 register)
+    register.volatilestore(1)
+'''
+
+[[program]]
+id = "offset-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: moving a pointer is an unchecked operation (H0801)."
+source = "next.huros"
+program = '''
+function pointer of integer next(pointer of integer place)
+    return place.offset(1)
+'''
+
+[[program]]
+id = "pointer-from-an-address-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: making a pointer from an address is an unchecked operation (H0801)."
+source = "device.huros"
+program = '''
+function pointer of unsignedinteger32 device()
+    return pointer of unsignedinteger32.fromaddress(4096)
+'''
+
+[[program]]
+id = "view-from-parts-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: making a view from a pointer and a length is an unchecked operation (H0801)."
+source = "parts.huros"
+program = '''
+function unsignedinteger measured(pointer of integer place)
+    constant window = view of integer.fromparts(place, 2)
+    return window.length
+'''
+
+[[program]]
+id = "editview-from-parts-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: making an editview from a pointer and a length is an unchecked operation (H0801)."
+source = "parts.huros"
+program = '''
+function clear(pointer of integer place)
+    constant window = editview of integer.fromparts(place, 2)
+    window[0] = 0
+'''
+
+[[program]]
+id = "uncheckedelement-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: reading an element with uncheckedelement is an unchecked operation (H0801)."
+source = "first.huros"
+program = '''
+function integer first(view of integer values)
+    return uncheckedelement(values, 0)
+'''
+
+[[program]]
+id = "foreign-call-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: calling a foreign function is an unchecked operation (H0801)."
+source = "identifier.huros"
+program = '''
+pragma linkname "getpid"
+foreign function integer32 processidentifier()
+
+function main()
+    print("{processidentifier()}")
+'''
+
+[[program]]
+id = "foreign-variable-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: using a foreign variable is an unchecked operation, reading it included (H0801)."
+source = "index.huros"
+program = '''
+foreign variable integer32 optind
+
+function main()
+    print("{optind}")
+'''
+
+[[program]]
+id = "assembly-in-checked-code"
+disposition = "program"
+code = "H0801"
+rule = "Section 5.11: assembly is an unchecked operation (H0801)."
+source = "wait.huros"
+requires = ["x64"]
+program = '''
+function wait()
+    assembly("nop")
+'''
+
+[[program]]
+id = "unchecked-operations"
+disposition = "run"
+rule = "Section 5.11: every operation on pointers, views from parts, foreign functions and foreign variables is allowed inside an unchecked block, in an ordinary function and in an unchecked one."
+source = "operations.huros"
+requires = ["posix"]
+program = '''
+foreign variable integer32 optind
+
+foreign function integer32 abs(integer32 value)
+
+documentation
+    Adds one to the integer behind a pointer.
+    safety place refers to a live integer that nothing else uses during the call.
+unchecked function increment(pointer of integer place)
+    unchecked "the caller guarantees that place refers to a live integer"
+        place.store(place.load() + 1)
+
+function main()
+    variable array of (integer, 3) numbers = [1, 2, 3]
+    unchecked "first stays inside the live array, which nothing else uses, optind is an int that main alone reads, and abs accepts every int but the least"
+        constant first = addressof(numbers[0])
+        increment(first)
+        first.offset(1).volatilestore(5)
+        constant again = pointer of integer.fromaddress(first.address)
+        print("{again.load()} {first.offset(1).volatileload()}")
+        constant window = editview of integer.fromparts(first, 3)
+        window[2] = 7
+        print("{view of integer.fromparts(first, 3)} {uncheckedelement(numbers, 1)}")
+        print("{optind} {abs(-4)}")
+    print("{numbers}")
+'''
+stdout = """
+2 5
+[2, 5, 7] 5
+1 4
+[2, 5, 7]
+"""
+
+[[program]]
+id = "unchecked-block-where-the-package-denies-it"
+disposition = "program"
+code = "H0802"
+rule = "Section 5.11: build.unchecked = \"deny\" makes every unchecked construct in the package an error, an unchecked block included (H0802)."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "strict"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"
+'''
+program = '''
+function main()
+    constant values = [1, 2]
+    unchecked "the array has two elements"
+        print("{uncheckedelement(values, 1)}")
+'''
+
+[[program]]
+id = "unchecked-function-where-the-package-denies-it"
+disposition = "program"
+code = "H0802"
+rule = "Section 5.11: build.unchecked = \"deny\" makes every unchecked construct in the package an error, an unchecked function included, even when nothing calls it (H0802)."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "strict"
+version = "1.0.0"
+
+[build]
+unchecked = "deny"
+'''
+program = '''
+documentation
+    Gives the first of several numbers.
+    safety values has at least one element.
+unchecked function integer first(view of integer values)
+    return values[0]
+
+function main()
+    print("no call")
+'''
+
+[[program]]
+id = "unchecked-block-in-a-dependency-that-is-denied-it"
+disposition = "program"
+code = "H0802"
+rule = "Section 5.11: a dependency entry with unchecked = \"deny\" fails the build when the dependency contains unchecked code (H0802)."
+source = "source/main.huros"
+file = "library.huros"
+manifest = '''
+[package]
+name = "strict"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "helper", unchecked = "deny" }
+'''
+program = '''
+from helper.library import second
+
+function main()
+    print("{second([1, 2])}")
+'''
+
+[program.files]
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer second(view of integer values)
+    if values.length < 2
+        return 0
+    unchecked "values has at least two elements"
+        return uncheckedelement(values, 1)
+'''
+
+[[program]]
+id = "unchecked-code-in-a-package-and-its-dependency"
+disposition = "run"
+rule = "Section 5.11: unchecked code is accepted in a package and in its dependency when neither the manifest nor the dependency entry denies it."
+source = "source/main.huros"
+manifest = '''
+[package]
+name = "open"
+version = "1.0.0"
+
+[dependencies]
+helper = { path = "helper" }
+'''
+program = '''
+from helper.library import second
+
+function main()
+    constant values = [1, 2]
+    unchecked "the array has two elements"
+        print("{uncheckedelement(values, 0)} {second(values)}")
+'''
+stdout = "1 2\n"
+
+[program.files]
+"helper/huros.toml" = '''
+[package]
+name = "helper"
+version = "1.0.0"
+kind = "library"
+'''
+"helper/source/library.huros" = '''
+export function integer second(view of integer values)
+    if values.length < 2
+        return 0
+    unchecked "values has at least two elements"
+        return uncheckedelement(values, 1)
+'''
+
+[[program]]
+id = "plain-types"
+disposition = "run"
+rule = "Section 5.11: the floating-point types, vectors and arrays of plain types and structures of plain fields without padding are plain, so memory.reinterpret makes them from integers of their size and the reverse."
+source = "plain.huros"
+program = '''
+import memory
+import simd
+
+structure Pair
+    unsignedinteger32 first
+    unsignedinteger32 second
+
+function main()
+    print("{memory.reinterpret of (unsignedinteger16, float16) (1.5)} {memory.reinterpret of (unsignedinteger16, bfloat16) (1.5)}")
+    print("{memory.reinterpret of (unsignedinteger32, float32) (1.5)} {memory.reinterpret of (unsignedinteger64, float64) (1.5)}")
+    print("{memory.reinterpret of (unsignedinteger128, float128) (1.5)}")
+    print("{memory.reinterpret of (array of (unsignedinteger8, 4), unsignedinteger32) (0x01010101)}")
+    constant pair = memory.reinterpret of (Pair, unsignedinteger64) (0x0000000500000005)
+    print("{pair.first} {pair.second}")
+    constant lanes = memory.reinterpret of (vector of (unsignedinteger16, 4), unsignedinteger64) (0x0003000300030003)
+    print("{simd.sum(lanes)} {memory.reinterpret of (unsignedinteger64, vector of (unsignedinteger16, 4)) (lanes)}")
+'''
+stdout = """
+15872 16320
+1069547520 4609434218613702656
+85067995581805348452029386609777442816
+[1, 1, 1, 1]
+5 5
+12 844437815230467
+"""
+
+[[program]]
+id = "reinterpretation-as-a-character"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: character is not in the list of plain types, and memory.reinterpret requires that its result type is plain (H0301)."
+source = "letter.huros"
+program = '''
+import memory
+
+function main()
+    constant unsignedinteger32 number = 65
+    constant letter = memory.reinterpret of (character, unsignedinteger32) (number)
+    print("{letter}")
+'''
+
+[[program]]
+id = "reinterpretation-of-a-pointer"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: a pointer type is not in the list of plain types, and memory.reinterpret requires that the type it reads is plain (H0301)."
+source = "place.huros"
+program = '''
+import memory
+
+function main()
+    variable cell = 1
+    constant place = addressof(cell)
+    constant bits = memory.reinterpret of (unsignedinteger, pointer of integer) (place)
+    print("{bits == 0}")
+'''
+
+[[program]]
+id = "reinterpretation-of-a-tuple"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: a tuple type is not in the list of plain types, and memory.reinterpret requires that the type it reads is plain (H0301)."
+source = "pair.huros"
+program = '''
+import memory
+
+function main()
+    constant tuple of (unsignedinteger32, unsignedinteger32) pair = (1, 2)
+    constant bits = memory.reinterpret of (unsignedinteger64, tuple of (unsignedinteger32, unsignedinteger32)) (pair)
+    print("{bits}")
+'''
+
+[[program]]
+id = "gpu-buffer-of-a-type-with-private-fields"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: the element type of a gpu buffer must be plain where the buffer is allocated, and time.duration has private fields (H0301)."
+source = "buffer.huros"
+requires = ["gpu-host"]
+program = '''
+import gpu
+import time
+
+function main()
+    if constant card = gpu.opendevice(0)
+        ignore(must card.allocatebuffer of time.duration (4))
+'''
+
+[[program]]
+id = "gpu-upload-of-a-type-with-private-fields"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: the element type of a gpu buffer must be fully visible where the buffer is uploaded, and main cannot see the field of Token (H0301)."
+source = "source/main.huros"
+requires = ["gpu-host"]
+manifest = '''
+[package]
+name = "tokens"
+version = "1.0.0"
+'''
+program = '''
+import gpu
+from tokens.forging import prepare, samples
+
+function main()
+    if constant card = gpu.opendevice(0)
+        variable buffer = must prepare(card)
+        constant values = samples()
+        must buffer.upload(values)
+'''
+
+[program.files]
+"source/forging.huros" = '''
+import gpu
+
+export structure Token
+    unsignedinteger64 number
+
+export function array of (Token, 2) samples()
+    return [Token(number = 1), Token(number = 2)]
+
+export function gpu.devicebuffer of Token prepare(gpu.device card) from card fails gpu.error
+    return try card.allocatebuffer of Token (2)
+'''
+
+[[program]]
+id = "gpu-download-of-a-type-with-private-fields"
+disposition = "program"
+code = "H0301"
+rule = "Section 5.11 with erratum E15: the element type of a gpu buffer must be fully visible where the buffer is downloaded, since the device's bytes become its values, and main cannot see the field of Token (H0301)."
+source = "source/main.huros"
+requires = ["gpu-host"]
+manifest = '''
+[package]
+name = "tokens"
+version = "1.0.0"
+'''
+program = '''
+import gpu
+from tokens.forging import prepare, samples
+
+function main()
+    if constant card = gpu.opendevice(0)
+        constant buffer = must prepare(card)
+        variable values = samples()
+        must buffer.download(edit values)
+'''
+
+[program.files]
+"source/forging.huros" = '''
+import gpu
+
+export structure Token
+    unsignedinteger64 number
+
+export function array of (Token, 2) samples()
+    return [Token(number = 1), Token(number = 2)]
+
+export function gpu.devicebuffer of Token prepare(gpu.device card) from card fails gpu.error
+    return try card.allocatebuffer of Token (2)
+'''
+
+[[program]]
+id = "call-without-a-feature-test"
+disposition = "program"
+code = "H0704"
+rule = "Sections 5.11 and 6.12: checked code calls a function with pragma targetfeature only under a matching feature test (H0704)."
+source = "wide.huros"
+requires = ["x64"]
+program = '''
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count
+
+function main()
+    if target.architecture == x64
+        print("{wide(1)}")
+'''
+
+[[program]]
+id = "call-without-a-feature-test-in-unchecked-code"
+disposition = "accepted"
+rule = "Section 5.11: calling a function with pragma targetfeature without a matching feature test is an unchecked operation, so an unchecked block may contain such a call."
+source = "wide.huros"
+requires = ["x64"]
+program = '''
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count
+
+function main()
+    if target.architecture == x64
+        unchecked "the program is started only on processors with AVX2"
+            print("{wide(1)}")
+'''
+
+[[rule]]
 place = "Section 8.13"
 text = "| `H0001` | A carriage return that is not followed by a line feed. |"
 reported."A carriage return that is not followed by a line feed." = [
@@ -7952,9 +11929,105 @@ reported."`continue` of an outer loop" = ["safety/review-log/c08-f11e"]
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0401` | A read or move of a place that is empty because its value was moved. |"
+reported."A read" = ["safety/example-moved-1", "safety/value-read-after-a-move-on-one-path"]
+reported."or move of a place that is empty" = ["syntax/deferred-use-of-a-moved-value", "safety/review-log/c03-f03a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0402` | An access that conflicts with a live read loan. |"
+reported."An access that conflicts with a live read loan." = ["safety/example-iterator-1", "safety/place-assigned-while-a-closure-reads-it"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0403` | An access that conflicts with a live edit loan. |"
+reported."An access that conflicts with a live edit loan." = ["safety/example-race-1", "safety/field-read-while-its-structure-is-lent"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0404` | Overlapping arguments of one call where one is passed in `edit` mode or re-lent. |"
+reported."where one is passed in `edit` mode" = ["safety/example-aliasing-1"]
+reported."or re-lent" = ["safety/example-exclusive-1"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0405` | A place destroyed while a loan of it is live. |"
+reported."A place destroyed while a loan of it is live." = ["safety/review-log/c01-f07f"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0406` | A place moved while a loan of it is live. |"
+reported."A place moved while a loan of it is live." = ["safety/value-moved-while-it-is-lent", "safety/structure-moved-while-its-field-is-lent"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0407` | A returned value that depends on a local. |"
+reported."A returned value that depends on a local." = ["safety/example-dangling-1"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0408` | A value in the result region that would outlive its owner, by reaching a place rooted in a parameter, a captured variable or a local outside the loop body that created it, or by being returned or reported from a function with `pragma region`; an allocation when the region is disabled, in GPU kernel code or in a BPF program; or, in handler code, an allocation or a call through a function value or a `dynamic` value. |"
+reported."a place rooted in a parameter" = ["safety/review-log/c01-f03c"]
+reported."a captured variable" = ["safety/review-log/c01-f03a"]
+reported."a local outside the loop body that created it" = ["safety/example-region-1"]
+reported."by being returned" = ["safety/review-log/c16-f01c"]
+reported."or reported from a function with `pragma region`" = ["safety/review-log/c16-f01d"]
+reported."an allocation when the region is disabled" = ["safety/review-log/c16-f01g"]
+reported."in GPU kernel code" = ["safety/review-log/c07-f04a"]
+reported."or in a BPF program" = ["safety/review-log/c05-f10t"]
+reported."in handler code, an allocation" = ["safety/review-log/c16-f02a"]
+reported."a call through a function value" = ["safety/review-log/c16-f02b"]
+reported."or a `dynamic` value" = ["safety/review-log/c16-f02c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0409` | An assignment or edit loan of a place that is not mutable. |"
+reported."An assignment" = ["safety/assignment-to-a-field-of-a-constant"]
+reported."or edit loan of a place that is not mutable" = ["safety/edit-loan-of-a-constant"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0410` | A value moved in an earlier loop iteration and not assigned again. |"
+reported."A value moved in an earlier loop iteration and not assigned again." = ["safety/value-moved-in-a-for-loop"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0411` | A move out of an element, or out of a field of a value whose type has a cleanup function. |"
+reported."A move out of an element" = ["safety/review-log/c05-f01f"]
+reported."or out of a field of a value whose type has a cleanup function" = ["safety/review-log/c05-f01i"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0412` | A loan of a field of a `bits` structure, or of a field with alignment above 1 of a `packed` structure. |"
 reported."A loan of a field of a `bits` structure" = ["safety/review-log/c15-f11c"]
 reported."of a field with alignment above 1 of a `packed` structure" = ["safety/review-log/c15-f11a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0413` | A missing `move` marker, including a named place of a type that is not copyable used as the receiver of a function whose first parameter is in `take` mode. |"
+reported."A missing `move` marker" = ["safety/assignment-without-move", "safety/review-log/c06-f03"]
+reported."including a named place of a type that is not copyable used as the receiver of a function whose first parameter is in `take` mode" = ["safety/review-log/c06-f07a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0414` | A missing `edit` marker, other than for the receiver of a method call. |"
+reported."A missing `edit` marker, other than for the receiver of a method call." = ["safety/review-log/c14-f05a", "safety/review-log/c07-f15a"]
+accepted."other than for the receiver of a method call" = ["safety/exclusive-values-lent-again"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0415` | A returned value or error not covered by the `from` clause, or a fresh value returned from a function that has one. |"
+reported."A returned value" = ["safety/result-from-another-parameter"]
+reported."or error not covered by the `from` clause" = ["safety/review-log/c03-f16v"]
+reported."or a fresh value returned from a function that has one" = ["safety/fresh-result-with-a-clause"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0416` | A value that depends on a loan of a local, or on the loan of a parameter, stored into a place rooted in a parameter or a captured variable. |"
+reported."A value that depends on a loan of a local" = ["safety/review-log/c01-f02i"]
+reported."or on the loan of a parameter" = ["safety/review-log/c01-f02j"]
+reported."a place rooted in a parameter" = ["safety/review-log/c01-f02i"]
+reported."or a captured variable" = ["safety/review-log/c01-f02d"]
 
 [[rule]]
 place = "Section 8.13"
@@ -7973,6 +12046,68 @@ reported."A move out of a module-level constant." = ["safety/review-log/c03-f04"
 
 [[rule]]
 place = "Section 8.13"
+text = "| `H0420` | A `from p.f` clause naming a field that gives mutable access or holds an exclusive value. |"
+reported."naming a field that gives mutable access" = ["safety/review-log/c04-f02d"]
+reported."or holds an exclusive value" = ["safety/review-log/c04-f02a", "safety/review-log/c04-f02b", "safety/review-log/c04-f02c"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0421` | A move out of a place the function does not own: through a loan, which includes `read` and `edit` parameters and variables captured by a loan, or through a view or an editview. |"
+reported."through a loan" = ["safety/review-log/c05-f01j"]
+reported."`read`" = ["safety/example-borrowed-move-1"]
+reported."`edit` parameters" = ["safety/review-log/c05-f01g"]
+reported."variables captured by a loan" = ["safety/review-log/c05-f01b"]
+reported."through a view" = ["safety/review-log/c05-f01d"]
+reported."an editview" = ["safety/review-log/c05-f01e"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0501` | A read before assignment. |"
+reported."A read before assignment." = ["safety/example-uninitialized-1"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0601` | A type that is not sendable where `sendable` is required. |"
+reported."A type that is not sendable where `sendable` is required." = ["safety/review-log/c05-f02a", "safety/review-log/c02-f04b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0602` | A type that is not shareable where `shareable` is required. |"
+reported."A type that is not shareable where `shareable` is required." = ["safety/review-log/c02-f04x", "safety/review-log/c21-f02a"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0603` | A value that may outlive its thread's locals, such as a task given to `threads.spawn`, that depends on local storage. |"
+reported."such as a task given to `threads.spawn`" = ["safety/review-log/c03-f05a", "safety/edit-loan-given-to-a-thread"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0701` | A residual check that `pragma checks` forbids. |"
+reported."A residual check that `pragma checks` forbids." = ["safety/example-forbid-1"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0704` | A call or function value of a `targetfeature` function without a matching feature test. |"
+reported."A call" = ["safety/call-without-a-feature-test", "safety/review-log/c13-f03g"]
+reported."or function value" = ["safety/review-log/c04-f04b"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0801` | An unchecked operation outside an unchecked context. |"
+reported."An unchecked operation outside an unchecked context." = ["safety/example-module-variable-1", "safety/store-in-checked-code"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0802` | Unchecked code, an assumption pragma or a foreign declaration in a package whose policy denies it. |"
+reported."Unchecked code" = [
+    "safety/unchecked-block-where-the-package-denies-it",
+    "safety/unchecked-function-where-the-package-denies-it",
+]
+reported."an assumption pragma" = ["safety/review-log/c02-f16b"]
+reported."a foreign declaration" = ["safety/review-log/c13-f04a"]
+
+[[rule]]
+place = "Section 8.13"
 text = "| `H0804` | A `naked` function whose body is not a single unchecked block of assembly. |"
 reported."A `naked` function whose body is not a single unchecked block of assembly." = [
     "syntax/naked-function-without-assembly",
@@ -7984,6 +12119,19 @@ reported."A `naked` function whose body is not a single unchecked block of assem
 place = "Section 8.13"
 text = "| `H0805` | An unchecked block without a reason. |"
 reported."An unchecked block without a reason." = ["syntax/unchecked-block-without-a-reason"]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0806` | An unchecked function without `safety` documentation. |"
+reported."An unchecked function without `safety` documentation." = [
+    "lexical/unchecked-function-without-documentation",
+    "lexical/unchecked-function-without-a-safety-field",
+]
+
+[[rule]]
+place = "Section 8.13"
+text = "| `H0807` | A dependency whose unchecked code differs from its audited hash. |"
+reported."A dependency whose unchecked code differs from its audited hash." = ["toolchain/audit-covers-the-whole-package"]
 
 [[rule]]
 place = "Section 8.13"
@@ -8279,6 +12427,20 @@ reported."The brackets of the expression in an interpolation hole are matched wi
 accepted."The brackets of the expression in an interpolation hole are matched within the hole." = ["lexical/string-literals-in-a-hole"]
 
 [[rule]]
+place = "Erratum E38"
+text = "A move out of a place whose path goes through a loan, a view or an editview is error H0421, whatever else the path goes through."
+reported."a loan" = ["safety/review-log/c05-f01j"]
+reported."a view" = ["safety/review-log/c05-f01d"]
+reported."an editview" = ["safety/review-log/c05-f01e"]
+
+[[rule]]
+place = "Erratum E38"
+text = "H0411 covers the places that the function owns: an element of an array, anything inside one, and a field of a value whose type has a cleanup function."
+reported."an element of an array" = ["safety/review-log/c05-f01f"]
+reported."anything inside one" = ["safety/review-log/c05-f01k"]
+reported."a field of a value whose type has a cleanup function" = ["safety/review-log/c05-f01i"]
+
+[[rule]]
 place = "Erratum E40"
 text = "An argument name that is no field of the structure, or no parameter of the function, is an unknown name, error H0201, reported at the name."
 reported."no field of the structure" = ["syntax/type-call-with-an-unknown-field"]
@@ -8335,3 +12497,8 @@ accepted."A `return` statement that names a local of the function, or a paramete
 place = "Erratum E46"
 text = "A value whose type contains a type parameter gives no warning W0302, because a generic declaration is checked once, for all its type arguments."
 accepted."A value whose type contains a type parameter gives no warning W0302, because a generic declaration is checked once, for all its type arguments." = ["types/copy-in-generic-code"]
+
+[[rule]]
+place = "Erratum E47"
+text = "A `from` clause in the header of an exported function that names a field which is not exported is error H0203, at the name of that field in the clause."
+reported."A `from` clause in the header of an exported function that names a field which is not exported is error H0203, at the name of that field in the clause." = ["safety/from-clause-that-names-a-private-field"]

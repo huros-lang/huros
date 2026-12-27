@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: a function with a from clause cannot return a fresh value (H0415)."
+origin = "tests/rules.toml, program fresh-result-with-a-clause"
+section = "5.6"
+source = "greeting.huros"
+command = "check"
+code = "H0415"
+requires = []

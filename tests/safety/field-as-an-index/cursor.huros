@@ -1,0 +1,8 @@
+structure Cursor
+    unsignedinteger position
+
+pragma checks forbid bounds
+function integer current(view of integer values, Cursor cursor)
+    if cursor.position < values.length
+        return values[cursor.position]
+    return 0

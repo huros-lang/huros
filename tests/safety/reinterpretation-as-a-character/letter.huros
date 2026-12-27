@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant unsignedinteger32 number = 65
+    constant letter = memory.reinterpret of (character, unsignedinteger32) (number)
+    print("{letter}")

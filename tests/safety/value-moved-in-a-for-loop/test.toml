@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.4: a variable moved inside a loop body must be assigned again before the next iteration (H0410)."
+origin = "tests/rules.toml, program value-moved-in-a-for-loop"
+section = "5.4"
+source = "opened.huros"
+command = "check"
+code = "H0410"
+requires = []

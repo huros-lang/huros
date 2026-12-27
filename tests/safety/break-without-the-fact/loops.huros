@@ -1,0 +1,11 @@
+pragma checks forbid bounds
+function integer following(view of integer values, integer wanted)
+    if values.length == 0
+        return -1
+    variable index = values.length - 1
+    while index > 0
+        if values[index] == wanted
+            index += 1
+            break
+        index -= 1
+    return values[index]

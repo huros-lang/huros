@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6 and rule R7: a returned value whose anchors the from clause does not cover is H0415, and the clause does not name second."
+origin = "tests/rules.toml, program result-from-another-parameter"
+section = "5.6"
+source = "longer.huros"
+command = "check"
+code = "H0415"
+requires = []

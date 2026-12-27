@@ -1,0 +1,15 @@
+structure Cursor
+    view of integer values
+    unsignedinteger position
+
+pragma checks forbid bounds
+function integer current(Cursor cursor)
+    constant values = cursor.values
+    constant position = cursor.position
+    if position < values.length
+        return values[position]
+    return 0
+
+function main()
+    constant values = [4, 5]
+    print("{current(Cursor(values = values, position = 1))} {current(Cursor(values = values, position = 2))}")

@@ -1,0 +1,12 @@
+structure Point
+    integer x
+    integer y
+
+function show(Point point)
+    print("{point.x} {point.y}")
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant slot = edit point.x
+    show(point)
+    slot = 3

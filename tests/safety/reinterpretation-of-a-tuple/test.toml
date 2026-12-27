@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11 with erratum E15: a tuple type is not in the list of plain types, and memory.reinterpret requires that the type it reads is plain (H0301)."
+origin = "tests/rules.toml, program reinterpretation-of-a-tuple"
+section = "5.11"
+source = "pair.huros"
+command = "check"
+code = "H0301"
+requires = []

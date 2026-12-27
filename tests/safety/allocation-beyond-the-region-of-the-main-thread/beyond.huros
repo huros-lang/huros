@@ -1,0 +1,2 @@
+function main()
+    print("{regionview(8388609, true).length}")

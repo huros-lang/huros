@@ -1,0 +1,9 @@
+enumeration Answer
+    missing
+    found(string content)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of Answer ()

@@ -1,0 +1,6 @@
+import memory
+
+function main()
+    constant tuple of (unsignedinteger32, unsignedinteger32) pair = (1, 2)
+    constant bits = memory.reinterpret of (unsignedinteger64, tuple of (unsignedinteger32, unsignedinteger32)) (pair)
+    print("{bits}")

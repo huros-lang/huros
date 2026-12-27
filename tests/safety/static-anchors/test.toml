@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.6: a string literal, a module-level constant and a function declared at module level have only the static anchor, so a function returns them with and without a from clause, and they may be stored in places that outlive every local."
+origin = "tests/rules.toml, program static-anchors"
+section = "5.6"
+source = "static.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,18 @@
+import threads
+
+interface resettable of T where T is sendable
+    function reset(edit T value)
+
+structure Counter
+    integer count
+
+function reset(edit Counter counter)
+    counter.count = 0
+
+function main()
+    variable counter = Counter(count = 1)
+    constant editdynamic of resettable item = edit counter
+    function clear() take item
+        item.reset()
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)

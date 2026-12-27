@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1, increments: x = x + c, x = x - c, x += c and x -= c shift every fact about x by c, and the shifted facts prove every access."
+origin = "tests/rules.toml, program facts-of-increments"
+section = "5.10.1"
+source = "increments.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 5.6 with erratum E15: every type with an anchored component is an anchored type, here an array of strings, so the bound of requireunanchored is not satisfied (H0308)."
+origin = "tests/rules.toml, program array-of-strings-as-an-unanchored-type"
+section = "5.6"
+source = "unanchored.huros"
+command = "check"
+code = "H0308"
+requires = []

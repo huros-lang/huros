@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 5.4 and 6.2: an assignment destroys the old value after the new one is computed, temporaries are destroyed at the end of their statement in reverse order of creation, locals in reverse order of declaration at the end of their block, a value's cleanup function runs before its fields are destroyed in reverse declaration order, and array elements are destroyed from the last to the first."
+origin = "tests/rules.toml, program order-of-destruction"
+section = "5.4"
+source = "guards.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

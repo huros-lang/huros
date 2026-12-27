@@ -1,0 +1,6 @@
+structure Point
+    integer x
+    integer y
+
+function read integer horizontal(Point point)
+    return read point.x

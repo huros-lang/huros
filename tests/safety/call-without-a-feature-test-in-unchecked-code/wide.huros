@@ -1,0 +1,9 @@
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count
+
+function main()
+    if target.architecture == x64
+        unchecked "the program is started only on processors with AVX2"
+            print("{wide(1)}")

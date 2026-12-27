@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.8, implicit uses: an edit parameter is used at every exit of the function, so the edit loan that holder keeps is live when items is assigned; rule R2 (H0403)."
+origin = "tests/rules.toml, program edit-parameter-in-use-at-the-exit"
+section = "5.8"
+source = "keep.huros"
+command = "check"
+code = "H0403"
+requires = []

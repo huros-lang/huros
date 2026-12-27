@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6 and rule R11: an editview type is an anchored type, so a closure that owns one is anchored, and threads.spawn requires an unanchored task (H0603)."
+origin = "tests/rules.toml, program editview-given-to-a-thread"
+section = "5.6"
+source = "worker.huros"
+command = "check"
+code = "H0603"
+requires = ["hosted", "threads"]

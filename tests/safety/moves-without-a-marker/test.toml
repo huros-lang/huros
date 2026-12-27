@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 5.4: a return statement and a temporary move a value without the marker move."
+origin = "tests/rules.toml, program moves-without-a-marker"
+section = "5.4"
+source = "boxes.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

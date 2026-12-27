@@ -1,0 +1,11 @@
+structure Point
+    integer x
+    integer y
+
+function scale(edit integer value, Point point)
+    value *= point.y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    scale(edit point.x, point)
+    print("{point.x}")

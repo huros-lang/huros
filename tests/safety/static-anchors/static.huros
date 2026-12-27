@@ -1,0 +1,45 @@
+structure Settings
+    string title
+    integer limit
+
+constant defaults = Settings(title = "defaults", limit = 8)
+
+constant table = [2, 3, 5]
+
+structure Holder
+    string label
+    read Settings settings
+    function integer (integer) change
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer negated(integer value)
+    return -value
+
+function string greeting()
+    return "hello"
+
+function view of integer primes()
+    return table
+
+function function integer (integer) chosen()
+    return doubled
+
+function string heading(string given) from given
+    if given.length == 0
+        return "untitled"
+    return given
+
+function reset(edit Holder holder)
+    holder = Holder(label = "reset", settings = read defaults, change = negated)
+
+function main()
+    constant change = chosen()
+    print("{greeting()} {primes()[2]} {change(4)} {heading("")} {heading("given")}")
+    constant settings = Settings(title = "own", limit = 1)
+    variable holder = Holder(label = "new", settings = read settings, change = doubled)
+    print("{holder.label} {holder.settings.title}")
+    reset(edit holder)
+    constant latest = holder.change
+    print("{holder.label} {holder.settings.title} {latest(5)}")

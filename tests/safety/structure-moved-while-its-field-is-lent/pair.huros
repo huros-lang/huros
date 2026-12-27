@@ -1,0 +1,11 @@
+import memory
+
+structure Pair
+    memory.box of integer content
+    integer count
+
+function main()
+    variable pair = Pair(content = memory.box of integer (memory.heap, 1), count = 2)
+    constant slot = edit pair.count
+    ignore(move pair)
+    slot = 3

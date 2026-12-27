@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.5: any number of read loans of overlapping places may be live together, and a loan is live only to the last use of a value that depends on it, so the place can be edited afterwards."
+origin = "tests/rules.toml, program loans-that-end-at-their-last-use"
+section = "5.5"
+source = "values.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,8 @@
+structure Window
+    view of integer values
+
+pragma checks forbid bounds
+function integer element(Window window, unsignedinteger index)
+    if index < window.values.length
+        return window.values[index]
+    return 0

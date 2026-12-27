@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    variable cell = 1
+    constant place = addressof(cell)
+    constant bits = memory.reinterpret of (unsignedinteger, pointer of integer) (place)
+    print("{bits == 0}")

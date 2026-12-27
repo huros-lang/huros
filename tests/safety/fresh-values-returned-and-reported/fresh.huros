@@ -1,0 +1,23 @@
+enumeration Problem
+    missing(string name)
+
+function string numbered(integer number)
+    return "number {number}"
+
+function integer find(integer number) fails Problem
+    if number > 2
+        fail Problem.missing("entry {number}")
+    return number
+
+function main()
+    variable kept = "none"
+    if true
+        kept = numbered(5)
+    constant filler = "filler {1234567890}"
+    match find(3)
+        case success(value)
+            print("{value}")
+        case failure(missing(name))
+            constant more = "more {1234567890}"
+            print("{name} {more}")
+    print("{kept} {filler} {numbered(6)}")

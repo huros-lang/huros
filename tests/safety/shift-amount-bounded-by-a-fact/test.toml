@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.2: the test of a shift amount is discharged only for a constant below the width, so one that the facts bound keeps its test (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program shift-amount-bounded-by-a-fact"
+section = "5.10.2"
+source = "shifts.huros"
+command = "check"
+code = "H0701"
+requires = []

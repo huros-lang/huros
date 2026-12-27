@@ -1,0 +1,7 @@
+function unsignedinteger descend(unsignedinteger level)
+    variable block = array of (unsignedinteger8, 262144) (0)
+    block[level % 262144] = 1
+    return descend(level + 1) + unsignedinteger(block[level % 262144])
+
+function main()
+    print("{descend(0)}")

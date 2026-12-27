@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 5.11: build.unchecked = \"deny\" makes every unchecked construct in the package an error, an unchecked function included, even when nothing calls it (H0802)."
+origin = "tests/rules.toml, program unchecked-function-where-the-package-denies-it"
+section = "5.11"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "main.huros"

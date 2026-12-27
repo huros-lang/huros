@@ -1,0 +1,10 @@
+structure Point
+    integer x
+    integer y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant first = edit point
+    constant second = edit point
+    second.x = 3
+    first.y = 4

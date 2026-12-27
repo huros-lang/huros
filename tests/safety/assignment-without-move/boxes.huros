@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    constant first = memory.box of integer (memory.heap, 1)
+    variable second = memory.box of integer (memory.heap, 2)
+    second = first
+    print("{second.contents()}")

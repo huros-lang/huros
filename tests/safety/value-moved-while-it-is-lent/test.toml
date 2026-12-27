@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Rule R3 of Section 5.8: no live loan overlaps a place that is moved from, and lent is used after the move (H0406)."
+origin = "tests/rules.toml, program value-moved-while-it-is-lent"
+section = "5.8"
+source = "box.huros"
+command = "check"
+code = "H0406"
+requires = []

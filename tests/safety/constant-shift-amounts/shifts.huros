@@ -1,0 +1,6 @@
+pragma checks forbid shift
+function unsignedinteger32 exchanged(unsignedinteger32 value)
+    return (value << 31) | (value >> 31) | (value << 0)
+
+function main()
+    print("{exchanged(1)} {exchanged(2147483648)}")

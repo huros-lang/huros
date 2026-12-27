@@ -1,0 +1,5 @@
+structure Person
+    string name
+
+function string nameof(Person person)
+    return person.name

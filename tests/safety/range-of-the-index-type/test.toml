@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1, ranges: a term of an integer type lies within the range of its type, so an unsignedinteger8 is in range of 256 elements."
+origin = "tests/rules.toml, program range-of-the-index-type"
+section = "5.10.1"
+source = "table.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

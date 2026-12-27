@@ -1,0 +1,11 @@
+function integer zero()
+    return 0
+
+function main()
+    variable function integer () current = zero
+    if true
+        constant count = 2
+        function integer counted()
+            return count
+        current = counted
+    print("{current()}")

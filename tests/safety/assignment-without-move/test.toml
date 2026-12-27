@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.4: an assignment moves a value that is not copyable out of a named place only with move (H0413)."
+origin = "tests/rules.toml, program assignment-without-move"
+section = "5.4"
+source = "boxes.huros"
+command = "check"
+code = "H0413"
+requires = []

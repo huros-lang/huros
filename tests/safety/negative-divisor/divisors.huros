@@ -1,0 +1,5 @@
+pragma checks forbid division
+function integer share(integer total, integer count)
+    if count < 0
+        return total / count
+    return 0

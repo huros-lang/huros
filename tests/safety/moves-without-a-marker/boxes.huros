@@ -1,0 +1,13 @@
+import memory
+
+function memory.box of integer boxed(integer content)
+    constant box = memory.box of integer (memory.heap, content)
+    return box
+
+function integer opened(take memory.box of integer box)
+    return box.contents()
+
+function main()
+    constant box = boxed(1)
+    print("{opened(boxed(2))}")
+    print("{opened(move box)}")

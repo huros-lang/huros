@@ -1,0 +1,5 @@
+pragma checks forbid shift
+function unsignedinteger32 shifted(unsignedinteger32 value, unsignedinteger amount)
+    if amount < 32
+        return value << amount
+    return 0

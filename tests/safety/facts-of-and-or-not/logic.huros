@@ -1,0 +1,28 @@
+pragma module checks forbid bounds
+
+function integer either(view of integer values, unsignedinteger index)
+    if index >= values.length or values[index] < 0
+        return -1
+    return values[index]
+
+function integer both(view of integer values, unsignedinteger index)
+    if index < values.length and index >= 1 and values[index - 1] > 0
+        return values[index]
+    return -1
+
+function integer notboth(view of integer values, unsignedinteger index)
+    if not (index < values.length and values[index] >= 0)
+        return -1
+    return values[index]
+
+function integer noteither(view of integer values, unsignedinteger index)
+    if not (index >= values.length or index == 0)
+        return values[index - 1]
+    return -1
+
+function main()
+    constant values = [3, -4, 7]
+    print("{either(values, 0)} {either(values, 1)} {either(values, 3)}")
+    print("{both(values, 1)} {both(values, 2)} {both(values, 0)} {both(values, 3)}")
+    print("{notboth(values, 2)} {notboth(values, 1)} {notboth(values, 3)}")
+    print("{noteither(values, 1)} {noteither(values, 0)} {noteither(values, 4)}")

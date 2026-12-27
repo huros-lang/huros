@@ -1,0 +1,9 @@
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant view of integer window = inner
+        constant optional of view of integer maybe = window
+        kept = maybe else outer
+    print("{kept[0]}")

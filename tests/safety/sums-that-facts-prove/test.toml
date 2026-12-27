@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Sections 5.10.1 and 5.10.2: a sum or difference of a term and a constant is proved not to overflow when the facts keep it within the range of the type, constant values prove their own arithmetic, and wrapping, saturating and checked need no trap check."
+origin = "tests/rules.toml, program sums-that-facts-prove"
+section = "5.10.1"
+source = "sums.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

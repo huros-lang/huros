@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Rule R6 of Section 5.8: no edit loan of a call overlaps a loan that the value of another argument holds, and all views values (H0404)."
+origin = "tests/rules.toml, program view-held-by-another-argument"
+section = "5.8"
+source = "add.huros"
+command = "check"
+code = "H0404"
+requires = []

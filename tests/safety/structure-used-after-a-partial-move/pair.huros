@@ -1,0 +1,13 @@
+import memory
+
+structure Pair
+    memory.box of integer left
+    memory.box of integer right
+
+function show(Pair pair)
+    print("{pair.right.contents()}")
+
+function main()
+    constant pair = Pair(left = memory.box of integer (memory.heap, 1), right = memory.box of integer (memory.heap, 2))
+    ignore(move pair.left)
+    show(pair)

@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger first)
+    variable index = first
+    if index >= values.length
+        return 0
+    constant slot = edit index
+    slot += 1
+    return values[index]

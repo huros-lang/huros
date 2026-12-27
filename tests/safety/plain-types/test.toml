@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 5.11: the floating-point types, vectors and arrays of plain types and structures of plain fields without padding are plain, so memory.reinterpret makes them from integers of their size and the reverse."
+origin = "tests/rules.toml, program plain-types"
+section = "5.11"
+source = "plain.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

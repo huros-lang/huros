@@ -1,0 +1,9 @@
+structure Point
+    integer x
+    integer y
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    constant slot = edit point
+    print("{point.y}")
+    slot.x = 3

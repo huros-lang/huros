@@ -1,0 +1,6 @@
+import gpu
+import time
+
+function main()
+    if constant card = gpu.opendevice(0)
+        ignore(must card.allocatebuffer of time.duration (4))

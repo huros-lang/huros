@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 5.4: the element of an editview, and the referent of a loan, that a temporary holds is a place, so an assignment writes through it."
+origin = "tests/rules.toml, program elements-of-temporaries"
+section = "5.4"
+source = "readings.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

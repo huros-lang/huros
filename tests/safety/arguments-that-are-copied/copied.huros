@@ -1,0 +1,51 @@
+interface named of T
+    function string name(T value) from value
+
+structure Tag
+    string label
+
+function string name(Tag tag) from tag
+    return tag.label
+
+structure Holder
+    read Tag tag
+
+function view of integer tail(view of integer values) from values
+    return values[1 until values.length]
+
+function string labelof(Tag tag) from tag
+    return tag.label
+
+function dynamic of named same(dynamic of named item) from item
+    return item
+
+function function integer (integer) chosen(function integer (integer) change) from change
+    return change
+
+function integer doubled(integer value)
+    return value * 2
+
+function integer negated(integer value)
+    return -value
+
+function main()
+    constant small = [1, 2]
+    constant large = [3, 4, 5]
+    variable view of integer window = small
+    constant rest = tail(window)
+    window = large
+    print("{rest[0]} {window[0]}")
+    constant first = Tag(label = "first")
+    constant second = Tag(label = "second")
+    variable holder = Holder(tag = read first)
+    constant label = labelof(holder.tag)
+    holder = Holder(tag = read second)
+    print("{label} {holder.tag.label}")
+    variable dynamic of named item = first
+    constant kept = same(item)
+    item = second
+    print("{kept.name()} {item.name()}")
+    variable function integer (integer) change = doubled
+    constant earlier = chosen(change)
+    change = negated
+    print("{earlier(4)} {change(4)}")

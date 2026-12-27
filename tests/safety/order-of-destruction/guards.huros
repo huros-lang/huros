@@ -1,0 +1,29 @@
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function Guard made(string name) from name
+    print("made {name}")
+    return Guard(name = name)
+
+structure Pair
+    Guard left
+    Guard right
+
+function cleanup(edit Pair pair)
+    print("cleanup {pair.left.name} and {pair.right.name}")
+
+function introduce(Guard first, Guard second)
+    print("{first.name} and {second.name}")
+
+function main()
+    constant first = made("first")
+    constant second = made("second")
+    constant pair = Pair(left = made("left"), right = made("right"))
+    constant several = [made("one"), made("two")]
+    variable slot = made("old")
+    slot = made("new")
+    introduce(made("this"), made("that"))
+    print("end of main")

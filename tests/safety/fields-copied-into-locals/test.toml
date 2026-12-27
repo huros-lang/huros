@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1: an integer and the length of a view are terms once they are held in locals, so the condition proves the access."
+origin = "tests/rules.toml, program fields-copied-into-locals"
+section = "5.10.1"
+source = "cursor.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

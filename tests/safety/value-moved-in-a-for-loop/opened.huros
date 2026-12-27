@@ -1,0 +1,9 @@
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    constant box = memory.box of integer (memory.heap, 1)
+    for index in 0 until 2
+        show(move box)

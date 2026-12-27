@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: reading an element with uncheckedelement is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program uncheckedelement-in-checked-code"
+section = "5.11"
+source = "first.huros"
+command = "check"
+code = "H0801"
+requires = []

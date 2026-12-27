@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5 and rule R5: at most one edit loan of a place is live, so point cannot be lent for editing again while first is in use (H0403)."
+origin = "tests/rules.toml, program place-lent-twice-for-editing"
+section = "5.5"
+source = "point.huros"
+command = "check"
+code = "H0403"
+requires = []

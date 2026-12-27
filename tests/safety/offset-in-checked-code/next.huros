@@ -1,0 +1,2 @@
+function pointer of integer next(pointer of integer place)
+    return place.offset(1)

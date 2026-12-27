@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: a volatile load through a pointer is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program volatileload-in-checked-code"
+section = "5.11"
+source = "status.huros"
+command = "check"
+code = "H0801"
+requires = []

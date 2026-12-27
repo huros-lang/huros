@@ -1,0 +1,5 @@
+structure Person
+    string name
+
+function read string nameof(Person person) from person.name
+    return read person.name

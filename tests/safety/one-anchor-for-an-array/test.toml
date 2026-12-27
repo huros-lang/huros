@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: an array has the union of the anchor sets of its elements, so what is read from one element depends on what every element refers to, and inner is destroyed while kept is in use (H0405)."
+origin = "tests/rules.toml, program one-anchor-for-an-array"
+section = "5.6"
+source = "pair.huros"
+command = "check"
+code = "H0405"
+requires = []

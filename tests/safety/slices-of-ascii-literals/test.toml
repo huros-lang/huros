@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.2: the test of a string slice's boundaries is discharged when the offsets are constants within an ASCII literal."
+origin = "tests/rules.toml, program slices-of-ascii-literals"
+section = "5.10.2"
+source = "slices.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

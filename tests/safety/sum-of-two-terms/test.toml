@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1: only an addition or subtraction of a constant is proved not to overflow, so the sum of two terms keeps its check, although both are below 10 (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program sum-of-two-terms"
+section = "5.10.1"
+source = "added.huros"
+command = "check"
+code = "H0701"
+requires = []

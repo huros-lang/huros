@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.1, conditions: each of <, <=, > and >= gives a constraint where it holds and the negated constraint where it does not, with a constant on either side, and these facts prove every access of the module."
+origin = "tests/rules.toml, program facts-of-comparisons"
+section = "5.10.1"
+source = "comparisons.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

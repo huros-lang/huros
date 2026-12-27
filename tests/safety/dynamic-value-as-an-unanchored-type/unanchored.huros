@@ -1,0 +1,8 @@
+interface counted of T
+    function integer count(T value)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (dynamic of counted) ()

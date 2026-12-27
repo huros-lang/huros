@@ -1,0 +1,16 @@
+import memory
+import simd
+
+structure Pair
+    unsignedinteger32 first
+    unsignedinteger32 second
+
+function main()
+    print("{memory.reinterpret of (unsignedinteger16, float16) (1.5)} {memory.reinterpret of (unsignedinteger16, bfloat16) (1.5)}")
+    print("{memory.reinterpret of (unsignedinteger32, float32) (1.5)} {memory.reinterpret of (unsignedinteger64, float64) (1.5)}")
+    print("{memory.reinterpret of (unsignedinteger128, float128) (1.5)}")
+    print("{memory.reinterpret of (array of (unsignedinteger8, 4), unsignedinteger32) (0x01010101)}")
+    constant pair = memory.reinterpret of (Pair, unsignedinteger64) (0x0000000500000005)
+    print("{pair.first} {pair.second}")
+    constant lanes = memory.reinterpret of (vector of (unsignedinteger16, 4), unsignedinteger64) (0x0003000300030003)
+    print("{simd.sum(lanes)} {memory.reinterpret of (unsignedinteger64, vector of (unsignedinteger16, 4)) (lanes)}")

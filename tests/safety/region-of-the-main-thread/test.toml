@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.7: on hosted targets the region of the main thread has 8 MiB by default, so an allocation of 8,388,608 bytes fits."
+origin = "tests/rules.toml, program region-of-the-main-thread"
+section = "5.7"
+source = "whole.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

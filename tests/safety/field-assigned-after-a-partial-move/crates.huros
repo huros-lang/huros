@@ -1,0 +1,24 @@
+structure Crate
+    string label
+
+function cleanup(edit Crate crate)
+    print("cleanup {crate.label}")
+
+structure Pair
+    Crate left
+    Crate right
+
+function show(Pair pair)
+    print("{pair.left.label} {pair.right.label}")
+
+function main()
+    variable pair = Pair(left = Crate(label = "one"), right = Crate(label = "two"))
+    ignore(move pair.left)
+    print("moved")
+    pair.left = Crate(label = "three")
+    show(pair)
+    if true
+        constant half = Pair(left = Crate(label = "four"), right = Crate(label = "five"))
+        ignore(move half.left)
+        print("end of block")
+    print("end of main")

@@ -1,0 +1,3 @@
+pragma checks forbid slice
+function string first()
+    return "né"[0 until 1]

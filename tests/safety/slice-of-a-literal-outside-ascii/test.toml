@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.2: the test of a string slice's boundaries is discharged only for constant offsets within an ASCII literal, and é is not in ASCII, so the slice keeps its test, although both offsets lie between characters (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program slice-of-a-literal-outside-ascii"
+section = "5.10.2"
+source = "slices.huros"
+command = "check"
+code = "H0701"
+requires = []

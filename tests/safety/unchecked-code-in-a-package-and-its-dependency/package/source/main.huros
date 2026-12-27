@@ -1,0 +1,6 @@
+from helper.library import second
+
+function main()
+    constant values = [1, 2]
+    unchecked "the array has two elements"
+        print("{uncheckedelement(values, 0)} {second(values)}")

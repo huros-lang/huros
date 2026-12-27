@@ -1,0 +1,8 @@
+kind = "check"
+milestone = 5
+title = "Section 5.6: a type that is no loan, view, editview, string, dynamic value or function value, and has no anchored component, is unanchored."
+origin = "tests/rules.toml, program types-without-an-anchor"
+section = "5.6"
+source = "unanchored.huros"
+requires = []
+compiler-warnings = []

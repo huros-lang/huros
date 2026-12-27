@@ -1,0 +1,14 @@
+import memory
+
+function show(take memory.box of integer box)
+    print("{box.contents()}")
+
+function main()
+    variable box = memory.box of integer (memory.heap, 1)
+    variable count = 0
+    while count < 3
+        count += 1
+        show(move box)
+        if count == 1
+            continue
+        box = memory.box of integer (memory.heap, count)

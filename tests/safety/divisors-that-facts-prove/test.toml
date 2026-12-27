@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.2: the test of a divisor is discharged when the divisor is a non-zero constant or the facts prove that it is at least 1."
+origin = "tests/rules.toml, program divisors-that-facts-prove"
+section = "5.10.2"
+source = "divisors.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

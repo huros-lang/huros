@@ -1,0 +1,30 @@
+structure Plant
+    integer height
+
+interface growable of T
+    function grow(edit T item)
+
+function grow(edit Plant plant)
+    plant.height += 1
+
+function raise(editdynamic of growable item)
+    item.grow()
+
+function clear(editview of integer values)
+    values[0] = 0
+
+function main()
+    variable values = [3, 1, 2]
+    constant window = edit values[0 until 3]
+    clear(edit window)
+    window.swapelements(1, 2)
+    window[1] += 5
+    clear(move window)
+    print("{values}")
+    variable plant = Plant(height = 1)
+    constant slot = edit plant
+    grow(edit slot)
+    slot.grow()
+    raise(edit slot)
+    slot.height += 1
+    print("{plant.height}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.2: a loop that iterates elements directly has no index check, for reading and for editing."
+origin = "tests/rules.toml, program elements-without-index-checks"
+section = "5.10.2"
+source = "elements.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

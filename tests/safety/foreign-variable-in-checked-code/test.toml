@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: using a foreign variable is an unchecked operation, reading it included (H0801)."
+origin = "tests/rules.toml, program foreign-variable-in-checked-code"
+section = "5.11"
+source = "index.huros"
+command = "check"
+code = "H0801"
+requires = []

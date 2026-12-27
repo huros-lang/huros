@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.4: a value that is moved on some paths into a join point and not on others is destroyed at the end of each path on which it was not moved, immediately before the paths join."
+origin = "tests/rules.toml, program value-moved-on-one-path"
+section = "5.4"
+source = "paths.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

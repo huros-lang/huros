@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 5.4: a variable moved inside a loop body may be assigned again before the next iteration, and needs no value when no iteration follows."
+origin = "tests/rules.toml, program value-assigned-again-in-a-loop"
+section = "5.4"
+source = "opened.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

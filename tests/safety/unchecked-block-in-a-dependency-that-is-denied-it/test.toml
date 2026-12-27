@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 8
+title = "Section 5.11: a dependency entry with unchecked = \"deny\" fails the build when the dependency contains unchecked code (H0802)."
+origin = "tests/rules.toml, program unchecked-block-in-a-dependency-that-is-denied-it"
+section = "5.11"
+source = "package"
+command = "check"
+code = "H0802"
+requires = []
+file = "library.huros"

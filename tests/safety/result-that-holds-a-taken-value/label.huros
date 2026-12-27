@@ -1,0 +1,11 @@
+structure Label
+    string content
+
+function Label labelled(take string content) from content
+    return Label(content = content)
+
+function main()
+    variable word = "first"
+    constant label = labelled(word)
+    word = "second"
+    print("{label.content} {word}")

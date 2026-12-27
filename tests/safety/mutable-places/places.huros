@@ -1,0 +1,42 @@
+structure Counter
+    integer count
+
+function increase(edit integer value)
+    value += 1
+
+function integer advanced(take integer start)
+    start += 1
+    increase(edit start)
+    return start
+
+function integer raised(take Counter counter)
+    counter.count += 1
+    increase(edit counter.count)
+    return counter.count
+
+function clear(editview of integer values)
+    values[0] = 0
+
+function restart(editview of integer values)
+    clear(edit values)
+    values[1] += 1
+
+function main()
+    print("{advanced(1)} {raised(Counter(count = 5))}")
+    variable values = [7, 8]
+    restart(edit values)
+    print("{values}")
+    variable total = 0
+    function record()
+        total += 2
+        increase(edit total)
+    record()
+    record()
+    print("{total}")
+    constant slot = edit values[0]
+    slot = 4
+    increase(edit slot)
+    constant window = edit values[0 until 2]
+    window[1] = 6
+    increase(edit window[1])
+    print("{values}")

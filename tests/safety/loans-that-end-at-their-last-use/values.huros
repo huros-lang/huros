@@ -1,0 +1,9 @@
+function main()
+    variable values = [1, 2, 3]
+    constant first = read values[0]
+    constant view of integer all = values
+    print("{first} {all[1]} {values[2]}")
+    values[0] = 4
+    constant last = edit values[2]
+    last = 5
+    print("{values}")

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, ranges: a term of an integer type lies within the range of its type, so an unsignedinteger8 may be 255, which 255 elements do not have (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program range-of-the-index-type-and-255-elements"
+section = "5.10.1"
+source = "table.huros"
+command = "check"
+code = "H0701"
+requires = []

@@ -1,0 +1,38 @@
+pragma module checks forbid overflow
+
+function unsignedinteger following(view of integer values, unsignedinteger index)
+    if index < values.length
+        return index + 1
+    return 0
+
+function unsignedinteger preceding(unsignedinteger index)
+    if index > 0
+        return index - 1
+    return 0
+
+function integer8 upwards(integer8 value)
+    if value <= 100
+        return value + 27
+    return value - 100
+
+function integer8 downwards(integer8 value)
+    if value >= -100
+        return value - 28
+    return value + 100
+
+function integer day()
+    return 24 * 60 * 60
+
+function integer8 wrapped(integer8 first, integer8 second)
+    return wrapping(first * second)
+
+function integer8 clamped(integer8 first, integer8 second)
+    return saturating(first + second)
+
+function optional of integer8 tested(integer8 first, integer8 second)
+    return checked(first - second)
+
+function main()
+    print("{following([1, 2, 3], 2)} {preceding(5)} {day()}")
+    print("{upwards(100)} {upwards(101)} {downwards(-100)} {downwards(-101)}")
+    print("{wrapped(100, 2)} {clamped(100, 100)} {tested(-100, 100)} {tested(5, 3)}")

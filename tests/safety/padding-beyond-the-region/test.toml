@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 5.7: an allocation traps with T0005 when its padding is greater than the limit minus the top, whatever its size, and on a thread that the program did not create both are 4096, so an alignment of 8192 needs 4096 bytes of padding."
+origin = "tests/rules.toml, program padding-beyond-the-region"
+section = "5.7"
+source = "padding.huros"
+code = "T0005"
+requires = ["hosted", "posix"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap\\ T0005\\ in\\ padding\\.huros\\ at\\ line\\ 13,\\ column\\ [0-9]+,\\ in\\ function\\ run$"

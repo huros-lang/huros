@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5: a field overlaps its structure, so they cannot be arguments of one call when the field is passed in edit mode (H0404)."
+origin = "tests/rules.toml, program field-and-its-structure-in-one-call"
+section = "5.5"
+source = "scale.huros"
+command = "check"
+code = "H0404"
+requires = []

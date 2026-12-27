@@ -1,0 +1,2 @@
+function unsignedinteger32 status(pointer of unsignedinteger32 register)
+    return register.volatileload()

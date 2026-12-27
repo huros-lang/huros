@@ -1,0 +1,11 @@
+import memory
+from strings import text
+
+structure Holder
+    string label
+
+function relabel(take Holder holder)
+    variable owned = text(memory.heap)
+    owned.append("temporary")
+    holder.label = owned
+    print(holder.label)

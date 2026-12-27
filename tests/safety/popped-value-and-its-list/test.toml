@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 5.6: without a from clause the result of a generic function carries the anchors of the elements that its container held and not the loan of the container, so the list can be edited while popped is in use."
+origin = "tests/rules.toml, program popped-value-and-its-list"
+section = "5.6"
+source = "words.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

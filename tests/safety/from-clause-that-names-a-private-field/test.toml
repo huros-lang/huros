@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 5.6 and erratum E47: a from clause in an exported function that names a field which is not exported is H0203, at the field."
+origin = "tests/rules.toml, program from-clause-that-names-a-private-field"
+section = "5.6"
+source = "name.huros"
+command = "check"
+code = "H0203"
+requires = []
+position = "line 5, column 58"

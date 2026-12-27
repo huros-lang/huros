@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: an erased function value has the anchors of the storage it refers to, so count cannot be destroyed while current is in use (H0405)."
+origin = "tests/rules.toml, program function-value-of-a-destroyed-closure"
+section = "5.6"
+source = "current.huros"
+command = "check"
+code = "H0405"
+requires = []

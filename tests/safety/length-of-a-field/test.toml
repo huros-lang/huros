@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1: the length of a view is a term only when the view is a local or a parameter, so the condition proves nothing about the length of a field (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program length-of-a-field"
+section = "5.10.1"
+source = "window.huros"
+command = "check"
+code = "H0701"
+requires = []

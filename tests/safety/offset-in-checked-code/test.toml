@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11: moving a pointer is an unchecked operation (H0801)."
+origin = "tests/rules.toml, program offset-in-checked-code"
+section = "5.11"
+source = "next.huros"
+command = "check"
+code = "H0801"
+requires = []

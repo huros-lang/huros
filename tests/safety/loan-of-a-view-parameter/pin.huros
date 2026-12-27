@@ -1,0 +1,2 @@
+function read view of integer pin(view of integer values) from values
+    return read values

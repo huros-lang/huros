@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11 with erratum E15: the element type of a gpu buffer must be plain where the buffer is allocated, and time.duration has private fields (H0301)."
+origin = "tests/rules.toml, program gpu-buffer-of-a-type-with-private-fields"
+section = "5.11"
+source = "buffer.huros"
+command = "check"
+code = "H0301"
+requires = ["gpu-host", "hosted"]

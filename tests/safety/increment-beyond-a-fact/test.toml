@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, increments: adding 1 to index shifts the fact index <= values.length - 1 to index <= values.length, which does not prove the access (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program increment-beyond-a-fact"
+section = "5.10.1"
+source = "next.huros"
+command = "check"
+code = "H0701"
+requires = []

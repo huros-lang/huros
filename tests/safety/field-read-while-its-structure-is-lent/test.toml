@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5 and rule R1: a place overlaps its prefixes, so the field y cannot be read while the edit loan of point is live (H0403)."
+origin = "tests/rules.toml, program field-read-while-its-structure-is-lent"
+section = "5.5"
+source = "point.huros"
+command = "check"
+code = "H0403"
+requires = []

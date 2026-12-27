@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 5.7: threads created by the threads module have regions of 1 MiB by default, so an allocation of 1,048,577 bytes traps with T0005."
+origin = "tests/rules.toml, program allocation-beyond-the-region-of-a-new-thread"
+section = "5.7"
+source = "beyond.huros"
+code = "T0005"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0005 "

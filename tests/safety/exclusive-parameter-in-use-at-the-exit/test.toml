@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.8, implicit uses: a parameter that received an exclusive value is used at every exit of the function, so the string that labels keeps is live when append edits the text it views; rule R5 (H0402)."
+origin = "tests/rules.toml, program exclusive-parameter-in-use-at-the-exit"
+section = "5.8"
+source = "keep.huros"
+command = "check"
+code = "H0402"
+requires = []

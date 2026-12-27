@@ -1,0 +1,17 @@
+pragma checks forbid bounds
+function integer walked(view of integer values, unsignedinteger start)
+    variable index = start
+    if index + 2 >= values.length
+        return 0
+    variable digits = values[index]
+    index = index + 1
+    digits = digits * 10 + values[index]
+    index += 1
+    digits = digits * 10 + values[index]
+    index -= 1
+    digits = digits * 10 + values[index]
+    index = index - 1
+    return digits * 10 + values[index]
+
+function main()
+    print("{walked([1, 2, 3, 4, 5], 1)} {walked([1, 2, 3, 4, 5], 3)}")

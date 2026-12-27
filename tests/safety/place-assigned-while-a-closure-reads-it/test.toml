@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5 and rule R2: a closure takes a read loan of a variable that it captures for reading, so count cannot be assigned while show is still to be called (H0402)."
+origin = "tests/rules.toml, program place-assigned-while-a-closure-reads-it"
+section = "5.5"
+source = "count.huros"
+command = "check"
+code = "H0402"
+requires = []

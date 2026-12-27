@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1: the terms are zero, integer locals and parameters, and the lengths of arrays, views and strings that are locals or parameters, so a field is no term and the condition proves nothing about it (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program field-as-an-index"
+section = "5.10.1"
+source = "cursor.huros"
+command = "check"
+code = "H0701"
+requires = []

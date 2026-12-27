@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer fourth(view of integer values)
+    variable unsignedinteger index = 2
+    if values.length < 3
+        return 0
+    index = 3
+    return values[index]

@@ -1,0 +1,8 @@
+function add(edit array of (integer, 3) target, view of integer source)
+    target[0] += source[1]
+
+function main()
+    variable values = [1, 2, 3]
+    constant view of integer all = values
+    add(edit values, all)
+    print("{values}")

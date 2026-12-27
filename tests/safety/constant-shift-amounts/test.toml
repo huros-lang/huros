@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.10.2: the test of a shift amount is discharged when the amount is a constant below the width, here 0 and 31."
+origin = "tests/rules.toml, program constant-shift-amounts"
+section = "5.10.2"
+source = "shifts.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, conditions: a condition that is no comparison of two terms and no and, or or not of such, here the name of a boolean, adds no facts, so nothing proves the access (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program condition-in-a-constant"
+section = "5.10.1"
+source = "inside.huros"
+command = "check"
+code = "H0701"
+requires = []

@@ -1,0 +1,8 @@
+pragma when target.architecture == x64
+pragma targetfeature "avx2"
+function integer wide(integer count)
+    return count
+
+function main()
+    if target.architecture == x64
+        print("{wide(1)}")

@@ -1,0 +1,16 @@
+enumeration Window
+    single(view of integer values)
+    double(view of integer first, view of integer second)
+
+function main()
+    constant outer = [1, 2]
+    variable view of integer kept = outer
+    if true
+        constant inner = [3, 4]
+        constant window = Window.double(first = outer, second = inner)
+        match window
+            case double(first, second)
+                kept = first
+            case single(values)
+                pass
+    print("{kept[0]}")

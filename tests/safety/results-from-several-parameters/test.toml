@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.6: a from clause names several sources separated by commas, and the result may refer to any of them."
+origin = "tests/rules.toml, program results-from-several-parameters"
+section = "5.6"
+source = "longer.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

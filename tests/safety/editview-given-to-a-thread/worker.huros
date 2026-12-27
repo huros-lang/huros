@@ -1,0 +1,9 @@
+import threads
+
+function main()
+    variable values = [1, 2]
+    constant window = edit values[0 until 2]
+    function clear() take window
+        window[0] = 0
+    constant worker = threads.spawn(move clear)
+    threads.wait(move worker)

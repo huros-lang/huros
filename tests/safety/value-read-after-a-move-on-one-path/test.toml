@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.4 and rule R1: a place that is read is full on every path to the point, and box is empty on the path that moved it (H0401)."
+origin = "tests/rules.toml, program value-read-after-a-move-on-one-path"
+section = "5.4"
+source = "opened.huros"
+command = "check"
+code = "H0401"
+requires = []

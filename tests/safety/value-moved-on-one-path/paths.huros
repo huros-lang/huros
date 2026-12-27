@@ -1,0 +1,26 @@
+structure Guard
+    string name
+
+function cleanup(edit Guard guard)
+    print("cleanup {guard.name}")
+
+function choose(boolean give)
+    constant guard = Guard(name = "first")
+    if give
+        ignore(move guard)
+        print("given")
+    else
+        print("kept")
+    print("joined")
+
+function release(boolean give)
+    constant guard = Guard(name = "second")
+    if give
+        ignore(move guard)
+    print("joined")
+
+function main()
+    choose(true)
+    choose(false)
+    release(true)
+    release(false)

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.11 with erratum E15: character is not in the list of plain types, and memory.reinterpret requires that its result type is plain (H0301)."
+origin = "tests/rules.toml, program reinterpretation-as-a-character"
+section = "5.11"
+source = "letter.huros"
+command = "check"
+code = "H0301"
+requires = []

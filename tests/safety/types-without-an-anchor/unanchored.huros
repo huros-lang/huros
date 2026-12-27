@@ -1,0 +1,17 @@
+structure Point
+    integer x
+    optional of integer y
+
+enumeration Shape
+    empty
+    dots(array of (Point, 2) points)
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of integer ()
+    requireunanchored of character ()
+    requireunanchored of boolean ()
+    requireunanchored of (tuple of (float64, Shape)) ()
+    requireunanchored of (pointer of Point) ()

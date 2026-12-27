@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5: two arguments of one call may not overlap if either is passed in edit mode, which includes a view coerced from the same value (H0404)."
+origin = "tests/rules.toml, program view-of-a-value-lent-for-editing"
+section = "5.5"
+source = "add.huros"
+command = "check"
+code = "H0404"
+requires = []

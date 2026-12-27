@@ -1,0 +1,18 @@
+import collections
+import memory
+
+structure Counter
+    integer count
+
+function edit integer countof(edit Counter counter) from counter
+    return edit counter.count
+
+function main()
+    variable readings = collections.list of integer (memory.heap)
+    readings.append(7)
+    readings.append(9)
+    readings.editelements()[0] = 8
+    print("{readings.elements()}")
+    variable counter = Counter(count = 1)
+    countof(edit counter) = 5
+    print("{counter.count}")

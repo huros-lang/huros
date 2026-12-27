@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: the anchor set of a result from several sources is the union of theirs, so second cannot be edited while chosen is in use (H0402)."
+origin = "tests/rules.toml, program second-of-two-sources-edited"
+section = "5.6"
+source = "longer.huros"
+command = "check"
+code = "H0402"
+requires = []

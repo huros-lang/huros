@@ -1,0 +1,20 @@
+pragma module checks forbid division
+
+function integer digits(integer value)
+    return value / 10 + value % 10
+
+function integer negated(integer value)
+    return value / -3
+
+function integer share(integer total, integer count)
+    if count >= 1
+        return total / count
+    return 0
+
+function unsignedinteger rest(unsignedinteger total, unsignedinteger count)
+    if count == 0
+        return 0
+    return total % count
+
+function main()
+    print("{digits(47)} {negated(10)} {share(9, 2)} {share(9, -2)} {rest(9, 4)} {rest(9, 0)}")

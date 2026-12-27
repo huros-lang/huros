@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Rule R8 of Section 5.8: when a root is a parameter, whatever its mode, the anchors stored in it may not include a loan of a local (H0416)."
+origin = "tests/rules.toml, program store-in-a-taken-parameter"
+section = "5.8"
+source = "relabel.huros"
+command = "check"
+code = "H0416"
+requires = []

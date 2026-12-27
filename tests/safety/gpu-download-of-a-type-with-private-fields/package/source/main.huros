@@ -1,0 +1,8 @@
+import gpu
+from tokens.forging import prepare, samples
+
+function main()
+    if constant card = gpu.opendevice(0)
+        constant buffer = must prepare(card)
+        variable values = samples()
+        must buffer.download(edit values)

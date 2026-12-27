@@ -432,3 +432,21 @@ E1 to E12 are the open findings of review cycle 21 of the specification (`review
 - **Goal**: G3 (one program, one list of warnings, at one position each, on every conforming compiler).
 - **Origin**: implementation of milestone 1, after review cycle 10: the programs that show these warnings.
 - **Implemented in**: milestone 4.
+
+## E47. A from clause that names a private field
+
+- **Location**: pages 55, 101 and 132; Sections 5.6, 6.9 and 8.13.
+- **Problem**: Section 5.6 says that a `from` clause in an exported function may name only exported fields, and gives no code and no position for one that names another field. The module's own code may name the field, so Section 6.9 alone does not reject the clause, and the clause is part of a header that other packages read.
+- **Resolution**: A `from` clause in the header of an exported function that names a field which is not exported is error H0203, at the name of that field in the clause. The clause of a function that is not exported may name every field that its module can see.
+- **Goal**: G3 (a caller can read every name in the header of an exported function).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapter 5 that no program showed.
+- **Implemented in**: milestone 4.
+
+## E48. The code for assigning a constant
+
+- **Location**: pages 54, 60, 92, 134 and 135; Sections 5.5, 5.8, 6.2 and 8.13.
+- **Problem**: An assignment of a `constant` that has an initializer fits two codes: H0409, because the place is not mutable (Section 5.5 and rule R2), and H0502, "a constant assigned more than once" (Section 8.13). For a `constant` declared without an initializer, Section 6.2 allows an assignment "exactly once on every path", which leaves open whether a path without an assignment is an error of its own.
+- **Resolution**: An assignment of a `constant` that is declared with an initializer, or of any part of it, is error H0409, as for every place that is not mutable. H0502 is reported only for a `constant` declared without an initializer, at an assignment that some path reaches after another assignment of it, which includes one in a loop body that a further iteration reaches again. A path that assigns it nowhere is no error in itself: a read that such a path reaches is H0501. After its assignment the constant is as immutable as every other, so an edit loan of it, and an assignment of a part of it, is H0409.
+- **Goal**: G3 (one code for one mistake on every conforming compiler).
+- **Origin**: implementation of milestone 1, after review cycle 10: the rules of Chapters 5 and 6 that no program showed.
+- **Implemented in**: milestone 5.

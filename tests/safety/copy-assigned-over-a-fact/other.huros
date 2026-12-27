@@ -1,0 +1,7 @@
+pragma checks forbid bounds
+function integer element(view of integer values, unsignedinteger first, unsignedinteger other)
+    variable index = first
+    if index >= values.length
+        return 0
+    index = other
+    return values[index]

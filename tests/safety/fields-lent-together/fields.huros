@@ -1,0 +1,20 @@
+structure Point
+    integer x
+    integer y
+
+function exchange(edit integer first, edit integer second)
+    constant saved = first
+    first = second
+    second = saved
+
+function main()
+    variable point = Point(x = 1, y = 2)
+    exchange(edit point.x, edit point.y)
+    print("{point.x} {point.y}")
+    variable pair = (3, 4)
+    exchange(edit pair.0, edit pair.1)
+    print("{pair}")
+    constant slot = edit point.x
+    point.y = 5
+    slot = 6
+    print("{point.x} {point.y}")

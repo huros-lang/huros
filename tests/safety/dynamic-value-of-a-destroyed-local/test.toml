@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.6: a dynamic value has the anchors of the storage it refers to, so inner cannot be destroyed while item is in use (H0405)."
+origin = "tests/rules.toml, program dynamic-value-of-a-destroyed-local"
+section = "5.6"
+source = "item.huros"
+command = "check"
+code = "H0405"
+requires = []

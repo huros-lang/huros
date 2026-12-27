@@ -1,0 +1,16 @@
+interface named of T
+    function string name(T value) from value
+
+structure Tag
+    string label
+
+function string name(Tag tag) from tag
+    return tag.label
+
+function main()
+    constant tag = Tag(label = "outer")
+    variable dynamic of named item = tag
+    if true
+        constant inner = Tag(label = "inner")
+        item = inner
+    print(item.name())

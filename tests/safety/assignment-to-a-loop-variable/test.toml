@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.5, mutability: a loop variable is not declared with variable, so assigning it is H0409."
+origin = "tests/rules.toml, program assignment-to-a-loop-variable"
+section = "5.5"
+source = "count.huros"
+command = "check"
+code = "H0409"
+requires = []

@@ -1,0 +1,8 @@
+import memory
+from strings import text
+
+function main()
+    variable message = text(memory.heap)
+    message.append("twice")
+    message.append(message)
+    print(message)

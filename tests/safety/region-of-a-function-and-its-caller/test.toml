@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 6
+title = "Section 5.7: a function with pragma region runs with a region of its own and restores the saved top and limit on every exit, so its caller's storage stays untouched and the caller can go on allocating."
+origin = "tests/rules.toml, program region-of-a-function-and-its-caller"
+section = "5.7"
+source = "own.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

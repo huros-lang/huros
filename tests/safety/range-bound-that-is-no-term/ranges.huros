@@ -1,0 +1,8 @@
+pragma checks forbid bounds
+function integer afterfirst(view of integer values)
+    if values.length == 0
+        return 0
+    variable digits = 0
+    for index in 0 until values.length - 1
+        digits = digits * 10 + values[index + 1]
+    return digits

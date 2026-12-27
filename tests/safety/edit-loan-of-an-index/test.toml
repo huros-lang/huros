@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, other changes: creating an edit loan of x removes the facts about x, so nothing bounds index after slot has changed it (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program edit-loan-of-an-index"
+section = "5.10.1"
+source = "slot.huros"
+command = "check"
+code = "H0701"
+requires = []

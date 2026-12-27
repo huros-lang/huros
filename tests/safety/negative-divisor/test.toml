@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.2: the facts discharge the test of a divisor only when they prove d >= 1, so a divisor that is known to be negative keeps its test (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program negative-divisor"
+section = "5.10.2"
+source = "divisors.huros"
+command = "check"
+code = "H0701"
+requires = []

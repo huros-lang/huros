@@ -1,0 +1,9 @@
+pragma checks forbid bounds
+function integer translated(view of integer table, unsignedinteger8 code)
+    if table.length < 256
+        return 0
+    return table[code]
+
+function main()
+    constant table = array of (integer, 256) (7)
+    print("{translated(table, 255)} {translated([1], 0)}")

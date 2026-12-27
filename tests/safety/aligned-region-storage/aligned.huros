@@ -1,0 +1,12 @@
+pragma alignment 64
+structure Block
+    unsignedinteger8 first
+
+function main()
+    constant odd = regionview(3, true)
+    constant blocks = regionview(2, Block(first = 7))
+    constant again = regionview(1, true)
+    constant numbers = regionview(2, 5)
+    constant empty = regionview(0, Block(first = 0))
+    print("{blocks.start.address % 64} {numbers.start.address % integer.alignment} {empty.start.address % 64}")
+    print("{odd.length} {blocks[1].first} {again.length} {numbers[1]}")

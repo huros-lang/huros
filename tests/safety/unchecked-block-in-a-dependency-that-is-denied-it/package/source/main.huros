@@ -1,0 +1,4 @@
+from helper.library import second
+
+function main()
+    print("{second([1, 2])}")

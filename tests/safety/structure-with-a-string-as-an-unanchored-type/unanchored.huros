@@ -1,0 +1,12 @@
+structure Name
+    string content
+
+structure Person
+    integer number
+    Name name
+
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of Person ()

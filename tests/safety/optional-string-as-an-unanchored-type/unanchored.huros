@@ -1,0 +1,5 @@
+function requireunanchored() where T is unanchored
+    pass
+
+function main()
+    requireunanchored of (optional of string) ()

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 6
+title = "Section 5.7: on hosted targets the region of the main thread has 8 MiB by default, so an allocation of 8,388,609 bytes traps with T0005."
+origin = "tests/rules.toml, program allocation-beyond-the-region-of-the-main-thread"
+section = "5.7"
+source = "beyond.huros"
+code = "T0005"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "any"
+stderr = "pattern"
+stderr-pattern = "^trap T0005 "

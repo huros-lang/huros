@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.10.1, joins: a fact holds where paths join only if it holds on every incoming path, and the path on which first is false has no fact about index (H0701 under pragma checks forbid)."
+origin = "tests/rules.toml, program fact-that-one-path-lacks"
+section = "5.10.1"
+source = "joined.huros"
+command = "check"
+code = "H0701"
+requires = []

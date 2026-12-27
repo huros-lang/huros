@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 5.4: moving out of a field leaves the structure partially empty, so it cannot be used as a whole until the field is assigned again (H0401)."
+origin = "tests/rules.toml, program structure-used-after-a-partial-move"
+section = "5.4"
+source = "pair.huros"
+command = "check"
+code = "H0401"
+requires = []
