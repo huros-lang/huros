@@ -3063,7 +3063,7 @@ version = "2.0.0"
 kind = "library"
 '''
 "repositories/tagged/2.0.0/source/.gitattributes" = '''
-*.huros text eol=crlf
+*.huros text
 '''
 "repositories/tagged/2.0.0/source/library.huros" = '''
 export function integer taggedvalue()
