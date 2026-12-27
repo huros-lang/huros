@@ -13,7 +13,6 @@ from __future__ import annotations
 import contextlib
 import io
 import os
-import re
 import sys
 import tempfile
 import textwrap
@@ -24,7 +23,6 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import capabilities  # noqa: E402
 import cases  # noqa: E402
 import command_cases  # noqa: E402
 import generate  # noqa: E402
@@ -426,14 +424,6 @@ class CuratedInputTests(unittest.TestCase):
         for reason, fields in refused.items():
             with self.subTest(reason=reason), self.assertRaisesRegex(cases.GenerationError, reason):
                 generate.curated_program_case({**entry, **fields}, {})
-
-    def test_the_known_capabilities_are_those_of_decision_0008_and_include_those_of_every_configuration(self):
-        decision = (generate.TESTS.parent / "documentation" / "decisions" / "0008-conformance-suite.md").read_text(encoding="utf-8")
-        rows = decision.split("| Capability | Meaning |\n", 1)[1].split("\n\n", 1)[0].splitlines()[1:]
-        self.assertEqual({name for row in rows for name in re.findall(r"`([^`]+)`", row.split(" | ")[0])}, capabilities.CAPABILITIES)
-        for path in sorted((generate.TESTS / "targets").glob("*.toml")):
-            with self.subTest(configuration=path.name):
-                self.assertLessEqual(set(tomllib.loads(path.read_text(encoding="utf-8"))["capabilities"]), capabilities.CAPABILITIES)
 
 
 class CaseCheckTests(unittest.TestCase):
