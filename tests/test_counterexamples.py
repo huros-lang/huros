@@ -97,9 +97,12 @@ class CounterexampleTests(unittest.TestCase):
 
     def test_an_entry_gives_only_the_fields_that_its_disposition_reads(self):
         refused = {
-            ("program", "accepted", "trap"): {"stdout": "", "stdout-repeat": 3, "exit-status": 1, "stderr": "error\n", "kernels": "kernels.huros"},
-            ("accepted", "run", "trap"): {"command": "compile", "file": "main.huros", "position": "line 1, column 1", "validator-code": "H0101"},
-            ("program", "accepted", "run"): {"trap-report": "trap T0007"},
+            ("program", "accepted"): {"stdout": ""},
+            ("program", "accepted", "trap"): {"stdout-repeat": 3, "exit-status": 1, "stderr": "error\n", "kernels": "kernels.huros"},
+            ("accepted", "run", "trap"): {
+                "command": "compile", "file": "main.huros", "position": "line 1, column 1", "validator-code": "H0101", "invalid-byte": True,
+            },
+            ("program", "accepted", "run"): {"trap-report": "trap T0007", "trap-text": "too many"},
         }
         for dispositions, fields in refused.items():
             for disposition in dispositions:
