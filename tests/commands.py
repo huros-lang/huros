@@ -10,7 +10,8 @@ import subprocess
 from pathlib import Path
 
 COMPILE_TIMEOUT_SECONDS = 300
-RUN_TIMEOUT_SECONDS = 60
+# A program that counts to 2 to the power of 32 takes half a minute on a fast processor.
+RUN_TIMEOUT_SECONDS = 180
 DEPENDENCY_FAILURE_STATUS = 3
 # The folder in the source root that holds a folder for each target and profile compiled, and the profile that commands use without --profile.
 OUTPUT_FOLDER = "compiled"

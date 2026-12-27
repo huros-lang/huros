@@ -13521,7 +13521,15 @@ program = '''
 structure Point
     integer x
     integer y
-    integer z
+
+export enumeration Level
+    low
+    high
+
+export function Level create(integer amount, integer limit)
+    if amount > limit
+        return high
+    return low
 
 function integer noted(integer value)
     print("{value}")
@@ -13530,8 +13538,9 @@ function integer noted(integer value)
 function main()
     constant pair = (noted(1), noted(2))
     constant values = [noted(3), noted(4)]
-    constant corner = Point(noted(5), z = noted(6), y = noted(7))
-    print("{pair} {values} {corner.x} {corner.y} {corner.z}")
+    constant corner = Point(y = noted(5), x = noted(6))
+    constant level = Level(noted(7), limit = noted(8))
+    print("{pair} {values} {corner.x} {corner.y} {level is low}")
 '''
 stdout = """
 1
@@ -13541,7 +13550,8 @@ stdout = """
 5
 6
 7
-(1, 2) [3, 4] 5 7 6
+8
+(1, 2) [3, 4] 6 5 true
 """
 
 [[rule]]
@@ -18482,7 +18492,7 @@ from collections import list
 function main()
     variable bytes = list of unsignedinteger8 (memory.fallibleheap)
     must bytes.append(1)
-    print("{bytes.reserve(unsignedinteger.maximum) is failure} {bytes.length}")
+    print("{bytes.reserve(unsignedinteger.maximum - 1) is failure} {bytes.length}")
 '''
 stdout = """
 true 1
