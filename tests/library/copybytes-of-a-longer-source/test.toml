@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.10, copybytes: the source has the same length as the destination, and a longer one traps with T0001."
+origin = "tests/rules.toml, program copybytes-of-a-longer-source"
+section = "9.10"
+source = "longbytes.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

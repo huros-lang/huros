@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.16, jsonwriter: ending an object that was not begun traps with T0007."
+origin = "tests/rules.toml, program jsonwriter-that-ends-an-object-twice"
+section = "9.16"
+source = "endedtwice.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

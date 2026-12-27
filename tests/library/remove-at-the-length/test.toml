@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.6, remove: a position not less than the length, here one equal to it, traps with T0001."
+origin = "tests/rules.toml, program remove-at-the-length"
+section = "9.6"
+source = "removal.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

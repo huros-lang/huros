@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.15, readlittle32: the integer may end with the last byte, and fewer than 4 bytes after the offset trap with T0001."
+origin = "tests/rules.toml, program readlittle32-beyond-the-last-byte"
+section = "9.15"
+source = "readlittle32.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

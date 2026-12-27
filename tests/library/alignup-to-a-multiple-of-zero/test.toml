@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.10, alignup: the alignment must be a power of two, which zero is not, so it traps with T0007."
+origin = "tests/rules.toml, program alignup-to-a-multiple-of-zero"
+section = "9.10"
+source = "zeromultiple.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

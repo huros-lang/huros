@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.10, alignup: the largest unsignedinteger is a multiple of one, and its next multiple of eight overflows, which traps with T0002."
+origin = "tests/rules.toml, program alignup-beyond-the-largest-number"
+section = "9.10"
+source = "roundedup.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

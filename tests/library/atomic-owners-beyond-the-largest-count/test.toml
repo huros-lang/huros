@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 10
+title = "Section 9.10, atomicshared: a count that would overflow traps with T0002. The owners here are forgotten without being released, so a count of 32 bits overflows although no memory runs out."
+origin = "tests/rules.toml, program atomic-owners-beyond-the-largest-count"
+section = "9.10"
+source = "package"
+target = "i686-unknown-linux-gnu"
+code = "T0002"
+requires = []
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

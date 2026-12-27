@@ -1,0 +1,12 @@
+function main()
+    constant numbers = [5, 3, 5]
+    constant view of integer empty = numbers[0 until 0]
+    print("{empty.first() is none} {empty.last() is none}")
+    print("{numbers.find(5) else 99} {numbers.contains(7)}")
+    constant parts = numbers.splitat(1)
+    print("{parts.0.length} {parts.1[0]}")
+    print("{"é".length} {"".bytes.length}")
+    print("{empty.start.address != 0}")
+    variable optional of integer slot = 7
+    print("{slot.takevalue() else 0} {slot is none}")
+    print("{slot.takevalue() is none} {slot is none}")

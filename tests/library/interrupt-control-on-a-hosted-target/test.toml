@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 9.17: interrupt control, here disableinterrupts, is unavailable on hosted targets (H0207)."
+origin = "tests/rules.toml, program interrupt-control-on-a-hosted-target"
+section = "9.17"
+source = "interrupting.huros"
+command = "check"
+code = "H0207"
+requires = ["hosted"]

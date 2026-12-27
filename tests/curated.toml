@@ -2895,9 +2895,9 @@ export function integer firstof(view of integer values)
 # Section 8.11, vendored operation: a folder is named by the release, the tag or the first
 # twelve digits of the commit, and a dependency in a local directory is not copied. Every
 # hash is that of the bytes that git stores, though git converts line endings when it checks
-# files out, without the mode of the executable file of released, and erratum E35 leaves the
-# .gitattributes file of tagged out of both. The vendor folder is then the only copy, and a
-# changed file in it is H1005.
+# files out, without the mode of the executable file of released, and erratum E35 leaves both
+# .gitattributes files of tagged out of the hash and of the vendor folder. That folder is then
+# the only copy, and a changed file in it is H1005.
 
 [[case]]
 id = "fetch-vendor"
@@ -3061,6 +3061,9 @@ export function integer releasedvalue()
 name = "tagged"
 version = "2.0.0"
 kind = "library"
+'''
+"repositories/tagged/2.0.0/source/.gitattributes" = '''
+*.huros text eol=crlf
 '''
 "repositories/tagged/2.0.0/source/library.huros" = '''
 export function integer taggedvalue()

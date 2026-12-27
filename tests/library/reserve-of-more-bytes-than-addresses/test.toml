@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.6, reserve: a capacity whose size in bytes overflows unsignedinteger traps with T0002, before any allocator is asked for it."
+origin = "tests/rules.toml, program reserve-of-more-bytes-than-addresses"
+section = "9.6"
+source = "capacity.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

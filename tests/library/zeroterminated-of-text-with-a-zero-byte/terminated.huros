@@ -1,0 +1,6 @@
+import strings
+
+function main()
+    constant bytes = strings.zeroterminated("ab")
+    print("{bytes.length} {bytes[2]}")
+    ignore(strings.zeroterminated("a\0b"))

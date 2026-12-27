@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.16, jsonwriter: misuse traps with T0007, here ending an array that was not begun while an object is open."
+origin = "tests/rules.toml, program jsonwriter-that-ends-an-object-as-an-array"
+section = "9.16"
+source = "endedasarray.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

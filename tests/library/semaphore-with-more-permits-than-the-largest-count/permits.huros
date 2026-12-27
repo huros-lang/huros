@@ -1,0 +1,7 @@
+import sync
+
+function main()
+    constant slots = sync.semaphore(unsignedinteger.maximum - 1)
+    slots.release()
+    print("full")
+    slots.release()

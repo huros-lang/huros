@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.28, barrier: a count of zero traps with T0007."
+origin = "tests/rules.toml, program barrier-for-no-thread"
+section = "9.28"
+source = "gates.huros"
+code = "T0007"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

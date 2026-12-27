@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.2, swapelements: two equal indices change nothing, and they trap with T0001 when they are out of range."
+origin = "tests/rules.toml, program swapelements-with-equal-indices-out-of-range"
+section = "9.2"
+source = "equalindices.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

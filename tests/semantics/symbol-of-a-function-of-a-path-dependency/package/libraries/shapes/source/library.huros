@@ -1,0 +1,2 @@
+export function integer area(integer width, integer height)
+    return width * height

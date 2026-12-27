@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.28, openchannel: a capacity of zero traps with T0007."
+origin = "tests/rules.toml, program channel-without-capacity"
+section = "9.28"
+source = "channels.huros"
+code = "T0007"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

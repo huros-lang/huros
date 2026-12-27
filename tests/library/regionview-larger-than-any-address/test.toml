@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.2, regionview: a size in bytes that overflows unsignedinteger, here that of 2^64 - 1 numbers of 8 bytes on a 64-bit target, traps with T0002."
+origin = "tests/rules.toml, program regionview-larger-than-any-address"
+section = "9.2"
+source = "overflowing.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

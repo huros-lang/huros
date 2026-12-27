@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.22, seconds: a duration holds its nanoseconds in an integer64, and a number of seconds whose nanoseconds overflow it traps with T0002."
+origin = "tests/rules.toml, program seconds-beyond-the-longest-duration"
+section = "9.22"
+source = "longseconds.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

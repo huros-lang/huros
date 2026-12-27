@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    print("{memory.alignup(unsignedinteger.maximum, 1) == unsignedinteger.maximum}")
+    print("{memory.alignup(unsignedinteger.maximum, 8)}")

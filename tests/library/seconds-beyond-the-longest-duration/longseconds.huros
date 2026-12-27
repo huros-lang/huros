@@ -1,0 +1,5 @@
+import time
+
+function main()
+    print("{time.totalmilliseconds(time.seconds(9223372036))}")
+    ignore(time.seconds(9223372037))

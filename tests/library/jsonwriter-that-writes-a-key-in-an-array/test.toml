@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.16, writekey and jsonwriter: a key is written inside an object, and misuse, here a key inside an array, traps with T0007."
+origin = "tests/rules.toml, program jsonwriter-that-writes-a-key-in-an-array"
+section = "9.16"
+source = "keyinarray.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

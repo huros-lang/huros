@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.6, reserve: the capacity holds the elements that are there and the additional ones, so with one byte in the list the largest unsignedinteger is one too many and traps with T0002."
+origin = "tests/rules.toml, program reserve-beyond-the-largest-capacity"
+section = "9.6"
+source = "additional.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

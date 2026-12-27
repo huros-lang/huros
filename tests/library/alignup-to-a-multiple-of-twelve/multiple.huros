@@ -1,0 +1,5 @@
+import memory
+
+function main()
+    print("{memory.alignup(16, 16)}")
+    print("{memory.alignup(16, 12)}")

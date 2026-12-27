@@ -1,0 +1,6 @@
+[package]
+name = "drawing"
+version = "1.0.0"
+
+[dependencies]
+shapes = { path = "libraries/shapes" }

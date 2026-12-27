@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.6, insert: a position equal to the length appends, and one greater than the length traps with T0001."
+origin = "tests/rules.toml, program insert-beyond-the-length"
+section = "9.6"
+source = "letters.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

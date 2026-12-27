@@ -1,0 +1,7 @@
+import testing
+
+function main()
+    constant total = 1 + 1
+    testing.expect(total == 2, "sums agree")
+    print("held")
+    testing.expect(total == 3, "sums differ")

@@ -1,0 +1,20 @@
+structure Entry
+    integer key
+    character label
+
+function boolean equals(Entry first, Entry second)
+    return first.key == second.key
+
+function order compare(Entry first, Entry second)
+    if first.key < second.key
+        return less
+    if first.key > second.key
+        return greater
+    return equal
+
+function main()
+    variable entries = [
+        Entry(key = 2, label = "b"), Entry(key = 1, label = "a"), Entry(key = 2, label = "d"),
+        Entry(key = 1, label = "c"), Entry(key = 1, label = "e"), Entry(key = 2, label = "f")]
+    entries.sortelements()
+    print("{entries[0].label} {entries[1].label} {entries[2].label} {entries[3].label} {entries[4].label} {entries[5].label}")

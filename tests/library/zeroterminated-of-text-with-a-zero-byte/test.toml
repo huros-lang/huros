@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.7, zeroterminated: a zero byte inside the text traps with T0007, because foreign code would see a shorter text."
+origin = "tests/rules.toml, program zeroterminated-of-text-with-a-zero-byte"
+section = "9.7"
+source = "terminated.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

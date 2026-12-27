@@ -1,0 +1,5 @@
+import math
+
+function main()
+    print("{math.clamp(5, 3, 3)}")
+    print("{math.clamp(5, 4, 3)}")

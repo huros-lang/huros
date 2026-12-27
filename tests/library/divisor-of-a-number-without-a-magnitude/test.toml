@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.9, greatestcommondivisor: a magnitude that does not fit in the type, here 128 in integer8, traps with T0002."
+origin = "tests/rules.toml, program divisor-of-a-number-without-a-magnitude"
+section = "9.9"
+source = "divisors.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

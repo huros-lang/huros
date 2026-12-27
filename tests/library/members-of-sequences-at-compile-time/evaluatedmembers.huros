@@ -1,0 +1,36 @@
+function array of (integer, 4) sorted()
+    variable numbers = [5, 3, 9, 1]
+    numbers.sortelements()
+    return numbers
+
+function string described()
+    constant numbers = sorted()
+    constant parts = numbers.splitat(2)
+    variable optional of integer slot = parts.1[0]
+    constant taken = slot.takevalue() else 0
+    variable ends = 0
+    if constant head = numbers.first()
+        ends += head
+    if constant tail = numbers.last()
+        ends += tail
+    return "{numbers.length} {taken} {slot is none} {ends} {numbers.find(5) else 9} {numbers.contains(9)}"
+
+function array of (integer, 4) edited()
+    variable numbers = [0, 0, 0, 0]
+    numbers.fill(7)
+    constant parts = numbers.editsplitat(2)
+    parts.1.copyfrom([5, 9])
+    numbers.swapelements(2, 3)
+    return numbers
+
+constant array of (integer, 4) arranged = sorted()
+constant string description = described()
+constant array of (integer, 4) changed = edited()
+constant unsignedinteger bytecount = "hé".bytes.length
+constant unsignedinteger8 firstbyte = "hé".bytes[0]
+
+function main()
+    print("{arranged}")
+    print(description)
+    print("{changed}")
+    print("{bytecount} {firstbyte}")

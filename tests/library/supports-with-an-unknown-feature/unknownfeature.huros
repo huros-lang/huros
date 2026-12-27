@@ -1,0 +1,5 @@
+import simd
+
+function main()
+    if simd.supports("featurethatdoesnotexist")
+        print("supported")

@@ -1,0 +1,5 @@
+function main()
+    constant values = [1, 2, 3]
+    constant parts = values.splitat(3)
+    print("{parts.0.length} {parts.1.length}")
+    ignore(values.splitat(4))

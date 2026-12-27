@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.18, expectequal: values that differ trap with T0007 and a message that shows both, here checked for the actual value."
+origin = "tests/rules.toml, program expectequal-shows-the-actual-value"
+section = "9.18"
+source = "actual.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+stderr-text = "crimson"

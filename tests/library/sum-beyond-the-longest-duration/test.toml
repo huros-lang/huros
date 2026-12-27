@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.22, add: + on durations calls it, and a sum that overflows traps with T0002."
+origin = "tests/rules.toml, program sum-beyond-the-longest-duration"
+section = "9.22"
+source = "longsum.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

@@ -1,0 +1,5 @@
+function main()
+    variable values = [1, 2, 3]
+    constant parts = values.editsplitat(3)
+    print("{parts.0.length} {parts.1.length}")
+    ignore(values.editsplitat(4))

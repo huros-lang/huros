@@ -1,0 +1,5 @@
+function main()
+    constant small = regionview(2, 7)
+    print("{small[0]} {small[1]}")
+    constant large = regionview(unsignedinteger.maximum, 7)
+    print("{large.length}")

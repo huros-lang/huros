@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.9, absolute: the absolute value of the minimum of a signed integer type traps with T0002."
+origin = "tests/rules.toml, program absolute-value-of-the-minimum"
+section = "9.9"
+source = "magnitude.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

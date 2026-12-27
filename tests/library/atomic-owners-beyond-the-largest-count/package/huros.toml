@@ -1,0 +1,6 @@
+[package]
+name = "atomicowners"
+version = "1.0.0"
+
+[profile.debug]
+optimize = "speed"

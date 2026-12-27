@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.2, splitat: an index equal to the length gives an empty second part, and one that exceeds the length traps with T0001."
+origin = "tests/rules.toml, program splitat-beyond-the-length"
+section = "9.2"
+source = "parts.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

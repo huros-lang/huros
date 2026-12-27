@@ -1,0 +1,4 @@
+[package]
+name = "shapes"
+version = "1.4.2"
+kind = "library"

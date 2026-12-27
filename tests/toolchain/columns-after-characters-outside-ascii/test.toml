@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 2
+title = "Section 8.13 with erratum E14: a column counts the Unicode scalar values before it, not bytes, UTF-16 units or characters as displayed, so é counts as one, e with a combining accent as two, and 水 and 😀 as one each before the dollar sign (H0011)."
+origin = "tests/rules.toml, program columns-after-characters-outside-ascii"
+section = "8.13"
+source = "counted.huros"
+command = "check"
+code = "H0011"
+requires = []
+position = "line 2, column 23"

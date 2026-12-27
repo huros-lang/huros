@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 8.13 with erratum E14: a column counts the Unicode scalar values before it, also for a name in a hole of a literal that holds characters of two, three and four bytes (H0201)."
+origin = "tests/rules.toml, program name-after-characters-outside-ascii"
+section = "8.13"
+source = "counted.huros"
+command = "check"
+code = "H0201"
+requires = []
+position = "line 2, column 19"

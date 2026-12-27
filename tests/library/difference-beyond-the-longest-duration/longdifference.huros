@@ -1,0 +1,7 @@
+import time
+
+function main()
+    constant least = time.nanoseconds(integer64.minimum)
+    constant greater = time.nanoseconds(integer64.minimum + 1)
+    print("{greater - time.nanoseconds(1) == least}")
+    ignore(least - time.nanoseconds(1))

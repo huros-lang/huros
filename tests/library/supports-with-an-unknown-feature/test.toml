@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 9.12, supports: a literal feature name that the compilation target does not define is error H0313."
+origin = "tests/rules.toml, program supports-with-an-unknown-feature"
+section = "9.12"
+source = "unknownfeature.huros"
+command = "check"
+code = "H0313"
+requires = []

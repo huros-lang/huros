@@ -1,0 +1,5 @@
+import strings
+
+function main()
+    print(strings.repeated("ab", 2))
+    print(strings.repeated("ab", unsignedinteger.maximum))

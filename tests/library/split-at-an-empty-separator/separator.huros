@@ -1,0 +1,7 @@
+import strings
+
+function main()
+    for part in strings.split("a,b", ",")
+        print(part)
+    for part in strings.split("a,b", "")
+        print(part)

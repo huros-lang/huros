@@ -1,0 +1,8 @@
+import sync
+
+function main()
+    constant gate = sync.barrier(1)
+    gate.arrive()
+    print("passed")
+    constant closed = sync.barrier(0)
+    closed.arrive()

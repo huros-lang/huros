@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    constant first = memory.atomicshared of integer (memory.heap, 7)
+    print("{first.contents()}")
+    while true
+        memory.forget(first.share())

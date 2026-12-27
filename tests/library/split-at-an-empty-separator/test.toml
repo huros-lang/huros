@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.7, split: an empty separator traps with T0007."
+origin = "tests/rules.toml, program split-at-an-empty-separator"
+section = "9.7"
+source = "separator.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

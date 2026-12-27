@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 9.2, operations on sequences: editsplitat gives two disjoint editviews, which two threads may edit at the same time."
+origin = "tests/rules.toml, program halves-edited-in-parallel"
+section = "9.2"
+source = "halves.huros"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

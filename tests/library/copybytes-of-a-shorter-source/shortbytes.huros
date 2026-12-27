@@ -1,0 +1,7 @@
+import memory
+
+function main()
+    variable target = array of (unsignedinteger8, 3) (0)
+    memory.copybytes(edit target, [1, 2, 3])
+    print("{target[2]}")
+    memory.copybytes(edit target, [4, 5])

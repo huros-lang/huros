@@ -1,0 +1,15 @@
+import threads
+
+function doubleall(editview of integer values)
+    for edit value in values
+        value *= 2
+
+function main()
+    variable numbers = [1, 2, 3, 4, 5, 6]
+    constant (left, right) = numbers.editsplitat(3)
+    function doubleleft()
+        doubleall(edit left)
+    function doubleright()
+        doubleall(edit right)
+    threads.join(move doubleleft, move doubleright)
+    print("{numbers}")

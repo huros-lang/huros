@@ -1,0 +1,13 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.18, expect: a condition that holds changes nothing, and a false one traps with T0007 and the message."
+origin = "tests/rules.toml, program expect-of-a-false-condition"
+section = "9.18"
+source = "expectation.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "
+stderr-text = "sums differ"

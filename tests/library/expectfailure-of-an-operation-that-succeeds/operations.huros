@@ -1,0 +1,13 @@
+import testing
+
+enumeration refusal
+    refused
+
+function main()
+    function refuse() fails refusal
+        fail refused
+    function accept() fails refusal
+        pass
+    testing.expectfailure(move refuse)
+    print("failed as expected")
+    testing.expectfailure(move accept)

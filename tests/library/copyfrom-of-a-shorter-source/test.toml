@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.2, copyfrom: the source has the same length, and one that is shorter traps with T0001."
+origin = "tests/rules.toml, program copyfrom-of-a-shorter-source"
+section = "9.2"
+source = "shorter.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

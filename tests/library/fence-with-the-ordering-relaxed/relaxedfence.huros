@@ -1,0 +1,9 @@
+import atomics
+
+function main()
+    atomics.fence(atomics.ordering.acquire)
+    atomics.fence(atomics.ordering.release)
+    atomics.fence(atomics.ordering.acquirerelease)
+    atomics.fence(atomics.ordering.sequential)
+    print("fenced")
+    atomics.fence(atomics.ordering.relaxed)

@@ -1,0 +1,6 @@
+import random
+
+function main()
+    variable source = random.generator(3)
+    print("{source.between(4, 4)}")
+    print("{source.between(5, 4)}")

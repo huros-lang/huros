@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.2, swapelements: an index out of range, here the second one, traps with T0001."
+origin = "tests/rules.toml, program swapelements-with-a-second-index-out-of-range"
+section = "9.2"
+source = "secondindex.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

@@ -1,0 +1,10 @@
+import memory
+from collections import list
+
+function main()
+    variable letters = list of string (memory.heap)
+    letters.insert(0, "a")
+    letters.insert(1, "c")
+    letters.insert(1, "b")
+    print("{letters[0]}{letters[1]}{letters[2]}")
+    letters.insert(4, "e")

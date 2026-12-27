@@ -1,0 +1,6 @@
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    print("{cell.load(atomics.ordering.acquire)}")
+    print("{cell.load(atomics.ordering.release)}")

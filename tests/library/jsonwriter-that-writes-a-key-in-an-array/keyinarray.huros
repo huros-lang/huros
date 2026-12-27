@@ -1,0 +1,10 @@
+import memory
+import serialization
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginarray()
+    print("begun")
+    writer.writekey("name")

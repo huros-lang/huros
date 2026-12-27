@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.18, expectfailure: an operation that fails passes the test, and one that succeeds traps with T0007."
+origin = "tests/rules.toml, program expectfailure-of-an-operation-that-succeeds"
+section = "9.18"
+source = "operations.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

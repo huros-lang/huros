@@ -1,0 +1,8 @@
+import memory
+from collections import list
+
+function main()
+    variable bytes = list of unsignedinteger8 (memory.heap)
+    bytes.append(1)
+    print("{bytes.length}")
+    bytes.reserve(unsignedinteger.maximum)

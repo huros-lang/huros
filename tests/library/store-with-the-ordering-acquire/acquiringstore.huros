@@ -1,0 +1,7 @@
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    cell.store(6, atomics.ordering.release)
+    print("{cell.load(atomics.ordering.relaxed)}")
+    cell.store(7, atomics.ordering.acquire)

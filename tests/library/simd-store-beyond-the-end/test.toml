@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.12, store: the lanes may end where the editview ends, and an offset with fewer than N elements after it traps with T0001."
+origin = "tests/rules.toml, program simd-store-beyond-the-end"
+section = "9.12"
+source = "storedlanes.huros"
+code = "T0001"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

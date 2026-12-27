@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.7, repeated: a result size that overflows traps with T0002."
+origin = "tests/rules.toml, program repeated-beyond-the-largest-length"
+section = "9.7"
+source = "repetition.huros"
+code = "T0002"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.11, store: the ordering acquirerelease is not valid for a store and traps with T0007."
+origin = "tests/rules.toml, program store-with-the-ordering-acquirerelease"
+section = "9.11"
+source = "bothwaysstore.huros"
+code = "T0007"
+requires = ["atomics64", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

@@ -1,0 +1,8 @@
+import memory
+from collections import list
+
+function main()
+    variable numbers = list of integer (memory.heap)
+    numbers.append(1)
+    numbers.extend(numbers.elements())
+    print("{numbers.length}")

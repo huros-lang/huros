@@ -1,0 +1,9 @@
+import memory
+import sync
+
+function main()
+    constant ends = sync.openchannel of integer (1, memory.heap)
+    must ends.0.send(7)
+    print("{must ends.1.receive()}")
+    constant closed = sync.openchannel of integer (0, memory.heap)
+    must closed.0.send(8)

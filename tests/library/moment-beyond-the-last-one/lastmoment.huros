@@ -1,0 +1,5 @@
+import time
+
+function main()
+    print("{time.calendar(time.fromunixseconds(86400)).year}")
+    ignore(time.fromunixseconds(integer64.maximum))

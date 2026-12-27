@@ -1,0 +1,10 @@
+kind = "reject-code"
+milestone = 10
+title = "Section 9.2: printerror does not exist on freestanding targets (H0207)."
+origin = "tests/rules.toml, program printerror-on-a-freestanding-target"
+section = "9.2"
+source = "reporting.huros"
+target = "thumbv7em-none-eabihf"
+command = "check"
+code = "H0207"
+requires = []

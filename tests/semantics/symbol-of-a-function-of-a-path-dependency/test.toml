@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 8
+title = "Section 7.5 with errata E11 and E13: the package identity of a package in a local directory is made of path+ with its path from the root package's source root, an empty directory and the compatibility line of its version, so a foreign declaration reaches area of the package in libraries/shapes under the symbol name made from it."
+origin = "tests/rules.toml, program symbol-of-a-function-of-a-path-dependency"
+section = "7.5"
+source = "package"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 9.10, uncheckedreinterpret: the type of the result has the same size as that of the value, and different sizes are H0301 also in unchecked code."
+origin = "tests/rules.toml, program uncheckedreinterpret-between-different-sizes"
+section = "9.10"
+source = "narrowing.huros"
+command = "check"
+code = "H0301"
+requires = []

@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 5
+title = "Section 9.2, swap: the two places must not overlap, and an element overlaps itself (H0404)."
+origin = "tests/rules.toml, program swap-of-a-place-with-itself"
+section = "9.2"
+source = "itself.huros"
+command = "check"
+code = "H0404"
+requires = []

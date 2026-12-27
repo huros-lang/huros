@@ -1,0 +1,4 @@
+function main()
+    variable values = [1, 2, 3]
+    swap(edit values[0], edit values[0])
+    print("{values[0]}")

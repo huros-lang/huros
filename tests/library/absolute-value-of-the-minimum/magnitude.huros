@@ -1,0 +1,6 @@
+import math
+
+function main()
+    constant integer8 small = -127
+    print("{math.absolute(small)}")
+    print("{math.absolute(integer8.minimum)}")

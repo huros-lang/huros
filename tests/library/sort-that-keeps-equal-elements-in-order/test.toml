@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 9.2, sortelements: the sort is stable, so entries whose keys are equal keep their order."
+origin = "tests/rules.toml, program sort-that-keeps-equal-elements-in-order"
+section = "9.2"
+source = "entries.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

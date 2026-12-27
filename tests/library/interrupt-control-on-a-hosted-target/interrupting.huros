@@ -1,0 +1,4 @@
+import hardware
+
+function main()
+    ignore(hardware.disableinterrupts())

@@ -1,0 +1,7 @@
+import math
+
+function main()
+    constant integer8 first = -96
+    constant integer8 second = 36
+    print("{math.greatestcommondivisor(first, second)}")
+    print("{math.greatestcommondivisor(integer8.minimum, second)}")

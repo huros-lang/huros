@@ -1,0 +1,6 @@
+import simd
+
+function main()
+    constant values = array of (float32, 5) (2.0)
+    print("{simd.sum(simd.load of (float32, 4) (values, 1))}")
+    print("{simd.sum(simd.load of (float32, 4) (values, 2))}")

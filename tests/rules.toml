@@ -15,6 +15,11 @@ text = "assigning to a `read` loan is an error (`H0409`)."
 reported."assigning to a `read` loan is an error" = ["safety/review-log/c08-f09a", "safety/review-log/c02-f01b"]
 
 [[rule]]
+place = "Section 1.5"
+text = "a thread that foreign code created has none, and an allocation of one byte or more on it traps with `T0005` (Section 5.7)."
+reported."an allocation of one byte or more on it traps with `T0005`" = ["safety/review-log/c16-f01a"]
+
+[[rule]]
 place = "Section 1.7"
 text = "If the addition overflowed, the program would stop with trap `T0002` at that addition instead of producing a wrapped value."
 reported."If the addition overflowed, the program would stop with trap `T0002` at that addition instead of producing a wrapped value." = ["safety/example-overflow-1"]
@@ -19710,6 +19715,44 @@ text = "Only `pragma linkname` gives a definition another name, which is why it 
 accepted."Only `pragma linkname` gives a definition another name" = ["toolchain/compile-library"]
 accepted."an audited assumption pragma" = ["toolchain/unchecked-definitions"]
 
+[[program]]
+id = "symbol-of-a-function-of-a-path-dependency"
+disposition = "run"
+stdout = "12 35\n"
+rule = "Section 7.5 with errata E11 and E13: the package identity of a package in a local directory is made of path+ with its path from the root package's source root, an empty directory and the compatibility line of its version, so a foreign declaration reaches area of the package in libraries/shapes under the symbol name made from it."
+manifest = '''
+[package]
+name = "drawing"
+version = "1.0.0"
+
+[dependencies]
+shapes = { path = "libraries/shapes" }
+'''
+source = "source/main.huros"
+program = '''
+from shapes.library import area
+
+pragma linkname "_H1618f1a56a682acadf14shapes.library4area"
+pragma callingconvention huros
+foreign function integer areabysymbol(integer width, integer height)
+
+function main()
+    unchecked "areabysymbol names area of shapes by its default symbol name, with the same signature and convention"
+        print("{area(3, 4)} {areabysymbol(5, 7)}")
+'''
+
+[program.files]
+"libraries/shapes/huros.toml" = '''
+[package]
+name = "shapes"
+version = "1.4.2"
+kind = "library"
+'''
+"libraries/shapes/source/library.huros" = '''
+export function integer area(integer width, integer height)
+    return width * height
+'''
+
 [[rule]]
 place = "Section 7.6"
 text = "The semantics of a program never depend on the profile: residual checks, overflow traps and evaluation order are identical in all profiles, and `pragma checks forbid` accepts or rejects the same programs."
@@ -21531,6 +21574,613 @@ function main()
     print("closed"))
 '''
 
+[[program]]
+id = "columns-after-characters-outside-ascii"
+disposition = "program"
+code = "H0011"
+position = "line 2, column 23"
+rule = "Section 8.13 with erratum E14: a column counts the Unicode scalar values before it, not bytes, UTF-16 units or characters as displayed, so é counts as one, e with a combining accent as two, and 水 and 😀 as one each before the dollar sign (H0011)."
+source = "counted.huros"
+program = """
+function main()
+    print("é e\u0301 水 😀") $
+"""
+
+[[program]]
+id = "name-after-characters-outside-ascii"
+disposition = "program"
+code = "H0201"
+position = "line 2, column 19"
+rule = "Section 8.13 with erratum E14: a column counts the Unicode scalar values before it, also for a name in a hole of a literal that holds characters of two, three and four bytes (H0201)."
+source = "counted.huros"
+program = '''
+function main()
+    print("é 水 😀 {missing}")
+'''
+
+[[rule]]
+place = "Section 9.1"
+text = "A program that imports a module its target does not provide is rejected with error `H0207`, so a freestanding build never fails at link time because of a missing operating system."
+reported."A program that imports a module its target does not provide is rejected with error `H0207`, so a freestanding build never fails at link time because of a missing operating system." = ["semantics/hosted-module-on-a-freestanding-target"]
+
+[[rule]]
+place = "Section 9.1"
+text = "They are available on every hosted target (Section 8.10); on WebAssembly with WASI they are available to the extent the WASI version provides the underlying interfaces, and the remaining functions report `io.error.unsupported`, or, when they cannot fail, are unavailable (`H0207`) or give the value that their entry states, as each module's availability line says."
+reported."are unavailable (`H0207`)" = ["safety/review-log/c17-f12b"]
+accepted."the remaining functions report `io.error.unsupported`" = ["safety/review-log/c17-f12d", "safety/review-log/c17-f12f"]
+accepted."give the value that their entry states" = ["safety/review-log/c17-f12g"]
+
+[[rule]]
+place = "Section 9.2"
+text = "An array place is coerced to a view, and an editable array place to an editview, where the signature expects one (Section 4.19)."
+accepted."An array place is coerced to a view, and an editable array place to an editview, where the signature expects one (Section 4.19)." = ["library/builtins-4"]
+
+[[rule]]
+place = "Section 9.2"
+text = "all of them can be evaluated at compile time except `start` and `address`, whose values are addresses."
+reported."except `start` and `address`, whose values are addresses" = ["library/start-of-a-string-at-compile-time"]
+accepted."all of them can be evaluated at compile time" = ["library/members-of-sequences-at-compile-time"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the number of elements, or of bytes for a string |"
+accepted."| the number of elements, or of bytes for a string |" = ["library/members-of-sequences-at-their-limits"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the address of the first element, never zero, even for an empty view |"
+accepted."| the address of the first element, never zero, even for an empty view |" = ["library/members-of-sequences-at-their-limits", "safety/review-log/c20-f03b"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the text as bytes |"
+accepted."| the text as bytes |" = ["lexical/string-escapes"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the first or the last element | `none` when empty |"
+accepted."the first or the last element" = ["library/builtins-4"]
+accepted."`none` when empty" = ["library/members-of-sequences-at-their-limits"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| `splitat` | `function tuple of (view of T, view of T) splitat(view of T items, unsignedinteger index) from items where T is type` | the elements before and from `index` | `T0001` when `index` exceeds the length | constant |"
+reported."`T0001` when `index` exceeds the length" = ["library/splitat-beyond-the-length"]
+accepted."the elements before and from `index`" = ["library/members-of-sequences-at-their-limits"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| `editsplitat` | `function tuple of (editview of T, editview of T) editsplitat(editview of T items, unsignedinteger index) from items where T is type` | the same as two disjoint editviews, which may be edited independently and in parallel | `T0001` as above | constant |"
+reported."`T0001` as above" = ["library/editsplitat-beyond-the-length"]
+accepted."the same as two disjoint editviews, which may be edited independently and in parallel" = ["library/halves-edited-in-parallel", "safety/example-exclusive-3"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| `swapelements` | `function swapelements(editview of T items, unsignedinteger first, unsignedinteger second) where T is type` | exchanges two elements; correct when the indices are equal | `T0001` for an index out of range | constant |"
+reported."`T0001` for an index out of range" = [
+    "library/swapelements-with-a-second-index-out-of-range",
+    "library/swapelements-with-a-first-index-out-of-range",
+    "library/swapelements-with-equal-indices-out-of-range",
+]
+reported."correct when the indices are equal" = ["library/swapelements-with-equal-indices-out-of-range"]
+accepted."exchanges two elements" = ["safety/example-aliasing-3"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| sets every element to a copy of `value` |"
+accepted."| sets every element to a copy of `value` |" = ["library/builtins-4"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| `copyfrom` | `function copyfrom(editview of T items, view of T source) where T is copyable` | copies `source`, which has the same length | `T0001` for different lengths | linear |"
+reported."`T0001` for different lengths" = ["library/copyfrom-of-a-shorter-source", "library/copyfrom-of-a-longer-source"]
+accepted."copies `source`, which has the same length" = ["library/builtins-4"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| whether an equal element exists, and the index of the first one |"
+accepted."| whether an equal element exists, and the index of the first one |" = ["library/builtins-4", "library/members-of-sequences-at-their-limits"]
+
+[[rule]]
+place = "Section 9.2"
+text = "a stable sort in place"
+accepted."a stable sort in place" = ["library/sort-that-keeps-equal-elements-in-order", "library/builtins-4"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the value, leaving `none` in the place |"
+accepted."| the value, leaving `none` in the place |" = ["library/builtins-4", "library/members-of-sequences-at-their-limits"]
+
+[[rule]]
+place = "Section 9.2"
+text = "All of them except `address` are unchecked, with the obligations of Section 5.11"
+reported."All of them except `address` are unchecked" = [
+    "safety/review-log/c02-f16c",
+    "safety/store-in-checked-code",
+    "safety/volatileload-in-checked-code",
+    "safety/volatilestore-in-checked-code",
+    "safety/offset-in-checked-code",
+    "safety/pointer-from-an-address-in-checked-code",
+]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the address as an integer | none; checked |"
+accepted."| the address as an integer | none; checked |" = ["safety/review-log/c05-f07b"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| a copy of the value at the address |"
+accepted."| a copy of the value at the address |" = ["safety/review-log/c05-f07b", "library/builtins-6"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| writes `value` at the address without destroying what was there |"
+accepted."| writes `value` at the address without destroying what was there |" = ["library/builtins-6"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the address `count` elements of T further, which may be negative |"
+accepted."| the address `count` elements of T further, which may be negative |" = ["safety/review-log/c05-f07b"]
+
+[[rule]]
+place = "Section 9.2"
+text = "| the pointer with that address |"
+accepted."| the pointer with that address |" = ["safety/review-log/c05-f07b"]
+
+[[rule]]
+place = "Section 9.2"
+text = "which gives the value with that address."
+accepted."which gives the value with that address." = ["safety/review-log/c17-f04a"]
+
+[[program]]
+id = "splitat-beyond-the-length"
+disposition = "trap"
+code = "T0001"
+stdout = "3 0\n"
+rule = "Section 9.2, splitat: an index equal to the length gives an empty second part, and one that exceeds the length traps with T0001."
+source = "parts.huros"
+program = '''
+function main()
+    constant values = [1, 2, 3]
+    constant parts = values.splitat(3)
+    print("{parts.0.length} {parts.1.length}")
+    ignore(values.splitat(4))
+'''
+
+[[program]]
+id = "editsplitat-beyond-the-length"
+disposition = "trap"
+code = "T0001"
+stdout = "3 0\n"
+rule = "Section 9.2, editsplitat: an index equal to the length gives an empty second part, and one that exceeds the length traps with T0001."
+source = "editparts.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    constant parts = values.editsplitat(3)
+    print("{parts.0.length} {parts.1.length}")
+    ignore(values.editsplitat(4))
+'''
+
+[[program]]
+id = "swapelements-with-a-second-index-out-of-range"
+disposition = "trap"
+code = "T0001"
+stdout = "3 2 1\n"
+rule = "Section 9.2, swapelements: an index out of range, here the second one, traps with T0001."
+source = "secondindex.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    values.swapelements(0, 2)
+    print("{values[0]} {values[1]} {values[2]}")
+    values.swapelements(0, 3)
+'''
+
+[[program]]
+id = "swapelements-with-a-first-index-out-of-range"
+disposition = "trap"
+code = "T0001"
+stdout = "3 2 1\n"
+rule = "Section 9.2, swapelements: an index out of range, here the first one, traps with T0001."
+source = "firstindex.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    values.swapelements(2, 0)
+    print("{values[0]} {values[1]} {values[2]}")
+    values.swapelements(3, 0)
+'''
+
+[[program]]
+id = "swapelements-with-equal-indices-out-of-range"
+disposition = "trap"
+code = "T0001"
+stdout = "1 2 3\n"
+rule = "Section 9.2, swapelements: two equal indices change nothing, and they trap with T0001 when they are out of range."
+source = "equalindices.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    values.swapelements(1, 1)
+    print("{values[0]} {values[1]} {values[2]}")
+    values.swapelements(3, 3)
+'''
+
+[[program]]
+id = "copyfrom-of-a-shorter-source"
+disposition = "trap"
+code = "T0001"
+stdout = "4 5 6\n"
+rule = "Section 9.2, copyfrom: the source has the same length, and one that is shorter traps with T0001."
+source = "shorter.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    values.copyfrom([4, 5, 6])
+    print("{values[0]} {values[1]} {values[2]}")
+    values.copyfrom([7, 8])
+'''
+
+[[program]]
+id = "copyfrom-of-a-longer-source"
+disposition = "trap"
+code = "T0001"
+stdout = "4 5 6\n"
+rule = "Section 9.2, copyfrom: the source has the same length, and one that is longer traps with T0001."
+source = "longer.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    values.copyfrom([4, 5, 6])
+    print("{values[0]} {values[1]} {values[2]}")
+    values.copyfrom([7, 8, 9, 10])
+'''
+
+[[program]]
+id = "printerror-on-a-freestanding-target"
+disposition = "program"
+code = "H0207"
+target = "thumbv7em-none-eabihf"
+rule = "Section 9.2: printerror does not exist on freestanding targets (H0207)."
+source = "reporting.huros"
+program = '''
+import diagnostics
+
+pragma entry
+function never start()
+    printerror("hello")
+    while true
+        pass
+
+pragma traphandler
+function never stop(diagnostics.trapinfo information)
+    ignore(information)
+    while true
+        pass
+'''
+
+[[program]]
+id = "swap-of-a-place-with-itself"
+disposition = "program"
+code = "H0404"
+rule = "Section 9.2, swap: the two places must not overlap, and an element overlaps itself (H0404)."
+source = "itself.huros"
+program = '''
+function main()
+    variable values = [1, 2, 3]
+    swap(edit values[0], edit values[0])
+    print("{values[0]}")
+'''
+
+[[program]]
+id = "regionview-larger-than-any-address"
+disposition = "trap"
+code = "T0002"
+stdout = "7 7\n"
+rule = "Section 9.2, regionview: a size in bytes that overflows unsignedinteger, here that of 2^64 - 1 numbers of 8 bytes on a 64-bit target, traps with T0002."
+source = "overflowing.huros"
+program = '''
+function main()
+    constant small = regionview(2, 7)
+    print("{small[0]} {small[1]}")
+    constant large = regionview(unsignedinteger.maximum, 7)
+    print("{large.length}")
+'''
+
+[[program]]
+id = "members-of-sequences-at-their-limits"
+disposition = "run"
+stdout = "true true\n0 false\n1 3\n2 0\ntrue\n7 true\ntrue true\n"
+rule = "Section 9.2, operations on sequences: first and last give none when a view is empty, find gives the index of the first equal element, contains tells whether there is one, splitat gives the elements before and from an index, a string counts its bytes, the start of an empty view is not zero, and takevalue leaves none in the place."
+source = "limits.huros"
+program = '''
+function main()
+    constant numbers = [5, 3, 5]
+    constant view of integer empty = numbers[0 until 0]
+    print("{empty.first() is none} {empty.last() is none}")
+    print("{numbers.find(5) else 99} {numbers.contains(7)}")
+    constant parts = numbers.splitat(1)
+    print("{parts.0.length} {parts.1[0]}")
+    print("{"é".length} {"".bytes.length}")
+    print("{empty.start.address != 0}")
+    variable optional of integer slot = 7
+    print("{slot.takevalue() else 0} {slot is none}")
+    print("{slot.takevalue() is none} {slot is none}")
+'''
+
+[[program]]
+id = "sort-that-keeps-equal-elements-in-order"
+disposition = "run"
+stdout = "a c e b d f\n"
+rule = "Section 9.2, sortelements: the sort is stable, so entries whose keys are equal keep their order."
+source = "entries.huros"
+program = '''
+structure Entry
+    integer key
+    character label
+
+function boolean equals(Entry first, Entry second)
+    return first.key == second.key
+
+function order compare(Entry first, Entry second)
+    if first.key < second.key
+        return less
+    if first.key > second.key
+        return greater
+    return equal
+
+function main()
+    variable entries = [
+        Entry(key = 2, label = "b"), Entry(key = 1, label = "a"), Entry(key = 2, label = "d"),
+        Entry(key = 1, label = "c"), Entry(key = 1, label = "e"), Entry(key = 2, label = "f")]
+    entries.sortelements()
+    print("{entries[0].label} {entries[1].label} {entries[2].label} {entries[3].label} {entries[4].label} {entries[5].label}")
+'''
+
+[[program]]
+id = "start-of-a-string-at-compile-time"
+disposition = "program"
+code = "H0316"
+rule = "Section 9.2, operations on sequences: start cannot be evaluated at compile time, because its value is an address, so a module-level constant cannot hold it (H0316)."
+source = "address.huros"
+program = '''
+constant unsignedinteger place = "huros".start.address
+
+function main()
+    print("{place != 0}")
+'''
+
+[[program]]
+id = "members-of-sequences-at-compile-time"
+disposition = "run"
+stdout = "[1, 3, 5, 9]\n4 5 true 10 2 true\n[7, 7, 9, 5]\n3 104\n"
+rule = "Section 9.2, operations on sequences: all of them can be evaluated at compile time except start and address."
+source = "evaluatedmembers.huros"
+program = '''
+function array of (integer, 4) sorted()
+    variable numbers = [5, 3, 9, 1]
+    numbers.sortelements()
+    return numbers
+
+function string described()
+    constant numbers = sorted()
+    constant parts = numbers.splitat(2)
+    variable optional of integer slot = parts.1[0]
+    constant taken = slot.takevalue() else 0
+    variable ends = 0
+    if constant head = numbers.first()
+        ends += head
+    if constant tail = numbers.last()
+        ends += tail
+    return "{numbers.length} {taken} {slot is none} {ends} {numbers.find(5) else 9} {numbers.contains(9)}"
+
+function array of (integer, 4) edited()
+    variable numbers = [0, 0, 0, 0]
+    numbers.fill(7)
+    constant parts = numbers.editsplitat(2)
+    parts.1.copyfrom([5, 9])
+    numbers.swapelements(2, 3)
+    return numbers
+
+constant array of (integer, 4) arranged = sorted()
+constant string description = described()
+constant array of (integer, 4) changed = edited()
+constant unsignedinteger bytecount = "hé".bytes.length
+constant unsignedinteger8 firstbyte = "hé".bytes[0]
+
+function main()
+    print("{arranged}")
+    print(description)
+    print("{changed}")
+    print("{bytecount} {firstbyte}")
+'''
+
+[[program]]
+id = "halves-edited-in-parallel"
+disposition = "run"
+stdout = "[2, 4, 6, 8, 10, 12]\n"
+rule = "Section 9.2, operations on sequences: editsplitat gives two disjoint editviews, which two threads may edit at the same time."
+source = "halves.huros"
+program = '''
+import threads
+
+function doubleall(editview of integer values)
+    for edit value in values
+        value *= 2
+
+function main()
+    variable numbers = [1, 2, 3, 4, 5, 6]
+    constant (left, right) = numbers.editsplitat(3)
+    function doubleleft()
+        doubleall(edit left)
+    function doubleright()
+        doubleall(edit right)
+    threads.join(move doubleleft, move doubleright)
+    print("{numbers}")
+'''
+
+[[rule]]
+place = "Section 9.4"
+text = "a program cannot declare conformance to them."
+reported."a program cannot declare conformance to them." = ["safety/review-log/c19-f08a", "safety/review-log/c19-f08b", "safety/review-log/c19-f08c"]
+
+[[rule]]
+place = "Section 9.4"
+text = "`debug` calls `debugformat` instead of `format`, and padding is added around the text the function writes."
+accepted."padding is added around the text the function writes" = ["library/standard-interfaces-2"]
+
+[[rule]]
+place = "Section 9.4"
+text = "The other format words apply only to numbers, strings and characters, as Section 2.9.5 lists, and are error `H0311` on any other type."
+reported."The other format words apply only to numbers, strings and characters, as Section 2.9.5 lists, and are error `H0311` on any other type." = ["lexical/sign-of-a-boolean", "lexical/format-word-of-another-type", "lexical/quoted-of-an-integer"]
+
+[[rule]]
+place = "Section 9.4"
+text = "A `for` loop over a subject of type `Collection` uses `iterable` (`for x in c`), `editable` (`for edit x in c`) or `consumable` (`for x in move c`)."
+reported."uses `iterable` (`for x in c`)" = ["safety/review-log/c10-f05d"]
+reported."`editable` (`for edit x in c`)" = ["safety/review-log/c10-f06c"]
+reported."`consumable` (`for x in move c`)" = ["safety/review-log/c10-f06d"]
+accepted."A `for` loop over a subject of type `Collection` uses `iterable` (`for x in c`), `editable` (`for edit x in c`) or `consumable` (`for x in move c`)." = ["library/standard-interfaces-4", "safety/review-log/c10-f06b"]
+
+[[rule]]
+place = "Section 9.4"
+text = "each is satisfied exactly by the types listed, a program cannot add a type to one, and each gives generic code the operations listed."
+reported."each is satisfied exactly by the types listed" = [
+    "safety/review-log/c03-f10a",
+    "safety/review-log/c03-f10d",
+    "safety/review-log/c03-f10f",
+    "safety/review-log/c03-f10g",
+    "safety/review-log/c03-f10h",
+    "safety/review-log/c03-f10zi",
+    "safety/review-log/c03-f10zj",
+    "safety/review-log/c03-f10zk",
+]
+accepted."satisfied exactly by the types listed" = ["safety/review-log/c03-f10zh"]
+accepted."each gives generic code the operations listed" = [
+    "safety/review-log/c03-f10l",
+    "safety/review-log/c03-f10m",
+    "safety/review-log/c03-f10n",
+    "safety/review-log/c03-f10o",
+    "safety/review-log/c03-f10p",
+    "safety/review-log/c03-f10q",
+    "safety/review-log/c03-f10r",
+]
+
+[[rule]]
+place = "Section 9.4"
+text = "| integers of widths 8, 16, 32 and 64, `integer`, `unsignedinteger`, `boolean` and pointers to unanchored types, and 128-bit integers where `target.hasfeature(\"atomic128\")` holds |"
+reported."integers of widths 8, 16, 32 and 64" = ["safety/review-log/c05-f19b", "safety/review-log/c05-f19f"]
+reported."pointers to unanchored types" = ["safety/review-log/c03-f02h"]
+
+[[rule]]
+place = "Section 9.4"
+text = "`equatable`, `ordered`, `printable`, `hashing.hashable`, `addable`, `subtractable`, `multipliable`, `divisible`, and `negatable` for signed types |"
+reported."`negatable` for signed types" = ["safety/review-log/c03-f10j"]
+accepted."`equatable`, `ordered`, `printable`, `hashing.hashable`, `addable`, `subtractable`, `multipliable`, `divisible`, and `negatable` for signed types |" = ["safety/review-log/c03-f10i"]
+
+[[rule]]
+place = "Section 9.4"
+text = "`equatable`, by IEEE equality; `ordered`, by the IEEE total order (Section 4.20); `printable`, `addable`, `subtractable`, `multipliable`, `divisible` and `negatable`; not `hashing.hashable` |"
+reported."not `hashing.hashable`" = ["safety/review-log/c03-f10zd", "safety/review-log/c05-f14b"]
+accepted."`equatable`, by IEEE equality; `ordered`, by the IEEE total order (Section 4.20); `printable`, `addable`, `subtractable`, `multipliable`, `divisible` and `negatable`; not `hashing.hashable` |" = ["safety/review-log/c03-f10i"]
+
+[[rule]]
+place = "Section 9.4"
+text = "| `equatable`, `ordered` with `false` before `true`, `printable`, `hashing.hashable` |"
+reported."| `equatable`, `ordered` with `false` before `true`, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10ze"]
+accepted."| `equatable`, `ordered` with `false` before `true`, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10i"]
+
+[[rule]]
+place = "Section 9.4"
+text = "| `equatable`, `ordered` by scalar value, `printable`, `hashing.hashable` |"
+reported."| `equatable`, `ordered` by scalar value, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10zf"]
+accepted."| `equatable`, `ordered` by scalar value, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10i"]
+
+[[rule]]
+place = "Section 9.4"
+text = "| `equatable`, `ordered` by bytes, `printable`, `hashing.hashable` |"
+reported."| `equatable`, `ordered` by bytes, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10zg"]
+accepted."| `equatable`, `ordered` by bytes, `printable`, `hashing.hashable` |" = ["safety/review-log/c03-f10i", "safety/review-log/c03-f10c"]
+
+[[rule]]
+place = "Section 9.4"
+text = "| `equatable`, `ordered` (element by element, with `none` first) and `hashing.hashable` when all their components are; `printable` when all their components are |"
+reported."`equatable`, `ordered` (element by element, with `none` first) and `hashing.hashable` when all their components are" = [
+    "safety/review-log/c03-f10s",
+    "safety/review-log/c03-f10t",
+    "safety/review-log/c03-f10u",
+    "safety/review-log/c03-f10v",
+    "safety/review-log/c03-f10w",
+    "safety/review-log/c03-f10x",
+    "safety/review-log/c03-f10y",
+    "safety/review-log/c03-f10z",
+    "safety/review-log/c03-f10za",
+]
+reported."`printable` when all their components are" = ["safety/review-log/c03-f10k", "safety/review-log/c03-f10zb", "safety/review-log/c03-f10zc"]
+accepted."`ordered` (element by element, with `none` first)" = ["safety/review-log/c03-f10c"]
+
+[[rule]]
+place = "Section 9.4"
+text = "Integers print in decimal, with a leading `-` when negative."
+accepted."Integers print in decimal, with a leading `-` when negative." = ["safety/review-log/c11-f08a"]
+
+[[rule]]
+place = "Section 9.4"
+text = "When E is from -5 to 16 the value is written in positional notation: the digits with the decimal point placed by E, zeros added between the point and the digits or after the digits as needed, and `.0` added when no digit follows the point, as in `2500.0`, `0.1` and `0.00001`."
+accepted."When E is from -5 to 16 the value is written in positional notation: the digits with the decimal point placed by E, zeros added between the point and the digits or after the digits as needed, and `.0` added when no digit follows the point, as in `2500.0`, `0.1` and `0.00001`." = ["safety/review-log/c18-f09"]
+
+[[rule]]
+place = "Section 9.4"
+text = "Otherwise it is written as d1, then a point and d2 to dn when there is more than one digit, then `e` and E in decimal with a `-` when negative, as in `1e17`, `1.5e-7` and `5e-324`."
+accepted."Otherwise it is written as d1, then a point and d2 to dn when there is more than one digit, then `e` and E in decimal with a `-` when negative, as in `1e17`, `1.5e-7` and `5e-324`." = ["safety/review-log/c18-f09"]
+
+[[rule]]
+place = "Section 9.4"
+text = "Zero prints `0.0`; a negative value, negative zero included, has a leading `-`; NaN prints `nan` whatever its sign and payload; and the infinities print `inf` and `-inf`."
+accepted."Zero prints `0.0`; a negative value, negative zero included, has a leading `-`; NaN prints `nan` whatever its sign and payload; and the infinities print `inf` and `-inf`." = ["library/text-of-infinities-and-nan", "safety/review-log/c18-f09"]
+
+[[rule]]
+place = "Section 9.4"
+text = "The format word `scientific` writes the shortest digits in the second form whatever E is, `precision` N rounds the value to N significant digits, to nearest with ties to even, and writes them in the form that E selects, and `fixed` N writes exactly N digits after the point, rounded in the same way, in positional notation."
+accepted."The format word `scientific` writes the shortest digits in the second form whatever E is, `precision` N rounds the value to N significant digits, to nearest with ties to even, and writes them in the form that E selects, and `fixed` N writes exactly N digits after the point, rounded in the same way, in positional notation." = ["safety/review-log/c18-f09", "lexical/format-words"]
+
+[[rule]]
+place = "Section 9.4"
+text = "`boolean` prints `true` or `false`, a `string` its text and a `character` the character."
+accepted."`boolean` prints `true` or `false`, a `string` its text and a `character` the character." = ["safety/review-log/c11-f08a"]
+
+[[rule]]
+place = "Section 9.4"
+text = "An array or view prints its elements in brackets separated by a comma and a space, as `[1, 2, 3]`, and a tuple its elements in parentheses the same way, as `(1, true)`."
+accepted."An array or view prints its elements in brackets separated by a comma and a space, as `[1, 2, 3]`, and a tuple its elements in parentheses the same way, as `(1, true)`." = ["safety/review-log/c11-f08a"]
+
+[[rule]]
+place = "Section 9.4"
+text = "A present optional prints its value and an absent one prints `none`."
+accepted."A present optional prints its value and an absent one prints `none`." = ["safety/review-log/c11-f08a"]
+
+[[rule]]
+place = "Section 9.4"
+text = "The `debug` format word prints a `string` or a `character` in quotation marks with the escapes of Section 2.9.4, an optional as `present(value)` or `none`, and every other built-in type as without it."
+accepted."The `debug` format word prints a `string` or a `character` in quotation marks with the escapes of Section 2.9.4, an optional as `present(value)` or `none`, and every other built-in type as without it." = ["safety/review-log/c11-f08a", "lexical/format-words"]
+
+[[program]]
+id = "text-of-infinities-and-nan"
+disposition = "run"
+stdout = "inf -inf nan nan\n0.0 -0.0\n"
+rule = "Section 9.4, text of the built-in types: the infinities print inf and -inf, NaN prints nan whatever its sign, and zero prints 0.0 with a leading - when it is negative."
+source = "special.huros"
+program = '''
+function main()
+    constant zero = 0.0
+    constant infinity = 1.0 / zero
+    constant undefined = zero / zero
+    print("{infinity} {-infinity} {undefined} {-undefined}")
+    print("{zero} {-zero}")
+'''
+
 [[rule]]
 place = "Section A.1"
 text = "Spaces between tokens are not significant, except as indentation at the start of a line; \"followed by\" in the rules below means the next token, whatever spaces separate the two."
@@ -21704,9 +22354,1610 @@ stdout = '''
 '''
 
 [[rule]]
+place = "Section B.1"
+text = "Fallback: link against a sysroot extracted from distribution packages. | | Import libraries for Windows system libraries can be generated from export lists without Visual Studio. | Verified | LLVM's tools for generating import libraries from definition files. | | Result regions need only thread-local storage, or a per-core block on freestanding targets, and bump allocation, with no fence, ordering or masking of interrupts around their operations, because no handler allocates in the region of the code it interrupts. | Verified | By construction: handler code may not allocate in the region (`H0408`), a handler with `pragma region` allocates only in a block of its own frame and restores the top and the limit exactly, and a foreign callback that can interrupt other code takes on the same rule as part of its audited obligation (Section 5.7, Section 6.12). | | Thread-local variables are reached with ordinary loads and stores on every target in the matrix except the Apple systems, where one call per function finds them; Android has native thread-local storage from API level 29. | Verified | LLVM's thread-local storage models for ELF, COFF and WebAssembly; Mach-O thread-local variables are reached through descriptors with an access function; LLVM uses native thread-local storage for Android from API level 29, the release that added it. | | The first four flow analyses of Section 7.4 terminate and run in polynomial time. | Verified | They are monotone data-flow problems over finite lattices. | | Effect summaries can be computed one package at a time, and the stack use of trap handlers and BPF programs can be bounded after code generation. | Verified | Summaries are booleans and sets of widths, combined over each package's call graph and its cycles, with other packages' summaries read from their interface files, since packages form an acyclic graph."
+reported."handler code may not allocate in the region (`H0408`)" = ["safety/review-log/c16-f02a"]
+
+[[rule]]
+place = "Section B.1"
+text = "LLVM reports the frame size of every function it emits, in a stack size section on ELF targets and as an analysis remark on every target, and the call graphs bounded have no cycles and no calls through values (`H0811`, `H0812`); Section 7.4. | | The flow-fact analysis terminates. | Verified | By construction: each widening step at a loop head removes at least one of at most n squared bounds or ends the iteration (Section 5.10.1). | | Loop heads in real programs stabilize within a few widening steps, so the flow-fact analysis is fast enough for interactive use. | Assumed | Widening of difference bounds is a standard technique in program analysis tools."
+reported."`H0811`" = ["safety/review-log/c06-f02a", "safety/review-log/c05-f05a", "safety/review-log/c05-f05b"]
+reported."`H0812`" = ["safety/review-log/c05-f10a", "safety/review-log/c05-f10e"]
+
+[[rule]]
+place = "Section B.2"
+text = "So 8-bit, 16-bit and `boolean` atomics, `atomics.maximum` and `atomics.minimum` are unavailable there (`H0207`). | | Atomic operations on integers up to 64 bits, `boolean` and pointers can be provided on every target in the matrix other than BPF. | Assumed | Native instructions where they exist; on multi-core processors without instructions of a width, a table of locks indexed by address, as existing runtime libraries do; on single-core microcontrollers without atomic instructions, disabling interrupts, which requires privileged execution, is atomic only while one core runs Huros code (so starting another core requires native atomics, Section 6.12), and does not exclude exceptions that cannot be masked, so code reachable from their handlers may not use emulated atomics (`H0207`)."
+reported."8-bit, 16-bit and `boolean` atomics, `atomics.maximum` and `atomics.minimum` are unavailable there (`H0207`)" = [
+    "safety/review-log/c20-f04a",
+    "safety/review-log/c20-f04b",
+    "safety/review-log/c20-f04c",
+    "safety/review-log/c20-f04d",
+]
+reported."code reachable from their handlers may not use emulated atomics (`H0207`)" = ["safety/review-log/c17-f03b", "safety/review-log/c08-f14a", "safety/review-log/c08-f14b"]
+
+[[rule]]
+place = "Section B.2"
+text = "Fallback: the atomic types of the missing widths are unavailable on that target (`H0207`). | | QEMU's `mps2-an386` board model runs `thumbv7em-none-eabihf` programs and provides a CMSDK serial port at address 0x40004000, with its state, control and baud divider registers at offsets 4, 8 and 16, whose output appears on the emulator's console. | Assumed | QEMU's documentation of its MPS2 board models and the published register map of the CMSDK serial port."
+untested."Fallback: the atomic types of the missing widths are unavailable on that target (`H0207`). | | QEMU's `mps2-an386` board model runs `thumbv7em-none-eabihf` programs and provides a CMSDK serial port at address 0x40004000, with its state, control and baud divider registers at offsets 4, 8 and 16, whose output appears on the emulator's console. | Assumed | QEMU's documentation of its MPS2 board models and the published register map of the CMSDK serial port." = "the fallback applies only when QEMU cannot verify the emulated widths; the specification provides them, so no target lacks them for this reason"
+
+[[rule]]
+place = "Section B.2"
+text = "The compiler's limit is 512 bytes (`H0812`), so it never relies on the larger configurations. | | Native `float128` arithmetic exists on POWER9 and later processors and on z/Architecture, and on no other processor in the target matrix. | Verified for POWER9; assumed for z/Architecture and for the other processors | The quad-precision instructions of Power ISA 3.0, which LLVM supports."
+reported."The compiler's limit is 512 bytes (`H0812`), so it never relies on the larger configurations. | | Native `float128` arithmetic exists on POWER9 and later processors and on z/Architecture, and on no other processor in the target matrix. | Verified for POWER9; assumed for z/Architecture and for the other processors | The quad-precision instructions of Power ISA 3.0, which LLVM supports." = ["safety/review-log/c05-f10f"]
+
+[[rule]]
+place = "collections.insert"
+text = "a position equal to the length appends."
+accepted."a position equal to the length appends." = ["library/insert-beyond-the-length"]
+
+[[rule]]
+place = "collections.insert"
+text = "A position greater than the length traps with `T0001`."
+reported."A position greater than the length traps with `T0001`" = ["library/insert-beyond-the-length"]
+
+[[rule]]
+place = "collections.remove"
+text = "A position not less than the length traps with `T0001`."
+reported."A position not less than the length traps with `T0001`." = ["library/remove-at-the-length"]
+
+[[rule]]
+place = "collections.reserve"
+text = "`A.failure` when the allocation fails; a capacity whose size in bytes overflows `unsignedinteger` traps with `T0002`."
+reported."a capacity whose size in bytes overflows `unsignedinteger` traps with `T0002`" = ["library/reserve-of-more-bytes-than-addresses", "library/reserve-beyond-the-largest-capacity"]
+
+[[rule]]
+place = "collections.extend"
+text = "`values` may not be a view of `items` itself, because that would need a read and an edit loan of the same list (`H0404`)."
+reported."`values` may not be a view of `items` itself, because that would need a read and an edit loan of the same list (`H0404`)." = ["library/extend-with-the-elements-of-the-same-list"]
+
+[[program]]
+id = "insert-beyond-the-length"
+disposition = "trap"
+code = "T0001"
+stdout = "abc\n"
+rule = "Section 9.6, insert: a position equal to the length appends, and one greater than the length traps with T0001."
+source = "letters.huros"
+program = '''
+import memory
+from collections import list
+
+function main()
+    variable letters = list of string (memory.heap)
+    letters.insert(0, "a")
+    letters.insert(1, "c")
+    letters.insert(1, "b")
+    print("{letters[0]}{letters[1]}{letters[2]}")
+    letters.insert(4, "e")
+'''
+
+[[program]]
+id = "remove-at-the-length"
+disposition = "trap"
+code = "T0001"
+stdout = "2 1\n"
+rule = "Section 9.6, remove: a position not less than the length, here one equal to it, traps with T0001."
+source = "removal.huros"
+program = '''
+import memory
+from collections import list
+
+function main()
+    variable numbers = list of integer (memory.heap)
+    numbers.append(1)
+    numbers.append(2)
+    constant last = numbers.remove(1)
+    print("{last} {numbers.length}")
+    ignore(numbers.remove(1))
+'''
+
+[[program]]
+id = "reserve-of-more-bytes-than-addresses"
+disposition = "trap"
+code = "T0002"
+stdout = "true\n"
+rule = "Section 9.6, reserve: a capacity whose size in bytes overflows unsignedinteger traps with T0002, before any allocator is asked for it."
+source = "capacity.huros"
+program = '''
+import memory
+from collections import list
+
+function main()
+    variable numbers = list of integer (memory.heap)
+    numbers.reserve(10)
+    print("{numbers.capacity() >= 10}")
+    numbers.reserve(unsignedinteger.maximum)
+'''
+
+[[program]]
+id = "reserve-beyond-the-largest-capacity"
+disposition = "trap"
+code = "T0002"
+stdout = "1\n"
+rule = "Section 9.6, reserve: the capacity holds the elements that are there and the additional ones, so with one byte in the list the largest unsignedinteger is one too many and traps with T0002."
+source = "additional.huros"
+program = '''
+import memory
+from collections import list
+
+function main()
+    variable bytes = list of unsignedinteger8 (memory.heap)
+    bytes.append(1)
+    print("{bytes.length}")
+    bytes.reserve(unsignedinteger.maximum)
+'''
+
+[[program]]
+id = "extend-with-the-elements-of-the-same-list"
+disposition = "program"
+code = "H0404"
+rule = "Section 9.6, extend: the values may not be a view of the list itself, because that needs a read and an edit loan of one list in one call (H0404)."
+source = "doubling.huros"
+program = '''
+import memory
+from collections import list
+
+function main()
+    variable numbers = list of integer (memory.heap)
+    numbers.append(1)
+    numbers.extend(numbers.elements())
+    print("{numbers.length}")
+'''
+
+[[rule]]
+place = "strings"
+text = "Byte offsets are used throughout; an offset that is not on a character boundary traps with `T0011`."
+reported."an offset that is not on a character boundary traps with `T0011`" = ["semantics/trap-T0011-boundary", "types/substring-from-inside-a-character"]
+
+[[rule]]
+place = "strings.split"
+text = "An empty separator traps with `T0007`."
+reported."An empty separator traps with `T0007`." = ["library/split-at-an-empty-separator"]
+
+[[rule]]
+place = "strings.replaceall"
+text = "An empty pattern traps with `T0007`."
+reported."An empty pattern traps with `T0007`." = ["library/replaceall-of-an-empty-pattern"]
+
+[[rule]]
+place = "strings.repeated"
+text = "A result size that overflows traps with `T0002`."
+reported."A result size that overflows traps with `T0002`." = ["library/repeated-beyond-the-largest-length"]
+
+[[rule]]
+place = "strings.zeroterminated"
+text = "A zero byte inside `value` traps with `T0007`, because foreign code would see a shorter text."
+reported."A zero byte inside `value` traps with `T0007`, because foreign code would see a shorter text." = ["library/zeroterminated-of-text-with-a-zero-byte"]
+
+[[rule]]
+place = "strings.zeroterminated"
+text = "An interior zero byte traps with `T0007`."
+reported."An interior zero byte traps with `T0007`." = ["library/zeroterminated-of-text-with-a-zero-byte"]
+
+[[program]]
+id = "split-at-an-empty-separator"
+disposition = "trap"
+code = "T0007"
+stdout = "a\nb\n"
+rule = "Section 9.7, split: an empty separator traps with T0007."
+source = "separator.huros"
+program = '''
+import strings
+
+function main()
+    for part in strings.split("a,b", ",")
+        print(part)
+    for part in strings.split("a,b", "")
+        print(part)
+'''
+
+[[program]]
+id = "replaceall-of-an-empty-pattern"
+disposition = "trap"
+code = "T0007"
+stdout = "a+b\n"
+rule = "Section 9.7, replaceall: an empty pattern traps with T0007."
+source = "pattern.huros"
+program = '''
+import strings
+
+function main()
+    print(strings.replaceall("a-b", "-", "+"))
+    print(strings.replaceall("a-b", "", "+"))
+'''
+
+[[program]]
+id = "repeated-beyond-the-largest-length"
+disposition = "trap"
+code = "T0002"
+stdout = "abab\n"
+rule = "Section 9.7, repeated: a result size that overflows traps with T0002."
+source = "repetition.huros"
+program = '''
+import strings
+
+function main()
+    print(strings.repeated("ab", 2))
+    print(strings.repeated("ab", unsignedinteger.maximum))
+'''
+
+[[program]]
+id = "zeroterminated-of-text-with-a-zero-byte"
+disposition = "trap"
+code = "T0007"
+stdout = "3 0\n"
+rule = "Section 9.7, zeroterminated: a zero byte inside the text traps with T0007, because foreign code would see a shorter text."
+source = "terminated.huros"
+program = '''
+import strings
+
+function main()
+    constant bytes = strings.zeroterminated("ab")
+    print("{bytes.length} {bytes[2]}")
+    ignore(strings.zeroterminated("a\0b"))
+'''
+
+[[rule]]
+place = "math.absolute"
+text = "For signed integers, the absolute value of the minimum traps with `T0002`."
+reported."the absolute value of the minimum traps with `T0002`" = ["library/absolute-value-of-the-minimum"]
+
+[[rule]]
+place = "math.absolute"
+text = "`T0002` for the signed integer minimum."
+reported."`T0002` for the signed integer minimum." = ["library/absolute-value-of-the-minimum"]
+
+[[rule]]
+place = "math.clamp"
+text = "`low` greater than `high` traps with `T0007`."
+reported."`low` greater than `high` traps with `T0007`" = ["library/clamp-with-reversed-limits"]
+
+[[rule]]
+place = "math.clamp"
+text = "`T0007` when `low` is greater than `high`."
+reported."`T0007` when `low` is greater than `high`." = ["library/clamp-with-reversed-limits"]
+
+[[rule]]
+place = "math.greatestcommondivisor"
+text = "`T0002` when a magnitude does not fit in T."
+reported."`T0002` when a magnitude does not fit in T." = ["library/divisor-of-a-number-without-a-magnitude"]
+
+[[program]]
+id = "absolute-value-of-the-minimum"
+disposition = "trap"
+code = "T0002"
+stdout = "127\n"
+rule = "Section 9.9, absolute: the absolute value of the minimum of a signed integer type traps with T0002."
+source = "magnitude.huros"
+program = '''
+import math
+
+function main()
+    constant integer8 small = -127
+    print("{math.absolute(small)}")
+    print("{math.absolute(integer8.minimum)}")
+'''
+
+[[program]]
+id = "clamp-with-reversed-limits"
+disposition = "trap"
+code = "T0007"
+stdout = "3\n"
+rule = "Section 9.9, clamp: two equal limits give their value, and a low one that is greater than the high one traps with T0007."
+source = "limits.huros"
+program = '''
+import math
+
+function main()
+    print("{math.clamp(5, 3, 3)}")
+    print("{math.clamp(5, 4, 3)}")
+'''
+
+[[program]]
+id = "divisor-of-a-number-without-a-magnitude"
+disposition = "trap"
+code = "T0002"
+stdout = "12\n"
+rule = "Section 9.9, greatestcommondivisor: a magnitude that does not fit in the type, here 128 in integer8, traps with T0002."
+source = "divisors.huros"
+program = '''
+import math
+
+function main()
+    constant integer8 first = -96
+    constant integer8 second = 36
+    print("{math.greatestcommondivisor(first, second)}")
+    print("{math.greatestcommondivisor(integer8.minimum, second)}")
+'''
+
+[[rule]]
+place = "memory"
+text = "Every allocator traps with `T0007` when given an alignment that is not a power of two."
+reported."Every allocator traps with `T0007` when given an alignment that is not a power of two." = [
+    "safety/review-log/c02-f19a",
+    "safety/review-log/c02-f19b",
+    "safety/review-log/c02-f19c",
+    "library/heap-block-aligned-to-zero",
+    "library/heap-block-resized-to-another-alignment",
+    "library/fallible-heap-block-resized-to-another-alignment",
+    "library/arena-block-resized-to-another-alignment",
+]
+
+[[rule]]
+place = "memory"
+text = "Exhaustion traps with `T0012`."
+reported."Exhaustion traps with `T0012`." = ["semantics/trap-T0012-heap"]
+
+[[rule]]
+place = "memory.create"
+text = "`A.failure` when the allocation fails; a count that would overflow traps with `T0002`."
+reported."a count that would overflow traps with `T0002`" = ["library/atomic-owners-beyond-the-largest-count"]
+
+[[rule]]
+place = "memory.share"
+text = "A count that would overflow traps with `T0002`."
+reported."A count that would overflow traps with `T0002`." = ["library/owners-beyond-the-largest-count"]
+
+[[rule]]
+place = "memory.reinterpret"
+text = "Different sizes, or a type with fields hidden from the caller, are error `H0301`."
+reported."Different sizes" = ["safety/review-log/c01-f09b", "safety/review-log/c07-f02c", "safety/review-log/c14-f03d"]
+reported."a type with fields hidden from the caller" = ["safety/review-log/c02-f18a", "safety/review-log/c07-f02a"]
+
+[[rule]]
+place = "memory.uncheckedreinterpret"
+text = "Different sizes are error `H0301`."
+reported."Different sizes are error `H0301`" = ["library/uncheckedreinterpret-between-different-sizes"]
+
+[[rule]]
+place = "memory.allocate"
+text = "A block of at least `request.size` bytes aligned to `request.alignment` from the operating system heap; exhaustion traps with `T0012`."
+reported."exhaustion traps with `T0012`" = ["semantics/trap-T0012-heap"]
+
+[[rule]]
+place = "memory.allocate"
+text = "none; exhaustion traps with `T0012`, and an alignment that is not a power of two traps with `T0007`"
+reported."exhaustion traps with `T0012`" = ["semantics/trap-T0012-heap"]
+reported."an alignment that is not a power of two traps with `T0007`" = ["safety/review-log/c02-f19a", "library/heap-block-aligned-to-zero"]
+
+[[rule]]
+place = "memory.allocate"
+text = "`outofmemory` when the system has no memory to give; an alignment that is not a power of two traps with `T0007`."
+reported."an alignment that is not a power of two traps with `T0007`" = ["safety/review-log/c02-f19c"]
+
+[[rule]]
+place = "memory.allocate"
+text = "`outofmemory` when the storage is exhausted; an alignment that is not a power of two traps with `T0007`."
+reported."an alignment that is not a power of two traps with `T0007`" = ["safety/review-log/c02-f19b"]
+
+[[rule]]
+place = "memory.copybytes"
+text = "Different lengths trap with `T0001`."
+reported."Different lengths trap with `T0001`." = ["library/copybytes-of-a-shorter-source", "library/copybytes-of-a-longer-source"]
+
+[[rule]]
+place = "memory.alignup"
+text = "`T0007` when `alignment` is not a power of two; `T0002` on overflow."
+reported."`T0007` when `alignment` is not a power of two" = ["library/alignup-to-a-multiple-of-twelve", "library/alignup-to-a-multiple-of-zero"]
+reported."`T0002` on overflow" = ["library/alignup-beyond-the-largest-number"]
+
+[[program]]
+id = "owners-beyond-the-largest-count"
+disposition = "trap"
+code = "T0002"
+stdout = "2\n"
+target = "i686-unknown-linux-gnu"
+rule = "Section 9.10, share: a count that would overflow traps with T0002. The owners here are forgotten without being released, so a count of 32 bits overflows although no memory runs out; without the trap it would reach zero while owners are left."
+source = "source/main.huros"
+manifest = """
+[package]
+name = "owners"
+version = "1.0.0"
+
+[profile.debug]
+optimize = "speed"
+"""
+program = '''
+import memory
+
+function main()
+    constant first = memory.shared of integer (memory.heap, 7)
+    memory.forget(first.share())
+    print("{first.ownercount()}")
+    while true
+        memory.forget(first.share())
+'''
+
+[[program]]
+id = "atomic-owners-beyond-the-largest-count"
+disposition = "trap"
+code = "T0002"
+stdout = "7\n"
+target = "i686-unknown-linux-gnu"
+rule = "Section 9.10, atomicshared: a count that would overflow traps with T0002. The owners here are forgotten without being released, so a count of 32 bits overflows although no memory runs out."
+source = "source/main.huros"
+manifest = """
+[package]
+name = "atomicowners"
+version = "1.0.0"
+
+[profile.debug]
+optimize = "speed"
+"""
+program = '''
+import memory
+
+function main()
+    constant first = memory.atomicshared of integer (memory.heap, 7)
+    print("{first.contents()}")
+    while true
+        memory.forget(first.share())
+'''
+
+[[program]]
+id = "uncheckedreinterpret-between-different-sizes"
+disposition = "program"
+code = "H0301"
+rule = "Section 9.10, uncheckedreinterpret: the type of the result has the same size as that of the value, and different sizes are H0301 also in unchecked code."
+source = "narrowing.huros"
+program = '''
+import memory
+
+function main()
+    constant unsignedinteger16 raw = 1
+    unchecked "raw holds 1, a valid representation of boolean"
+        constant flag = memory.uncheckedreinterpret of (boolean, unsignedinteger16) (raw)
+        print("{flag}")
+'''
+
+[[program]]
+id = "heap-block-aligned-to-zero"
+disposition = "trap"
+code = "T0007"
+rule = "Section 9.10, layout: every allocator traps with T0007 when given an alignment that is not a power of two, and zero is none."
+source = "zeroalignment.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 0)
+    unchecked "the block is released with the layout it was allocated with"
+        constant block = memory.heap.allocate(request)
+        memory.heap.release(block, request)
+'''
+
+[[program]]
+id = "heap-block-resized-to-another-alignment"
+disposition = "trap"
+code = "T0007"
+stdout = "allocated\n"
+rule = "Section 9.10, layout: every allocator traps with T0007 when given an alignment that is not a power of two, the layout given to resize included."
+source = "resized.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 8)
+    constant larger = memory.layout(size = 24, alignment = 12)
+    unchecked "each block is released once, with the layout it last had"
+        constant block = memory.heap.allocate(request)
+        print("allocated")
+        constant grown = memory.heap.resize(block, request, larger)
+        memory.heap.release(grown, larger)
+'''
+
+[[program]]
+id = "fallible-heap-block-resized-to-another-alignment"
+disposition = "trap"
+code = "T0007"
+stdout = "allocated\n"
+rule = "Section 9.10, layout: every allocator traps with T0007 when given an alignment that is not a power of two, also in resize of a heap that reports exhaustion as an error."
+source = "fallibleresized.huros"
+program = '''
+import memory
+
+function main()
+    constant request = memory.layout(size = 8, alignment = 8)
+    constant larger = memory.layout(size = 24, alignment = 12)
+    unchecked "each block is released once, with the layout it last had"
+        constant block = must memory.fallibleheap.allocate(request)
+        print("allocated")
+        constant grown = must memory.fallibleheap.resize(block, request, larger)
+        memory.fallibleheap.release(grown, larger)
+'''
+
+[[program]]
+id = "arena-block-resized-to-another-alignment"
+disposition = "trap"
+code = "T0007"
+stdout = "allocated\n"
+rule = "Section 9.10, layout: every allocator traps with T0007 when given an alignment that is not a power of two, also in resize of an arena."
+source = "arenaresized.huros"
+program = '''
+import memory
+
+function main()
+    variable storage = array of (unsignedinteger8, 64) (0)
+    constant space = memory.arena(edit storage)
+    constant request = memory.layout(size = 8, alignment = 8)
+    constant larger = memory.layout(size = 24, alignment = 12)
+    unchecked "the block is the arena's most recent one and is resized and released once"
+        constant block = must space.allocate(request)
+        print("allocated")
+        constant grown = must space.resize(block, request, larger)
+        space.release(grown, larger)
+'''
+
+[[program]]
+id = "copybytes-of-a-shorter-source"
+disposition = "trap"
+code = "T0001"
+stdout = "3\n"
+rule = "Section 9.10, copybytes: the source has the same length as the destination, and a shorter one traps with T0001."
+source = "shortbytes.huros"
+program = '''
+import memory
+
+function main()
+    variable target = array of (unsignedinteger8, 3) (0)
+    memory.copybytes(edit target, [1, 2, 3])
+    print("{target[2]}")
+    memory.copybytes(edit target, [4, 5])
+'''
+
+[[program]]
+id = "copybytes-of-a-longer-source"
+disposition = "trap"
+code = "T0001"
+stdout = "3\n"
+rule = "Section 9.10, copybytes: the source has the same length as the destination, and a longer one traps with T0001."
+source = "longbytes.huros"
+program = '''
+import memory
+
+function main()
+    variable target = array of (unsignedinteger8, 3) (0)
+    memory.copybytes(edit target, [1, 2, 3])
+    print("{target[2]}")
+    memory.copybytes(edit target, [4, 5, 6, 7])
+'''
+
+[[program]]
+id = "alignup-to-a-multiple-of-twelve"
+disposition = "trap"
+code = "T0007"
+stdout = "16\n"
+rule = "Section 9.10, alignup: the alignment must be a power of two, and any other number traps with T0007."
+source = "multiple.huros"
+program = '''
+import memory
+
+function main()
+    print("{memory.alignup(16, 16)}")
+    print("{memory.alignup(16, 12)}")
+'''
+
+[[program]]
+id = "alignup-to-a-multiple-of-zero"
+disposition = "trap"
+code = "T0007"
+stdout = "13\n"
+rule = "Section 9.10, alignup: the alignment must be a power of two, which zero is not, so it traps with T0007."
+source = "zeromultiple.huros"
+program = '''
+import memory
+
+function main()
+    print("{memory.alignup(13, 1)}")
+    print("{memory.alignup(13, 0)}")
+'''
+
+[[program]]
+id = "alignup-beyond-the-largest-number"
+disposition = "trap"
+code = "T0002"
+stdout = "true\n"
+rule = "Section 9.10, alignup: the largest unsignedinteger is a multiple of one, and its next multiple of eight overflows, which traps with T0002."
+source = "roundedup.huros"
+program = '''
+import memory
+
+function main()
+    print("{memory.alignup(unsignedinteger.maximum, 1) == unsignedinteger.maximum}")
+    print("{memory.alignup(unsignedinteger.maximum, 8)}")
+'''
+
+[[rule]]
+place = "atomics"
+text = "every target that provides atomic operations up to 64 bits, which Appendix B records as assumed for every target in the matrix other than BPF; on the BPF targets only 32-bit and 64-bit integers and pointers, without `maximum` and `minimum` (`H0207`); 128-bit atomics where `target.hasfeature(\"atomic128\")` holds"
+reported."on the BPF targets only 32-bit and 64-bit integers and pointers, without `maximum` and `minimum` (`H0207`)" = [
+    "safety/review-log/c20-f04a",
+    "safety/review-log/c20-f04b",
+    "safety/review-log/c20-f04c",
+    "safety/review-log/c20-f04d",
+]
+
+[[rule]]
+place = "atomics"
+text = "Disabling interrupts does not mask every exception, so where a width is emulated this way, an atomic operation of that width in a function reachable from the handler of an exception that cannot be masked, such as the non-maskable interrupt or a hard fault on Cortex-M processors, is error `H0207`, which the compiler decides from effect summaries (Section 7.4): that handler could interrupt an emulated operation on the same value."
+reported."such as the non-maskable interrupt" = ["safety/review-log/c17-f03b", "safety/review-log/c08-f14a"]
+reported."a hard fault on Cortex-M processors" = ["safety/review-log/c08-f14b"]
+
+[[rule]]
+place = "atomics.load"
+text = "`release` and `acquirerelease` are not valid for loads and trap with `T0007`."
+reported."`release` and `acquirerelease` are not valid for loads and trap with `T0007`" = ["library/load-with-the-ordering-release", "library/load-with-the-ordering-acquirerelease"]
+
+[[rule]]
+place = "atomics.load"
+text = "`T0007` for an invalid ordering."
+reported."`T0007` for an invalid ordering." = ["library/load-with-the-ordering-release", "library/load-with-the-ordering-acquirerelease"]
+
+[[rule]]
+place = "atomics.store"
+text = "`acquire` and `acquirerelease` are not valid for stores and trap with `T0007`."
+reported."`acquire` and `acquirerelease` are not valid for stores and trap with `T0007`" = ["library/store-with-the-ordering-acquire", "library/store-with-the-ordering-acquirerelease"]
+
+[[rule]]
+place = "atomics.store"
+text = "`T0007` for an invalid ordering."
+reported."`T0007` for an invalid ordering." = ["library/store-with-the-ordering-acquire", "library/store-with-the-ordering-acquirerelease"]
+
+[[rule]]
+place = "atomics.compareexchange"
+text = "`T0007` when `onfailure` is `release` or `acquirerelease`; a failure to exchange is the `failure` variant."
+reported."`T0007` when `onfailure` is `release` or `acquirerelease`" = ["safety/review-log/c13-f06a", "safety/review-log/c13-f06b"]
+
+[[rule]]
+place = "atomics.fence"
+text = "`T0007` for `relaxed`."
+reported."`T0007` for `relaxed`." = ["library/fence-with-the-ordering-relaxed"]
+
+[[program]]
+id = "load-with-the-ordering-release"
+disposition = "trap"
+code = "T0007"
+stdout = "5\n"
+rule = "Section 9.11, load: the ordering release is not valid for a load and traps with T0007."
+source = "releasingload.huros"
+program = '''
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    print("{cell.load(atomics.ordering.acquire)}")
+    print("{cell.load(atomics.ordering.release)}")
+'''
+
+[[program]]
+id = "load-with-the-ordering-acquirerelease"
+disposition = "trap"
+code = "T0007"
+stdout = "5\n"
+rule = "Section 9.11, load: the ordering acquirerelease is not valid for a load and traps with T0007."
+source = "bothwaysload.huros"
+program = '''
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    print("{cell.load(atomics.ordering.sequential)}")
+    print("{cell.load(atomics.ordering.acquirerelease)}")
+'''
+
+[[program]]
+id = "store-with-the-ordering-acquire"
+disposition = "trap"
+code = "T0007"
+stdout = "6\n"
+rule = "Section 9.11, store: the ordering acquire is not valid for a store and traps with T0007."
+source = "acquiringstore.huros"
+program = '''
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    cell.store(6, atomics.ordering.release)
+    print("{cell.load(atomics.ordering.relaxed)}")
+    cell.store(7, atomics.ordering.acquire)
+'''
+
+[[program]]
+id = "store-with-the-ordering-acquirerelease"
+disposition = "trap"
+code = "T0007"
+stdout = "6\n"
+rule = "Section 9.11, store: the ordering acquirerelease is not valid for a store and traps with T0007."
+source = "bothwaysstore.huros"
+program = '''
+import atomics
+
+function main()
+    constant cell = atomics.atomic of integer (5)
+    cell.store(6, atomics.ordering.sequential)
+    print("{cell.load(atomics.ordering.relaxed)}")
+    cell.store(7, atomics.ordering.acquirerelease)
+'''
+
+[[program]]
+id = "fence-with-the-ordering-relaxed"
+disposition = "trap"
+code = "T0007"
+stdout = "fenced\n"
+rule = "Section 9.11, fence: a relaxed fence would order nothing, and it traps with T0007."
+source = "relaxedfence.huros"
+program = '''
+import atomics
+
+function main()
+    atomics.fence(atomics.ordering.acquire)
+    atomics.fence(atomics.ordering.release)
+    atomics.fence(atomics.ordering.acquirerelease)
+    atomics.fence(atomics.ordering.sequential)
+    print("fenced")
+    atomics.fence(atomics.ordering.relaxed)
+'''
+
+[[rule]]
+place = "simd.load"
+text = "`T0001` when `offset + N` exceeds the length."
+reported."`T0001` when `offset + N` exceeds the length." = ["library/simd-load-beyond-the-end"]
+
+[[rule]]
+place = "simd.store"
+text = "`T0001` when `offset + N` exceeds the length."
+reported."`T0001` when `offset + N` exceeds the length." = ["library/simd-store-beyond-the-end"]
+
+[[rule]]
+place = "simd.shuffle"
+text = "The indices must be a compile-time constant; an index of 2N or more is error `H0315`."
+reported."an index of 2N or more is error `H0315`" = ["safety/review-log/c01-f22d"]
+
+[[rule]]
+place = "simd.supports"
+text = "A literal feature name that the compilation target does not define is error `H0313`."
+reported."A literal feature name that the compilation target does not define is error `H0313`." = ["library/supports-with-an-unknown-feature"]
+
+[[program]]
+id = "simd-load-beyond-the-end"
+disposition = "trap"
+code = "T0001"
+stdout = "8.0\n"
+rule = "Section 9.12, load: the lanes may end where the view ends, and an offset with fewer than N elements after it traps with T0001."
+source = "loadedlanes.huros"
+program = '''
+import simd
+
+function main()
+    constant values = array of (float32, 5) (2.0)
+    print("{simd.sum(simd.load of (float32, 4) (values, 1))}")
+    print("{simd.sum(simd.load of (float32, 4) (values, 2))}")
+'''
+
+[[program]]
+id = "simd-store-beyond-the-end"
+disposition = "trap"
+code = "T0001"
+stdout = "0.0 2.0\n"
+rule = "Section 9.12, store: the lanes may end where the editview ends, and an offset with fewer than N elements after it traps with T0001."
+source = "storedlanes.huros"
+program = '''
+import simd
+
+function main()
+    variable values = array of (float32, 5) (0.0)
+    constant lanes = simd.splat of (float32, 4) (2.0)
+    simd.store(lanes, edit values, 1)
+    print("{values[0]} {values[4]}")
+    simd.store(lanes, edit values, 2)
+'''
+
+[[program]]
+id = "supports-with-an-unknown-feature"
+disposition = "program"
+code = "H0313"
+rule = "Section 9.12, supports: a literal feature name that the compilation target does not define is error H0313."
+source = "unknownfeature.huros"
+program = '''
+import simd
+
+function main()
+    if simd.supports("featurethatdoesnotexist")
+        print("supported")
+'''
+
+[[rule]]
+place = "random.between"
+text = "`T0007` when `low` is greater than `high`."
+reported."`T0007` when `low` is greater than `high`." = ["library/random-number-between-reversed-limits"]
+
+[[program]]
+id = "random-number-between-reversed-limits"
+disposition = "trap"
+code = "T0007"
+stdout = "4\n"
+rule = "Section 9.14, between: two equal limits give their value, and a low one that is greater than the high one traps with T0007."
+source = "dice.huros"
+program = '''
+import random
+
+function main()
+    variable source = random.generator(3)
+    print("{source.between(4, 4)}")
+    print("{source.between(5, 4)}")
+'''
+
+[[rule]]
+place = "encoding.readlittle32"
+text = "`T0001` when fewer bytes follow `offset` than the integer's width needs."
+reported."`T0001` when fewer bytes follow `offset` than the integer's width needs." = [
+    "library/readlittle16-beyond-the-last-byte",
+    "library/readbig16-beyond-the-last-byte",
+    "library/readlittle32-beyond-the-last-byte",
+    "library/readbig32-beyond-the-last-byte",
+    "library/readlittle64-beyond-the-last-byte",
+    "library/readbig64-beyond-the-last-byte",
+]
+
+[[rule]]
+place = "encoding.writebig16"
+text = "`T0001` when fewer bytes follow `offset` than the integer's width needs."
+reported."`T0001` when fewer bytes follow `offset` than the integer's width needs." = [
+    "library/writelittle16-beyond-the-last-byte",
+    "library/writebig16-beyond-the-last-byte",
+    "library/writelittle32-beyond-the-last-byte",
+    "library/writebig32-beyond-the-last-byte",
+    "library/writelittle64-beyond-the-last-byte",
+    "library/writebig64-beyond-the-last-byte",
+]
+
+[[program]]
+id = "readlittle16-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "1\n"
+rule = "Section 9.15, readlittle16: the integer may end with the last byte, and fewer than 2 bytes after the offset trap with T0001."
+source = "readlittle16.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 3) bytes = [9, 1, 0]
+    print("{encoding.readlittle16(bytes, 1)}")
+    print("{encoding.readlittle16(bytes, 2)}")
+'''
+
+[[program]]
+id = "readbig16-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "256\n"
+rule = "Section 9.15, readbig16: the integer may end with the last byte, and fewer than 2 bytes after the offset trap with T0001."
+source = "readbig16.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 3) bytes = [9, 1, 0]
+    print("{encoding.readbig16(bytes, 1)}")
+    print("{encoding.readbig16(bytes, 2)}")
+'''
+
+[[program]]
+id = "readlittle32-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "1\n"
+rule = "Section 9.15, readlittle32: the integer may end with the last byte, and fewer than 4 bytes after the offset trap with T0001."
+source = "readlittle32.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 5) bytes = [9, 1, 0, 0, 0]
+    print("{encoding.readlittle32(bytes, 1)}")
+    print("{encoding.readlittle32(bytes, 2)}")
+'''
+
+[[program]]
+id = "readbig32-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "16777216\n"
+rule = "Section 9.15, readbig32: the integer may end with the last byte, and fewer than 4 bytes after the offset trap with T0001."
+source = "readbig32.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 5) bytes = [9, 1, 0, 0, 0]
+    print("{encoding.readbig32(bytes, 1)}")
+    print("{encoding.readbig32(bytes, 2)}")
+'''
+
+[[program]]
+id = "readlittle64-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "1\n"
+rule = "Section 9.15, readlittle64: the integer may end with the last byte, and fewer than 8 bytes after the offset trap with T0001."
+source = "readlittle64.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 9) bytes = [9, 1, 0, 0, 0, 0, 0, 0, 0]
+    print("{encoding.readlittle64(bytes, 1)}")
+    print("{encoding.readlittle64(bytes, 2)}")
+'''
+
+[[program]]
+id = "readbig64-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "72057594037927936\n"
+rule = "Section 9.15, readbig64: the integer may end with the last byte, and fewer than 8 bytes after the offset trap with T0001."
+source = "readbig64.huros"
+program = '''
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 9) bytes = [9, 1, 0, 0, 0, 0, 0, 0, 0]
+    print("{encoding.readbig64(bytes, 1)}")
+    print("{encoding.readbig64(bytes, 2)}")
+'''
+
+[[program]]
+id = "writelittle16-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 1 0\n"
+rule = "Section 9.15, writelittle16: the integer may end with the last byte, and fewer than 2 bytes after the offset trap with T0001."
+source = "writelittle16.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 3) (9)
+    encoding.writelittle16(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[2]}")
+    encoding.writelittle16(edit bytes, 2, 1)
+'''
+
+[[program]]
+id = "writebig16-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 0 1\n"
+rule = "Section 9.15, writebig16: the integer may end with the last byte, and fewer than 2 bytes after the offset trap with T0001."
+source = "writebig16.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 3) (9)
+    encoding.writebig16(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[2]}")
+    encoding.writebig16(edit bytes, 2, 1)
+'''
+
+[[program]]
+id = "writelittle32-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 1 0\n"
+rule = "Section 9.15, writelittle32: the integer may end with the last byte, and fewer than 4 bytes after the offset trap with T0001."
+source = "writelittle32.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 5) (9)
+    encoding.writelittle32(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[4]}")
+    encoding.writelittle32(edit bytes, 2, 1)
+'''
+
+[[program]]
+id = "writebig32-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 0 1\n"
+rule = "Section 9.15, writebig32: the integer may end with the last byte, and fewer than 4 bytes after the offset trap with T0001."
+source = "writebig32.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 5) (9)
+    encoding.writebig32(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[4]}")
+    encoding.writebig32(edit bytes, 2, 1)
+'''
+
+[[program]]
+id = "writelittle64-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 1 0\n"
+rule = "Section 9.15, writelittle64: the integer may end with the last byte, and fewer than 8 bytes after the offset trap with T0001."
+source = "writelittle64.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 9) (9)
+    encoding.writelittle64(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[8]}")
+    encoding.writelittle64(edit bytes, 2, 1)
+'''
+
+[[program]]
+id = "writebig64-beyond-the-last-byte"
+disposition = "trap"
+code = "T0001"
+stdout = "9 0 1\n"
+rule = "Section 9.15, writebig64: the integer may end with the last byte, and fewer than 8 bytes after the offset trap with T0001."
+source = "writebig64.huros"
+program = '''
+import encoding
+
+function main()
+    variable bytes = array of (unsignedinteger8, 9) (9)
+    encoding.writebig64(edit bytes, 1, 1)
+    print("{bytes[0]} {bytes[1]} {bytes[8]}")
+    encoding.writebig64(edit bytes, 2, 1)
+'''
+
+[[rule]]
+place = "serialization"
+text = "Misuse, such as ending an object that was not begun, traps with `T0007` because it is a defect in the program, not in its input."
+reported."ending an object that was not begun" = ["library/jsonwriter-that-ends-an-object-twice"]
+reported."Misuse" = [
+    "library/jsonwriter-that-ends-an-object-twice",
+    "library/jsonwriter-that-ends-an-object-as-an-array",
+    "library/jsonwriter-that-writes-a-key-in-an-array",
+]
+
+[[program]]
+id = "jsonwriter-that-ends-an-object-twice"
+disposition = "trap"
+code = "T0007"
+stdout = "ended\n"
+rule = "Section 9.16, jsonwriter: ending an object that was not begun traps with T0007."
+source = "endedtwice.huros"
+program = '''
+import memory
+import serialization
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginobject()
+    writer.endobject()
+    print("ended")
+    writer.endobject()
+'''
+
+[[program]]
+id = "jsonwriter-that-ends-an-object-as-an-array"
+disposition = "trap"
+code = "T0007"
+stdout = "begun\n"
+rule = "Section 9.16, jsonwriter: misuse traps with T0007, here ending an array that was not begun while an object is open."
+source = "endedasarray.huros"
+program = '''
+import memory
+import serialization
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginobject()
+    print("begun")
+    writer.endarray()
+'''
+
+[[program]]
+id = "jsonwriter-that-writes-a-key-in-an-array"
+disposition = "trap"
+code = "T0007"
+stdout = "begun\n"
+rule = "Section 9.16, writekey and jsonwriter: a key is written inside an object, and misuse, here a key inside an array, traps with T0007."
+source = "keyinarray.huros"
+program = '''
+import memory
+import serialization
+import strings
+
+function main()
+    variable output = strings.text(memory.heap)
+    variable writer = serialization.jsonwriter(edit output)
+    writer.beginarray()
+    print("begun")
+    writer.writekey("name")
+'''
+
+[[rule]]
+place = "hardware"
+text = "every target; interrupt and barrier functions map to the target's instructions, and on hosted targets interrupt control is unavailable (`H0207`)."
+reported."on hosted targets interrupt control is unavailable (`H0207`)" = ["library/interrupt-control-on-a-hosted-target"]
+
+[[rule]]
+place = "hardware.create"
+text = "The argument must name a module-level function with the `interrupt` calling convention (`H0810`), and this call is the only way to use such a function as a value."
+reported."The argument must name a module-level function with the `interrupt` calling convention (`H0810`)" = ["safety/review-log/c05-f09c"]
+
+[[rule]]
+place = "hardware.create"
+text = "`defaulthandler` gives the entry for interrupts the program does not handle, which calls the trap handler with `T0009` and the message `unexpected interrupt`."
+accepted."the message `unexpected interrupt`" = ["safety/review-log/c06-f09d", "semantics/unexpected-interrupt-without-a-vector-array"]
+untested."calls the trap handler with `T0009`" = "the program's own trap handler receives the code, so no trap report shows it; the two cases with the message compare it in their handlers"
+
+[[program]]
+id = "interrupt-control-on-a-hosted-target"
+disposition = "program"
+code = "H0207"
+requires = ["hosted"]
+rule = "Section 9.17: interrupt control, here disableinterrupts, is unavailable on hosted targets (H0207)."
+source = "interrupting.huros"
+program = '''
+import hardware
+
+function main()
+    ignore(hardware.disableinterrupts())
+'''
+
+[[rule]]
+place = "testing"
+text = "The functions below stop the test with trap `T0007` and a message that shows the values involved; because each test runs in its own process on hosted targets, the other tests still run."
+reported."stop the test with trap `T0007` and a message that shows the values involved" = [
+    "library/expectequal-shows-the-actual-value",
+    "library/expectequal-shows-the-expected-value",
+    "library/expect-of-a-false-condition",
+]
+accepted."the other tests still run" = ["toolchain/test-outcomes"]
+
+[[rule]]
+place = "testing.expect"
+text = "`T0007` when the condition is false."
+reported."`T0007` when the condition is false." = ["library/expect-of-a-false-condition"]
+
+[[rule]]
+place = "testing.expectequal"
+text = "`T0007` when the values differ."
+reported."`T0007` when the values differ." = ["library/expectequal-shows-the-actual-value", "library/expectequal-shows-the-expected-value"]
+
+[[rule]]
+place = "testing.expectfailure"
+text = "`T0007` when the operation succeeds."
+reported."`T0007` when the operation succeeds." = ["library/expectfailure-of-an-operation-that-succeeds"]
+
+[[program]]
+id = "expect-of-a-false-condition"
+disposition = "trap"
+code = "T0007"
+stdout = "held\n"
+trap-text = "sums differ"
+rule = "Section 9.18, expect: a condition that holds changes nothing, and a false one traps with T0007 and the message."
+source = "expectation.huros"
+program = '''
+import testing
+
+function main()
+    constant total = 1 + 1
+    testing.expect(total == 2, "sums agree")
+    print("held")
+    testing.expect(total == 3, "sums differ")
+'''
+
+[[program]]
+id = "expectequal-shows-the-actual-value"
+disposition = "trap"
+code = "T0007"
+stdout = "equal\n"
+trap-text = "crimson"
+rule = "Section 9.18, expectequal: values that differ trap with T0007 and a message that shows both, here checked for the actual value."
+source = "actual.huros"
+program = '''
+import testing
+
+function main()
+    testing.expectequal("violet", "violet")
+    print("equal")
+    testing.expectequal("crimson", "violet")
+'''
+
+[[program]]
+id = "expectequal-shows-the-expected-value"
+disposition = "trap"
+code = "T0007"
+stdout = "equal\n"
+trap-text = "violet"
+rule = "Section 9.18, expectequal: values that differ trap with T0007 and a message that shows both, here checked for the expected value."
+source = "expected.huros"
+program = '''
+import testing
+
+function main()
+    testing.expectequal("violet", "violet")
+    print("equal")
+    testing.expectequal("crimson", "violet")
+'''
+
+[[program]]
+id = "expectfailure-of-an-operation-that-succeeds"
+disposition = "trap"
+code = "T0007"
+stdout = "failed as expected\n"
+rule = "Section 9.18, expectfailure: an operation that fails passes the test, and one that succeeds traps with T0007."
+source = "operations.huros"
+program = '''
+import testing
+
+enumeration refusal
+    refused
+
+function main()
+    function refuse() fails refusal
+        fail refused
+    function accept() fails refusal
+        pass
+    testing.expectfailure(move refuse)
+    print("failed as expected")
+    testing.expectfailure(move accept)
+'''
+
+[[rule]]
+place = "gpu"
+text = "T is plain, and every field of T must be visible where a buffer is allocated, uploaded or downloaded (`H0301`), so the memory always holds valid values and no private invariant can be forged."
+reported."every field of T must be visible where a buffer is allocated, uploaded or downloaded (`H0301`)" = [
+    "safety/review-log/c05-f04b",
+    "safety/gpu-buffer-of-a-type-with-private-fields",
+    "safety/gpu-upload-of-a-type-with-private-fields",
+    "safety/gpu-download-of-a-type-with-private-fields",
+]
+reported."T is plain" = ["safety/review-log/c03-f07a"]
+
+[[rule]]
+place = "gpu.mine"
+text = "`T0001` when the global index is not less than the output's length."
+untested."`T0001` when the global index is not less than the output's length." = "a trap in a kernel is a trap instruction of the GPU, so no report names its code (Section 6.13); c04-f17b shows that the launch fails"
+
+[[rule]]
+place = "gpu.upload"
+text = "`T0001` for different lengths; driver errors as `error`."
+reported."`T0001` for different lengths" = ["library/upload-of-another-length", "library/download-of-another-length"]
+
+[[program]]
+id = "upload-of-another-length"
+disposition = "trap"
+code = "T0001"
+stdout = "uploaded\n"
+rule = "Section 9.20, upload: the view has the same length as the buffer, and different lengths trap with T0001."
+source = "uploading.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    variable buffer = must card.allocatebuffer of float32 (4)
+    must buffer.upload([1.0, 2.0, 3.0, 4.0])
+    print("uploaded")
+    must buffer.upload([1.0, 2.0, 3.0])
+'''
+
+[[program]]
+id = "download-of-another-length"
+disposition = "trap"
+code = "T0001"
+stdout = "0.0\n"
+rule = "Section 9.20, download: the editview has the same length as the buffer, and different lengths trap with T0001."
+source = "downloading.huros"
+program = '''
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of float32 (4)
+    variable whole = array of (float32, 4) (1.0)
+    must buffer.download(edit whole)
+    print("{whole[3]}")
+    variable longer = array of (float32, 5) (1.0)
+    must buffer.download(edit longer)
+'''
+
+[[rule]]
+place = "target.hasfeature"
+text = "A literal feature name that the target does not define is error `H0313`."
+reported."A literal feature name that the target does not define is error `H0313`." = ["safety/review-log/c01-f22b"]
+
+[[rule]]
+place = "time"
+text = "Arithmetic on durations traps with `T0002` on overflow."
+reported."Arithmetic on durations traps with `T0002` on overflow." = ["library/sum-beyond-the-longest-duration", "library/difference-beyond-the-longest-duration"]
+
+[[rule]]
+place = "time.seconds"
+text = "`T0002` when the nanosecond count overflows."
+reported."`T0002` when the nanosecond count overflows." = [
+    "library/seconds-beyond-the-longest-duration",
+    "library/milliseconds-beyond-the-longest-duration",
+    "library/microseconds-beyond-the-longest-duration",
+]
+
+[[rule]]
+place = "time.add"
+text = "`T0002` on overflow."
+reported."`T0002` on overflow." = ["library/sum-beyond-the-longest-duration", "library/difference-beyond-the-longest-duration"]
+
+[[rule]]
+place = "time.fromunixseconds"
+text = "`T0002` when the nanosecond count overflows."
+reported."`T0002` when the nanosecond count overflows." = ["library/moment-beyond-the-last-one"]
+
+[[program]]
+id = "seconds-beyond-the-longest-duration"
+disposition = "trap"
+code = "T0002"
+stdout = "9223372036000\n"
+rule = "Section 9.22, seconds: a duration holds its nanoseconds in an integer64, and a number of seconds whose nanoseconds overflow it traps with T0002."
+source = "longseconds.huros"
+program = '''
+import time
+
+function main()
+    print("{time.totalmilliseconds(time.seconds(9223372036))}")
+    ignore(time.seconds(9223372037))
+'''
+
+[[program]]
+id = "milliseconds-beyond-the-longest-duration"
+disposition = "trap"
+code = "T0002"
+stdout = "9223372036854\n"
+rule = "Section 9.22, milliseconds: a duration holds its nanoseconds in an integer64, and a number of milliseconds whose nanoseconds overflow it traps with T0002."
+source = "longmilliseconds.huros"
+program = '''
+import time
+
+function main()
+    print("{time.totalmilliseconds(time.milliseconds(9223372036854))}")
+    ignore(time.milliseconds(9223372036855))
+'''
+
+[[program]]
+id = "microseconds-beyond-the-longest-duration"
+disposition = "trap"
+code = "T0002"
+stdout = "-9223372036854\n"
+rule = "Section 9.22, microseconds: a duration holds its nanoseconds in an integer64, and a negative number of microseconds whose nanoseconds overflow it traps with T0002."
+source = "longmicroseconds.huros"
+program = '''
+import time
+
+function main()
+    print("{time.totalmilliseconds(time.microseconds(-9223372036854775))}")
+    ignore(time.microseconds(-9223372036854776))
+'''
+
+[[program]]
+id = "sum-beyond-the-longest-duration"
+disposition = "trap"
+code = "T0002"
+stdout = "true\n"
+rule = "Section 9.22, add: + on durations calls it, and a sum that overflows traps with T0002."
+source = "longsum.huros"
+program = '''
+import time
+
+function main()
+    constant longest = time.nanoseconds(integer64.maximum)
+    constant shorter = time.nanoseconds(integer64.maximum - 1)
+    print("{shorter + time.nanoseconds(1) == longest}")
+    ignore(longest + time.nanoseconds(1))
+'''
+
+[[program]]
+id = "difference-beyond-the-longest-duration"
+disposition = "trap"
+code = "T0002"
+stdout = "true\n"
+rule = "Section 9.22, subtract: - on durations calls it, and a difference that overflows traps with T0002."
+source = "longdifference.huros"
+program = '''
+import time
+
+function main()
+    constant least = time.nanoseconds(integer64.minimum)
+    constant greater = time.nanoseconds(integer64.minimum + 1)
+    print("{greater - time.nanoseconds(1) == least}")
+    ignore(least - time.nanoseconds(1))
+'''
+
+[[program]]
+id = "moment-beyond-the-last-one"
+disposition = "trap"
+code = "T0002"
+stdout = "1970\n"
+rule = "Section 9.22, fromunixseconds: a number of seconds whose nanoseconds overflow, here the largest integer64, traps with T0002."
+source = "lastmoment.huros"
+program = '''
+import time
+
+function main()
+    print("{time.calendar(time.fromunixseconds(86400)).year}")
+    ignore(time.fromunixseconds(integer64.maximum))
+'''
+
+[[rule]]
+place = "process"
+text = "hosted targets; `spawn`, `spawnwith` and `currentdirectory` compile on WASI and Emscripten but report `unsupported` there, so their examples run only on other systems, and `identifier`, which cannot fail, is not available there (`H0207`), since neither system has process identifiers of its own"
+reported."`identifier`, which cannot fail, is not available there (`H0207`)" = ["safety/review-log/c17-f12b", "safety/review-log/c17-f12h"]
+accepted."`spawn`, `spawnwith` and `currentdirectory` compile on WASI and Emscripten" = ["safety/review-log/c17-f12c", "safety/review-log/c17-f12i"]
+accepted."report `unsupported` there" = ["safety/review-log/c17-f12d"]
+
+[[rule]]
+place = "threads.scope"
+text = "A task may not depend on locals of `body`, because they end before the tasks are joined (`H0416`)."
+reported."A task may not depend on locals of `body`, because they end before the tasks are joined (`H0416`)." = ["safety/example-group-local-1"]
+
+[[rule]]
+place = "threads.spawn"
+text = "Thread creation failure traps with `T0012`."
+reported."Thread creation failure traps with `T0012`." = ["semantics/thread-whose-region-cannot-be-reserved"]
+
+[[rule]]
+place = "sync"
+text = "The first `wait` records the mutex of its guard, and a later `wait` with a guard of another mutex traps with `T0007` and the message `condition used with two mutexes`, so the behaviour is defined on every system."
+reported."The first `wait` records the mutex of its guard, and a later `wait` with a guard of another mutex traps with `T0007` and the message `condition used with two mutexes`, so the behaviour is defined on every system." = ["safety/review-log/c09-f11"]
+
+[[rule]]
+place = "sync.create"
+text = "A barrier for `count` threads; a count of zero traps with `T0007`."
+reported."a count of zero traps with `T0007`" = ["library/barrier-for-no-thread"]
+
+[[rule]]
+place = "sync.create"
+text = "`T0007` for a count of zero."
+reported."`T0007` for a count of zero." = ["library/barrier-for-no-thread"]
+
+[[rule]]
+place = "sync.acquire"
+text = "A `release` that would make the count exceed the maximum of `unsignedinteger` traps with `T0002`."
+reported."A `release` that would make the count exceed the maximum of `unsignedinteger` traps with `T0002`." = ["library/semaphore-with-more-permits-than-the-largest-count"]
+
+[[rule]]
+place = "sync.openchannel"
+text = "`A.failure` when the buffer cannot be allocated; a capacity of zero traps with `T0007`."
+reported."a capacity of zero traps with `T0007`" = ["library/channel-without-capacity"]
+
+[[program]]
+id = "barrier-for-no-thread"
+disposition = "trap"
+code = "T0007"
+stdout = "passed\n"
+rule = "Section 9.28, barrier: a count of zero traps with T0007."
+source = "gates.huros"
+program = '''
+import sync
+
+function main()
+    constant gate = sync.barrier(1)
+    gate.arrive()
+    print("passed")
+    constant closed = sync.barrier(0)
+    closed.arrive()
+'''
+
+[[program]]
+id = "semaphore-with-more-permits-than-the-largest-count"
+disposition = "trap"
+code = "T0002"
+stdout = "full\n"
+rule = "Section 9.28, release: a release that would make the count exceed the maximum of unsignedinteger traps with T0002."
+source = "permits.huros"
+program = '''
+import sync
+
+function main()
+    constant slots = sync.semaphore(unsignedinteger.maximum - 1)
+    slots.release()
+    print("full")
+    slots.release()
+'''
+
+[[program]]
+id = "channel-without-capacity"
+disposition = "trap"
+code = "T0007"
+stdout = "7\n"
+rule = "Section 9.28, openchannel: a capacity of zero traps with T0007."
+source = "channels.huros"
+program = '''
+import memory
+import sync
+
+function main()
+    constant ends = sync.openchannel of integer (1, memory.heap)
+    must ends.0.send(7)
+    print("{must ends.1.receive()}")
+    constant closed = sync.openchannel of integer (0, memory.heap)
+    must closed.0.send(8)
+'''
+
+[[rule]]
+place = "function print(T value) where T is printable"
+text = "Freestanding targets have no standard streams, so a call there is error `H0207`."
+reported."a call there is error `H0207`" = ["safety/review-log/c04-f10"]
+
+[[rule]]
+place = "function printerror(T value) where T is printable"
+text = "Error `H0207` on freestanding targets."
+reported."Error `H0207` on freestanding targets" = ["library/printerror-on-a-freestanding-target"]
+
+[[rule]]
+place = "function assert(boolean condition, string message = \"\")"
+text = "Traps with `T0007` and the message when the condition is false."
+reported."Traps with `T0007` and the message when the condition is false." = ["semantics/trap-T0007-assert"]
+
+[[rule]]
+place = "function assert(boolean condition, string message = \"\")"
+text = "trap `T0007`"
+reported."trap `T0007`" = ["semantics/trap-T0007-assert"]
+
+[[rule]]
+place = "function assert(boolean condition, string message = \"\")"
+text = "yes; a false condition is error `H0318`"
+reported."yes; a false condition is error `H0318`" = ["semantics/assertion-that-fails-at-compile-time"]
+
+[[rule]]
+place = "function debugassert(boolean condition, string message = \"\")"
+text = "trap `T0007`"
+reported."trap `T0007`" = ["semantics/debug-assertion-that-fails"]
+
+[[rule]]
 place = "function staticassert(boolean condition, string message)"
 text = "Evaluated at compile time; a false condition is error `H0318` with the message."
 reported."Evaluated at compile time; a false condition is error `H0318` with the message." = ["semantics/static-assertion-that-fails"]
+
+[[rule]]
+place = "function never trap(string message)"
+text = "Traps with `T0009` and the message."
+reported."Traps with `T0009` and the message." = ["semantics/trap-T0009-trap"]
+
+[[rule]]
+place = "function never trap(string message)"
+text = "trap `T0009`"
+reported."trap `T0009`" = ["semantics/trap-T0009-trap"]
+
+[[rule]]
+place = "function never trap(string message)"
+text = "yes; becomes error `H0318`"
+reported."yes; becomes error `H0318`" = ["semantics/trap-at-compile-time"]
+
+[[rule]]
+place = "function never unreachable()"
+text = "Traps with `T0008`."
+reported."Traps with `T0008`." = ["semantics/trap-T0008-unreachable"]
+
+[[rule]]
+place = "function never unreachable()"
+text = "trap `T0008`"
+reported."trap `T0008`" = ["semantics/trap-T0008-unreachable"]
+
+[[rule]]
+place = "wrapping(expression)"
+text = "division by zero still traps with `T0003`"
+reported."division by zero still traps with `T0003`" = ["types/zero-divisor-inside-wrapping"]
+
+[[rule]]
+place = "compiletime(expression)"
+text = "compile-time errors `H0316` to `H0318`"
+reported."`H0316`" = ["semantics/compile-time-result-from-a-parameter"]
+reported."`H0318`" = ["semantics/must-on-none-at-compile-time"]
+untested."`H0316` to `H0318`" = "H0317, the code between the two, is that of an evaluation beyond its limit, which the two programs of Section 6.7 show for a module-level constant"
 
 [[rule]]
 place = "function view of unsignedinteger8 embedfile(string path)"
@@ -21715,10 +23966,134 @@ reported."a missing file" = ["semantics/embedded-file-that-is-missing"]
 reported."or a path outside the package" = ["semantics/embedded-file-of-another-package"]
 
 [[rule]]
+place = "function swap(edit T first, edit T second) where T is type"
+text = "The two places must not overlap (`H0404`)."
+reported."The two places must not overlap (`H0404`)" = ["library/swap-of-a-place-with-itself"]
+
+[[rule]]
+place = "function editview of T regionview(unsignedinteger count, T value) where T is copyable"
+text = "trap `T0002` when the size in bytes overflows `unsignedinteger`, and `T0005` when it does not fit between the region's top and its limit"
+reported."trap `T0002` when the size in bytes overflows `unsignedinteger`" = ["library/regionview-larger-than-any-address"]
+reported."`T0005` when it does not fit between the region's top and its limit" = ["safety/review-log/c16-f03", "semantics/trap-T0005-region"]
+
+[[rule]]
+place = "function editview of T regionview(unsignedinteger count, T value) where T is copyable"
+text = "no; an editview cannot become static data (`H0316`)"
+reported."no; an editview cannot become static data (`H0316`)" = ["safety/review-log/c02-f02a"]
+
+[[rule]]
+place = "Erratum E1"
+text = "A directory entry whose name is not valid UTF-8 is reported successfully, with U+FFFD in name and the exact bytes in rawname."
+accepted."A directory entry whose name is not valid UTF-8 is reported successfully, with U+FFFD in name and the exact bytes in rawname." = ["safety/review-log/c21-f01"]
+
+[[rule]]
+place = "Erratum E2"
+text = "The shareability of each sync type is exactly the table of Section 6.8: a readwritelock needs sendable and shareable contents, and guards are never shareable."
+reported."a readwritelock needs sendable and shareable contents" = ["safety/review-log/c21-f02a"]
+reported."guards are never shareable" = ["safety/review-log/c21-f02b"]
+
+[[rule]]
+place = "Erratum E3"
+text = "Interrupt functions become values only as the argument of hardware.handler; kernel functions never do."
+reported."Interrupt functions become values only" = ["safety/review-log/c05-f09a"]
+reported."kernel functions never do" = ["safety/review-log/c04-f04g"]
+accepted."as the argument of hardware.handler" = ["safety/review-log/c06-f09d"]
+
+[[rule]]
+place = "Erratum E4"
+text = "The sentence about arguments whose mode is not written covers only edit loans and moves."
+accepted."The sentence about arguments whose mode is not written covers only edit loans and moves." = ["safety/review-log/c21-f04a"]
+
+[[rule]]
+place = "Erratum E5"
+text = "Assigning to a place of that type replaces the stored value, a loan included; a binding holds the value itself; every specialization keeps this meaning."
+accepted."Assigning to a place of that type replaces the stored value, a loan included" = ["safety/review-log/c21-f05a", "safety/review-log/c21-f05c"]
+accepted."a binding holds the value itself" = ["safety/review-log/c21-f05b"]
+
+[[rule]]
+place = "Erratum E6"
+text = "An interface file, and its hash, also hold the checked representation and signature of every non-exported declaration that an exported generic or inline body reaches."
+accepted."every non-exported declaration that an exported generic or inline body reaches" = ["toolchain/interface-reached-declarations"]
+
+[[rule]]
+place = "Erratum E7"
+text = "For each repository and compatibility line, select the lowest release at or above the highest minimum requested so far, read the manifests of every selected revision, and add their requests."
+accepted."For each repository and compatibility line, select the lowest release at or above the highest minimum requested so far, read the manifests of every selected revision, and add their requests." = ["toolchain/fetch-lines-and-minimums"]
+
+[[rule]]
+place = "Erratum E7"
+text = "Requests from revisions that a later selection replaces keep counting."
+accepted."Requests from revisions that a later selection replaces keep counting." = ["toolchain/fetch-selection-keeps-requests"]
+
+[[rule]]
+place = "Erratum E8"
+text = "In a package fetched from git, a path dependency names a directory of the same repository at the same commit."
+accepted."In a package fetched from git, a path dependency names a directory of the same repository at the same commit." = ["toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
 place = "Erratum E8"
 text = "It must stay inside that repository, otherwise H1003, and it is locked as a git package with that directory and commit."
 reported."It must stay inside that repository, otherwise H1003" = ["toolchain/fetch-path-dependency-outside-repository"]
 accepted."and it is locked as a git package with that directory and commit" = ["toolchain/fetch-path-dependency-in-repository"]
+
+[[rule]]
+place = "Erratum E9"
+text = "A documentation example of a user package is compiled as the body of a function that the compiler adds to the module declaring the documented item, under a name no program can use, so the module's private names and imports are in scope."
+accepted."the module's private names and imports are in scope" = ["toolchain/documentation-example-scope"]
+
+[[rule]]
+place = "Erratum E11"
+text = "A default symbol name is _H followed by the decimal length and bytes of each component, in order: - the first 16 hexadecimal digits of the SHA-256 hash of the package identity; - the module path; - the name; - for a specialization, I, then each type argument's canonical text with its length, then E."
+accepted."- the first 16 hexadecimal digits of the SHA-256 hash of the package identity; - the module path; - the name;" = [
+    "safety/review-log/c21-f11",
+    "semantics/symbol-of-a-function-of-a-path-dependency",
+    "toolchain/compile-library",
+]
+accepted."for a specialization, I, then each type argument's canonical text with its length, then E" = ["safety/review-log/c19-f04b"]
+
+[[rule]]
+place = "Erratum E12"
+text = "The hosted start-up glue on POSIX systems ignores SIGPIPE."
+accepted."The hosted start-up glue on POSIX systems ignores SIGPIPE." = ["safety/review-log/c21-f12a"]
+
+[[rule]]
+place = "Erratum E12"
+text = "Socket writes also use MSG_NOSIGNAL, or SO_NOSIGPIPE where that is the mechanism."
+accepted."Socket writes also use MSG_NOSIGNAL, or SO_NOSIGPIPE where that is the mechanism." = ["safety/review-log/c21-f12b"]
+
+[[rule]]
+place = "Erratum E12"
+text = "The process module restores the default disposition in every child before it executes the program."
+accepted."The process module restores the default disposition in every child before it executes the program." = ["safety/review-log/c21-f12c"]
+
+[[rule]]
+place = "Erratum E12"
+text = "Writes then report io.error.brokenpipe."
+accepted."Writes then report io.error.brokenpipe." = ["safety/review-log/c21-f12a", "safety/review-log/c21-f12b"]
+
+[[rule]]
+place = "Erratum E12"
+text = "A Huros library linked into a foreign program keeps that program's disposition."
+accepted."A Huros library linked into a foreign program keeps that program's disposition." = ["toolchain/foreign-program-links-a-library"]
+
+[[rule]]
+place = "Erratum E13"
+text = "For a package in a local directory, the source is `path+` followed by the path of its directory relative to the root package's source root, with `/` between components, the directory is empty, and the line is the compatibility line of the version in its manifest; the root package's source is `path+.`."
+accepted."For a package in a local directory, the source is `path+` followed by the path of its directory relative to the root package's source root, with `/` between components, the directory is empty, and the line is the compatibility line of the version in its manifest" = ["semantics/symbol-of-a-function-of-a-path-dependency"]
+accepted."the root package's source is `path+.`" = ["toolchain/compile-library"]
+
+[[rule]]
+place = "Erratum E13"
+text = "A single-file program is a package whose source is `path+.`, whose directory and line are empty, and whose only module has the path formed by the file name without its `.huros` extension."
+accepted."A single-file program is a package whose source is `path+.`, whose directory and line are empty, and whose only module has the path formed by the file name without its `.huros` extension." = ["safety/review-log/c21-f11", "safety/review-log/c19-f04b"]
+
+[[rule]]
+place = "Erratum E14"
+text = "A column number is one more than the number of Unicode scalar values that precede the position on its physical line."
+reported."A column number is one more than the number of Unicode scalar values that precede the position on its physical line." = [
+    "toolchain/columns-after-characters-outside-ascii",
+    "toolchain/name-after-characters-outside-ascii",
+]
 
 [[rule]]
 place = "Erratum E15"
@@ -21800,6 +24175,11 @@ place = "Erratum E21"
 text = "Compiling an executable whose name, with the target's executable extension, is modules, reports, a single dot or two dots is an invalid command line, exit status 2, for a single-file program, and error H1003 at its package.name for a package."
 reported."and error H1003 at its package.name for a package" = ["toolchain/package-named-like-a-build-folder"]
 accepted."an invalid command line, exit status 2, for a single-file program" = ["toolchain/executables-named-like-build-folders"]
+
+[[rule]]
+place = "Erratum E22"
+text = "A Standard error block that shows a trap report shows it without its backtrace: the report begins with exactly the lines shown, and the backtrace, when debug information is present, follows them."
+reported."the report begins with exactly the lines shown" = ["safety/example-overflow-1"]
 
 [[rule]]
 place = "Erratum E23"
@@ -21918,6 +24298,18 @@ reported."the first argument that no parameter takes" = ["syntax/too-many-argume
 reported."when an argument is missing, at the start of the call" = ["syntax/too-few-arguments"]
 
 [[rule]]
+place = "Erratum E31"
+text = "An executable for x86_64-pc-cygwin takes the extension .exe, as an executable for a Windows target does."
+accepted."An executable for x86_64-pc-cygwin takes the extension .exe, as an executable for a Windows target does." = ["toolchain/debug-information-cygwin", "toolchain/debug-information-windows-gnu"]
+
+[[rule]]
+place = "Erratum E31"
+text = "An executable for a WebAssembly target takes .wasm, for a UEFI target .efi and for nvptx64-nvidia-cuda .ptx, although those targets are freestanding; .elf is the extension of the other freestanding targets, whose system is none."
+accepted."An executable for a WebAssembly target takes .wasm" = ["toolchain/compile-webassembly-module", "toolchain/compile-webassembly-imports"]
+accepted."for nvptx64-nvidia-cuda .ptx" = ["toolchain/compile-kernel-module"]
+accepted.".elf is the extension of the other freestanding targets, whose system is none" = ["toolchain/compile-freestanding-executable"]
+
+[[rule]]
 place = "Erratum E32"
 text = "A command that stops at an error in the manifest of a dependency, H1001, H1002 or H1003, the H1003 of erratum E8 included, at error H1008 for a package fetched from git, or at error H0807, ends with exit status"
 reported."H1001" = ["toolchain/fetch-dependency-whose-manifest-is-not-toml"]
@@ -21932,6 +24324,21 @@ place = "Erratum E33"
 text = "Coercing an editing closure to an erased function type is error H0418, as it is for a consuming closure."
 reported."Coercing an editing closure to an erased function type is error H0418" = ["safety/review-log/c02-f01c"]
 reported."a consuming closure" = ["safety/review-log/c03-f03b"]
+
+[[rule]]
+place = "Erratum E34"
+text = "The program writes `error:`, one space, the error's text and one line feed to standard error."
+accepted."The program writes `error:`, one space, the error's text and one line feed to standard error." = ["safety/review-log/c19-f06b"]
+
+[[rule]]
+place = "Erratum E34"
+text = "When the error's type is not printable, it writes nothing."
+accepted."When the error's type is not printable, it writes nothing." = ["safety/review-log/c19-f06d"]
+
+[[rule]]
+place = "Erratum E35"
+text = "A file named `.gitattributes`, in any directory of a package, is left out of the package's content hash, as a directory named `.git` is, and `huros fetch --vendor` does not copy it, so `vendor/.gitattributes` is the only attributes file in the vendor folder."
+accepted."A file named `.gitattributes`, in any directory of a package, is left out of the package's content hash, as a directory named `.git` is, and `huros fetch --vendor` does not copy it, so `vendor/.gitattributes` is the only attributes file in the vendor folder." = ["toolchain/fetch-vendor"]
 
 [[rule]]
 place = "Erratum E35"
@@ -21978,6 +24385,11 @@ text = "H0411 covers the places that the function owns: an element of an array, 
 reported."an element of an array" = ["safety/review-log/c05-f01f"]
 reported."anything inside one" = ["safety/review-log/c05-f01k"]
 reported."a field of a value whose type has a cleanup function" = ["safety/review-log/c05-f01i"]
+
+[[rule]]
+place = "Erratum E39"
+text = "In the structure of a map, the type of a module-level variable with `pragma section \".maps\"`, the field that gives the kind of the map is named `type_`, and the debug information gives it the name `type`."
+accepted."the field that gives the kind of the map is named `type_`" = ["safety/review-log/c17-f04f"]
 
 [[rule]]
 place = "Erratum E40"
@@ -22047,14 +24459,34 @@ reported."a box" = ["safety/review-log/c13-f10e"]
 
 [[rule]]
 place = "Erratum E43"
+text = "A type that lacks a property that I requires of its conforming type, such as unanchored, does not satisfy I."
+reported."A type that lacks a property that I requires of its conforming type, such as unanchored, does not satisfy I." = ["safety/review-log/c13-f10e"]
+
+[[rule]]
+place = "Erratum E43"
 text = "A value that no conformance could make fit, such as a box with another allocator, is error H0301."
 reported."A value that no conformance could make fit, such as a box with another allocator, is error H0301." = ["types/box-with-another-allocator"]
+
+[[rule]]
+place = "Erratum E44"
+text = "The condition is a bound on T, as if a `where` clause of the type call stated `T is copyable`."
+reported."The condition is a bound on T, as if a `where` clause of the type call stated `T is copyable`." = ["safety/review-log/c01-f13c"]
 
 [[rule]]
 place = "Erratum E44"
 text = "A type call `array of (T, N) (value)` whose T is not copyable is error H0308, reported at the value, whatever N is and whether or not the value is written with `move`."
 reported."whose T is not copyable" = ["safety/review-log/c01-f13b", "safety/review-log/c01-f13c"]
 reported."whatever N is and whether or not the value is written with `move`" = ["types/array-of-one-box"]
+
+[[rule]]
+place = "Erratum E45"
+text = "A literal with a hole is formatted directly only when it is the argument of `print` or `printerror`."
+accepted."A literal with a hole is formatted directly only when it is the argument of `print` or `printerror`." = ["safety/review-log/c13-f05a", "safety/review-log/c13-f05b"]
+
+[[rule]]
+place = "Erratum E45"
+text = "Everywhere else, also when its bytes are passed to a writer or when it is passed to `write` of `formatter`, it creates its string in the result region of the enclosing statement, with a region check."
+reported."Everywhere else, also when its bytes are passed to a writer or when it is passed to `write` of `formatter`, it creates its string in the result region of the enclosing statement, with a region check." = ["safety/review-log/c13-f05c", "safety/review-log/c13-f05d"]
 
 [[rule]]
 place = "Erratum E46"
@@ -22086,6 +24518,11 @@ reported."An `else` that no value can reach gives no warning." = ["semantics/unr
 place = "Erratum E47"
 text = "A `from` clause in the header of an exported function that names a field which is not exported is error H0203, at the name of that field in the clause."
 reported."A `from` clause in the header of an exported function that names a field which is not exported is error H0203, at the name of that field in the clause." = ["safety/from-clause-that-names-a-private-field"]
+
+[[rule]]
+place = "Erratum E47"
+text = "The clause of a function that is not exported may name every field that its module can see."
+accepted."The clause of a function that is not exported may name every field that its module can see." = ["safety/review-log/c04-f02g"]
 
 [[rule]]
 place = "Erratum E48"

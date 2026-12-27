@@ -1,0 +1,5 @@
+function main()
+    variable values = [1, 2, 3]
+    values.swapelements(2, 0)
+    print("{values[0]} {values[1]} {values[2]}")
+    values.swapelements(3, 0)

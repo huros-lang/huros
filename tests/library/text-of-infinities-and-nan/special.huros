@@ -1,0 +1,6 @@
+function main()
+    constant zero = 0.0
+    constant infinity = 1.0 / zero
+    constant undefined = zero / zero
+    print("{infinity} {-infinity} {undefined} {-undefined}")
+    print("{zero} {-zero}")

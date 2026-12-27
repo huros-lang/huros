@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 9.2, operations on sequences: all of them can be evaluated at compile time except start and address."
+origin = "tests/rules.toml, program members-of-sequences-at-compile-time"
+section = "9.2"
+source = "evaluatedmembers.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

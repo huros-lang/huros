@@ -1,0 +1,10 @@
+import gpu
+
+function main()
+    constant card = must gpu.opendevice(0)
+    constant buffer = must card.allocatebuffer of float32 (4)
+    variable whole = array of (float32, 4) (1.0)
+    must buffer.download(edit whole)
+    print("{whole[3]}")
+    variable longer = array of (float32, 5) (1.0)
+    must buffer.download(edit longer)

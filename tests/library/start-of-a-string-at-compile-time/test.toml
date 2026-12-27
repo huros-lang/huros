@@ -1,0 +1,9 @@
+kind = "reject-code"
+milestone = 4
+title = "Section 9.2, operations on sequences: start cannot be evaluated at compile time, because its value is an address, so a module-level constant cannot hold it (H0316)."
+origin = "tests/rules.toml, program start-of-a-string-at-compile-time"
+section = "9.2"
+source = "address.huros"
+command = "check"
+code = "H0316"
+requires = []

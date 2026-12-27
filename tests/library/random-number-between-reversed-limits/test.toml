@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.14, between: two equal limits give their value, and a low one that is greater than the high one traps with T0007."
+origin = "tests/rules.toml, program random-number-between-reversed-limits"
+section = "9.14"
+source = "dice.huros"
+code = "T0007"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0007 "

@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.20, download: the editview has the same length as the buffer, and different lengths trap with T0001."
+origin = "tests/rules.toml, program download-of-another-length"
+section = "9.20"
+source = "downloading.huros"
+code = "T0001"
+requires = ["gpu-host", "hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0001 "

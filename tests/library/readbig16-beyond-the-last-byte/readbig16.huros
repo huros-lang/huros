@@ -1,0 +1,6 @@
+import encoding
+
+function main()
+    constant array of (unsignedinteger8, 3) bytes = [9, 1, 0]
+    print("{encoding.readbig16(bytes, 1)}")
+    print("{encoding.readbig16(bytes, 2)}")

@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 9.4, text of the built-in types: the infinities print inf and -inf, NaN prints nan whatever its sign, and zero prints 0.0 with a leading - when it is negative."
+origin = "tests/rules.toml, program text-of-infinities-and-nan"
+section = "9.4"
+source = "special.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

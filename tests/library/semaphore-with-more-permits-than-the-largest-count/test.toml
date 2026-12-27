@@ -1,0 +1,12 @@
+kind = "trap"
+milestone = 7
+title = "Section 9.28, release: a release that would make the count exceed the maximum of unsignedinteger traps with T0002."
+origin = "tests/rules.toml, program semaphore-with-more-permits-than-the-largest-count"
+section = "9.28"
+source = "permits.huros"
+code = "T0002"
+requires = ["hosted", "threads"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "pattern"
+stderr-pattern = "^trap T0002 "

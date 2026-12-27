@@ -1,0 +1,9 @@
+from shapes.library import area
+
+pragma linkname "_H1618f1a56a682acadf14shapes.library4area"
+pragma callingconvention huros
+foreign function integer areabysymbol(integer width, integer height)
+
+function main()
+    unchecked "areabysymbol names area of shapes by its default symbol name, with the same signature and convention"
+        print("{area(3, 4)} {areabysymbol(5, 7)}")

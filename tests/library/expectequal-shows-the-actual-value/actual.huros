@@ -1,0 +1,6 @@
+import testing
+
+function main()
+    testing.expectequal("violet", "violet")
+    print("equal")
+    testing.expectequal("crimson", "violet")

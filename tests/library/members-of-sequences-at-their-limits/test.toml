@@ -1,0 +1,10 @@
+kind = "run"
+milestone = 7
+title = "Section 9.2, operations on sequences: first and last give none when a view is empty, find gives the index of the first equal element, contains tells whether there is one, splitat gives the elements before and from an index, a string counts its bytes, the start of an empty view is not zero, and takevalue leaves none in the place."
+origin = "tests/rules.toml, program members-of-sequences-at-their-limits"
+section = "9.2"
+source = "limits.huros"
+requires = ["hosted"]
+compiler-warnings = []
+stdout = "exact"
+stderr = "empty"

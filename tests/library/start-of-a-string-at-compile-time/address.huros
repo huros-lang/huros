@@ -1,0 +1,4 @@
+constant unsignedinteger place = "huros".start.address
+
+function main()
+    print("{place != 0}")
