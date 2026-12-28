@@ -7027,7 +7027,7 @@ true false true false true
 id = "pointer-where-a-bound-asks-for-equality"
 disposition = "program"
 code = "H0308"
-rule = "Section 4.14 with erratum E54: a pointer type satisfies no interface of the prelude, although == applies to two pointers, so a bound equatable does not accept one (H0308)."
+rule = "Section 4.14 with erratum E54: the prelude gives pointers no function equals, although == applies to two of them, so a bound equatable does not accept one (H0308)."
 source = "place.huros"
 program = '''
 function boolean same(T first, T second) where T is equatable
@@ -7043,7 +7043,7 @@ function main()
 id = "pointer-where-a-bound-asks-for-an-order"
 disposition = "program"
 code = "H0308"
-rule = "Section 4.14 with erratum E54: a pointer type satisfies no interface of the prelude, although < applies to two pointers, so a bound ordered does not accept one (H0308)."
+rule = "Section 4.14 with erratum E54: the prelude gives pointers no function compare, although < applies to two of them, so a bound ordered does not accept one (H0308)."
 source = "places.huros"
 program = '''
 function main()
