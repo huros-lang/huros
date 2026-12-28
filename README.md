@@ -118,7 +118,7 @@ To run the language tests that should pass today:
 python3 tests/run.py --compiler compiler/stage0/target/release/huros --milestone 1
 ```
 
-There are more than 1,300 language tests, and they check that the compiler does what the specification says. Most of them are for parts that are not built yet, so `--milestone` leaves those out.
+There are more than 2,100 language tests, and they check that the compiler does what the specification says. Most of them are for parts that are not built yet, so `--milestone` leaves those out.
 
 ## Status
 
